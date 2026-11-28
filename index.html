@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suitless — Jack of Hearts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: grim, tactile card table — a battle laid out on worn felt by candlelight
+   IDEA: a tavern table mid-game: combatants as placards, your hand fanned below
+   PICTURE: the battlefield itself — enemy placards, pools, party, hand
+   COLOUR and TYPE: ink-green felt, bone parchment cards, suit colours as the only bright notes; IM Fell English SC + Alegreya Sans
+   LAYOUT: one column up to 760px: initiative, enemies, pools, party, actions, hand, log */
+:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#9d9a8c;--bone:#e9dfc6;--boneInk:#2a2219;--blood:#c2453b;--gold:#d8b25a;
+--H:#3aa0c8;--D:#e0703a;--C:#6f9a4a;--S:#9b7be0;--X:#b8ad98}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1c2a22 0,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:14px max(3vw,10px) 40px}
+.ver{position:absolute;top:10px;right:max(3vw,10px);font-size:13px;color:var(--dim);letter-spacing:.02em}
+h1{padding-right:40px}
+h1{font:400 clamp(22px,5vw,32px)/1.05 "IM Fell English SC",Georgia,serif;margin:0;text-wrap:balance}
+.sub{color:var(--dim);font-size:14px;margin:4px 0 12px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;font-size:13px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--felt);color:var(--dim);white-space:nowrap}
+.chip.cur{border-color:var(--gold);color:var(--ink);background:#2a2a1a}.chip.done{opacity:.45}.chip.e{border-style:dashed}
+.row{display:grid;gap:8px}.row.e{grid-template-columns:repeat(2,minmax(0,1fr))}.row.p{grid-template-columns:repeat(3,minmax(0,1fr))}
+.unit{position:relative;background:linear-gradient(180deg,var(--felt2),var(--felt));border:1px solid var(--line);border-radius:10px;padding:9px;text-align:left;color:inherit;font:inherit;box-shadow:0 3px 0 #0a0f0c}
+.unit.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,178,90,.35),0 3px 0 #0a0f0c}
+.unit.tgt{cursor:pointer;border-color:var(--blood);animation:pulse 1s ease-in-out infinite}
+.unit.tgt.heal{border-color:var(--H)}
+.unit.fallen{opacity:.4;filter:grayscale(1)}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(194,69,59,.35)}}
+@media(prefers-reduced-motion:reduce){.unit.tgt{animation:none}}
+.uh{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.uh b{font-size:15px}.cls{color:var(--dim);font-size:13px}
+.sg{font-size:16px}.lead{font-size:13px;color:var(--gold)}
+.hp{position:relative;height:18px;background:#0b100d;border-radius:5px;margin:6px 0 5px;overflow:hidden}
+.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8e2c25,var(--blood));transition:width .35s}
+.hp span{position:relative;display:block;text-align:center;font-size:13px;line-height:18px;font-weight:700}
+.st{display:flex;flex-wrap:wrap;gap:4px;min-height:20px}
+.tag{font-size:13px;padding:0 6px;border-radius:4px;background:#0b100d;border:1px solid var(--line)}
+.tag.burning{color:var(--D);border-color:var(--D)}.tag.soaked{color:var(--H);border-color:var(--H)}.tag.marked{color:var(--bone);border-color:var(--bone)}
+.rx{font-size:13px;color:var(--dim);margin-top:4px}.rx.set{color:var(--gold)}
+.pools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
+.pool{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
+.pips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.pips i{width:13px;height:13px;border-radius:50%;border:1px solid var(--gold)}.pips i.on{background:var(--gold)}
+.lbl{font:400 15px "IM Fell English SC",Georgia,serif;color:var(--dim);margin:14px 0 6px}
+.bar{display:flex;align-items:center;gap:8px;margin:14px 0 8px;flex-wrap:wrap}
+.bar .who{flex:1 1 160px;font-size:15px}
+.btn{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:500 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.btn:focus-visible,.card:focus-visible,.unit:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.on{border-color:var(--blood);color:#ffb4ab}.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.hand{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.card{flex:none;scroll-snap-align:start;width:132px;min-height:178px;background:var(--bone);color:var(--boneInk);border-radius:10px;border:0;border-top:7px solid var(--sc);padding:8px 9px;text-align:left;font:inherit;cursor:pointer;position:relative;box-shadow:0 4px 0 #6d6450;transition:transform .15s}
+.card b{display:block;font:400 16px/1.1 "IM Fell English SC",Georgia,serif;margin:2px 26px 2px 0}
+.card em{display:block;font-style:normal;font-size:13px;color:#6b5f4b}
+.card p{margin:6px 0 0;font-size:13px;line-height:1.3}
+.card .cost{position:absolute;top:6px;right:7px;width:24px;height:24px;border-radius:50%;background:#1b160c;color:var(--gold);font-weight:700;font-size:14px;display:grid;place-items:center}
+.card .cs{color:var(--sc)}
+.card.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold),0 6px 0 #6d6450}
+.card.poor{opacity:.5}
+.wait{color:var(--dim);font-style:italic;padding:22px 4px}
+.log{background:#0b100d;border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:220px;overflow-y:auto;font-size:14px}
+.log div{padding:2px 0;border-bottom:1px solid #18211c}.log .r{color:var(--gold)}.log .bad{color:#ff9a8f}.log .good{color:#9fd4a0}
+details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer;color:var(--ink);min-height:32px}
+.over{position:fixed;inset:0;background:rgba(5,8,6,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.panel{background:var(--felt2);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:380px;width:100%;text-align:center}
+.grade{font:400 72px/1 "IM Fell English SC",Georgia,serif;color:var(--gold);margin:8px 0}
+.panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="ver" id="ver">v0.1</span>
+  <h1>Suitless — Chapter 1: The Jack of Hearts</h1>
+  <div class="sub" id="sub"></div>
+  <div class="strip" id="init"></div>
+  <div class="row e" id="enemies"></div>
+  <div class="pools" id="pools"></div>
+  <div class="row p" id="party"></div>
+  <div class="bar">
+    <div class="who" id="who"></div>
+    <button class="btn" id="discBtn">Discard (1)</button>
+    <button class="btn main" id="endBtn">End turn</button>
+  </div>
+  <div class="hand" id="hand"></div>
+  <div class="lbl">Battle log</div>
+  <div class="log" id="log"></div>
+  <details>
+    <summary>How to play</summary>
+    <p>Everyone acts in initiative order (speed + d10), rerolled each round. Each side shares one energy pool: it starts at 2, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
+    <p>On a party member's turn they draw up to 5. Tap a card, then tap a target. Reactions are set face-down in that character's one slot and trigger on the enemy's turn. Discard costs 1 energy.</p>
+    <p>Burning deals 2 at the end of the bearer's turn. Soaked and Burning cancel each other. Marked adds 3 to the next physical hit. You lose if The Suitless falls; you win when both guards fall.</p>
+  </details>
+  <div class="note">Prototype build: the battle core plus reactions and three statuses. Shocked, Rooted, ultimates and camp come next.</div>
+</div>
+<div id="overlay"></div>
+<script>
+{
+const G={H:'♥︎',D:'♦︎',C:'♣︎',S:'♠︎',X:'○'};
+const TYPE={attack:'Attack',item:'Item',reaction:'Reaction'};
+const C={
+ strike:{n:'Strike',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
+ expose:{n:'Expose',s:'X',t:'attack',c:1,dmg:2,el:'phys',ap:'marked',tg:'enemy',x:'Deal 2 physical. Apply Marked.'},
+ heavy:{n:'Heavy Blow',s:'X',t:'attack',c:3,dmg:7,el:'phys',tg:'enemy',x:'Deal 7 physical.'},
+ parry:{n:'Parry',s:'X',t:'reaction',c:1,rx:{tr:'self',block:5,counter:2},x:'When this character is attacked: block 5 and deal 2 back.'},
+ ration:{n:'Field Ration',s:'X',t:'item',c:1,heal:6,tg:'ally',x:'Heal an ally 6.'},
+ ember:{n:'Ember Lash',s:'D',t:'attack',c:1,dmg:3,el:'fire',ap:'burning',tg:'enemy',x:'Deal 3 fire. Apply Burning.'},
+ firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:5,el:'fire',tg:'enemy',x:'Deal 5 fire.'},
+ cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:5,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 5 fire, +4 if the target is Burning.'},
+ flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:3,burn:true},x:'When any ally is attacked: block 3, attacker gains Burning.'},
+ tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy.'},
+ riptide:{n:'Riptide',s:'H',t:'attack',c:2,dmg:2,el:'water',ap:'soaked',tg:'enemy',x:'Deal 2 water. Apply Soaked.'},
+ mend:{n:'Mending Tide',s:'H',t:'item',c:2,heal:8,tg:'ally',x:'Heal an ally 8.'},
+ tshield:{n:'Tidal Shield',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:6},x:'When any ally is attacked: block 6.'},
+ cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Remove an ally’s statuses and heal 3.'},
+ phoenix:{n:'Phoenix Draught',s:'H',t:'item',c:6,revive:true,tg:'fallen',x:'Epic. Revive a fallen ally at 30% HP.'},
+ brine:{n:'Brine Lash',s:'H',t:'attack',c:1,dmg:3,el:'water',ap:'soaked',tg:'enemy',x:'Deal 3 water. Apply Soaked.'},
+ undertow:{n:'Undertow',s:'H',t:'attack',c:2,dmg:6,el:'water',tg:'enemy',x:'Deal 6 water.'},
+ tidemend:{n:'Tide Mend',s:'H',t:'item',c:2,heal:6,tg:'ally',x:'Heal an ally 6.'},
+ mirror:{n:'Mirror Pool',s:'H',t:'reaction',c:1,rx:{tr:'self',block:4},x:'When attacked: block 4.'},
+ pike:{n:'Pike Thrust',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
+ crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:9,el:'phys',tg:'enemy',x:'Deal 9 physical.'},
+ shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'When any ally is attacked: block 5.'}
+};
+const rep=(id,n)=>Array(n).fill(id);
+const ROSTER=[
+ {id:'hero',side:'P',name:'The Suitless',cls:'Wanderer',suit:'X',max:45,spd:2,leader:true,deck:[...rep('strike',3),...rep('expose',3),...rep('heavy',2),...rep('parry',2),...rep('ration',2)]},
+ {id:'maren',side:'P',name:'Maren',cls:'Cleric',suit:'H',max:30,spd:1,deck:[...rep('riptide',3),...rep('mend',3),...rep('tshield',3),...rep('cleanse',2),'phoenix']},
+ {id:'ash',side:'P',name:'Ash',cls:'Sorcerer',suit:'D',max:30,spd:3,deck:[...rep('ember',3),...rep('firebolt',2),...rep('cinder',3),...rep('flameward',2),...rep('tonic',2)]},
+ {id:'tide',side:'E',name:'Tidecaller',cls:'Hearts acolyte',suit:'H',max:20,spd:2,deck:[...rep('brine',3),...rep('undertow',3),...rep('tidemend',2),...rep('mirror',2)]},
+ {id:'guard',side:'E',name:'Heartguard',cls:'Court soldier',suit:'X',max:24,spd:1,deck:[...rep('pike',4),...rep('crush',2),...rep('shieldwall',3)]}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const d10=()=>1+Math.floor(Math.random()*10);
+let S;
+
+function init(){
+  S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:{burning:0,soaked:0,marked:false},fallen:false,init:0})),
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
+  $('overlay').innerHTML='';
+  log('The gate of the Tide Court. Two of the Jack of Hearts’ guards bar the way.','r');
+  newRound();
+}
+const U=id=>S.units.find(u=>u.id===id);
+const side=s=>S.units.filter(u=>u.side===s);
+const alive=s=>side(s).filter(u=>!u.fallen);
+const active=()=>S.order[S.ti];
+function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,80)}
+
+function newRound(){
+  S.round++;
+  for(const k of ['P','E']){S.pool[k].max=Math.min(10,1+S.round);S.pool[k].cur=S.pool[k].max}
+  const live=S.units.filter(u=>!u.fallen);
+  live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1});
+  S.order=live.sort((a,b)=>b.init-a.init);S.ti=0;
+  log(`Round ${S.round}. Pools refill to ${S.pool.P.max}. Order: ${S.order.map(u=>u.name).join(', ')}.`,'r');
+  startTurn();
+}
+function draw(u){
+  while(u.hand.length<5){
+    if(!u.deck.length){if(!u.discard.length)break;u.deck=shuffle(u.discard);u.discard=[];log(`${u.name} reshuffles their discard pile.`)}
+    u.hand.push(u.deck.pop());
+  }
+}
+async function startTurn(){
+  if(S.over)return;
+  while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
+  if(S.ti>=S.order.length){newRound();return}
+  const u=active();S.sel=null;S.disc=false;draw(u);render();
+  if(u.side==='E'){S.busy=true;render();await sleep(600);await runAI(u);S.busy=false;if(!S.over)endTurn()}
+}
+function endTurn(){
+  const u=active();
+  if(u&&!u.fallen){
+    if(u.st.burning>0){log(`${u.name} burns for 2.`,u.side==='P'?'bad':'good');hurt(u,2);u.st.burning--}
+    if(u.st.soaked>0)u.st.soaked--;
+  }
+  if(checkEnd())return;
+  S.ti++;startTurn();
+}
+function applyStatus(u,s){
+  if(s==='burning'){if(u.st.soaked){u.st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}u.st.burning=2}
+  else if(s==='soaked'){if(u.st.burning){u.st.burning=0;log(`${u.name}’s flames are extinguished.`)}u.st.soaked=2}
+  else if(s==='marked')u.st.marked=true;
+}
+function hurt(u,n){
+  if(u.fallen)return;
+  u.hp=Math.max(0,u.hp-n);
+  if(u.side==='P')S.stats.dmg+=n;
+  if(u.hp===0){u.fallen=true;u.st={burning:0,soaked:0,marked:false};log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++}
+}
+function findReaction(t){
+  const mates=alive(t.side).filter(a=>a.reaction);
+  return mates.find(a=>a===t)||mates.find(a=>C[a.reaction].rx.tr==='ally');
+}
+function attack(src,t,card){
+  let d=card.dmg;
+  if(card.bonus&&t.st[card.bonus[0]]){d+=card.bonus[1];log(`${card.n} flares against the Burning target: +${card.bonus[1]}.`)}
+  if(card.el==='phys'&&t.st.marked){d+=3;t.st.marked=false;log(`${t.name} was Marked: +3.`)}
+  const r=findReaction(t);
+  if(r){
+    const rc=C[r.reaction];r.discard.push(r.reaction);r.reaction=null;
+    log(`${r.name} reveals ${rc.n}!`,'r');
+    if(rc.rx.block)d=Math.max(0,d-rc.rx.block);
+    if(rc.rx.counter){log(`${src.name} takes ${rc.rx.counter} back.`);hurt(src,rc.rx.counter)}
+    if(rc.rx.burn&&!src.fallen){applyStatus(src,'burning');log(`${src.name} catches fire.`)}
+  }
+  log(`${src.name}’s ${card.n} hits ${t.name} for ${d}.`,t.side==='P'?'bad':'good');
+  hurt(t,d);
+  if(!t.fallen&&card.ap)applyStatus(t,card.ap);
+}
+function play(u,i,t){
+  const id=u.hand[i],card=C[id];
+  S.pool[u.side].cur-=card.c;u.hand.splice(i,1);
+  if(card.t==='reaction'){
+    if(u.reaction){u.discard.push(u.reaction);log(`${u.name} replaces their set card.`)}
+    u.reaction=id;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
+    return;
+  }
+  u.discard.push(id);
+  if(card.t==='attack')attack(u,t,card);
+  else if(card.revive){t.fallen=false;t.hp=Math.round(t.max*.3);log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
+    if(!S.order.includes(t))S.order.push(t)}
+  else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);log(`${u.name} gains ${card.energy} energy.`)}
+  else if(card.heal){if(card.cleanse)t.st={burning:0,soaked:0,marked:false};const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
+  checkEnd();
+}
+function targets(card,side){
+  const foe=side==='P'?'E':'P';
+  if(card.tg==='enemy')return alive(foe);
+  if(card.tg==='ally')return alive(side);
+  if(card.tg==='fallen')return S.units.filter(u=>u.side===side&&u.fallen&&!u.leader);
+  return [];
+}
+async function runAI(u){
+  const rem=S.order.slice(S.ti+1).filter(x=>x.side==='E'&&!x.fallen).length;
+  const budget=rem?Math.ceil(S.pool.E.cur/2):S.pool.E.cur;let spent=0;
+  for(let k=0;k<5&&!S.over;k++){
+    const left=Math.min(budget-spent,S.pool.E.cur);
+    const opts=u.hand.map((id,i)=>({i,c:C[id]})).filter(o=>o.c.c<=left);
+    if(!opts.length)break;
+    let pick=null,t=null;
+    const rx=opts.find(o=>o.c.t==='reaction');
+    if(!u.reaction&&rx&&Math.random()<.7)pick=rx;
+    if(!pick){const h=opts.find(o=>o.c.heal);const low=alive('E').filter(a=>a.hp/a.max<.5).sort((a,b)=>a.hp-b.hp)[0];if(h&&low){pick=h;t=low}}
+    if(!pick){const a=opts.filter(o=>o.c.t==='attack').sort((x,y)=>y.c.dmg-x.c.dmg)[0];
+      if(a){pick=a;const ps=alive('P');t=Math.random()<.55?U('hero'):ps.sort((x,y)=>x.hp-y.hp)[0]}}
+    if(!pick)break;
+    spent+=pick.c.c;play(u,pick.i,t);render();await sleep(750);
+  }
+}
+function grade(win){
+  if(!win)return{g:'—',pct:0,score:0};
+  let s=100-S.stats.falls*25-Math.max(0,S.round-5)*5-Math.floor(S.stats.dmg/6);
+  const g=s>=90?'S':s>=80?'A':s>=70?'B':s>=55?'C':'D';
+  return{g,pct:{S:100,A:90,B:80,C:75,D:50}[g],score:Math.max(0,s)};
+}
+function checkEnd(){
+  if(S.over)return true;
+  const win=!alive('E').length,lose=U('hero').fallen;
+  if(!win&&!lose)return false;
+  S.over=true;render();
+  const r=grade(win);
+  $('overlay').innerHTML=`<div class="over"><div class="panel">
+    <h1>${win?'Victory':'Defeat'}</h1>
+    <div class="sub">${win?'The gate guards are broken. The Jack of Hearts waits beyond.':'The Suitless has fallen. The reshuffle continues.'}</div>
+    ${win?`<div class="grade">${r.g}</div>`:''}
+    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${win?`<tr><td>Rewards and XP</td><td>${r.pct}%</td></tr>`:''}</table>
+    <button class="btn main" id="again">Fight again</button></div></div>`;
+  return true;
+}
+
+function unitHTML(u){
+  const a=active(),card=S.sel!=null&&a&&a.side==='P'?C[a.hand[S.sel]]:null;
+  const tg=card&&targets(card,'P').includes(u);
+  const tags=[u.st.burning?`<span class="tag burning">Burning ${u.st.burning}</span>`:'',u.st.soaked?`<span class="tag soaked">Soaked ${u.st.soaked}</span>`:'',u.st.marked?'<span class="tag marked">Marked</span>':''].join('');
+  const rx=u.reaction?(u.side==='E'?'<div class="rx set">Face-down card set</div>':`<div class="rx set">Set: ${C[u.reaction].n}</div>`):'<div class="rx">No reaction set</div>';
+  return `<button class="unit${u===a&&!S.over?' active':''}${tg?' tgt'+(card.t!=='attack'?' heal':''):''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'}>
+    <div class="uh"><span class="sg" style="color:var(--${u.suit})">${G[u.suit]}</span><b>${u.name}</b>${u.leader?'<span class="lead">Leader</span>':''}</div>
+    <div class="cls">${u.cls}${u.fallen?' — fallen':''}</div>
+    <div class="hp"><i style="width:${u.hp/u.max*100}%"></i><span>${u.hp} / ${u.max}</span></div>
+    <div class="st">${tags}</div>${rx}</button>`;
+}
+function render(){
+  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over;
+  $('sub').textContent=`Gate of the Tide Court · Round ${S.round}`;
+  $('init').innerHTML=S.order.map((u,i)=>`<span class="chip${u.side==='E'?' e':''}${i===S.ti?' cur':''}${i<S.ti||u.fallen?' done':''}"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}</span>`).join('');
+  $('enemies').innerHTML=side('E').map(unitHTML).join('');
+  $('party').innerHTML=side('P').map(unitHTML).join('');
+  const pips=p=>Array.from({length:p.max},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('')+(p.cur>p.max?Array.from({length:p.cur-p.max},()=>'<i class="on"></i>').join(''):'');
+  $('pools').innerHTML=`<div class="pool">Enemy pool: ${S.pool.E.cur}<div class="pips">${pips(S.pool.E)}</div></div><div class="pool">Party pool: ${S.pool.P.cur}<div class="pips">${pips(S.pool.P)}</div></div>`;
+  $('who').innerHTML=a?(a.side==='P'?`<b>${a.name}</b>’s turn${S.disc?' · tap a card to discard it':S.sel!=null?' · tap a target':''}`:`<b>${a.name}</b> is acting…`):'';
+  $('endBtn').disabled=!mine;$('discBtn').disabled=!mine||S.pool.P.cur<1;$('discBtn').classList.toggle('on',S.disc);
+  if(mine){
+    $('hand').innerHTML=a.hand.map((id,i)=>{const c=C[id];return `<button class="card${S.sel===i?' sel':''}${c.c>S.pool.P.cur&&!S.disc?' poor':''}" style="--sc:var(--${c.s})" data-card="${i}">
+      <span class="cost">${c.c}</span><b>${c.n}</b><em><span class="cs">${G[c.s]}</span> ${TYPE[c.t]}</em><p>${c.x}</p></button>`}).join('');
+  }else $('hand').innerHTML=`<div class="wait">${S.over?'The battle is over.':'Watch the enemy’s moves, and their face-down cards.'}</div>`;
+  $('log').innerHTML=S.log.map(l=>`<div class="${l.c}">${l.m}</div>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('#again')){init();return}
+  const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
+  if(e.target.closest('#endBtn')){S.sel=null;endTurn();return}
+  if(e.target.closest('#discBtn')){S.disc=!S.disc;S.sel=null;render();return}
+  const cb=e.target.closest('[data-card]');
+  if(cb){
+    const i=+cb.dataset.card,c=C[a.hand[i]];
+    if(S.disc){if(S.pool.P.cur>=1){S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`)}S.disc=false;render();return}
+    if(c.c>S.pool.P.cur){log(`Not enough energy for ${c.n}.`,'bad');S.sel=null;render();return}
+    if(c.t==='reaction'||c.tg==='none'){play(a,i,null);S.sel=null;render();return}
+    if(!targets(c,'P').length){log(`No valid target for ${c.n}.`,'bad');render();return}
+    S.sel=S.sel===i?null:i;render();return;
+  }
+  const ub=e.target.closest('[data-unit]');
+  if(ub&&S.sel!=null){
+    const t=U(ub.dataset.unit),c=C[a.hand[S.sel]];
+    if(targets(c,'P').includes(t)){const i=S.sel;S.sel=null;play(a,i,t);render()}
+  }
+});
+init();
+}
+</script>
+</body>
+</html>
