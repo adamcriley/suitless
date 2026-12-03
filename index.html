@@ -18,13 +18,12 @@
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#1c2a22 0,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 .wrap{position:relative;max-width:760px;margin:0 auto;padding:14px max(3vw,10px) 40px}
 .ver{position:absolute;top:10px;right:max(3vw,10px);font-size:13px;color:var(--dim);letter-spacing:.02em}
-h1{padding-right:40px}
 h1{font:400 clamp(22px,5vw,32px)/1.05 "IM Fell English SC",Georgia,serif;margin:0;text-wrap:balance}
 .sub{color:var(--dim);font-size:14px;margin:4px 0 12px}
 .strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
 .chip{flex:none;font-size:13px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--felt);color:var(--dim);white-space:nowrap}
 .chip.cur{border-color:var(--gold);color:var(--ink);background:#2a2a1a}.chip.done{opacity:.45}.chip.e{border-style:dashed}
-.row{display:grid;gap:8px}.row.e{grid-template-columns:repeat(2,minmax(0,1fr))}.row.p{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row{display:grid;gap:8px}.row.e{grid-template-columns:repeat(3,minmax(0,1fr))}.row.p{grid-template-columns:repeat(3,minmax(0,1fr))}
 .unit{position:relative;background:linear-gradient(180deg,var(--felt2),var(--felt));border:1px solid var(--line);border-radius:10px;padding:9px;text-align:left;color:inherit;font:inherit;box-shadow:0 3px 0 #0a0f0c}
 .unit.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,178,90,.35),0 3px 0 #0a0f0c}
 .unit.tgt{cursor:pointer;border-color:var(--blood);animation:pulse 1s ease-in-out infinite}
@@ -69,11 +68,19 @@ details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer;c
 .grade{font:400 72px/1 "IM Fell English SC",Georgia,serif;color:var(--gold);margin:8px 0}
 .panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
 .note{font-size:13px;color:var(--dim);margin-top:10px}
+h1{padding-right:44px}
+.tag.shocked{color:var(--S);border-color:var(--S)}.tag.rooted{color:var(--C);border-color:var(--C)}
+.chain{margin-top:5px;font-size:13px;color:var(--dim)}.chain.hot{color:var(--gold);font-weight:700}
+.btn.ult{border-color:var(--gold);color:var(--gold)}.btn[hidden]{display:none}
+.card .cost.up{background:var(--S);color:#fff}
+.ultcard{flex:none;scroll-snap-align:start;width:132px;min-height:178px;border:1px dashed var(--gold);border-radius:10px;padding:8px 9px;color:var(--gold);font-size:13px}
+.ultcard b{display:block;font:400 16px/1.1 "IM Fell English SC",Georgia,serif;margin-bottom:6px}.ultcard p{margin:0;color:var(--dim);line-height:1.3}
+@media(max-width:480px){.unit{padding:7px}.uh b{font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="ver" id="ver">v0.1</span>
+  <span class="ver" id="ver">v0.2</span>
   <h1>Suitless — Chapter 1: The Jack of Hearts</h1>
   <div class="sub" id="sub"></div>
   <div class="strip" id="init"></div>
@@ -82,6 +89,7 @@ details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer;c
   <div class="row p" id="party"></div>
   <div class="bar">
     <div class="who" id="who"></div>
+    <button class="btn ult" id="ultBtn">Ultimate</button>
     <button class="btn" id="discBtn">Discard (1)</button>
     <button class="btn main" id="endBtn">End turn</button>
   </div>
@@ -90,29 +98,36 @@ details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer;c
   <div class="log" id="log"></div>
   <details>
     <summary>How to play</summary>
-    <p>Everyone acts in initiative order (speed + d10), rerolled each round. Each side shares one energy pool: it starts at 2, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
+    <p>Everyone acts in initiative order (speed + d10), rerolled each round. Each side shares one energy pool: it starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
     <p>On a party member's turn they draw up to 5. Tap a card, then tap a target. Reactions are set face-down in that character's one slot and trigger on the enemy's turn. Discard costs 1 energy.</p>
-    <p>Burning deals 2 at the end of the bearer's turn. Soaked and Burning cancel each other. Marked adds 3 to the next physical hit. You lose if The Suitless falls; you win when both guards fall.</p>
+    <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks the chain.</p>
+    <p><b>Ultimates:</b> each character has one, usable once per fight, for 8 energy.</p>
+    <p><b>Statuses:</b> Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
+    <p><b>Offsets:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. <b>Amplifiers:</b> lightning against a Soaked target is Conducted (+50% damage, and Shocked jumps to another Soaked foe). Burning on a Rooted target is Wildfire (it burns for 4).</p>
+    <p>You lose if The Suitless falls. You win when all three guards fall.</p>
   </details>
-  <div class="note">Prototype build: the battle core plus reactions and three statuses. Shocked, Rooted, ultimates and camp come next.</div>
+  <div class="note">v0.2: faster tempo, party chains, Shocked and Rooted, amplifiers, ultimates, and a third guard. Ultimates are one per character for now; the planned choice of two comes later.</div>
 </div>
 <div id="overlay"></div>
 <script>
 {
 const G={H:'♥︎',D:'♦︎',C:'♣︎',S:'♠︎',X:'○'};
 const TYPE={attack:'Attack',item:'Item',reaction:'Reaction'};
+const EL={phys:'physical',fire:'fire',water:'water',lightning:'lightning',earth:'earth'};
 const C={
  strike:{n:'Strike',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
  expose:{n:'Expose',s:'X',t:'attack',c:1,dmg:2,el:'phys',ap:'marked',tg:'enemy',x:'Deal 2 physical. Apply Marked.'},
  heavy:{n:'Heavy Blow',s:'X',t:'attack',c:3,dmg:7,el:'phys',tg:'enemy',x:'Deal 7 physical.'},
+ storm:{n:'Storm Edge',s:'S',t:'attack',c:2,dmg:3,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 3 lightning. Apply Shocked.'},
+ grasp:{n:'Grasping Earth',s:'C',t:'attack',c:2,dmg:3,el:'earth',ap:'rooted',tg:'enemy',x:'Deal 3 earth. Apply Rooted.'},
  parry:{n:'Parry',s:'X',t:'reaction',c:1,rx:{tr:'self',block:5,counter:2},x:'When this character is attacked: block 5 and deal 2 back.'},
  ration:{n:'Field Ration',s:'X',t:'item',c:1,heal:6,tg:'ally',x:'Heal an ally 6.'},
  ember:{n:'Ember Lash',s:'D',t:'attack',c:1,dmg:3,el:'fire',ap:'burning',tg:'enemy',x:'Deal 3 fire. Apply Burning.'},
  firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:5,el:'fire',tg:'enemy',x:'Deal 5 fire.'},
  cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:5,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 5 fire, +4 if the target is Burning.'},
  flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:3,burn:true},x:'When any ally is attacked: block 3, attacker gains Burning.'},
- tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy.'},
- riptide:{n:'Riptide',s:'H',t:'attack',c:2,dmg:2,el:'water',ap:'soaked',tg:'enemy',x:'Deal 2 water. Apply Soaked.'},
+ tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy. Keeps the chain alive.'},
+ riptide:{n:'Riptide',s:'H',t:'attack',c:1,dmg:2,el:'water',ap:'soaked',tg:'enemy',x:'Deal 2 water. Apply Soaked.'},
  mend:{n:'Mending Tide',s:'H',t:'item',c:2,heal:8,tg:'ally',x:'Heal an ally 8.'},
  tshield:{n:'Tidal Shield',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:6},x:'When any ally is attacked: block 6.'},
  cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Remove an ally’s statuses and heal 3.'},
@@ -121,44 +136,57 @@ const C={
  undertow:{n:'Undertow',s:'H',t:'attack',c:2,dmg:6,el:'water',tg:'enemy',x:'Deal 6 water.'},
  tidemend:{n:'Tide Mend',s:'H',t:'item',c:2,heal:6,tg:'ally',x:'Heal an ally 6.'},
  mirror:{n:'Mirror Pool',s:'H',t:'reaction',c:1,rx:{tr:'self',block:4},x:'When attacked: block 4.'},
- pike:{n:'Pike Thrust',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
- crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:9,el:'phys',tg:'enemy',x:'Deal 9 physical.'},
- shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'When any ally is attacked: block 5.'}
+ pike:{n:'Pike Thrust',s:'X',t:'attack',c:1,dmg:5,el:'phys',tg:'enemy',x:'Deal 5 physical.'},
+ crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:8,el:'phys',tg:'enemy',x:'Deal 8 physical.'},
+ shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'When any ally is attacked: block 5.'},
+ siphon:{n:'Siphon Cut',s:'S',t:'attack',c:1,dmg:2,el:'lightning',steal:1,tg:'enemy',x:'Deal 2 lightning. Steal 1 energy.'},
+ unmask:{n:'Unmask',s:'S',t:'attack',c:1,dmg:2,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set reaction, then deal 2.'},
+ knife:{n:'Static Knife',s:'S',t:'attack',c:2,dmg:4,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 4 lightning. Apply Shocked.'},
+ veil:{n:'Smoke Veil',s:'S',t:'reaction',c:2,rx:{tr:'self',block:99},x:'When attacked: negate the hit.'}
+};
+const ULT={
+ hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy and Mark them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
+ maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{a.st=blank();const h=Math.min(10,a.max-a.hp);a.hp+=h});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
+ ash:{n:'Inferno',x:'Deal 6 fire to every enemy, +6 if Burning, then set them Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}}
 };
 const rep=(id,n)=>Array(n).fill(id);
 const ROSTER=[
- {id:'hero',side:'P',name:'The Suitless',cls:'Wanderer',suit:'X',max:45,spd:2,leader:true,deck:[...rep('strike',3),...rep('expose',3),...rep('heavy',2),...rep('parry',2),...rep('ration',2)]},
- {id:'maren',side:'P',name:'Maren',cls:'Cleric',suit:'H',max:30,spd:1,deck:[...rep('riptide',3),...rep('mend',3),...rep('tshield',3),...rep('cleanse',2),'phoenix']},
- {id:'ash',side:'P',name:'Ash',cls:'Sorcerer',suit:'D',max:30,spd:3,deck:[...rep('ember',3),...rep('firebolt',2),...rep('cinder',3),...rep('flameward',2),...rep('tonic',2)]},
- {id:'tide',side:'E',name:'Tidecaller',cls:'Hearts acolyte',suit:'H',max:20,spd:2,deck:[...rep('brine',3),...rep('undertow',3),...rep('tidemend',2),...rep('mirror',2)]},
- {id:'guard',side:'E',name:'Heartguard',cls:'Court soldier',suit:'X',max:24,spd:1,deck:[...rep('pike',4),...rep('crush',2),...rep('shieldwall',3)]}
+ {id:'hero',side:'P',name:'The Suitless',cls:'Wanderer',suit:'X',max:38,spd:2,leader:true,deck:[...rep('strike',2),...rep('expose',2),...rep('heavy',2),...rep('storm',2),...rep('grasp',2),...rep('parry',2),'ration']},
+ {id:'maren',side:'P',name:'Maren',cls:'Cleric',suit:'H',max:26,spd:1,deck:[...rep('riptide',3),...rep('mend',3),...rep('tshield',3),...rep('cleanse',2),'phoenix']},
+ {id:'ash',side:'P',name:'Ash',cls:'Sorcerer',suit:'D',max:26,spd:3,deck:[...rep('ember',3),...rep('firebolt',2),...rep('cinder',3),...rep('flameward',2),...rep('tonic',2)]},
+ {id:'tide',side:'E',name:'Tidecaller',cls:'Hearts acolyte',suit:'H',max:16,spd:2,deck:[...rep('brine',3),...rep('undertow',3),...rep('tidemend',2),...rep('mirror',2)]},
+ {id:'guard',side:'E',name:'Heartguard',cls:'Court soldier',suit:'X',max:20,spd:1,deck:[...rep('pike',3),...rep('crush',3),...rep('shieldwall',3)]},
+ {id:'thief',side:'E',name:'Cutpurse',cls:'Spades sellsword',suit:'S',max:16,spd:3,deck:[...rep('siphon',3),...rep('unmask',3),...rep('knife',2),...rep('veil',2)]}
 ];
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const d10=()=>1+Math.floor(Math.random()*10);
+const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false});
 let S;
 
 function init(){
-  S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:{burning:0,soaked:0,marked:false},fallen:false,init:0})),
-     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
+  S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,ultUsed:false,played:0})),
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
   $('overlay').innerHTML='';
-  log('The gate of the Tide Court. Two of the Jack of Hearts’ guards bar the way.','r');
+  log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
   newRound();
 }
 const U=id=>S.units.find(u=>u.id===id);
 const side=s=>S.units.filter(u=>u.side===s);
 const alive=s=>side(s).filter(u=>!u.fallen);
 const active=()=>S.order[S.ti];
-function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,80)}
+const cost=(u,c)=>c.c+(u.st.shocked?1:0);
+const chainBonus=()=>S.chain.n>=5?4:S.chain.n>=4?3:S.chain.n>=3?2:0;
+function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,90)}
 
 function newRound(){
   S.round++;
-  for(const k of ['P','E']){S.pool[k].max=Math.min(10,1+S.round);S.pool[k].cur=S.pool[k].max}
+  for(const k of ['P','E']){S.pool[k].max=Math.min(10,3+S.round);S.pool[k].cur=S.pool[k].max}
   const live=S.units.filter(u=>!u.fallen);
-  live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1});
+  live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1-(u.st.rooted?20:0)});
   S.order=live.sort((a,b)=>b.init-a.init);S.ti=0;
-  log(`Round ${S.round}. Pools refill to ${S.pool.P.max}. Order: ${S.order.map(u=>u.name).join(', ')}.`,'r');
+  log(`Round ${S.round}. Pools refill to ${S.pool.P.max}.`,'r');
   startTurn();
 }
 function draw(u){
@@ -171,37 +199,47 @@ async function startTurn(){
   if(S.over)return;
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
-  const u=active();S.sel=null;S.disc=false;draw(u);render();
-  if(u.side==='E'){S.busy=true;render();await sleep(600);await runAI(u);S.busy=false;if(!S.over)endTurn()}
+  const u=active();S.sel=null;S.disc=false;u.played=0;draw(u);render();
+  if(u.side==='E'){S.busy=true;render();await sleep(300);await runAI(u);S.busy=false;if(!S.over)endTurn()}
 }
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
-    if(u.st.burning>0){log(`${u.name} burns for 2.`,u.side==='P'?'bad':'good');hurt(u,2);u.st.burning--}
+    if(u.side==='P'&&!u.played&&S.chain.n>0){log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null}}
+    if(u.st.burning>0){const w=u.st.rooted?4:2;log(`${u.name} burns for ${w}${w>2?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);u.st.burning--}
     if(u.st.soaked>0)u.st.soaked--;
+    if(u.st.rooted>0)u.st.rooted--;
   }
   if(checkEnd())return;
   S.ti++;startTurn();
 }
 function applyStatus(u,s){
-  if(s==='burning'){if(u.st.soaked){u.st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}u.st.burning=2}
-  else if(s==='soaked'){if(u.st.burning){u.st.burning=0;log(`${u.name}’s flames are extinguished.`)}u.st.soaked=2}
-  else if(s==='marked')u.st.marked=true;
+  const st=u.st;
+  if(s==='burning'){if(st.soaked){st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}st.burning=2}
+  else if(s==='soaked'){if(st.burning){st.burning=0;log(`${u.name}’s flames are extinguished.`)}st.soaked=2}
+  else if(s==='shocked'){if(st.rooted){st.rooted=0;log(`${u.name} is grounded: the shock and the roots both fade.`);return}st.shocked=true}
+  else if(s==='rooted'){if(st.shocked){st.shocked=false;log(`The roots ground ${u.name}’s shock.`)}st.rooted=2}
+  else if(s==='marked')st.marked=true;
 }
 function hurt(u,n){
   if(u.fallen)return;
   u.hp=Math.max(0,u.hp-n);
   if(u.side==='P')S.stats.dmg+=n;
-  if(u.hp===0){u.fallen=true;u.st={burning:0,soaked:0,marked:false};log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++}
+  if(u.hp===0){u.fallen=true;u.st=blank();log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++}
 }
 function findReaction(t){
   const mates=alive(t.side).filter(a=>a.reaction);
   return mates.find(a=>a===t)||mates.find(a=>C[a.reaction].rx.tr==='ally');
 }
 function attack(src,t,card){
-  let d=card.dmg;
-  if(card.bonus&&t.st[card.bonus[0]]){d+=card.bonus[1];log(`${card.n} flares against the Burning target: +${card.bonus[1]}.`)}
-  if(card.el==='phys'&&t.st.marked){d+=3;t.st.marked=false;log(`${t.name} was Marked: +3.`)}
+  if(t.fallen)return;
+  let d=card.dmg;const notes=[];
+  if(card.unmask&&t.reaction){t.discard.push(t.reaction);log(`${src.name} unmasks ${t.name}’s ${C[t.reaction].n} and destroys it.`,t.side==='P'?'bad':'good');t.reaction=null}
+  if(card.bonus&&t.st[card.bonus[0]]){d+=card.bonus[1];notes.push(`+${card.bonus[1]} vs Burning`)}
+  if(src.side==='P'&&chainBonus()){d+=chainBonus();notes.push(`chain +${chainBonus()}`)}
+  if(card.el==='phys'&&t.st.marked){d+=3;t.st.marked=false;notes.push('Marked +3')}
+  let conducted=false;
+  if(card.el==='lightning'&&t.st.soaked){d=Math.ceil(d*1.5);conducted=true;notes.push('Conducted ×1.5')}
   const r=findReaction(t);
   if(r){
     const rc=C[r.reaction];r.discard.push(r.reaction);r.reaction=null;
@@ -210,55 +248,72 @@ function attack(src,t,card){
     if(rc.rx.counter){log(`${src.name} takes ${rc.rx.counter} back.`);hurt(src,rc.rx.counter)}
     if(rc.rx.burn&&!src.fallen){applyStatus(src,'burning');log(`${src.name} catches fire.`)}
   }
-  log(`${src.name}’s ${card.n} hits ${t.name} for ${d}.`,t.side==='P'?'bad':'good');
+  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${notes.length?' ('+notes.join(', ')+')':''}.`,t.side==='P'?'bad':'good');
   hurt(t,d);
+  if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
+  if(conducted){const jump=alive(t.side).find(o=>o!==t&&o.st.soaked&&!o.st.shocked);if(jump){applyStatus(jump,'shocked');log(`The current jumps to ${jump.name}: Shocked.`)}}
+}
+function chainUp(u){
+  if(u.side!=='P')return;
+  u.played++;
+  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r')}
 }
 function play(u,i,t){
-  const id=u.hand[i],card=C[id];
-  S.pool[u.side].cur-=card.c;u.hand.splice(i,1);
+  const id=u.hand[i],card=C[id],k=cost(u,card);
+  S.pool[u.side].cur-=k;u.hand.splice(i,1);
+  if(u.st.shocked){u.st.shocked=false}
+  chainUp(u);
   if(card.t==='reaction'){
     if(u.reaction){u.discard.push(u.reaction);log(`${u.name} replaces their set card.`)}
     u.reaction=id;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
-    return;
+    checkEnd();return;
   }
   u.discard.push(id);
   if(card.t==='attack')attack(u,t,card);
   else if(card.revive){t.fallen=false;t.hp=Math.round(t.max*.3);log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
     if(!S.order.includes(t))S.order.push(t)}
   else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);log(`${u.name} gains ${card.energy} energy.`)}
-  else if(card.heal){if(card.cleanse)t.st={burning:0,soaked:0,marked:false};const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
+  else if(card.heal){if(card.cleanse)t.st=blank();const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
   checkEnd();
 }
-function targets(card,side){
-  const foe=side==='P'?'E':'P';
+function ultimate(u){
+  const k=8+(u.st.shocked?1:0);
+  S.pool.P.cur-=k;u.st.shocked=false;u.ultUsed=true;chainUp(u);
+  log(`${u.name} unleashes ${ULT[u.id].n}!`,'r');
+  ULT[u.id].run(u);checkEnd();
+}
+function targets(card,sd){
+  const foe=sd==='P'?'E':'P';
   if(card.tg==='enemy')return alive(foe);
-  if(card.tg==='ally')return alive(side);
-  if(card.tg==='fallen')return S.units.filter(u=>u.side===side&&u.fallen&&!u.leader);
+  if(card.tg==='ally')return alive(sd);
+  if(card.tg==='fallen')return S.units.filter(u=>u.side===sd&&u.fallen&&!u.leader);
   return [];
 }
 async function runAI(u){
   const rem=S.order.slice(S.ti+1).filter(x=>x.side==='E'&&!x.fallen).length;
-  const budget=rem?Math.ceil(S.pool.E.cur/2):S.pool.E.cur;let spent=0;
+  const budget=rem?Math.ceil(S.pool.E.cur/(rem+1))+1:S.pool.E.cur;let spent=0;
   for(let k=0;k<5&&!S.over;k++){
     const left=Math.min(budget-spent,S.pool.E.cur);
-    const opts=u.hand.map((id,i)=>({i,c:C[id]})).filter(o=>o.c.c<=left);
+    const opts=u.hand.map((id,i)=>({i,c:C[id],k:cost(u,C[id])})).filter(o=>o.k<=left);
     if(!opts.length)break;
-    let pick=null,t=null;
+    let pick=null,t=null;const ps=alive('P');
     const rx=opts.find(o=>o.c.t==='reaction');
-    if(!u.reaction&&rx&&Math.random()<.7)pick=rx;
+    if(!u.reaction&&rx&&Math.random()<.6)pick=rx;
     if(!pick){const h=opts.find(o=>o.c.heal);const low=alive('E').filter(a=>a.hp/a.max<.5).sort((a,b)=>a.hp-b.hp)[0];if(h&&low){pick=h;t=low}}
+    if(!pick){const um=opts.find(o=>o.c.unmask);const masked=ps.filter(p=>p.reaction);if(um&&masked.length){pick=um;t=masked[0]}}
     if(!pick){const a=opts.filter(o=>o.c.t==='attack').sort((x,y)=>y.c.dmg-x.c.dmg)[0];
-      if(a){pick=a;const ps=alive('P');t=Math.random()<.55?U('hero'):ps.sort((x,y)=>x.hp-y.hp)[0]}}
+      if(a){pick=a;const soaked=ps.filter(p=>p.st.soaked);
+        t=a.c.el==='lightning'&&soaked.length?soaked[0]:Math.random()<.5?U('hero'):ps.sort((x,y)=>x.hp-y.hp)[0]}}
     if(!pick)break;
-    spent+=pick.c.c;play(u,pick.i,t);render();await sleep(750);
+    spent+=pick.k;play(u,pick.i,t);render();await sleep(380);
   }
 }
 function grade(win){
-  if(!win)return{g:'—',pct:0,score:0};
-  let s=100-S.stats.falls*25-Math.max(0,S.round-5)*5-Math.floor(S.stats.dmg/6);
+  if(!win)return{g:'—',pct:0};
+  const s=100-S.stats.falls*25-Math.max(0,S.round-4)*6-Math.floor(S.stats.dmg/6);
   const g=s>=90?'S':s>=80?'A':s>=70?'B':s>=55?'C':'D';
-  return{g,pct:{S:100,A:90,B:80,C:75,D:50}[g],score:Math.max(0,s)};
+  return{g,pct:{S:100,A:90,B:80,C:75,D:50}[g]};
 }
 function checkEnd(){
   if(S.over)return true;
@@ -278,11 +333,12 @@ function checkEnd(){
 function unitHTML(u){
   const a=active(),card=S.sel!=null&&a&&a.side==='P'?C[a.hand[S.sel]]:null;
   const tg=card&&targets(card,'P').includes(u);
-  const tags=[u.st.burning?`<span class="tag burning">Burning ${u.st.burning}</span>`:'',u.st.soaked?`<span class="tag soaked">Soaked ${u.st.soaked}</span>`:'',u.st.marked?'<span class="tag marked">Marked</span>':''].join('');
+  const st=u.st;
+  const tags=[st.burning?`<span class="tag burning">Burning ${st.burning}</span>`:'',st.soaked?`<span class="tag soaked">Soaked ${st.soaked}</span>`:'',st.shocked?'<span class="tag shocked">Shocked</span>':'',st.rooted?`<span class="tag rooted">Rooted ${st.rooted}</span>`:'',st.marked?'<span class="tag marked">Marked</span>':''].join('');
   const rx=u.reaction?(u.side==='E'?'<div class="rx set">Face-down card set</div>':`<div class="rx set">Set: ${C[u.reaction].n}</div>`):'<div class="rx">No reaction set</div>';
   return `<button class="unit${u===a&&!S.over?' active':''}${tg?' tgt'+(card.t!=='attack'?' heal':''):''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'}>
     <div class="uh"><span class="sg" style="color:var(--${u.suit})">${G[u.suit]}</span><b>${u.name}</b>${u.leader?'<span class="lead">Leader</span>':''}</div>
-    <div class="cls">${u.cls}${u.fallen?' — fallen':''}</div>
+    <div class="cls">${u.cls}${u.fallen?' — fallen':''}${u.side==='P'&&!u.ultUsed?' · ult ready':''}</div>
     <div class="hp"><i style="width:${u.hp/u.max*100}%"></i><span>${u.hp} / ${u.max}</span></div>
     <div class="st">${tags}</div>${rx}</button>`;
 }
@@ -292,13 +348,18 @@ function render(){
   $('init').innerHTML=S.order.map((u,i)=>`<span class="chip${u.side==='E'?' e':''}${i===S.ti?' cur':''}${i<S.ti||u.fallen?' done':''}"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}</span>`).join('');
   $('enemies').innerHTML=side('E').map(unitHTML).join('');
   $('party').innerHTML=side('P').map(unitHTML).join('');
-  const pips=p=>Array.from({length:p.max},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('')+(p.cur>p.max?Array.from({length:p.cur-p.max},()=>'<i class="on"></i>').join(''):'');
-  $('pools').innerHTML=`<div class="pool">Enemy pool: ${S.pool.E.cur}<div class="pips">${pips(S.pool.E)}</div></div><div class="pool">Party pool: ${S.pool.P.cur}<div class="pips">${pips(S.pool.P)}</div></div>`;
+  const pips=p=>Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('');
+  const cb=chainBonus();
+  $('pools').innerHTML=`<div class="pool">Enemy pool: ${S.pool.E.cur}<div class="pips">${pips(S.pool.E)}</div></div><div class="pool">Party pool: ${S.pool.P.cur}<div class="pips">${pips(S.pool.P)}</div><div class="chain${cb?' hot':''}">Chain ×${S.chain.n}${cb?` · attacks +${cb}`:S.chain.n?` · ${3-S.chain.n} more for +2`:''}</div></div>`;
   $('who').innerHTML=a?(a.side==='P'?`<b>${a.name}</b>’s turn${S.disc?' · tap a card to discard it':S.sel!=null?' · tap a target':''}`:`<b>${a.name}</b> is acting…`):'';
   $('endBtn').disabled=!mine;$('discBtn').disabled=!mine||S.pool.P.cur<1;$('discBtn').classList.toggle('on',S.disc);
+  const ub=$('ultBtn');
+  if(mine&&ULT[a.id]){const k=8+(a.st.shocked?1:0);ub.hidden=false;ub.textContent=a.ultUsed?`${ULT[a.id].n} used`:`${ULT[a.id].n} · ${k}`;ub.title=ULT[a.id].x;ub.disabled=a.ultUsed||S.pool.P.cur<k}
+  else ub.hidden=true;
   if(mine){
-    $('hand').innerHTML=a.hand.map((id,i)=>{const c=C[id];return `<button class="card${S.sel===i?' sel':''}${c.c>S.pool.P.cur&&!S.disc?' poor':''}" style="--sc:var(--${c.s})" data-card="${i}">
-      <span class="cost">${c.c}</span><b>${c.n}</b><em><span class="cs">${G[c.s]}</span> ${TYPE[c.t]}</em><p>${c.x}</p></button>`}).join('');
+    const sh=a.st.shocked;
+    $('hand').innerHTML=(a.ultUsed?'':`<div class="ultcard"><b>${ULT[a.id].n}</b><p>${ULT[a.id].x}</p></div>`)+a.hand.map((id,i)=>{const c=C[id],k=cost(a,c);return `<button class="card${S.sel===i?' sel':''}${k>S.pool.P.cur&&!S.disc?' poor':''}" style="--sc:var(--${c.s})" data-card="${i}">
+      <span class="cost${sh?' up':''}">${k}</span><b>${c.n}</b><em><span class="cs">${G[c.s]}</span> ${TYPE[c.t]}</em><p>${c.x}</p></button>`}).join('');
   }else $('hand').innerHTML=`<div class="wait">${S.over?'The battle is over.':'Watch the enemy’s moves, and their face-down cards.'}</div>`;
   $('log').innerHTML=S.log.map(l=>`<div class="${l.c}">${l.m}</div>`).join('');
 }
@@ -308,11 +369,12 @@ document.addEventListener('click',e=>{
   const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
   if(e.target.closest('#endBtn')){S.sel=null;endTurn();return}
   if(e.target.closest('#discBtn')){S.disc=!S.disc;S.sel=null;render();return}
+  if(e.target.closest('#ultBtn')){const k=8+(a.st.shocked?1:0);if(!a.ultUsed&&S.pool.P.cur>=k){S.sel=null;ultimate(a);render()}return}
   const cb=e.target.closest('[data-card]');
   if(cb){
-    const i=+cb.dataset.card,c=C[a.hand[i]];
+    const i=+cb.dataset.card,c=C[a.hand[i]],k=cost(a,c);
     if(S.disc){if(S.pool.P.cur>=1){S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`)}S.disc=false;render();return}
-    if(c.c>S.pool.P.cur){log(`Not enough energy for ${c.n}.`,'bad');S.sel=null;render();return}
+    if(k>S.pool.P.cur){log(`Not enough energy for ${c.n}.`,'bad');S.sel=null;render();return}
     if(c.t==='reaction'||c.tg==='none'){play(a,i,null);S.sel=null;render();return}
     if(!targets(c,'P').length){log(`No valid target for ${c.n}.`,'bad');render();return}
     S.sel=S.sel===i?null:i;render();return;

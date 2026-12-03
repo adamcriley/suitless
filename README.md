@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.1, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.2, a battle prototype for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
@@ -30,27 +30,32 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 
 - **Win** by defeating the whole enemy squad. In boss fights, defeating the boss is enough. **Lose** if the Suitless falls.
 - **Initiative:** every combatant on both sides acts in one order (speed + d10), rerolled each round.
-- **Shared energy pool:** each side has one pool. It starts at 2, grows by 1 each round (max 10) and refills at the start of every round. Unspent energy is lost.
+- **Shared energy pool:** each side has one pool. It starts at 4, grows by 1 each round (max 10) and refills at the start of every round. Unspent energy is lost.
 - **Hands:** on their turn, each character draws back up to 5 cards. Discarding a card costs 1 energy. When a deck runs out, the discard pile is shuffled back in.
 - **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, paid for when set. They trigger automatically on the enemy's turn.
-- **Statuses:** Burning deals 2 damage at the end of the bearer's turn. Soaked and Burning cancel each other. Marked adds 3 to the next physical hit.
+- **Chain:** each time a different party member plays a card, the chain grows. At chain 3, attacks deal +2, rising to +4 at chain 5. A member who ends their turn without playing a card breaks it.
+- **Ultimates:** one per character, once per fight, for 8 energy.
+- **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).
+- **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (×1.5, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
 - **Grade:** each win is graded S–D on party members lost, rounds taken and damage taken. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%.
 
-## What's in v0.1
+## What's in v0.2
 
-- One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller and the Heartguard
+- One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller, the Heartguard and the Cutpurse
 - Initiative, shared pools, hands and discarding
-- Face-down reactions with hidden enemy cards
-- Burning, Soaked and Marked, including the Soaked/Burning offset
+- Party chains
+- Face-down reactions with hidden enemy cards (the Cutpurse can unmask yours)
+- All five statuses, both offsets and both amplifiers
+- An ultimate for each character
 - A revive card (Phoenix Draught)
 - A grade screen at the end of the fight
 
 ## Roadmap
 
 1. ~~Battle core~~
-2. Reactions and statuses: add Shocked and Rooted, and the Conducted and Wildfire amplifiers
+2. ~~Reactions and statuses~~
 3. Smarter enemy AI
-4. Ultimates (once per encounter, 8 energy)
+4. Ultimate choices (two per recruit, several for the Suitless)
 5. Full card set (~60 cards) and deck building at camp
 6. Progression: card drops, Card Shards, shop, skill trees
 7. Chapter 1 content: 5 story fights, a side dungeon, and the Jack of Hearts
@@ -64,4 +69,5 @@ Everything currently lives in `index.html`: styles, card data and game logic. Th
 
 | Version | Notes |
 | --- | --- |
+| v0.2 | Faster tempo (pool starts at 4, quicker enemy turns, trimmed HP), party chains, Shocked and Rooted, amplifiers, ultimates, third guard |
 | v0.1 | First playable battle prototype |
