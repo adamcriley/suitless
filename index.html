@@ -70,7 +70,21 @@ details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer;c
 .note{font-size:13px;color:var(--dim);margin-top:10px}
 h1{padding-right:44px}
 .tag.shocked{color:var(--S);border-color:var(--S)}.tag.rooted{color:var(--C);border-color:var(--C)}
-.chain{margin-top:5px;font-size:13px;color:var(--dim)}.chain.hot{color:var(--gold);font-weight:700}
+.status{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+@media(max-width:520px){.status{grid-template-columns:minmax(0,1fr)}}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}.ph span{color:var(--dim);font-size:13px}
+.chainbox.hot{border-color:var(--gold)}.chainbox.hot .ph b,.chainbox.hot .ph span{color:var(--gold)}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
+.lk{font-size:13px;padding:1px 7px;border-radius:999px;background:#0b100d;border:1px solid var(--line)}.lk.st{border-color:var(--gold);color:var(--gold)}
+.ar{color:var(--dim);font-size:13px}
+.ladder{display:flex;gap:4px;margin:6px 0}.ladder span{flex:1;text-align:center;font-size:13px;padding:2px 0;border-radius:5px;background:#0b100d;color:var(--dim);border:1px solid var(--line)}
+.ladder span.on{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
+.cl{font-size:14px;margin-top:4px}.cl.warn{color:#ffb4ab}
+.fine{font-size:13px;color:var(--dim);margin-top:4px}
+.gradebox ul{margin:2px 0 0;padding-left:18px;font-size:14px}
+.gl{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--dim);line-height:1.3}
+.gl .big{font:400 44px/1 "IM Fell English SC",Georgia,serif;color:var(--gold)}
+.mk{font-weight:700}.mk.ok{color:#9fd4a0}.mk.no{color:#ff9a8f}
 .btn.ult{border-color:var(--gold);color:var(--gold)}.btn[hidden]{display:none}
 .card .cost.up{background:var(--S);color:#fff}
 .ultcard{flex:none;scroll-snap-align:start;width:132px;min-height:178px;border:1px dashed var(--gold);border-radius:10px;padding:8px 9px;color:var(--gold);font-size:13px}
@@ -80,12 +94,13 @@ h1{padding-right:44px}
 </head>
 <body>
 <div class="wrap">
-  <span class="ver" id="ver">v0.2</span>
+  <span class="ver" id="ver">v0.3</span>
   <h1>Suitless — Chapter 1: The Jack of Hearts</h1>
   <div class="sub" id="sub"></div>
   <div class="strip" id="init"></div>
   <div class="row e" id="enemies"></div>
   <div class="pools" id="pools"></div>
+  <div class="status" id="status"></div>
   <div class="row p" id="party"></div>
   <div class="bar">
     <div class="who" id="who"></div>
@@ -101,12 +116,13 @@ h1{padding-right:44px}
     <p>Everyone acts in initiative order (speed + d10), rerolled each round. Each side shares one energy pool: it starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
     <p>On a party member's turn they draw up to 5. Tap a card, then tap a target. Reactions are set face-down in that character's one slot and trigger on the enemy's turn. Discard costs 1 energy.</p>
     <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks the chain.</p>
+    <p><b>Grade:</b> wins are scored from 100. Every 6 damage taken costs 1 point, each round after round 4 costs 6, and each fallen ally costs 25. S is 90+, A 80+, B 70+, C 55+, and D below that. The grade panel shows your grade if you won right now and what would drop it.</p>
     <p><b>Ultimates:</b> each character has one, usable once per fight, for 8 energy.</p>
     <p><b>Statuses:</b> Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
     <p><b>Offsets:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. <b>Amplifiers:</b> lightning against a Soaked target is Conducted (+50% damage, and Shocked jumps to another Soaked foe). Burning on a Rooted target is Wildfire (it burns for 4).</p>
     <p>You lose if The Suitless falls. You win when all three guards fall.</p>
   </details>
-  <div class="note">v0.2: faster tempo, party chains, Shocked and Rooted, amplifiers, ultimates, and a third guard. Ultimates are one per character for now; the planned choice of two comes later.</div>
+  <div class="note">v0.3: chain tracker and live grade panel. Ultimates are one per character for now; the planned choice of two comes later.</div>
 </div>
 <div id="overlay"></div>
 <script>
@@ -167,7 +183,7 @@ let S;
 
 function init(){
   S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,ultUsed:false,played:0})),
-     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
   $('overlay').innerHTML='';
   log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
   newRound();
@@ -186,6 +202,7 @@ function newRound(){
   const live=S.units.filter(u=>!u.fallen);
   live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1-(u.st.rooted?20:0)});
   S.order=live.sort((a,b)=>b.init-a.init);S.ti=0;
+  S.units.forEach(u=>u.mark=null);
   log(`Round ${S.round}. Pools refill to ${S.pool.P.max}.`,'r');
   startTurn();
 }
@@ -205,7 +222,7 @@ async function startTurn(){
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
-    if(u.side==='P'&&!u.played&&S.chain.n>0){log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null}}
+    if(u.side==='P'){u.mark=u.played?'ok':'pass';if(!u.played&&S.chain.n>0){log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name}}}
     if(u.st.burning>0){const w=u.st.rooted?4:2;log(`${u.name} burns for ${w}${w>2?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);u.st.burning--}
     if(u.st.soaked>0)u.st.soaked--;
     if(u.st.rooted>0)u.st.rooted--;
@@ -257,7 +274,7 @@ function attack(src,t,card){
 function chainUp(u){
   if(u.side!=='P')return;
   u.played++;
-  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r')}
+  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r')}
 }
 function play(u,i,t){
   const id=u.hand[i],card=C[id],k=cost(u,card);
@@ -309,11 +326,51 @@ async function runAI(u){
     spent+=pick.k;play(u,pick.i,t);render();await sleep(380);
   }
 }
+const TH=[['S',90],['A',80],['B',70],['C',55],['D',-1e9]];
+const PCT={S:100,A:90,B:80,C:75,D:50};
+const scoreNow=()=>100-S.stats.falls*25-Math.max(0,S.round-4)*6-Math.floor(S.stats.dmg/6);
+const letter=s=>TH.find(t=>s>=t[1])[0];
 function grade(win){
-  if(!win)return{g:'—',pct:0};
-  const s=100-S.stats.falls*25-Math.max(0,S.round-4)*6-Math.floor(S.stats.dmg/6);
-  const g=s>=90?'S':s>=80?'A':s>=70?'B':s>=55?'C':'D';
-  return{g,pct:{S:100,A:90,B:80,C:75,D:50}[g]};
+  if(!win)return{g:'\u2014',pct:0};
+  const g=letter(scoreNow());
+  return{g,pct:PCT[g]};
+}
+function chainHTML(){
+  const ch=S.chain,cb=chainBonus(),a=active();
+  const head=ch.n?`Chain \u00d7${ch.n}`:ch.brokeBy?'Chain broken':'No chain';
+  const sub=cb?`Attacks +${cb}`:ch.n?`${3-ch.n} more link${3-ch.n>1?'s':''} for +2`:'Play cards with different party members to start one';
+  const L=ch.links.map((id,i)=>`<span class="lk${i===0?' st':''}">${i===0?'Started by ':''}${U(id).name}</span>`);
+  const shown=L.length>6?[L[0],`<span class="ar">\u2026 ${L.length-5} links \u2026</span>`,...L.slice(-4)]:L;
+  const links=L.length?`<div class="links">${shown.join('<span class="ar">\u2192</span>')}</div>`:'';
+  const ladder=`<div class="ladder">${[3,4,5].map(n=>`<span class="${ch.n>=n?'on':''}">\u00d7${n}${n===5?'+':''} +${n-1}</span>`).join('')}</div>`;
+  let line='',warn=false;
+  if(!S.over){
+    if(a&&a.side==='P'){
+      if(a.played)line=`${a.name} has played: the chain is safe this turn.`;
+      else if(!ch.n)line=`${a.name}\u2019s next card starts a new chain.`;
+      else if(ch.last===a.id)line=`${a.name} was the last link: a card keeps the chain but won\u2019t grow it. End without one and it breaks.`,warn=true;
+      else line=`${a.name} must play a card this turn or the chain breaks.`,warn=true;
+    }else{
+      const nx=S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen);
+      line=nx?`Next link: ${nx.name}.`:'Next link: the first party member next round.';
+    }
+  }
+  if(!ch.n&&ch.brokeBy)line=`Broken when ${ch.brokeBy} passed. `+line;
+  return `<div class="pool chainbox${cb?' hot':''}"><div class="ph"><b>${head}</b><span>${sub}</span></div>${links}${ladder}<div class="cl${warn?' warn':''}">${line}</div><div class="fine">The chain carries over between rounds.</div></div>`;
+}
+function gradeHTML(){
+  const s=scoreNow(),g=letter(s),i=TH.findIndex(t=>t[0]===g),st=S.stats;
+  let drop;
+  if(g==='D')drop='<div class="cl">Lowest grade. Just win.</div>';
+  else{
+    const nx=TH[i+1][0],pts=s-TH[i][1]+1;
+    const dmgLeft=(pts-1)*6+(6-st.dmg%6);
+    let r=1;while(Math.max(0,S.round+r-4)*6-Math.max(0,S.round-4)*6<pts)r++;
+    drop=`<div class="cl">Drops to <b>${nx}</b> if:</div><ul><li>you take ${dmgLeft} more damage</li><li>round ${S.round+r} begins</li>${pts<=25?'<li>any ally falls</li>':''}</ul>`;
+  }
+  const rp=Math.max(0,S.round-4)*6,dp=Math.floor(st.dmg/6);
+  return `<div class="pool gradebox"><div class="ph"><b>Grade if you win now</b></div><div class="gl"><span class="big">${g}</span><span>${PCT[g]}% rewards<br>score ${Math.max(0,s)}</span></div>${drop}
+    <div class="fine">Damage ${st.dmg} (\u2212${dp}) \u00b7 Rounds ${S.round}${rp?` (\u2212${rp})`:' (free through 4)'} \u00b7 Falls ${st.falls}${st.falls?` (\u2212${st.falls*25})`:''}</div></div>`;
 }
 function checkEnd(){
   if(S.over)return true;
@@ -345,12 +402,13 @@ function unitHTML(u){
 function render(){
   const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over;
   $('sub').textContent=`Gate of the Tide Court · Round ${S.round}`;
-  $('init').innerHTML=S.order.map((u,i)=>`<span class="chip${u.side==='E'?' e':''}${i===S.ti?' cur':''}${i<S.ti||u.fallen?' done':''}"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}</span>`).join('');
+  $('init').innerHTML=S.order.map((u,i)=>`<span class="chip${u.side==='E'?' e':''}${i===S.ti?' cur':''}${i<S.ti||u.fallen?' done':''}"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}${u.mark==='ok'?' <span class="mk ok" title="Played a card">\u2713</span>':u.mark==='pass'?' <span class="mk no" title="Passed">\u2715</span>':''}</span>`).join('');
   $('enemies').innerHTML=side('E').map(unitHTML).join('');
   $('party').innerHTML=side('P').map(unitHTML).join('');
   const pips=p=>Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('');
   const cb=chainBonus();
-  $('pools').innerHTML=`<div class="pool">Enemy pool: ${S.pool.E.cur}<div class="pips">${pips(S.pool.E)}</div></div><div class="pool">Party pool: ${S.pool.P.cur}<div class="pips">${pips(S.pool.P)}</div><div class="chain${cb?' hot':''}">Chain ×${S.chain.n}${cb?` · attacks +${cb}`:S.chain.n?` · ${3-S.chain.n} more for +2`:''}</div></div>`;
+  $('pools').innerHTML=`<div class="pool">Enemy pool: ${S.pool.E.cur}<div class="pips">${pips(S.pool.E)}</div></div><div class="pool">Party pool: ${S.pool.P.cur}<div class="pips">${pips(S.pool.P)}</div></div>`;
+  $('status').innerHTML=chainHTML()+gradeHTML();
   $('who').innerHTML=a?(a.side==='P'?`<b>${a.name}</b>’s turn${S.disc?' · tap a card to discard it':S.sel!=null?' · tap a target':''}`:`<b>${a.name}</b> is acting…`):'';
   $('endBtn').disabled=!mine;$('discBtn').disabled=!mine||S.pool.P.cur<1;$('discBtn').classList.toggle('on',S.disc);
   const ub=$('ultBtn');

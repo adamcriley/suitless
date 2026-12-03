@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.2, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.3, a battle prototype for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
@@ -37,18 +37,18 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - **Ultimates:** one per character, once per fight, for 8 energy.
 - **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).
 - **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (×1.5, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
-- **Grade:** each win is graded S–D on party members lost, rounds taken and damage taken. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%.
+- **Grade:** wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%. A live panel shows the grade if you won now and what would drop it.
 
-## What's in v0.2
+## What's in v0.3
 
 - One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller, the Heartguard and the Cutpurse
 - Initiative, shared pools, hands and discarding
-- Party chains
+- Party chains, with a tracker showing who started the chain, each link, the bonus ladder and who must play next
 - Face-down reactions with hidden enemy cards (the Cutpurse can unmask yours)
 - All five statuses, both offsets and both amplifiers
 - An ultimate for each character
 - A revive card (Phoenix Draught)
-- A grade screen at the end of the fight
+- A live grade panel during the fight and a grade screen at the end
 
 ## Roadmap
 
@@ -69,5 +69,6 @@ Everything currently lives in `index.html`: styles, card data and game logic. Th
 
 | Version | Notes |
 | --- | --- |
+| v0.3 | Chain tracker (starter, links, bonus ladder, who must play), live grade panel with what drops it, played/passed marks on the initiative bar |
 | v0.2 | Faster tempo (pool starts at 4, quicker enemy turns, trimmed HP), party chains, Shocked and Rooted, amplifiers, ultimates, third guard |
 | v0.1 | First playable battle prototype |
