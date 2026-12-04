@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.3, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.4, a battle prototype for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
@@ -39,7 +39,7 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (×1.5, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
 - **Grade:** wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%. A live panel shows the grade if you won now and what would drop it.
 
-## What's in v0.3
+## What's in v0.4
 
 - One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller, the Heartguard and the Cutpurse
 - Initiative, shared pools, hands and discarding
@@ -48,7 +48,8 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - All five statuses, both offsets and both amplifiers
 - An ultimate for each character
 - A revive card (Phoenix Draught)
-- A live grade panel during the fight and a grade screen at the end
+- A compact grade box (top right; tap for details) and a grade screen at the end
+- First art pass: all 28 cards, 3 ultimates, the card back and 6 character sprites
 
 ## Roadmap
 
@@ -63,12 +64,26 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 
 ## Project structure
 
-Everything currently lives in `index.html`: styles, card data and game logic. The card list (`const C`) and the party and enemy roster (`const ROSTER`) are near the top of the script. Those are the easiest places to tweak numbers. As the game grows, card data will move into separate JSON files.
+```
+index.html            the game: styles, card data and logic
+art/
+  cards/              one image per card, named by card ID (strike.webp, storm.webp ...)
+  ultimates/          ult-hero.webp, ult-maren.webp, ult-ash.webp
+  sprites/            hero, maren, ash, tide, guard, thief (.webp, transparent)
+  frame/              card-back.webp
+```
+
+Art is stored as WebP, resized for the web (cards 384×672). The full-size originals and the blank card templates are kept outside the game in `art-source/`; they aren't loaded by the game.
+
+Card IDs: strike, expose, heavy, storm, grasp, parry, ration (Suitless) · riptide, mend, tshield, cleanse, phoenix (Maren) · ember, firebolt, cinder, flameward, tonic (Ash) · brine, undertow, tidemend, mirror (Tidecaller) · pike, crush, shieldwall (Heartguard) · siphon, unmask, knife, veil (Cutpurse).
+
+The game logic all lives in `index.html`. The card list (`const C`) and the party and enemy roster (`const ROSTER`) are near the top of the script. Those are the easiest places to tweak numbers. As the game grows, card data will move into separate JSON files.
 
 ## Versions
 
 | Version | Notes |
 | --- | --- |
+| v0.4 | First art pass (cards, ultimates, card back, sprites); grade moved to a compact box in the top right |
 | v0.3 | Chain tracker (starter, links, bonus ladder, who must play), live grade panel with what drops it, played/passed marks on the initiative bar |
 | v0.2 | Faster tempo (pool starts at 4, quicker enemy turns, trimmed HP), party chains, Shocked and Rooted, amplifiers, ultimates, third guard |
 | v0.1 | First playable battle prototype |
