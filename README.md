@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.4, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.5, a battle prototype for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
@@ -39,7 +39,7 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (×1.5, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
 - **Grade:** wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%. A live panel shows the grade if you won now and what would drop it.
 
-## What's in v0.4
+## What's in v0.5
 
 - One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller, the Heartguard and the Cutpurse
 - Initiative, shared pools, hands and discarding
@@ -48,6 +48,9 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - All five statuses, both offsets and both amplifiers
 - An ultimate for each character
 - A revive card (Phoenix Draught)
+- Stage layout: enemies on a battlefield strip, the party clustered bottom left with the active member in front, the hand fanned beside them
+- One HUD line for turn order (portraits) and the chain (tap for details)
+- How to play and the battle log in one collapsible panel below the battle
 - A compact grade box (top right; tap for details) and a grade screen at the end
 - First art pass: all 28 cards, 3 ultimates, the card back and 6 character sprites
 
@@ -61,6 +64,10 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 6. Progression: card drops, Card Shards, shop, skill trees
 7. Chapter 1 content: 5 story fights, a side dungeon, and the Jack of Hearts
 8. Playtest and tune
+
+## Sprite guidelines
+
+Export every sprite on the same canvas size (for example 512×768), feet on the same baseline near the bottom and the top of a human-sized head on the same line (about 12% from the top). Weapons, staffs and hats can reach into the space above. The game currently corrects the six existing sprites with a per-sprite scale (`spr` in `ROSTER`); sprites made to this guideline can all use 1.
 
 ## Project structure
 
@@ -83,6 +90,7 @@ The game logic all lives in `index.html`. The card list (`const C`) and the part
 
 | Version | Notes |
 | --- | --- |
+| v0.5 | Stage layout (layout option B), single-line header, HUD with portrait turn order and chain button, sprite scale correction, collapsible How to play / Battle log panel, tap-twice for reactions and untargeted items |
 | v0.4 | First art pass (cards, ultimates, card back, sprites); grade moved to a compact box in the top right |
 | v0.3 | Chain tracker (starter, links, bonus ladder, who must play), live grade panel with what drops it, played/passed marks on the initiative bar |
 | v0.2 | Faster tempo (pool starts at 4, quicker enemy turns, trimmed HP), party chains, Shocked and Rooted, amplifiers, ultimates, third guard |
