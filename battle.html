@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suitless</title>
+<style>
+/* VOICE: grim card table, game first: everything a turn needs on one phone screen
+   IDEA: a stage: foes stand on a battlefield strip, your party huddles bottom left, the hand fans beside them
+   PICTURE: the battle itself; turn order, chain and energy compressed into one HUD line
+   COLOUR and TYPE: dark felt green, gold for your side and the active actor, suit colours for elements; system sans
+   LAYOUT: header, HUD, stage, party cluster | hand, collapsible info panel below the fold */
+:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;
+--H:#3aa0c8;--D:#e0703a;--C:#7fae58;--S:#a68af0;--X:#b8ad98;--cw:104px;--ch:182px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 32px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;height:40px;position:relative}
+h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
+.hl{display:flex;align-items:center;gap:8px}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
+.panel .row2{display:flex;gap:8px}.panel .row2 .btn{flex:1;display:grid;place-items:center;text-decoration:none;color:var(--ink)}
+.corner{display:flex;align-items:center;gap:8px;position:relative}
+.ver{font-size:13px;color:var(--dim)}
+.gbtn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);background:var(--felt2);font-size:14px;cursor:pointer}
+.gbtn b{color:var(--gold);font-size:17px;margin-left:2px}
+.pop{position:absolute;top:calc(100% + 6px);right:0;width:min(330px,calc(100vw - 20px));z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.pop[hidden]{display:none}
+.pool{background:var(--felt2);border:1px solid var(--gold);border-radius:10px;padding:9px 11px;font-size:14px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}.ph span{color:var(--dim);font-size:13px}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}
+.lk{font-size:13px;padding:1px 7px;border-radius:999px;background:#0b100d;border:1px solid var(--line)}.lk.st{border-color:var(--gold);color:var(--gold)}
+.ar{color:var(--dim);font-size:13px}
+.ladder{display:flex;gap:4px;margin:6px 0}.ladder span{flex:1;text-align:center;font-size:13px;padding:2px 0;border-radius:5px;background:#0b100d;color:var(--dim);border:1px solid var(--line)}
+.ladder span.on{background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
+.cl{font-size:14px;margin-top:4px}.cl.warn{color:#ffb4ab}.fine{font-size:13px;color:var(--dim);margin-top:4px}
+.gradebox ul{margin:2px 0 0;padding-left:18px}
+.gl{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--dim);line-height:1.3}.gl .big{font-size:40px;font-weight:700;color:var(--gold);line-height:1}
+.hud{display:flex;align-items:center;gap:8px;background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:5px 8px;position:relative}
+.order{display:flex;align-items:center;gap:4px;flex:1;flex-wrap:wrap;padding:3px 0}
+.rnd{font-size:13px;color:var(--dim);margin-right:2px;flex:none}
+.av{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#0b100d}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av.e{border-style:dashed}.av.done img{opacity:.45}.av.cur{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(216,178,90,.25)}
+.av .mk{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;font-size:10px;line-height:15px;text-align:center;font-style:normal;font-weight:700;background:#0b100d}
+.mk.ok{color:#9fd4a0}.mk.no{color:#ff9a8f}
+.chainpill{flex:none;min-height:34px;border-radius:999px;border:1px solid var(--line);background:#0b100d;color:var(--dim);font-size:13px;padding:0 11px;cursor:pointer}
+.chainpill.live{color:var(--ink);border-color:var(--gold)}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
+.stage{position:relative;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);padding:26px 6px 8px}
+.epool{position:absolute;top:6px;right:10px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.epool b{color:var(--ink)}
+.pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold)}.pips i.on{background:var(--gold)}
+.pips.red i{border-color:var(--blood)}.pips.red i.on{background:var(--blood)}
+.foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.foe{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid transparent;border-radius:12px;padding:2px 2px 5px;cursor:default}
+.fs{height:150px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.fs img{width:auto;max-width:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7));user-select:none;pointer-events:none}
+.fs::after{content:"";position:absolute;bottom:-3px;left:20%;right:20%;height:10px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);z-index:-1}
+.fn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bar{width:90%;height:8px;border-radius:4px;background:#0b100d;overflow:hidden}.bar i{display:block;height:100%;background:var(--blood);transition:width .3s}
+.fm{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;font-size:12px;min-height:20px}
+.hpn{font-variant-numeric:tabular-nums}
+.tag{font-size:12px;padding:0 5px;border-radius:4px;border:1px solid var(--line);background:#0b100d;white-space:nowrap}
+.tag.burning{color:var(--D);border-color:var(--D)}.tag.soaked{color:var(--H);border-color:var(--H)}.tag.shocked{color:var(--S);border-color:var(--S)}.tag.rooted{color:var(--C);border-color:var(--C)}.tag.marked{color:var(--ink);border-color:var(--ink)}
+img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
+.foe.acting .fs::before{content:"";position:absolute;inset:auto 12% -4px;height:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(194,69,59,.7),transparent 70%)}
+.tgt{cursor:pointer;border-color:var(--blood)!important;box-shadow:0 0 0 2px rgba(194,69,59,.35);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(194,69,59,.2)}}
+.fallen{opacity:.35;filter:grayscale(1)}
+.bottom{display:grid;grid-template-columns:146px minmax(0,1fr);gap:8px}
+.cluster{position:relative;height:200px}
+.pc{position:absolute;bottom:48px;height:112px;width:64px;padding:0;background:none;border:1px solid transparent;border-radius:10px;display:flex;justify-content:center;align-items:flex-end;cursor:default}
+.pc img{width:auto;max-width:none;pointer-events:none;user-select:none}
+.pc.bk img{filter:brightness(.6) saturate(.8)}.pc.l{left:-4px}.pc.r{right:-4px}
+.pc.fr{left:50%;transform:translateX(-50%);height:150px;width:84px;bottom:16px;z-index:2}
+.pc.fr img{filter:drop-shadow(0 5px 6px rgba(0,0,0,.75))}
+.glow{position:absolute;left:18px;right:18px;bottom:12px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(216,178,90,.55),transparent 70%)}
+.who{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:12px;color:var(--dim)}.who b{color:var(--gold)}
+.prows{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.prow{display:block;text-align:left;background:var(--felt);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:default}
+.prow.on{border-color:var(--gold)}
+.pr1{display:flex;align-items:center;gap:5px;font-size:13px}.pr1 b{width:58px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr1 .bar{flex:1;width:auto;height:7px}.pr1 .hpn{font-size:12px;width:18px;text-align:right}
+.pr2{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;min-height:0}.pr2:empty{display:none}
+.rset{font-size:12px;color:var(--gold);display:inline-flex;align-items:center;gap:3px}
+.side{display:flex;flex-direction:column;gap:6px}
+.turn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;font-size:14px}
+.en{font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:5px}.en b{color:var(--ink)}
+.hand{position:relative;height:calc(var(--ch) + 18px)}
+.card{position:absolute;top:18px;width:var(--cw);height:var(--ch);padding:0;border:0;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 4px 10px rgba(0,0,0,.6);cursor:pointer;transition:top .15s}
+.card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.card.sel{top:0;box-shadow:0 0 0 3px var(--gold),0 10px 18px rgba(0,0,0,.7)}
+.card.poor img{filter:brightness(.55)}
+.card.ult{outline:2px dashed var(--gold);outline-offset:-2px}
+.hand.idle .card{cursor:default;opacity:.55}
+.hand.disc .card{box-shadow:0 0 0 2px var(--blood)}
+.ulttag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--gold);color:#1b160c;font-size:12px;font-weight:700;padding:0 7px;border-radius:999px}
+.shockcost{position:absolute;top:3%;left:5%;width:26px;height:26px;border-radius:6px;background:#7a5ad6;color:#fff;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.pick{font-size:13px;background:var(--felt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
+.pick b{color:var(--gold)}.pick .hint{color:var(--dim)}.pick.warn{color:#ffb4ab;border-color:#7a3a33}.pick.dim{color:var(--dim)}
+.acts{display:flex;gap:6px}
+.btn{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);font-size:14px;cursor:pointer}
+.btn.main{flex:1.4;background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
+.btn.on{border-color:var(--blood);color:#ffb4ab}.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.card:focus-visible,.gbtn:focus-visible,.chainpill:focus-visible,.tab:focus-visible,.foe:focus-visible,.prow:focus-visible,.pc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.info{margin-top:6px;background:var(--felt);border:1px solid var(--line);border-radius:12px}
+.tabs{display:flex;align-items:center;gap:4px;padding:4px}
+.tab{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--dim);cursor:pointer;font-size:14px}
+.tab[aria-selected=true]{background:var(--felt2);color:var(--ink);font-weight:600}
+.tog{margin-left:auto;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;color:var(--dim)}
+.ib{padding:4px 12px 12px;font-size:14px;color:var(--dim)}.ib[hidden]{display:none}
+.ib p{margin:8px 0}.ib b{color:var(--ink)}
+.log{max-height:260px;overflow-y:auto}.log div{padding:3px 0;border-bottom:1px solid #1f2b24;color:var(--ink)}.log .r{color:var(--gold)}.log .bad{color:#ff9a8f}.log .good{color:#9fd4a0}
+.log[hidden],#helpPane[hidden]{display:none}
+.over{position:fixed;inset:0;background:rgba(5,8,6,.84);display:grid;place-items:center;padding:16px;z-index:50}
+.panel{background:var(--felt2);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:380px;width:100%;text-align:center}
+.panel h2{margin:0;font-size:28px}.grade{font-size:68px;font-weight:700;color:var(--gold);margin:8px 0;line-height:1}
+.panel .sub{color:var(--dim);font-size:14px;margin-top:4px}
+.panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
+.panel .btn{width:100%}
+@media(min-width:640px){:root{--cw:124px;--ch:217px}.fs{height:190px}.bottom{grid-template-columns:230px minmax(0,1fr)}.cluster{height:240px}.pc{height:150px;width:96px;bottom:40px}.pc.l{left:0}.pc.r{right:0}.pc.fr{height:205px;width:120px}.pr1 b{width:80px}}
+@media(prefers-reduced-motion:reduce){.tgt{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hl"><a class="mapl" href="index.html">← Map</a><h1>Suitless</h1></div>
+    <div class="corner">
+      <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
+      <span class="ver">v0.7</span>
+      <div class="pop" id="gradePop" hidden></div>
+    </div>
+  </header>
+  <div class="hud">
+    <div class="order" id="init" aria-label="Turn order"></div>
+    <button class="chainpill" id="chainBtn" aria-expanded="false" aria-controls="chainPop">No chain</button>
+    <div class="pop" id="chainPop" hidden></div>
+  </div>
+  <section class="stage" aria-label="Enemies">
+    <div class="epool" id="epool"></div>
+    <div class="foes" id="enemies"></div>
+  </section>
+  <section class="bottom">
+    <div id="party" aria-label="Your party"></div>
+    <div class="side">
+      <div class="turn" id="turn"></div>
+      <div class="hand" id="hand"></div>
+      <div class="pick" id="pick" aria-live="polite"></div>
+      <div class="acts">
+        <button class="btn" id="discBtn">Discard 1</button>
+        <button class="btn main" id="endBtn">End turn</button>
+      </div>
+    </div>
+  </section>
+  <section class="info">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="help" aria-selected="true">How to play</button>
+      <button class="tab" role="tab" data-tab="log" aria-selected="false">Battle log</button>
+      <button class="tog" id="infoTog" aria-expanded="false" aria-controls="infoBody">Show</button>
+    </div>
+    <div class="ib" id="infoBody" hidden>
+      <div id="helpPane">
+        <p><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p>
+        <p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. On a party member's turn they draw up to 5. Tap a card to see it, then tap a target. Reactions and items with no target: tap the card twice. Discard costs 1 energy.</p>
+        <p><b>Energy:</b> each side shares one pool. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
+        <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it. Tap the chain button for details.</p>
+        <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. Enemy reactions show as a card back.</p>
+        <p><b>Ultimates:</b> one per character, once per fight, 8 energy. It's the gold-outlined card at the end of the hand.</p>
+        <p><b>Statuses:</b> Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
+        <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
+        <p><b>Grade:</b> wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Tap Grade in the top right for details.</p>
+      </div>
+      <div class="log" id="log" hidden></div>
+    </div>
+  </section>
+</div>
+<div id="overlay"></div>
+<script>
+{
+const G={H:'\u2665\uFE0E',D:'\u2666\uFE0E',C:'\u2663\uFE0E',S:'\u2660\uFE0E',X:'\u25CB'};
+const TYPE={attack:'Attack',item:'Item',reaction:'Reaction'};
+const EL={phys:'physical',fire:'fire',water:'water',lightning:'lightning',earth:'earth'};
+const C={
+ strike:{n:'Strike',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
+ expose:{n:'Expose',s:'X',t:'attack',c:1,dmg:2,el:'phys',ap:'marked',tg:'enemy',x:'Deal 2 physical. Apply Marked.'},
+ heavy:{n:'Heavy Blow',s:'X',t:'attack',c:3,dmg:7,el:'phys',tg:'enemy',x:'Deal 7 physical.'},
+ storm:{n:'Storm Edge',s:'S',t:'attack',c:2,dmg:3,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 3 lightning. Apply Shocked.'},
+ grasp:{n:'Grasping Earth',s:'C',t:'attack',c:2,dmg:3,el:'earth',ap:'rooted',tg:'enemy',x:'Deal 3 earth. Apply Rooted.'},
+ parry:{n:'Parry',s:'X',t:'reaction',c:1,rx:{tr:'self',block:5,counter:2},x:'When this character is attacked: block 5 and deal 2 back.'},
+ ration:{n:'Field Ration',s:'X',t:'item',c:1,heal:6,tg:'ally',x:'Heal an ally 6.'},
+ ember:{n:'Ember Lash',s:'D',t:'attack',c:1,dmg:3,el:'fire',ap:'burning',tg:'enemy',x:'Deal 3 fire. Apply Burning.'},
+ firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:5,el:'fire',tg:'enemy',x:'Deal 5 fire.'},
+ cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:5,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 5 fire, +4 if the target is Burning.'},
+ flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:3,burn:true},x:'When any ally is attacked: block 3, attacker gains Burning.'},
+ tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy. Keeps the chain alive.'},
+ riptide:{n:'Riptide',s:'H',t:'attack',c:1,dmg:2,el:'water',ap:'soaked',tg:'enemy',x:'Deal 2 water. Apply Soaked.'},
+ mend:{n:'Mending Tide',s:'H',t:'item',c:2,heal:8,tg:'ally',x:'Heal an ally 8.'},
+ tshield:{n:'Tidal Shield',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:6},x:'When any ally is attacked: block 6.'},
+ cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Remove an ally’s statuses and heal 3.'},
+ phoenix:{n:'Phoenix Draught',s:'H',t:'item',c:6,revive:true,tg:'fallen',x:'Epic. Revive a fallen ally at 30% HP.'},
+ brine:{n:'Brine Lash',s:'H',t:'attack',c:1,dmg:3,el:'water',ap:'soaked',tg:'enemy',x:'Deal 3 water. Apply Soaked.'},
+ undertow:{n:'Undertow',s:'H',t:'attack',c:2,dmg:6,el:'water',tg:'enemy',x:'Deal 6 water.'},
+ tidemend:{n:'Tide Mend',s:'H',t:'item',c:2,heal:6,tg:'ally',x:'Heal an ally 6.'},
+ mirror:{n:'Mirror Pool',s:'H',t:'reaction',c:1,rx:{tr:'self',block:4},x:'When attacked: block 4.'},
+ pike:{n:'Pike Thrust',s:'X',t:'attack',c:1,dmg:5,el:'phys',tg:'enemy',x:'Deal 5 physical.'},
+ crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:8,el:'phys',tg:'enemy',x:'Deal 8 physical.'},
+ shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'When any ally is attacked: block 5.'},
+ siphon:{n:'Siphon Cut',s:'S',t:'attack',c:1,dmg:2,el:'lightning',steal:1,tg:'enemy',x:'Deal 2 lightning. Steal 1 energy.'},
+ unmask:{n:'Unmask',s:'S',t:'attack',c:1,dmg:2,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set reaction, then deal 2.'},
+ knife:{n:'Static Knife',s:'S',t:'attack',c:2,dmg:4,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 4 lightning. Apply Shocked.'},
+ veil:{n:'Smoke Veil',s:'S',t:'reaction',c:2,rx:{tr:'self',block:99},x:'When attacked: negate the hit.'}
+};
+const ULT={
+ hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy and Mark them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
+ maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{a.st=blank();const h=Math.min(10,a.max-a.hp);a.hp+=h});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
+ ash:{n:'Inferno',x:'Deal 6 fire to every enemy, +6 if Burning, then set them Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}}
+};
+const rep=(id,n)=>Array(n).fill(id);
+const ROSTER=[
+ {id:'hero',spr:1,side:'P',name:'The Suitless',cls:'Wanderer',suit:'X',max:38,spd:2,leader:true,deck:[...rep('strike',2),...rep('expose',2),...rep('heavy',2),...rep('storm',2),...rep('grasp',2),...rep('parry',2),'ration']},
+ {id:'maren',spr:1.11,side:'P',name:'Maren',cls:'Cleric',suit:'H',max:26,spd:1,deck:[...rep('riptide',3),...rep('mend',3),...rep('tshield',3),...rep('cleanse',2),'phoenix']},
+ {id:'ash',spr:1,side:'P',name:'Ash',cls:'Sorcerer',suit:'D',max:26,spd:3,deck:[...rep('ember',3),...rep('firebolt',2),...rep('cinder',3),...rep('flameward',2),...rep('tonic',2)]},
+ {id:'tide',spr:1.15,side:'E',name:'Tidecaller',cls:'Hearts acolyte',suit:'H',max:16,spd:2,deck:[...rep('brine',3),...rep('undertow',3),...rep('tidemend',2),...rep('mirror',2)]},
+ {id:'guard',spr:1.12,side:'E',name:'Heartguard',cls:'Court soldier',suit:'X',max:20,spd:1,deck:[...rep('pike',3),...rep('crush',3),...rep('shieldwall',3)]},
+ {id:'thief',spr:1,side:'E',name:'Cutpurse',cls:'Spades sellsword',suit:'S',max:16,spd:3,deck:[...rep('siphon',3),...rep('unmask',3),...rep('knife',2),...rep('veil',2)]}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const d10=()=>1+Math.floor(Math.random()*10);
+const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false});
+let S;
+
+function init(){
+  S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,ultUsed:false,played:0})),
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0}};
+  $('overlay').innerHTML='';
+  log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
+  newRound();
+}
+const U=id=>S.units.find(u=>u.id===id);
+const side=s=>S.units.filter(u=>u.side===s);
+const alive=s=>side(s).filter(u=>!u.fallen);
+const active=()=>S.order[S.ti];
+const cost=(u,c)=>c.c+(u.st.shocked?1:0);
+const chainBonus=()=>S.chain.n>=5?4:S.chain.n>=4?3:S.chain.n>=3?2:0;
+function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,90)}
+
+function newRound(){
+  S.round++;
+  for(const k of ['P','E']){S.pool[k].max=Math.min(10,3+S.round);S.pool[k].cur=S.pool[k].max}
+  const live=S.units.filter(u=>!u.fallen);
+  live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1-(u.st.rooted?20:0)});
+  S.order=live.sort((a,b)=>b.init-a.init);S.ti=0;
+  S.units.forEach(u=>u.mark=null);
+  log(`Round ${S.round}. Pools refill to ${S.pool.P.max}.`,'r');
+  startTurn();
+}
+function draw(u){
+  while(u.hand.length<5){
+    if(!u.deck.length){if(!u.discard.length)break;u.deck=shuffle(u.discard);u.discard=[];log(`${u.name} reshuffles their discard pile.`)}
+    u.hand.push(u.deck.pop());
+  }
+}
+async function startTurn(){
+  if(S.over)return;
+  while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
+  if(S.ti>=S.order.length){newRound();return}
+  const u=active();S.sel=null;S.disc=false;u.played=0;draw(u);render();
+  if(u.side==='E'){S.busy=true;render();await sleep(300);await runAI(u);S.busy=false;if(!S.over)endTurn()}
+}
+function endTurn(){
+  const u=active();
+  if(u&&!u.fallen){
+    if(u.side==='P'){u.mark=u.played?'ok':'pass';if(!u.played&&S.chain.n>0){log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name}}}
+    if(u.st.burning>0){const w=u.st.rooted?4:2;log(`${u.name} burns for ${w}${w>2?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);u.st.burning--}
+    if(u.st.soaked>0)u.st.soaked--;
+    if(u.st.rooted>0)u.st.rooted--;
+  }
+  if(checkEnd())return;
+  S.ti++;startTurn();
+}
+function applyStatus(u,s){
+  const st=u.st;
+  if(s==='burning'){if(st.soaked){st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}st.burning=2}
+  else if(s==='soaked'){if(st.burning){st.burning=0;log(`${u.name}’s flames are extinguished.`)}st.soaked=2}
+  else if(s==='shocked'){if(st.rooted){st.rooted=0;log(`${u.name} is grounded: the shock and the roots both fade.`);return}st.shocked=true}
+  else if(s==='rooted'){if(st.shocked){st.shocked=false;log(`The roots ground ${u.name}’s shock.`)}st.rooted=2}
+  else if(s==='marked')st.marked=true;
+}
+function hurt(u,n){
+  if(u.fallen)return;
+  u.hp=Math.max(0,u.hp-n);
+  if(u.side==='P')S.stats.dmg+=n;
+  if(u.hp===0){u.fallen=true;u.st=blank();log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++}
+}
+function findReaction(t){
+  const mates=alive(t.side).filter(a=>a.reaction);
+  return mates.find(a=>a===t)||mates.find(a=>C[a.reaction].rx.tr==='ally');
+}
+function attack(src,t,card){
+  if(t.fallen)return;
+  let d=card.dmg;const notes=[];
+  if(card.unmask&&t.reaction){t.discard.push(t.reaction);log(`${src.name} unmasks ${t.name}’s ${C[t.reaction].n} and destroys it.`,t.side==='P'?'bad':'good');t.reaction=null}
+  if(card.bonus&&t.st[card.bonus[0]]){d+=card.bonus[1];notes.push(`+${card.bonus[1]} vs Burning`)}
+  if(src.side==='P'&&chainBonus()){d+=chainBonus();notes.push(`chain +${chainBonus()}`)}
+  if(card.el==='phys'&&t.st.marked){d+=3;t.st.marked=false;notes.push('Marked +3')}
+  let conducted=false;
+  if(card.el==='lightning'&&t.st.soaked){d=Math.ceil(d*1.5);conducted=true;notes.push('Conducted ×1.5')}
+  const r=findReaction(t);
+  if(r){
+    const rc=C[r.reaction];r.discard.push(r.reaction);r.reaction=null;
+    log(`${r.name} reveals ${rc.n}!`,'r');
+    if(rc.rx.block)d=Math.max(0,d-rc.rx.block);
+    if(rc.rx.counter){log(`${src.name} takes ${rc.rx.counter} back.`);hurt(src,rc.rx.counter)}
+    if(rc.rx.burn&&!src.fallen){applyStatus(src,'burning');log(`${src.name} catches fire.`)}
+  }
+  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${notes.length?' ('+notes.join(', ')+')':''}.`,t.side==='P'?'bad':'good');
+  hurt(t,d);
+  if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
+  if(!t.fallen&&card.ap)applyStatus(t,card.ap);
+  if(conducted){const jump=alive(t.side).find(o=>o!==t&&o.st.soaked&&!o.st.shocked);if(jump){applyStatus(jump,'shocked');log(`The current jumps to ${jump.name}: Shocked.`)}}
+}
+function chainUp(u){
+  if(u.side!=='P')return;
+  u.played++;
+  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r')}
+}
+function play(u,i,t){
+  const id=u.hand[i],card=C[id],k=cost(u,card);
+  S.pool[u.side].cur-=k;u.hand.splice(i,1);
+  if(u.st.shocked){u.st.shocked=false}
+  chainUp(u);
+  if(card.t==='reaction'){
+    if(u.reaction){u.discard.push(u.reaction);log(`${u.name} replaces their set card.`)}
+    u.reaction=id;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
+    checkEnd();return;
+  }
+  u.discard.push(id);
+  if(card.t==='attack')attack(u,t,card);
+  else if(card.revive){t.fallen=false;t.hp=Math.round(t.max*.3);log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
+    if(!S.order.includes(t))S.order.push(t)}
+  else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);log(`${u.name} gains ${card.energy} energy.`)}
+  else if(card.heal){if(card.cleanse)t.st=blank();const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
+  checkEnd();
+}
+function ultimate(u){
+  const k=8+(u.st.shocked?1:0);
+  S.pool.P.cur-=k;u.st.shocked=false;u.ultUsed=true;chainUp(u);
+  log(`${u.name} unleashes ${ULT[u.id].n}!`,'r');
+  ULT[u.id].run(u);checkEnd();
+}
+function targets(card,sd){
+  const foe=sd==='P'?'E':'P';
+  if(card.tg==='enemy')return alive(foe);
+  if(card.tg==='ally')return alive(sd);
+  if(card.tg==='fallen')return S.units.filter(u=>u.side===sd&&u.fallen&&!u.leader);
+  return [];
+}
+async function runAI(u){
+  const rem=S.order.slice(S.ti+1).filter(x=>x.side==='E'&&!x.fallen).length;
+  const budget=rem?Math.ceil(S.pool.E.cur/(rem+1))+1:S.pool.E.cur;let spent=0;
+  for(let k=0;k<5&&!S.over;k++){
+    const left=Math.min(budget-spent,S.pool.E.cur);
+    const opts=u.hand.map((id,i)=>({i,c:C[id],k:cost(u,C[id])})).filter(o=>o.k<=left);
+    if(!opts.length)break;
+    let pick=null,t=null;const ps=alive('P');
+    const rx=opts.find(o=>o.c.t==='reaction');
+    if(!u.reaction&&rx&&Math.random()<.6)pick=rx;
+    if(!pick){const h=opts.find(o=>o.c.heal);const low=alive('E').filter(a=>a.hp/a.max<.5).sort((a,b)=>a.hp-b.hp)[0];if(h&&low){pick=h;t=low}}
+    if(!pick){const um=opts.find(o=>o.c.unmask);const masked=ps.filter(p=>p.reaction);if(um&&masked.length){pick=um;t=masked[0]}}
+    if(!pick){const a=opts.filter(o=>o.c.t==='attack').sort((x,y)=>y.c.dmg-x.c.dmg)[0];
+      if(a){pick=a;const soaked=ps.filter(p=>p.st.soaked);
+        t=a.c.el==='lightning'&&soaked.length?soaked[0]:Math.random()<.5?U('hero'):ps.sort((x,y)=>x.hp-y.hp)[0]}}
+    if(!pick)break;
+    spent+=pick.k;play(u,pick.i,t);render();await sleep(380);
+  }
+}
+const TH=[['S',90],['A',80],['B',70],['C',55],['D',-1e9]];
+const PCT={S:100,A:90,B:80,C:75,D:50};
+const scoreNow=()=>100-S.stats.falls*25-Math.max(0,S.round-4)*6-Math.floor(S.stats.dmg/6);
+const letter=s=>TH.find(t=>s>=t[1])[0];
+function grade(win){
+  if(!win)return{g:'\u2014',pct:0};
+  const g=letter(scoreNow());
+  return{g,pct:PCT[g]};
+}
+function chainHTML(){
+  const ch=S.chain,cb=chainBonus(),a=active();
+  const head=ch.n?`Chain \u00d7${ch.n}`:ch.brokeBy?'Chain broken':'No chain';
+  const sub=cb?`Attacks +${cb}`:ch.n?`${3-ch.n} more link${3-ch.n>1?'s':''} for +2`:'Play cards with different party members to start one';
+  const L=ch.links.map((id,i)=>`<span class="lk${i===0?' st':''}">${i===0?'Started by ':''}${U(id).name}</span>`);
+  const shown=L.length>6?[L[0],`<span class="ar">\u2026 ${L.length-5} links \u2026</span>`,...L.slice(-4)]:L;
+  const links=L.length?`<div class="links">${shown.join('<span class="ar">\u2192</span>')}</div>`:'';
+  const ladder=`<div class="ladder">${[3,4,5].map(n=>`<span class="${ch.n>=n?'on':''}">\u00d7${n}${n===5?'+':''} +${n-1}</span>`).join('')}</div>`;
+  let line='',warn=false;
+  if(!S.over){
+    if(a&&a.side==='P'){
+      if(a.played)line=`${a.name} has played: the chain is safe this turn.`;
+      else if(!ch.n)line=`${a.name}\u2019s next card starts a new chain.`;
+      else if(ch.last===a.id)line=`${a.name} was the last link: a card keeps the chain but won\u2019t grow it. End without one and it breaks.`,warn=true;
+      else line=`${a.name} must play a card this turn or the chain breaks.`,warn=true;
+    }else{
+      const nx=S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen);
+      line=nx?`Next link: ${nx.name}.`:'Next link: the first party member next round.';
+    }
+  }
+  if(!ch.n&&ch.brokeBy)line=`Broken when ${ch.brokeBy} passed. `+line;
+  return `<div class="pool chainbox${cb?' hot':''}"><div class="ph"><b>${head}</b><span>${sub}</span></div>${links}${ladder}<div class="cl${warn?' warn':''}">${line}</div><div class="fine">The chain carries over between rounds.</div></div>`;
+}
+function gradeHTML(){
+  const s=scoreNow(),g=letter(s),i=TH.findIndex(t=>t[0]===g),st=S.stats;
+  let drop;
+  if(g==='D')drop='<div class="cl">Lowest grade. Just win.</div>';
+  else{
+    const nx=TH[i+1][0],pts=s-TH[i][1]+1;
+    const dmgLeft=(pts-1)*6+(6-st.dmg%6);
+    let r=1;while(Math.max(0,S.round+r-4)*6-Math.max(0,S.round-4)*6<pts)r++;
+    drop=`<div class="cl">Drops to <b>${nx}</b> if:</div><ul><li>you take ${dmgLeft} more damage</li><li>round ${S.round+r} begins</li>${pts<=25?'<li>any ally falls</li>':''}</ul>`;
+  }
+  const rp=Math.max(0,S.round-4)*6,dp=Math.floor(st.dmg/6);
+  return `<div class="pool gradebox"><div class="ph"><b>Grade if you win now</b></div><div class="gl"><span class="big">${g}</span><span>${PCT[g]}% rewards<br>score ${Math.max(0,s)}</span></div>${drop}
+    <div class="fine">Damage ${st.dmg} (\u2212${dp}) \u00b7 Rounds ${S.round}${rp?` (\u2212${rp})`:' (free through 4)'} \u00b7 Falls ${st.falls}${st.falls?` (\u2212${st.falls*25})`:''}</div></div>`;
+}
+function checkEnd(){
+  if(S.over)return true;
+  const win=!alive('E').length,lose=U('hero').fallen;
+  if(!win&&!lose)return false;
+  S.over=true;render();
+  const r=grade(win);
+  $('overlay').innerHTML=`<div class="over"><div class="panel">
+    <h2>${win?'Victory':'Defeat'}</h2>
+    <div class="sub">${win?'The gate guards are broken. The Jack of Hearts waits beyond.':'The Suitless has fallen. The reshuffle continues.'}</div>
+    ${win?`<div class="grade">${r.g}</div>`:''}
+    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${win?`<tr><td>Rewards and XP</td><td>${r.pct}%</td></tr>`:''}</table>
+    <div class="row2"><a class="btn" href="index.html${win?'#gate-cleared':''}">${win?'Back to map':'Retreat to map'}</a><button class="btn main" id="again">Fight again</button></div></div></div>`;
+  return true;
+}
+
+const UI={gradeOpen:false,chainOpen:false,infoOpen:false,tab:'help'};
+const HEADY={hero:4,maren:9,ash:3,tide:11,guard:10,thief:4};
+const shortName=u=>u.id==='hero'?'Suitless':u.name;
+const img=(u,cls='')=>`<img class="${cls}" style="height:${Math.round(100*u.spr)}%" src="art/sprites/${u.id}.webp" alt="" draggable="false">`;
+function tagsOf(u){
+  const st=u.st;
+  return [st.burning?`<span class="tag burning">Burn ${st.burning}</span>`:'',st.soaked?`<span class="tag soaked">Soaked</span>`:'',st.shocked?'<span class="tag shocked">Shock</span>':'',st.rooted?`<span class="tag rooted">Rooted</span>`:'',st.marked?'<span class="tag marked">Marked</span>':''].join('');
+}
+function targetSet(){
+  const a=active();
+  if(!a||a.side!=='P'||S.sel==null||S.busy||S.over)return [];
+  return targets(C[a.hand[S.sel]],'P');
+}
+function leadMember(){
+  const a=active();
+  if(a&&a.side==='P')return a;
+  return S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen)||S.order.find(x=>x.side==='P'&&!x.fallen)||U('hero');
+}
+function foeHTML(u,ts){
+  const tg=ts.includes(u),a=active();
+  return `<button class="foe${tg?' tgt':''}${u.fallen?' fallen':''}${u===a&&!S.over?' acting':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'} aria-label="${u.name}, ${u.hp} of ${u.max} HP">
+    <div class="fs">${img(u)}</div>
+    <div class="fn"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}</div>
+    <div class="bar"><i style="width:${u.hp/u.max*100}%"></i></div>
+    <div class="fm"><span class="hpn">${u.hp}/${u.max}</span>${tagsOf(u)}${u.reaction?'<img class="back" src="art/frame/card-back.webp" alt="Face-down card set" title="Face-down card set">':''}</div></button>`;
+}
+function partyHTML(ts){
+  const a=active(),lead=leadMember(),P=side('P'),others=P.filter(u=>u!==lead);
+  const cl=`<div class="cluster">${others.map((u,i)=>`<button class="pc bk ${i?'r':'l'}${u.fallen?' fallen':''}" data-unit="${u.id}" tabindex="-1" aria-label="${u.name}">${img(u)}</button>`).join('')}
+    <div class="glow"></div><button class="pc fr${ts.includes(lead)?' tgt':''}" data-unit="${lead.id}" ${ts.includes(lead)?'':'tabindex="-1"'} aria-label="${lead.name}">${img(lead)}</button>
+    <div class="who">${a===lead&&!S.over?'Acting':'Up next'}: <b>${shortName(lead)}</b></div></div>`;
+  const rows=P.map(u=>{const tg=ts.includes(u);return `<button class="prow${u===lead?' on':''}${tg?' tgt':''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'} aria-label="${u.name}, ${u.hp} of ${u.max} HP">
+    <div class="pr1"><span style="color:var(--${u.suit})">${G[u.suit]}</span><b>${shortName(u)}</b><div class="bar"><i style="width:${u.hp/u.max*100}%"></i></div><span class="hpn">${u.hp}</span></div>
+    <div class="pr2">${u.mark==='ok'?'<span class="mk ok">✓</span>':u.mark==='pass'?'<span class="mk no">✕</span>':''}${tagsOf(u)}${u.reaction?`<span class="rset"><img class="back" src="art/cards/${u.reaction}.webp" alt="">${C[u.reaction].n}</span>`:''}${u.fallen?'<span class="tag">Fallen</span>':''}</div></button>`}).join('');
+  return cl+`<div class="prows">${rows}</div>`;
+}
+function chainLine(){
+  const ch=S.chain,a=active();
+  if(S.over)return{t:'',w:false};
+  if(a&&a.side==='P'){
+    if(a.played)return{t:`${shortName(a)} has played: the chain is safe this turn.`,w:false};
+    if(!ch.n)return{t:`${shortName(a)}’s next card starts a chain.`,w:false};
+    if(ch.last===a.id)return{t:`${shortName(a)} was the last link: a card keeps the chain but won’t grow it.`,w:true};
+    return{t:`${shortName(a)} must play a card or the chain breaks.`,w:true};
+  }
+  const nx=S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen);
+  return{t:nx?`Next chain link: ${shortName(nx)}.`:'Next chain link: first party member next round.',w:false};
+}
+const pips=(p,cls)=>Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('');
+function render(){
+  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,ts=targetSet(),lead=leadMember();
+  $('init').innerHTML=`<span class="rnd">R${S.round}</span>`+S.order.map((u,i)=>`<span class="av${u.side==='E'?' e':''}${i===S.ti&&!S.over?' cur':''}${i<S.ti||u.fallen?' done':''}" title="${u.name}"><img src="art/sprites/${u.id}.webp" alt="${u.name}" style="object-position:50% ${HEADY[u.id]}%">${u.mark==='ok'?'<i class="mk ok">✓</i>':u.mark==='pass'?'<i class="mk no">✕</i>':''}</span>`).join('');
+  const cb=chainBonus();
+  $('chainBtn').className='chainpill'+(cb?' hot':S.chain.n?' live':'');
+  $('chainBtn').innerHTML=S.chain.n?`Chain ×${S.chain.n}${cb?` <b>+${cb}</b>`:''}`:'No chain';
+  $('chainBtn').setAttribute('aria-expanded',UI.chainOpen);
+  $('chainPop').hidden=!UI.chainOpen;if(UI.chainOpen)$('chainPop').innerHTML=chainHTML();
+  const gNow=letter(scoreNow());$('gradeBtn').innerHTML=`Grade <b>${gNow}</b>`;$('gradeBtn').setAttribute('aria-expanded',UI.gradeOpen);
+  $('gradePop').hidden=!UI.gradeOpen;if(UI.gradeOpen)$('gradePop').innerHTML=gradeHTML();
+  $('epool').innerHTML=`Enemy energy <b>${S.pool.E.cur}</b>/${S.pool.E.max}<span class="pips red">${pips(S.pool.E)}</span>`;
+  $('enemies').innerHTML=side('E').map(u=>foeHTML(u,ts)).join('');
+  $('party').innerHTML=partyHTML(ts);
+  $('turn').innerHTML=`<span>${a?(a.side==='P'?`<b>${shortName(a)}</b>’s turn`:`<b>${a.name}</b> is acting…`):''}</span>`+`<span class="en">Energy <b>${S.pool.P.cur}</b>/${S.pool.P.max}<span class="pips">${pips(S.pool.P)}</span></span>`;
+  const who=mine?a:lead,sh=who.st.shocked,uk=8+(sh?1:0);
+  const cards=who.hand.map((id,i)=>{const c=C[id],k=cost(who,c);return{html:`<img src="art/cards/${id}.webp" alt="${c.n}, cost ${k}: ${c.x}" draggable="false">${sh?`<span class="shockcost">${k}</span>`:''}`,attrs:`data-card="${i}" title="${c.n}: ${c.x}"`,cls:`${mine&&S.sel===i?' sel':''}${mine&&k>S.pool.P.cur&&!S.disc?' poor':''}`}});
+  if(!who.ultUsed)cards.push({html:`<img src="art/ultimates/ult-${who.id}.webp" alt="${ULT[who.id].n}, cost ${uk}: ${ULT[who.id].x}" draggable="false">${sh?`<span class="shockcost">${uk}</span>`:''}<span class="ulttag">Ultimate</span>`,attrs:`data-ult="1" title="${ULT[who.id].n}: ${ULT[who.id].x}"`,cls:` ult${mine&&S.pool.P.cur<uk?' poor':''}`});
+  const n=cards.length;
+  $('hand').className='hand'+(mine?'':' idle')+(S.disc?' disc':'');
+  $('hand').innerHTML=cards.map((c,i)=>`<button class="card${c.cls}" ${c.attrs} style="left:calc((100% - var(--cw)) * ${n>1?(i/(n-1)).toFixed(3):0});z-index:${c.cls.includes('sel')?20:i+1}" ${mine?'':'tabindex="-1" disabled'}>${c.html}</button>`).join('');
+  const sc=mine&&S.sel!=null?C[a.hand[S.sel]]:null;
+  if(sc)$('pick').innerHTML=`<b>${sc.n}</b> · ${cost(a,sc)} energy · ${sc.x} <span class="hint">Tap ${sc.tg==='enemy'?'an enemy':sc.tg==='fallen'?'a fallen ally':'an ally'}.</span>`,$('pick').className='pick';
+  else if(mine&&S.disc)$('pick').innerHTML='Tap a card to discard it for 1 energy.',$('pick').className='pick';
+  else if(!mine&&!S.over)$('pick').innerHTML=`${shortName(lead)}’s hand. ${chainLine().t}`,$('pick').className='pick dim';
+  else{const l=chainLine();$('pick').innerHTML=l.t;$('pick').className='pick'+(l.w?' warn':'')}
+  $('endBtn').disabled=!mine;$('discBtn').disabled=!mine||S.pool.P.cur<1;$('discBtn').classList.toggle('on',S.disc);
+  $('infoBody').hidden=!UI.infoOpen;$('infoTog').textContent=UI.infoOpen?'Hide':'Show';$('infoTog').setAttribute('aria-expanded',UI.infoOpen);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===UI.tab));
+  $('helpPane').hidden=UI.tab!=='help';$('log').hidden=UI.tab!=='log';
+  if(UI.infoOpen&&UI.tab==='log')$('log').innerHTML=S.log.map(l=>`<div class="${l.c}">${l.m}</div>`).join('');
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=false;render();return}
+  if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=false;render();return}
+  const tb=e.target.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.infoOpen=true;render();return}
+  if(e.target.closest('#infoTog')){UI.infoOpen=!UI.infoOpen;render();return}
+  if((UI.gradeOpen||UI.chainOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=false;render()}
+  if(e.target.closest('#again')){init();return}
+  const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
+  if(e.target.closest('#endBtn')){S.sel=null;endTurn();return}
+  if(e.target.closest('#discBtn')){S.disc=!S.disc;S.sel=null;render();return}
+  if(e.target.closest('[data-ult]')){const k=8+(a.st.shocked?1:0);if(a.ultUsed)return;if(S.pool.P.cur<k){log(`Not enough energy for ${ULT[a.id].n}.`,'bad');render();return}S.sel=null;S.disc=false;ultimate(a);render();return}
+  const cb=e.target.closest('[data-card]');
+  if(cb){
+    const i=+cb.dataset.card,c=C[a.hand[i]],k=cost(a,c);
+    if(S.disc){if(S.pool.P.cur>=1){S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`)}S.disc=false;render();return}
+    if(k>S.pool.P.cur){S.sel=null;$('pick').innerHTML=`Not enough energy for ${c.n}.`;return}
+    if(c.t==='reaction'||c.tg==='none'){if(S.sel===i){play(a,i,null);S.sel=null}else S.sel=i;render();
+      if(S.sel===i)$('pick').innerHTML=`<b>${c.n}</b> · ${k} energy · ${c.x} <span class="hint">Tap the card again to ${c.t==='reaction'?'set it':'use it'}.</span>`;return}
+    if(!targets(c,'P').length){$('pick').innerHTML=`No valid target for ${c.n}.`;return}
+    S.sel=S.sel===i?null:i;render();return;
+  }
+  const ub=e.target.closest('[data-unit]');
+  if(ub&&S.sel!=null){
+    const t=U(ub.dataset.unit),c=C[a.hand[S.sel]];
+    if(targets(c,'P').includes(t)){const i=S.sel;S.sel=null;play(a,i,t);render()}
+  }
+});
+init();
+}
+</script>
+</body>
+</html>

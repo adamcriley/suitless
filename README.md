@@ -4,11 +4,17 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.6, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.7: the Act 1 map, one playable battle and a camp wireframe for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
-Open the GitHub Pages link for this repo, or open `index.html` in any modern browser. It works on desktop and mobile.
+Open the GitHub Pages link for this repo. It starts on the Act 1 map: travel to the Gate of the Tide Court to fight, or enter the Wayside Camp to try the skill tree and deck builder. It works on desktop and mobile.
+
+## Screens
+
+- **Map** (`index.html`): a painted chart of the Hearts coast (tall on phones, wide on large screens) with wax-seal stops along the painted road: Chapter 1's route from the Wayside Camp to the Throne of the Jack of Hearts: 5 story fights, the Shrine Market, the Sunken Cistern side dungeon and the boss. Only the Gate of the Tide Court and the camp are live; winning the fight marks it cleared and opens the next stop (as "coming soon").
+- **Battle** (`battle.html`): the battle prototype.
+- **Camp** (`camp.html`): a wireframe of Maren's skill tree (Tides, Mending and Wards branches plus a capstone that picks her ultimate) and deck builder (deck rules, cost curve, collection with skill-locked and not-yet-owned cards). Nothing is saved and none of it affects the battle yet.
 
 ## The world
 
@@ -72,12 +78,15 @@ Export every sprite on the same canvas size (for example 512×768), feet on the 
 ## Project structure
 
 ```
-index.html            the game: styles, card data and logic
+index.html            Act 1 map (start screen)
+battle.html           the battle: styles, card data and logic
+camp.html             camp wireframe: skill tree and deck builder
 art/
   cards/              one image per card, named by card ID (strike.webp, storm.webp ...)
   ultimates/          ult-hero.webp, ult-maren.webp, ult-ash.webp
   sprites/            hero, maren, ash, tide, guard, thief (.webp, transparent)
   frame/              card-back.webp
+  map/                act1-portrait.webp, act1-landscape.webp (painted Act 1 chart), seal-battle/camp/shop/dungeon/boss.webp (wax-seal stop icons)
 ```
 
 Card titles and rules text are currently baked into the card images, re-lettered in Crimson Text Bold (titles) and SemiBold (rules). If cards are regenerated, the plan is to switch to text-free card art and have the game print the text.
@@ -86,12 +95,13 @@ Art is stored as WebP, resized for the web (cards 384×672). The full-size origi
 
 Card IDs: strike, expose, heavy, storm, grasp, parry, ration (Suitless) · riptide, mend, tshield, cleanse, phoenix (Maren) · ember, firebolt, cinder, flameward, tonic (Ash) · brine, undertow, tidemend, mirror (Tidecaller) · pike, crush, shieldwall (Heartguard) · siphon, unmask, knife, veil (Cutpurse).
 
-The game logic all lives in `index.html`. The card list (`const C`) and the party and enemy roster (`const ROSTER`) are near the top of the script. Those are the easiest places to tweak numbers. As the game grows, card data will move into separate JSON files.
+The battle logic lives in `battle.html`. The card list (`const C`) and the party and enemy roster (`const ROSTER`) are near the top of the script. Those are the easiest places to tweak numbers. As the game grows, card data will move into separate JSON files.
 
 ## Versions
 
 | Version | Notes |
 | --- | --- |
+| v0.7 | Act 1 map as the start screen (painted portrait and landscape charts, wax-seal stops, one live battle node, camp node), battle moved to battle.html with links back to the map, camp wireframe with Maren's skill tree and deck builder |
 | v0.6 | Updated card art and card back; card text normalized (Crimson Text, one title size, one rules size, high-contrast titles); ally targeting highlights only the front party member and the name tiles |
 | v0.5 | Stage layout (layout option B), single-line header, HUD with portrait turn order and chain button, sprite scale correction, collapsible How to play / Battle log panel, tap-twice for reactions and untargeted items |
 | v0.4 | First art pass (cards, ultimates, card back, sprites); grade moved to a compact box in the top right |
