@@ -125,7 +125,7 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
     <h1>Suitless</h1>
     <div class="corner">
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
-      <span class="ver">v0.5</span>
+      <span class="ver">v0.6</span>
       <div class="pop" id="gradePop" hidden></div>
     </div>
   </header>
@@ -175,7 +175,7 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 <div id="overlay"></div>
 <script>
 {
-const G={H:'♥︎',D:'♦︎',C:'♣︎',S:'♠︎',X:'○'};
+const G={H:'\u2665\uFE0E',D:'\u2666\uFE0E',C:'\u2663\uFE0E',S:'\u2660\uFE0E',X:'\u25CB'};
 const TYPE={attack:'Attack',item:'Item',reaction:'Reaction'};
 const EL={phys:'physical',fire:'fire',water:'water',lightning:'lightning',earth:'earth'};
 const C={
@@ -463,7 +463,7 @@ function foeHTML(u,ts){
 }
 function partyHTML(ts){
   const a=active(),lead=leadMember(),P=side('P'),others=P.filter(u=>u!==lead);
-  const cl=`<div class="cluster">${others.map((u,i)=>`<button class="pc bk ${i?'r':'l'}${ts.includes(u)?' tgt':''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${ts.includes(u)?'':'tabindex="-1"'} aria-label="${u.name}">${img(u)}</button>`).join('')}
+  const cl=`<div class="cluster">${others.map((u,i)=>`<button class="pc bk ${i?'r':'l'}${u.fallen?' fallen':''}" data-unit="${u.id}" tabindex="-1" aria-label="${u.name}">${img(u)}</button>`).join('')}
     <div class="glow"></div><button class="pc fr${ts.includes(lead)?' tgt':''}" data-unit="${lead.id}" ${ts.includes(lead)?'':'tabindex="-1"'} aria-label="${lead.name}">${img(lead)}</button>
     <div class="who">${a===lead&&!S.over?'Acting':'Up next'}: <b>${shortName(lead)}</b></div></div>`;
   const rows=P.map(u=>{const tg=ts.includes(u);return `<button class="prow${u===lead?' on':''}${tg?' tgt':''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'} aria-label="${u.name}, ${u.hp} of ${u.max} HP">

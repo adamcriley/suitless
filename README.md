@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.5, a battle prototype for *Chapter 1: The Jack of Hearts*.
+**Current build:** v0.6, a battle prototype for *Chapter 1: The Jack of Hearts*.
 
 ## Play
 
@@ -39,7 +39,7 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (×1.5, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
 - **Grade:** wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. The grade scales rewards: S 100%, A 90%, B 80%, C 75%, D 50%. A live panel shows the grade if you won now and what would drop it.
 
-## What's in v0.5
+## What's in v0.6
 
 - One battle: the Suitless, Maren (Cleric) and Ash (Sorcerer) against the Tidecaller, the Heartguard and the Cutpurse
 - Initiative, shared pools, hands and discarding
@@ -52,7 +52,7 @@ The full game is planned as four chapters, one per suit, which unlock a final du
 - One HUD line for turn order (portraits) and the chain (tap for details)
 - How to play and the battle log in one collapsible panel below the battle
 - A compact grade box (top right; tap for details) and a grade screen at the end
-- First art pass: all 28 cards, 3 ultimates, the card back and 6 character sprites
+- Final card art: all 28 cards and 3 ultimates (rarity shown by border detail), with titles and rules text re-lettered in one font for readability; new card back; 6 character sprites
 
 ## Roadmap
 
@@ -80,6 +80,8 @@ art/
   frame/              card-back.webp
 ```
 
+Card titles and rules text are currently baked into the card images, re-lettered in Crimson Text Bold (titles) and SemiBold (rules). If cards are regenerated, the plan is to switch to text-free card art and have the game print the text.
+
 Art is stored as WebP, resized for the web (cards 384×672). The full-size originals and the blank card templates are kept outside the game in `art-source/`; they aren't loaded by the game.
 
 Card IDs: strike, expose, heavy, storm, grasp, parry, ration (Suitless) · riptide, mend, tshield, cleanse, phoenix (Maren) · ember, firebolt, cinder, flameward, tonic (Ash) · brine, undertow, tidemend, mirror (Tidecaller) · pike, crush, shieldwall (Heartguard) · siphon, unmask, knife, veil (Cutpurse).
@@ -90,6 +92,7 @@ The game logic all lives in `index.html`. The card list (`const C`) and the part
 
 | Version | Notes |
 | --- | --- |
+| v0.6 | Updated card art and card back; card text normalized (Crimson Text, one title size, one rules size, high-contrast titles); ally targeting highlights only the front party member and the name tiles |
 | v0.5 | Stage layout (layout option B), single-line header, HUD with portrait turn order and chain button, sprite scale correction, collapsible How to play / Battle log panel, tap-twice for reactions and untargeted items |
 | v0.4 | First art pass (cards, ultimates, card back, sprites); grade moved to a compact box in the top right |
 | v0.3 | Chain tracker (starter, links, bonus ladder, who must play), live grade panel with what drops it, played/passed marks on the initiative bar |
