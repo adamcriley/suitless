@@ -14,11 +14,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 .wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 32px;display:flex;flex-direction:column;gap:8px}
-header{display:flex;align-items:center;justify-content:space-between;height:40px}
-h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
-.ver{font-size:13px;color:var(--dim)}
-.act{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.act b{font-size:16px}.act span{font-size:13px;color:var(--dim)}
+header{display:flex;align-items:baseline;gap:8px;height:34px;padding-top:6px;white-space:nowrap}
+.chap{flex:1;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--dim);flex:none}
+h1{margin:0;font-size:19px;font-weight:750;letter-spacing:.02em;flex:none}
 .map{position:relative;width:min(100%,calc(78vh * 768 / 1344));aspect-ratio:768/1344;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#18241e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .map>img.bgl{display:none}
 .map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
@@ -52,31 +51,27 @@ svg.side .l{display:none}
  .node,.lbl,.tok{--x:var(--lx);--y:var(--ly)}
  .lbl,.lbl.la{transform:translate(36px,-50%)}.lbl.boss{transform:translate(42px,-50%)}
  .tok{margin-left:-34px;margin-top:-22px}
- .lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 }
-.sheet{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:118px}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sh b{font-size:17px}.kind{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.sheet{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.si{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sh b{font-size:16px}.kind{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 .kind.live{color:var(--gold);border-color:var(--gold)}
-.desc{font-size:14px;color:var(--dim);margin:0}
-.foes{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--dim)}
-.foes img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid var(--line);background:#0b100d}
-.acts{display:flex;gap:8px;margin-top:2px}
-.btn{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.desc{font-size:13px;color:var(--dim);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foes{display:inline-flex;gap:3px;align-items:center}
+.foes img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid var(--line);background:#0b100d}
+.acts{display:flex}
+.btn{min-width:124px;padding:0 14px;min-height:44px;white-space:nowrap;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 .btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
 .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
 .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.side-info{display:flex;flex-direction:column;gap:6px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--dim)}
-.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;display:inline-block}
-.note{font-size:13px;color:var(--dim);margin:0}
+.note{font-size:12px;color:var(--dim);margin:0;text-align:center}
 @media(prefers-reduced-motion:reduce){.node.live{animation:none}.tok{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Suitless</h1><span class="ver">v0.7</span></header>
-  <div class="act"><b>Chapter 1: The Jack of Hearts</b><span id="prog"></span></div>
+  <header><h1>Suitless</h1><span class="chap">Ch. 1: The Jack of Hearts</span><span class="meta"><span id="prog"></span> · v0.7</span></header>
   <div class="map" id="map">
     <img class="bgp" src="art/map/act1-portrait.webp" alt="">
     <img class="bgl" src="art/map/act1-landscape.webp" alt="">
@@ -84,21 +79,14 @@ svg.side .l{display:none}
     <div id="nodes"></div>
     <div class="tok" id="tok"><img src="art/sprites/hero.webp" alt=""></div>
   </div>
-  <div class="lower">
-    <section class="sheet" id="sheet" aria-live="polite"></section>
-    <div class="side-info">
-      <div class="legend">
-        <span style="color:var(--gold)"><i></i>Ready</span><span style="color:#cfc8b0"><i></i>Open, coming soon</span><span style="color:#9fd4a0"><i></i>Cleared</span><span style="color:#77756a"><i></i>Locked</span><span style="color:#cfc8b0"><i style="border-style:dashed"></i>Side path</span>
-      </div>
-      <p class="note">Prototype map: only the Gate of the Tide Court fight and the camp are playable. Progress isn't saved.</p>
-    </div>
-  </div>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <p class="note">Prototype map: progress isn't saved.</p>
 </div>
 <script>
 {
 const SEAL={battle:'seal-battle',camp:'seal-camp',shop:'seal-shop',dungeon:'seal-dungeon',boss:'seal-boss'};
 const N=[
- {id:'camp',p:[48,89],l:[53,88],k:'camp',n:'Wayside Camp',d:'Your party’s camp at the edge of the Hearts coast. Change decks, swap party members and spend skill points here.',kind:'Camp'},
+ {id:'camp',p:[48,89],l:[53,88],k:'camp',n:'Wayside Camp',d:'Change decks, swap party members and spend skill points.',kind:'Camp'},
  {id:'gate',p:[40,75],l:[51,72],k:'battle',n:'Gate of the Tide Court',d:'Three of the Jack of Hearts’ guards hold the coast road.',kind:'Battle',foes:['tide','guard','thief'],live:true},
  {id:'market',p:[70,66],l:[64,80],k:'shop',n:'Shrine Market',d:'Buy specific cards or packs with Card Shards.',kind:'Shop',side:'gate'},
  {id:'causeway',p:[25.5,61.5],l:[47.5,57],k:'battle',n:'Drowned Causeway',d:'A flooded road where the tide hides ambushers.',kind:'Battle'},
@@ -131,19 +119,19 @@ function render(){
   $('nodes').innerHTML=N.map(n=>{const s=state(n);return `<button class="node ${s}${n.k==='boss'?' boss':''}${n.id===sel?' sel':''}" style="${pos(n)}" data-id="${n.id}" aria-label="${n.n}, ${n.kind}${s==='locked'?', locked':s==='done'?', cleared':''}"><img src="art/map/${SEAL[n.k]}.webp" alt="" draggable="false"></button>
     <span class="lbl${s==='locked'?' dim':''}${n.k==='boss'?' boss':''}${n.la?' la':''}" style="${pos(n)}">${n.n}</span>`}).join('');
   $('tok').setAttribute('style',pos(byId[at]));
-  $('prog').textContent=`${cleared.size} of 5 story fights cleared`;
+  $('prog').textContent=`${cleared.size}/5 cleared`;
   sheet();
 }
 function sheet(){
   const n=byId[sel],s=state(n),here=sel===at;
   let btn='';
   if(n.id==='camp')btn=here?`<a class="btn main" href="camp.html">Enter camp</a>`:(reach('camp')?`<button class="btn" data-go="camp">Travel here</button>`:'');
-  else if(n.live)btn=here?`<a class="btn${cleared.has(n.id)?'':' main'}" href="battle.html">${cleared.has(n.id)?'Fight again':'Start battle'}</a>`:(reach(n.id)?`<button class="btn main" data-go="${n.id}">Travel here</button>`:`<span class="btn" aria-disabled="true">Travel to an adjacent stop first</span>`);
-  else btn=`<span class="btn" aria-disabled="true">${s==='locked'?'Locked':'Coming soon'}</span>`;
-  const why=s==='locked'?`<p class="desc">Clear the stops before it to unlock.</p>`:'';
+  else if(n.live)btn=here?`<a class="btn${cleared.has(n.id)?'':' main'}" href="battle.html">${cleared.has(n.id)?'Fight again':'Start battle'}</a>`:(reach(n.id)?`<button class="btn main" data-go="${n.id}">Travel here</button>`:`<span class="btn" aria-disabled="true">Too far</span>`);
+  else btn=`<span class="btn" aria-disabled="true">${s==='locked'?'Locked':'Soon'}</span>`;
   const FN={tide:'Tidecaller',guard:'Heartguard',thief:'Cutpurse'};
-  const foes=n.foes?`<div class="foes">Enemies:${n.foes.map(f=>`<img src="art/sprites/${f}.webp" alt="${FN[f]}" title="${FN[f]}">`).join('')}</div>`:'';
-  $('sheet').innerHTML=`<div class="sh"><b>${n.n}</b><span class="kind${s==='live'?' live':''}">${n.kind}${cleared.has(n.id)?' · cleared':''}${here?' · you are here':''}</span></div><p class="desc">${n.d}</p>${foes}${why}<div class="acts">${btn}</div>`;
+  const foes=n.foes?`<span class="foes" aria-label="Enemies">${n.foes.map(f=>`<img src="art/sprites/${f}.webp" alt="${FN[f]}" title="${FN[f]}">`).join('')}</span>`:'';
+  const tag=cleared.has(n.id)?'Cleared':here?'You are here':s==='locked'?'Locked':s==='open'?'Coming soon':n.kind;
+  $('sheet').innerHTML=`<div class="si"><div class="sh"><b>${n.n}</b><span class="kind${s==='live'?' live':''}">${tag}</span>${foes}</div><p class="desc">${s==='locked'?'Clear the stops before it to unlock. ':''}${n.d}</p></div><div class="acts">${btn}</div>`;
 }
 document.addEventListener('click',e=>{
   const nb=e.target.closest('.node');if(nb){sel=nb.dataset.id;render();return}
