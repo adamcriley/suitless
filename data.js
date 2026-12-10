@@ -10,25 +10,25 @@ const CARDS = {
  heavy:{n:'Heavy Blow',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 7 physical.',img:A('heavy')},
  storm:{n:'Storm Edge',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 3 lightning. Apply Shocked.',img:A('storm')},
  grasp:{n:'Grasping Earth',s:'C',t:'Attack',c:2,r:'Rare',x:'Deal 3 earth. Apply Rooted.',img:A('grasp')},
- parry:{n:'Parry',s:'X',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 5, deal 2 back.',img:A('parry')},
+ parry:{n:'Parry',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 5, deal 2 back.',img:A('parry')},
  ration:{n:'Field Ration',s:'X',t:'Item',c:1,r:'Common',x:'Heal an ally 6.',img:A('ration')},
  riptide:{n:'Riptide',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. Apply Soaked.',img:A('riptide')},
  mend:{n:'Mending Tide',s:'H',t:'Item',c:2,r:'Common',x:'Heal an ally 8.',img:A('mend')},
- tshield:{n:'Tidal Shield',s:'H',t:'Reaction',c:1,r:'Rare',x:'When any ally is attacked: block 6.',img:A('tshield')},
+ tshield:{n:'Tidal Shield',s:'H',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 6.',img:A('tshield')},
  cleanse:{n:'Cleanse',s:'H',t:'Item',c:1,r:'Common',x:'Remove an ally’s statuses. Heal 3.',img:A('cleanse')},
  phoenix:{n:'Phoenix Draught',s:'H',t:'Item',c:6,r:'Epic',x:'Revive a fallen ally at 30% HP.',img:A('phoenix')},
  ember:{n:'Ember Lash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 3 fire. Apply Burning.',img:A('ember')},
  firebolt:{n:'Firebolt',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 5 fire.',img:A('firebolt')},
  cinder:{n:'Cinder Burst',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 5 fire, +4 if the target is Burning.',img:A('cinder')},
- flameward:{n:'Flame Ward',s:'D',t:'Reaction',c:2,r:'Rare',x:'When any ally is attacked: block 3, attacker gains Burning.',img:A('flameward')},
+ flameward:{n:'Flame Ward',s:'D',t:'Reaction',c:2,r:'Rare',x:'If enemy attacks: block 3, attacker gains Burning.',img:A('flameward')},
  tonic:{n:'Ember Tonic',s:'D',t:'Item',c:0,r:'Common',x:'Gain 1 energy.',img:A('tonic')},
  brine:{n:'Brine Lash',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 3 water. Apply Soaked.',img:A('brine'),enemy:1},
  undertow:{n:'Undertow',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 6 water.',img:A('undertow'),enemy:1},
- tidemend:{n:'Tide Mend',s:'H',t:'Item',c:2,r:'Common',x:'Heal an ally 6.',img:A('tidemend'),enemy:1},
+ tidemend:{n:'Brine Salve',s:'H',t:'Item',c:2,r:'Common',x:'Heal an ally 6.',img:A('tidemend'),enemy:1},
  mirror:{n:'Mirror Pool',s:'H',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4.',img:A('mirror')},
  pike:{n:'Pike Thrust',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 5 physical.',img:A('pike'),enemy:1},
  crush:{n:'Crushing Swing',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 8 physical.',img:A('crush')},
- shieldwall:{n:'Shield Wall',s:'X',t:'Reaction',c:1,r:'Common',x:'When any ally is attacked: block 5.',img:A('shieldwall')},
+ shieldwall:{n:'Shield Wall',s:'X',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 5.',img:A('shieldwall')},
  siphon:{n:'Siphon Cut',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Steal 1 energy.',img:A('siphon')},
  unmask:{n:'Unmask',s:'S',t:'Attack',c:1,r:'Common',x:'Destroy the target’s set reaction, then deal 2.',img:A('unmask')},
  knife:{n:'Static Knife',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 4 lightning. Apply Shocked.',img:A('knife')},
@@ -36,34 +36,34 @@ const CARDS = {
  // New: the hero's suit cards (starter decks)
  tidecut:{n:'Tide Cut',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. Apply Soaked.',grp:'Hero suit card',hero:1},
  breaker:{n:'Breaker',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 4 water, +3 if Soaked.',grp:'Hero suit card',hero:1},
- stillwater:{n:'Still Water',s:'H',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 4, heal 2.',grp:'Hero suit card',hero:1},
+ stillwater:{n:'Still Water',s:'H',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4, heal 2.',grp:'Hero suit card',hero:1},
  sparkslash:{n:'Spark Slash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 2 fire. Apply Burning.',grp:'Hero suit card',hero:1},
  flarecut:{n:'Flare Cut',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 4 fire, +3 if Burning.',grp:'Hero suit card',hero:1},
- emberguard:{n:'Ember Guard',s:'D',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Burning.',grp:'Hero suit card',hero:1},
- rootsnare:{n:'Root Snare',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 2 earth. Apply Rooted.',grp:'Hero suit card',hero:1},
+ emberguard:{n:'Ember Guard',s:'D',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Burning.',grp:'Hero suit card',hero:1},
+ rootsnare:{n:'Vine Trap',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 2 earth. Apply Rooted.',grp:'Hero suit card',hero:1},
  stonebreaker:{n:'Stonebreaker',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 4 earth, +3 if Rooted.',grp:'Hero suit card',hero:1},
- stoneskin:{n:'Stone Skin',s:'C',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 6.',grp:'Hero suit card',hero:1},
+ stoneskin:{n:'Stone Skin',s:'C',t:'Reaction',c:1,r:'Common',x:'When attacked: block 6.',grp:'Hero suit card',hero:1},
  jolt:{n:'Jolt',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Shocked.',grp:'Hero suit card',hero:1},
  arcstrike:{n:'Arc Strike',s:'S',t:'Attack',c:2,r:'Common',x:'Deal 4 lightning, +3 if Shocked.',grp:'Hero suit card',hero:1},
- staticstep:{n:'Static Step',s:'S',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Shocked.',grp:'Hero suit card',hero:1},
+ staticstep:{n:'Static Step',s:'S',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Shocked.',grp:'Hero suit card',hero:1},
  // New: starter-zone drops anyone can use
  bandage:{n:'Bandage',s:'X',t:'Item',c:0,r:'Common',x:'Heal an ally 3.',grp:'Starter-zone drop'},
- feint:{n:'Feint',s:'X',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Marked.',grp:'Starter-zone drop'},
+ feint:{n:'Feint',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Marked.',grp:'Starter-zone drop'},
  sweep:{n:'Sweeping Blow',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 3 physical to every enemy.',grp:'Starter-zone drop'},
  wildcard:{n:'Wildcard Strike',s:'X',t:'Attack',c:4,r:'Legendary',x:'Deal 8 physical. Apply the status of your starting suit.',grp:'Starter-zone drop (boss)'},
  // New: companion cards
  shieldbash:{n:'Shield Bash',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 3 earth. Apply Rooted.',grp:'Brannoc (Fighter)'},
- earthsplit:{n:'Earthsplitter',s:'C',t:'Attack',c:3,r:'Rare',x:'Deal 7 earth, +3 if Rooted.',grp:'Brannoc (Fighter)'},
+ earthsplit:{n:'Rockfall',s:'C',t:'Attack',c:3,r:'Rare',x:'Deal 7 earth, +3 if Rooted.',grp:'Brannoc (Fighter)'},
  secondwind:{n:'Second Wind',s:'C',t:'Item',c:1,r:'Common',x:'Heal an ally 5.',grp:'Brannoc (Fighter)'},
  quickstrike:{n:'Quickstrike',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 3 lightning.',grp:'Vesper (Rogue)'},
  backstab:{n:'Backstab',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 5 physical, +3 if Shocked.',grp:'Vesper (Rogue)'},
  // New: drop-pool cards (random drops and the shop)
  crashwave:{n:'Crashing Wave',s:'H',t:'Attack',c:3,r:'Rare',x:'Deal 6 water, +4 if Soaked.',grp:'Drop pool'},
  blaze:{n:'Blaze',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 6 fire, +4 if Burning.',grp:'Drop pool'},
- bramblewall:{n:'Bramble Wall',s:'C',t:'Reaction',c:2,r:'Rare',x:'When any ally is attacked: block 5, attacker gains Rooted.',grp:'Drop pool'},
+ bramblewall:{n:'Bramble Wall',s:'C',t:'Reaction',c:2,r:'Rare',x:'If enemy attacks: block 5, attacker gains Rooted.',grp:'Drop pool'},
  chainlight:{n:'Chain Lightning',s:'S',t:'Attack',c:3,r:'Rare',x:'Deal 3 lightning to every enemy.',grp:'Drop pool'},
  rally:{n:'Rally',s:'X',t:'Item',c:0,r:'Rare',x:'Gain 2 energy.',grp:'Drop pool'},
- riposte:{n:'Riposte',s:'X',t:'Reaction',c:2,r:'Rare',x:'When this character is attacked: block 6, deal 4 back.',grp:'Drop pool'},
+ riposte:{n:'Riposte',s:'X',t:'Reaction',c:2,r:'Rare',x:'When attacked: block 6, deal 4 back.',grp:'Drop pool'},
  lastlight:{n:'Last Light',s:'X',t:'Item',c:4,r:'Epic',x:'Heal every ally 8.',grp:'Drop pool'},
  execute:{n:'Executioner’s Cut',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 8 physical, +6 if Marked.',grp:'Drop pool'},
  // New: starter-zone enemy cards
@@ -76,7 +76,7 @@ const CARDS = {
  wilddeal:{n:'Wild Deal',s:'X',t:'Attack',c:2,r:'Common',x:'Deal 4 of a random element and apply its status.',grp:'Enemy',enemy:1},
  cutdeck:{n:'Cut the Deck',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4.',grp:'Enemy',enemy:1},
  toll:{n:'Toll',s:'X',t:'Attack',c:2,r:'Rare',x:'Deal 3 physical. Steal 2 energy.',grp:'Enemy (elite)',enemy:1},
- gambit:{n:'Deuce’s Gambit',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to every party member.',grp:'Enemy (boss)',enemy:1},
+ gambit:{n:'Deuce’s Bluff',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to every party member.',grp:'Enemy (boss)',enemy:1},
  reshuffle:{n:'Reshuffle',s:'X',t:'Item',c:2,r:'Rare',x:'Clear an ally’s statuses. Heal 6.',grp:'Enemy (boss)',enemy:1}
 };
 const SUITS = {
@@ -251,13 +251,62 @@ const TICON = {
  Ultimate:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>'
 };
 // A card face from parts: framed art plus printed cost, type icon, name and rules text.
+// A no-break space keeps "block" and its number on the same line ("block 5" never splits).
 function faceHTML(o, cls=''){
-  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.c} energy ${o.t}: ${esc(o.x)}"><img src="${o.img}" alt="" loading="lazy" draggable="false"><i class="cf-c">${o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>58?' long':''}">${esc(o.x)}</span></span>`;
+  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.c} energy ${o.t}: ${esc(o.x)}"><img src="${o.img}" alt="" loading="lazy" draggable="false"><i class="cf-c">${o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];
   if(c.img) return faceHTML(c, cls);
   return `<span class="drawn r-${c.r.toLowerCase()} ${cls}" style="--sc:${S.card}" role="img" aria-label="${esc(c.n)}, ${c.c} energy: ${esc(c.x)}"><i class="da" style="color:${S.col}">${S.g}</i><i class="dc">${c.c}</i><b class="dn">${esc(c.n)}</b><span class="dx">${esc(c.x)}</span><i class="dt">${c.t} · ${c.r}</i></span>`;
+}
+
+// ---------- Keywords: tap a gold word in a zoomed card's text to see what it means ----------
+// One list for every page, so camp, rewards and battle never disagree. Each entry: [name, pattern, meaning].
+// Keep these in step with the battle rules (battle.html applyStatus, attack, findReaction) and its Rules panel.
+const KEYWORDS = [
+  ['When attacked', /When attacked/, 'A reaction. Set it face-down in this character’s slot. It is revealed and used up the next time an enemy attacks this character.'],
+  ['If enemy attacks', /If (?:an )?enemy attacks/, 'A reaction that guards the whole party. It is revealed and used up the next time an enemy attacks any of your characters, unless that character has a reaction of their own set.'],
+  ['Set reaction', /set reaction/, 'A face-down reaction waiting in a character’s slot. Enemy reactions show as a card back.'],
+  ['Statuses', /\bstatus(?:es)?\b/, 'Burning, Soaked, Shocked, Rooted and Marked. Each suit applies one: Hearts Soaked, Diamonds Burning, Clubs Rooted, Spades Shocked, Suitless Marked.'],
+  ['Burning', /\bBurning\b/, 'The bearer takes 2 damage at the end of each of its turns, for 2 turns. If it is also Rooted it burns for 4 instead (Wildfire). Soaked puts it out.'],
+  ['Soaked', /\bSoak(?:ed)?\b/, 'Lasts 2 turns. Lightning against a Soaked target is Conducted: +50% damage, and the shock jumps to another Soaked foe. Soaked and Burning cancel each other.'],
+  ['Shocked', /\bShocked\b/, 'The bearer’s next card costs 1 more energy (ultimates too). Shocked and Rooted cancel each other.'],
+  ['Rooted', /\bRoot(?:ed)?\b/, 'The bearer acts last in the next round’s turn order. Lasts 2 turns. If it is also Burning, the fire deals 4 a turn instead of 2 (Wildfire). Rooted and Shocked cancel each other.'],
+  ['Marked', /\bMark(?:ed)?\b/, 'The next physical hit on the bearer deals +3, then the Mark is used up.'],
+  ['Block', /\bblock\b/, 'Takes that much off the damage of the hit that set the reaction off.'],
+  ['Conducted', /\bConducted\b/, 'Lightning against a Soaked target: +50% damage, and the shock jumps to another Soaked foe.'],
+  ['Wildfire', /\bWildfire\b/, 'Burning on a Rooted target deals 4 damage a turn instead of 2.'],
+];
+const KW_ANY = new RegExp(KEYWORDS.map(k => k[1].source).join('|'), 'g');
+// Rules text as HTML with every keyword turned into a tappable gold button.
+function kwText(x){
+  return esc(x).replace(KW_ANY, m => { const k = KEYWORDS.find(e => e[1].test(m)); return `<button type="button" class="kw" data-kw="${k[0]}" aria-expanded="false">${m}</button>`; });
+}
+// The definition pop-up: opens under the tapped word (or above it if there's no room), closes on the next tap or Escape.
+function kwClose(){
+  const p = document.getElementById('kwpop'); if(!p) return false;
+  p.remove(); document.querySelectorAll('.kw[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded','false'));
+  return true;
+}
+function kwOpen(btn){
+  const k = KEYWORDS.find(e => e[0] === btn.dataset.kw); if(!k) return;
+  const p = document.createElement('div'); p.id = 'kwpop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label', k[0]);
+  p.innerHTML = `<b>${k[0]}</b><p>${k[2]}</p><em>Tap anywhere to close</em>`;
+  document.body.appendChild(p); btn.setAttribute('aria-expanded','true');
+  const r = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = innerWidth, vh = innerHeight;
+  p.style.left = Math.max(8, Math.min(vw - w - 8, r.left + r.width/2 - w/2)) + 'px';
+  p.style.top = (r.bottom + 8 + h <= vh - 8 ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + 'px';
+}
+// Runs before each page's own click handler (capture phase): while a definition is open, the next tap only closes it.
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('.kw');
+    const wasOpen = document.getElementById('kwpop'), same = btn && btn.getAttribute('aria-expanded') === 'true';
+    if (kwClose() || btn) { e.stopImmediatePropagation(); e.preventDefault(); }
+    if (btn && !(wasOpen && same)) kwOpen(btn);
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && kwClose()) e.stopImmediatePropagation(); }, true);
 }
 // Styles for drawn cards; pages add this once.
 const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/7;container-type:inline-size;border-radius:8px;overflow:hidden;text-align:center;font-style:normal;color:#2a2116}
@@ -279,8 +328,16 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 .drawn .dt{position:absolute;left:0;right:0;bottom:1.5%;font-size:7cqi;color:rgba(0,0,0,.55);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .drawn.r-rare{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.6)}
 .drawn.r-epic{box-shadow:inset 0 0 0 3px #a68af0,0 3px 8px rgba(0,0,0,.6)}
-.drawn.r-legendary{box-shadow:inset 0 0 0 4px #d8b25a,inset 0 0 0 6px #6b4f12,0 3px 8px rgba(0,0,0,.6)}`;
+.drawn.r-legendary{box-shadow:inset 0 0 0 4px #d8b25a,inset 0 0 0 6px #6b4f12,0 3px 8px rgba(0,0,0,.6)}
+.kw{font:inherit;color:#e9c87a;background:none;border:0;padding:0;margin:0;cursor:help;position:relative;text-decoration:underline dotted #d8b25a 1.5px;text-underline-offset:3px}
+.kw::before{content:"";position:absolute;inset:-10px -3px}
+.kw[aria-expanded="true"]{color:#fff;text-decoration-style:solid}
+.kw:focus-visible{outline:2px solid #d8b25a;outline-offset:2px;border-radius:2px}
+#kwpop{position:fixed;z-index:95;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#0b100d;border:1px solid #d8b25a;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.75);text-align:left;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#ece4d2}
+#kwpop b{display:block;font:700 14px Cinzel,Georgia,serif;color:#d8b25a;margin-bottom:4px}
+#kwpop p{margin:0}
+#kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {faceHTML,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,heroDeck,ENEMIES,LEGS,STAGES,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,heroDeck,ENEMIES,LEGS,STAGES,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

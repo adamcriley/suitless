@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-017**
+Next number: **B-027**
 
 ---
 
@@ -34,6 +34,77 @@ Next number: **B-017**
 ---
 
 ## Fixed
+
+### B-026 · Camp combo hint said Wildfire makes fire burn "longer"
+- Where: Camp > Cards > card pop-up (and catalog tiles), the gold "Combo:" line
+- Type: Text | Priority: P3 | Device: any
+- Actual: the hint read "Wildfire: fire burns Rooted foes longer", but in battle Wildfire makes Burning deal 4 a turn instead of 2; it doesn't last longer. Noticed while adding keyword definitions.
+- Status: Fixed. Now reads "fire burns Rooted foes harder" (camp.html `combo()`).
+- Fixed in: the v0.8 update commit
+
+### B-017 · Three-line rules text runs into the suit pips at the bottom of the card
+- Where: Every card face with long rules text (`.cf-x` in data.js CARD_CSS)
+- Type: UI | Priority: P3 | Device: any
+- Actual: when card text wraps to three lines, the last line sits on the suit pip(s) at the bottom of the text box. Worst on Riposte ("back." over the pips); also Parry, Feint, Ember Guard, Flame Ward, Static Step, Bramble Wall and Inferno. Spotted in the suit review sheets (suitless-art-gen/review/suits).
+- Fix idea: stop the text box above the pip row (shorter `.cf-x` height or bottom padding), shrink `.long` text a little more, or shorten the "When this character is attacked:" wording
+- Status: Fixed. Shortened the wording instead of moving the layout (Adam's choice): self reactions now start "When attacked:" (Parry, Riposte, Feint, Still Water, Ember Guard, Stone Skin, Static Step), ally reactions start "If enemy attacks:" (Shield Wall, Tidal Shield, Bramble Wall, Flame Ward), and Inferno reads "Every enemy: deal 6 fire, +6 if Burning. Apply Burning." Changed in data.js, battle.html and the art folder's cards.csv; mechanics unchanged. Checked all 73 card faces at 110, 180 and 260px wide: none has more than two lines, and no text touches the suit symbols.
+- Fixed in: the v0.8 update commit
+
+### B-025 · Enemy card names echoed player cards
+- Where: Battle (enemy cards), camp catalog
+- Type: Text | Priority: P3 | Device: any
+- Actual: the enemy heal **Tide Mend** read almost the same as the player's **Mending Tide**, and the boss attack **Deuce’s Gambit** echoed the player ultimate **Joker’s Gambit**. Found in the suit review sheets.
+- Status: Fixed. Renamed the enemy cards (Adam's choice): Tide Mend → **Brine Salve**, Deuce’s Gambit → **Deuce’s Bluff**, in data.js, battle.html and the art folder's cards.csv. Ids (`tidemend`, `gambit`) unchanged, so saves are unaffected.
+- Fixed in: the v0.8 update commit
+
+### B-024 · Suitless art: two hammer cards, a modern fencing match, a washed-out Strike
+- Where: Suitless cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: Heavy Blow and Crushing Swing were both a hammer smashing down; Feint showed a modern fencing bout (white suits, mesh masks, sports floor); Strike looked pale and washed out; Executioner's Cut and Sweeping Blow didn't show their effect clearly. Found in the suit review sheets.
+- Status: Fixed (Adam's directions; ids unchanged). **Crushing Swing** now uses Heavy Blow's old hammer-and-shield art. New art: **Heavy Blow**, a brawler driving his shoulder into a bandit (variation 1); **Strike**, a torchlit thrust into a shield in a burst of sparks (variation 2); **Feint**, a duel in a torchlit stone courtyard (variation 2); **Sweeping Blow**, one swing hurling bandits through the air (variation 2); **Executioner's Cut**, a hooded executioner beside a slumped beheaded prisoner, the less gory of the two (variation 2). 5 Ludo credits; old art is in suitless-art-gen/assets/previous, other variations in assets/rejected.
+- Fixed in: the v0.8 update commit
+
+### B-023 · Inferno's frame was pink; Firebolt looked like Blaze
+- Where: Diamonds cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: the Diamonds Legendary frame (only used by Inferno) was rose-copper instead of the amber of the other Diamonds frames, and Inferno's art was a single fireball. Firebolt and Blaze were both a tall flame in a dark brick interior. Found in the suit review sheets.
+- Status: Fixed. Frame: Ludo's recolour barely moved the colour, so the old frame was hue-shifted locally to match Diamonds Rare (suitless-art-gen/tools/hueshift.mjs; Ludo's attempts are in assets/rejected). New art (Adam picked): **Inferno**, Ash with arms flung wide in a firestorm engulfing a line of enemies (variation 1); **Firebolt**, a hooded mage throwing a fire bolt at a bandit across an open moor (variation 2). Blaze and Flare Cut kept. 3 Ludo credits.
+- Fixed in: the v0.8 update commit
+
+### B-022 · Too many crashing waves in Hearts; Tidal Shield didn't look like a shield
+- Where: Hearts cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: Riptide, Tide Cut, Breaker and Crashing Wave all showed a big curling teal wave (Breaker and Crashing Wave were near-identical: a man on rocks under a wave), and Tidal Shield was a heart shape of water. Found in the suit review sheets.
+- Status: Fixed (Adam's directions; ids unchanged). **Crashing Wave** now uses Breaker's old wave art. New art: **Breaker**, a seawater fist smashing through a wooden shield; **Riptide**, a man pulled into a whirlpool; **Tide Cut**, a duelist on a dock flinging a crescent of water off the blade; **Tidal Shield**, a round shield of swirling water guarding two companions. Adam picked variation 2 of each. High Tide (ultimate) kept. 4 Ludo credits; old art is in suitless-art-gen/assets/previous, other variations in assets/rejected.
+- Fixed in: the v0.8 update commit
+
+### B-021 · Spades art leaned on lone lightning blades
+- Where: Spades cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: Storm Edge and Static Knife both showed one diagonal blade wrapped in violet lightning (and have near-identical text); Jolt, Static Step and Arc Strike were also blade-centred, so the suit was hard to tell apart in a hand. Found in the suit review sheets.
+- Status: Fixed. New art (Adam's directions; ids unchanged): **Storm Edge**, a cloaked figure on a rain-lashed rooftop holding a sword up as lightning strikes it (variation 1); **Jolt**, a bare-handed rogue gripping a bandit's wrist with lightning through the grip, no blade (variation 2); **Static Step**, lightning crackling across the cobbles around the duelist's feet (variation 2); **Arc Strike**, a rogue pointing across a muddy field as a bolt hits a bandit (variation 1). Static Knife kept. 4 Ludo credits; old art is in suitless-art-gen/assets/previous, other variations in assets/rejected.
+- Fixed in: the v0.8 update commit
+
+### B-020 · Look-alike Clubs cards: Earthsplitter vs Earthshatter, Second Wind vs Shield Bash
+- Where: Clubs cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: Earthsplitter had nearly the same name and picture as the Earthshatter ultimate; Second Wind and Shield Bash both centred on a big shield. Found in the suit review sheets.
+- Status: Fixed. Earthsplitter renamed **Rockfall** (data.js, battle.html, art cards.csv; id stays `earthsplit` so saves keep it), with new art of a rock slab crashing onto a root-bound bandit (Adam picked variation 2). Second Wind has new art: a battered fighter in leather and wool pushing up off the dirt, no shield (Adam picked variation 2 of the second try; the first try came out in modern camo and was rejected). 2 Ludo credits; old art is in suitless-art-gen/assets/previous and assets/rejected.
+- Fixed in: the v0.8 update commit
+
+### B-019 · Root Snare and Grasping Earth had nearly the same illustration
+- Where: Clubs cards (camp, battle)
+- Type: Art | Priority: P3 | Device: any
+- Actual: both showed a boot wrapped in roots from above, and both deal earth and apply Rooted, so they were easy to mix up in a hand. Found in the suit review sheets.
+- Status: Fixed. Root Snare renamed **Vine Trap** (data.js, battle.html, art cards.csv; id stays `rootsnare` so saves keep it) with new art: venus fly traps wrapping a bandit's sword arm and yanking him forward (Adam's description; he picked variation 2 of 2). 1 Ludo credit; the old art is in suitless-art-gen/assets/previous.
+- Fixed in: the v0.8 update commit
+
+### B-018 · Clubs cards look like Suitless cards at a glance
+- Where: Every Clubs Common and Rare card
+- Type: Art | Priority: P2 | Device: any
+- Actual: the Clubs Common frame was pale grey-green, nearly the same as the Suitless frame; the Clubs Rare frame was a cool blue-grey green that didn't match Clubs Epic and Legendary. Found in the suit review sheets.
+- Status: Fixed. Both frames recoloured to warm moss green in the art pipeline (Adam picked Common variation 2 and Rare variation 1). 10 cards recomposed and copied to art/cards: Root Snare, Stonebreaker, Stone Skin, Shield Bash, Second Wind, Mire Grab, Crushing Coil, Grasping Earth, Earthsplitter, Bramble Wall. compose.mjs now lets a generated frame win over the library one. 2 Ludo credits.
+- Fixed in: the v0.8 update commit
 
 ### B-016 · "Ultimate" label covers the last line of ultimate card text
 - Where: Battle > hand > ultimate card (all five ultimates)

@@ -184,7 +184,7 @@ function combo(k,ap){
   const x=SL.CARDS[k].x,r=[];const m=x.match(/\+\d+ if (?:the target is )?(\w+)/);
   if(m&&ap[m[1]])r.push(`pays off ${m[1]} from ${[...ap[m[1]]].join(' and ')}`);
   if(/lightning/.test(x)&&ap.Soaked&&!/Soaked/.test(x))r.push(`Conducted: lightning hits Soaked foes harder (${[...ap.Soaked].join(', ')})`);
-  if(/ fire/.test(x)&&ap.Rooted&&!/Rooted/.test(x))r.push(`Wildfire: fire burns Rooted foes longer (${[...ap.Rooted].join(', ')})`);
+  if(/ fire/.test(x)&&ap.Rooted&&!/Rooted/.test(x))r.push(`Wildfire: fire burns Rooted foes harder (${[...ap.Rooted].join(', ')})`);
   return r.join('; ');
 }
 // Every card a player could ever hold this run (enemy cards and other suits' hero cards left out).
@@ -224,11 +224,11 @@ function deckPane(){
   let detail='';
   if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel,ap):'';
     detail=`<div class="zoom" id="zoom" role="dialog" aria-label="${sc.n}"><div class="zc${own?'':' unfz'}">${SL.cardFace(sel)}</div>
-    <div class="zt"><b>${sc.n}</b><span>${SL.SUITS[sc.s].n} ${sc.t} · ${sc.c} energy · ${sc.r}</span><p>${sc.x}</p>
+    <div class="zt"><b>${sc.n}</b><span>${SL.SUITS[sc.s].n} ${sc.t} · ${sc.c} energy · ${sc.r}</span><p>${SL.kwText(sc.x)}</p>
     ${own?`<span>${d[sel]||0} in ${nm(id)}’s deck · you own ${own}${fr>0?` · ${fr} not in any deck`:''}</span>`:`<span class="nf">Not found yet. ${SL.source(save,sel)}</span>`}
-    ${cb?`<span class="cbt">Combo: ${cb}</span>`:''}${own&&why(id,sel)?`<span class="why">${why(id,sel)}</span>`:''}</div>
+    ${cb?`<span class="cbt">Combo: ${SL.kwText(cb)}</span>`:''}${own&&why(id,sel)?`<span class="why">${why(id,sel)}</span>`:''}</div>
     ${own?`<div class="zb"><button class="btn" data-rm="${sel}" ${(d[sel]||0)?'':'disabled'}>Remove</button><button class="btn main" data-add="${sel}" ${canAdd(id,sel)?'':'disabled'}>Add</button></div>
-    ${fr>0?`<button class="btn zd" data-dust="${sel}">Destroy one · +${SL.DUST[sc.r]} shards</button>`:''}`:''}<em>Tap outside the card to close</em></div>`}
+    ${fr>0?`<button class="btn zd" data-dust="${sel}">Destroy one · +${SL.DUST[sc.r]} shards</button>`:''}`:''}<em>Tap a gold word to see what it means. Tap outside the card to close.</em></div>`}
   const ext=SL.extras(save);
   return `<div class="cardsLayout"><div class="coll">
     <div class="toast" aria-live="polite">${UI.toast}</div>

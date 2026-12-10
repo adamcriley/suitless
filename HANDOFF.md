@@ -8,7 +8,7 @@ Game development moved from a claude.ai chat prototype into this repo. From here
 - **Companions:** Maren (Hearts Cleric), Ash (Diamonds Sorcerer), Brannoc (Clubs Fighter), Vesper (Spades Rogue). Each has a 12-card starter deck and an ultimate.
 - **Battles:** all 20 stages playable with the saved party and decks; backdrops per leg; status icons; victory screen with tap-to-zoom rewards.
 - **Rewards:** first-clear card, a random drop weighted by grade (S 55/33/10/2 … D 95/5/0/0), Card Shards (10 at S down to 5 at D; elites ×2, bosses ×3), a pack on first clear of the Warden and the Deuce, a pity rule after 7 Common drops in a row.
-- **Camp:** party picker; Cards tab with the collection catalog (unfound cards shown with where to get them), deck drawer, card pop-up with Add/Remove/Destroy, New badges, combo hints, recommended build, 3 saved decks per character, sort and filters; Shop (6 cards restocked per new stage, packs for 50 shards, destroying spares for shards); Skills tab showing the planned trees.
+- **Camp:** party picker; Cards tab with the collection catalog (unfound cards shown with where to get them), deck drawer, card pop-up with Add/Remove/Destroy and tap-a-keyword definitions (also in the battle reward zoom), New badges, combo hints, recommended build, 3 saved decks per character, sort and filters; Shop (6 cards restocked per new stage, packs for 50 shards, destroying spares for shards); Skills tab showing the planned trees.
 - **Art:** all 68 cards and all 5 ultimates as framed illustrations with text printed by the game; sprites, portraits, map panels, backgrounds, seals, emblems, status icons.
 
 ## Decided (from the planning doc)

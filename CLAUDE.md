@@ -28,7 +28,9 @@ Game files sit at the repo root next to the docs (GitHub Pages serves them at `<
 - **Cards live in two places:** `data.js` `CARDS` holds what players see (text, rarity, art). `battle.html` `C` holds battle mechanics (dmg, el, ap, bonus, rx, aoe…) with the same ids. Adding or changing a card means updating both and keeping the text identical. `ULT` in battle.html holds ultimates.
 - **Save:** `localStorage` key `suitless.save`, `ver: 1`. `load()` runs `fix()` to fill fields older saves lack. Never break existing saves: add fields through `fix()`, and bump `VER` with a migration only if a change can't be patched.
 - **Rewards:** `winRewards()` in data.js: the stage's first-clear card, a random drop weighted by grade (`ODDS`), Card Shards, a pack on first clear of elite/boss stages. The shop restocks when `cleared` changes.
-- **Statuses:** Soaked (water), Burning (fire), Rooted (earth), Shocked (lightning), Marked (physical). Amplifiers: lightning on Soaked = Conducted; fire on Rooted = Wildfire. Rooted and Shocked cancel each other.
+- **Statuses:** Soaked (water), Burning (fire), Rooted (earth), Shocked (lightning), Marked (physical). Amplifiers: lightning on Soaked = Conducted; fire on Rooted = Wildfire. Rooted and Shocked cancel each other, as do Soaked and Burning.
+- **Keywords:** `KEYWORDS` in data.js holds the definitions players see when they tap a gold word in a zoomed card (camp pop-up, battle reward zoom). Change a status or reaction rule in battle.html and its definition there, and the Rules panel in battle.html, together.
+- **Card text wording:** self reactions start "When attacked:", party-wide reactions "If enemy attacks:". Keep rules text to two lines on the card face (the suit symbols sit under a third line).
 - **Layout:** phone first (test at 390px wide), 44px touch targets, dark felt theme, gold for what's live or chosen.
 
 ## Testing
