@@ -1,0 +1,8 @@
+# Art pipeline: raw generations, library and zips stay on this PC.
+# The finished, game-ready art is in art/.
+suitless-art-gen/
+
+# Tools installed for the balance bot (npm i -D playwright)
+node_modules/
+package.json
+package-lock.json

@@ -1,0 +1,163 @@
+# Suitless bug log
+
+Every bug or rough edge found while playtesting goes here. Newest at the top of **Open**.
+When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
+
+**How to add one:** copy the template, give it the next number, fill in what you saw.
+**Type:** Art · UI · Gameplay · Balance · Crash
+**Priority:** P1 blocks play or loses progress · P2 noticeable, fix before sharing · P3 polish
+
+```
+### B-000 · One-line summary
+- Where: Screen > place (e.g. Camp > card pop-up, Battle > stage 7)
+- Type: Art | Priority: P2 | Device: phone / laptop
+- Steps: what you did
+- Expected: what should happen
+- Actual: what happened (drop a screenshot in the bugs/ folder if useful: bugs/B-000.png)
+- Status: Open
+```
+
+Next number: **B-017**
+
+---
+
+## Open
+
+### B-003 · Spades Epic frame sits higher than the other frames
+- Where: Any Spades Epic card
+- Type: Art | Priority: P3
+- Actual: its name band and text box sit about 26px (2%) higher, so the printed name and text sit slightly low
+- Fix: regenerate the frame to match the others, or give Spades Epic its own text offsets in `CARD_CSS` (data.js)
+- Note: no card uses the Spades Epic frame yet (Vesper's ultimate is Spades Legendary), so nothing shows this today. Fix it when the first Spades Epic card is added.
+- Status: Open (waiting for a Spades Epic card)
+
+---
+
+## Fixed
+
+### B-016 · "Ultimate" label covers the last line of ultimate card text
+- Where: Battle > hand > ultimate card (all five ultimates)
+- Type: UI | Priority: P3 | Device: phone
+- Actual: the gold "Ultimate" label sits over the bottom of the rules text box, hiding the last line (e.g. "…and Mark them.")
+- Fix idea: move the label above the card or onto the art window, or shrink it to a small tag in a corner
+- Status: Fixed. Removed the gold "Ultimate" label (Adam chose to rely on the gold dashed outline and the star type icon). All rules text now shows on the five ultimates. Removed `.ulttag` and its span from battle.html; the card still reads "Ultimate" to screen readers.
+- Fixed in: the v0.8 update commit
+
+### B-012 · Clubs emblem on the title screen is hard to read
+- Where: Title screen > suit emblems under the logo
+- Type: Art | Priority: P2 | Device: any
+- Actual: the other three emblems are just the suit shape; Clubs sits on a round grey metal plate, so the club is smaller and the grey blurs its outline
+- Fix: regenerate `emblem-clubs` in the art pipeline as the bare club shape, matching the other three
+- Status: Fixed. Regenerated as the bare club shape with a gold rim and no plate (Adam picked variation 1 of 2), background removed, composed and copied to art/icons/emblem-clubs.webp. Grey share of the emblem dropped from 45% to 15%, in line with the other three (12–18%). The old files are in suitless-art-gen/assets/rejected. 1.5 Ludo credits.
+- Fixed in: the v0.8 update commit
+
+### B-007 · Crushing Swing illustration doesn't match the card
+- Where: Any card view > Crushing Swing
+- Type: Art | Priority: P3
+- Actual: shows a heart-shaped pendulum rather than a heavy swing
+- Fix: regenerate `crush` in the art pipeline (delete its files in assets/raw, edit its prompt, re-run)
+- Status: Fixed. New illustration: a hammer driving an armoured guard into a cracked crater, seen from above (Adam picked variation 2 of 2; the other is in suitless-art-gen/assets/rejected). Added a `crush` row to the art manifest (phase 6), composed into the Suitless Rare frame and copied to art/cards/crush.webp. 1 Ludo credit.
+- Fixed in: the v0.8 update commit
+
+### B-006 · The three original ultimates use the old baked-text card style
+- Where: Battle > hand > ultimate card (Joker's Gambit, High Tide, Inferno)
+- Type: Art | Priority: P3
+- Expected: the same framed style as every other card, with text printed by the game
+- Actual: old full-card art with painted text (Earthshatter and Thousand Cuts already use the new style)
+- Fix: add `ult-hero`, `ult-maren`, `ult-ash` illustration rows to the art manifest, then remove them from `ULTART` in battle.html
+- Status: Fixed. Joker's Gambit, High Tide and Inferno now use framed art like the other two. Added them to the art folder's cards.csv; compose.mjs crops their illustration from library/ultimates (no credits spent). New art/cards/ult-hero, ult-maren, ult-ash.webp; `ULTART` in battle.html is now empty. art/ultimates is kept because camp-beta.html uses it.
+- Fixed in: the v0.8 update commit
+
+### B-002 · Suitless Legendary frame loses its name band when composed
+- Where: Art pipeline > tools/compose.mjs; affects Wildcard Strike
+- Type: Art | Priority: P3
+- Actual: the flood fill that cuts the art window runs into the pale name band, so the illustration shows through where the name goes
+- Workaround: Wildcard Strike was patched by hand with the Suitless Epic band
+- Fix: regenerate `frame-suitless-legendary` with a darker name band, or stop the flood fill at the band row in compose.mjs
+- Status: Fixed. compose.mjs now stops the art-window cut-out at row 902 (just below every frame's window), so Suitless Legendary's pale name band stays solid. Measured all 20 frames: only Suitless Legendary changed (window bottom 1054 → 902). Wildcard Strike recomposed and copied to art/cards, replacing the hand patch.
+- Fixed in: the v0.8 update commit
+
+### B-005 · Court of Hearts beta pages are left over from v0.7
+- Where: Title > Court of Hearts (beta); hearts.html, camp-beta.html
+- Type: UI | Priority: P3
+- Actual: the beta map, fight and old camp wireframe still work but don't use the save, rewards or new camp
+- Fix idea: fold the Court of Hearts into the main game as the first court zone (20 stages + 2 dungeons), then delete the beta pages
+- Status: Closed: moved to HANDOFF.md "Still open" as a feature (Adam, 9 Dec 2026: more phone playtesting before building the courts). For v0.8 the title-screen button is commented out in index.html and the stage-20 skip message no longer links to the beta; hearts.html and camp-beta.html are kept.
+
+### B-008 · Recommended build makes simple picks
+- Where: Camp > Cards > deck drawer > Recommended build
+- Type: Gameplay | Priority: P3
+- Actual: scores by rarity, low cost and combos only; doesn't think about the enemy, curve gaps or reaction count
+- Status: Fixed. Recommended build now plans for the next stage: 3+ enemies favour cards that hit every enemy; boss and elite fights (which end when the boss falls) favour big single hits and always include a heal. Cost spread capped at 4 cards costing 3+, 2 of them costing 4+. The message says why, e.g. "Built for Ash Ridge: 3 enemies, so area attacks favoured." Card roles are read from card text (`isAoe`, `isHeal`, `nextFight()`, `autoBuild()` in camp.html). Bot with old vs new decks, 20 fights × 20 stages: Hearts 88.5% → 90.8% average, Spades 89.8% → 89.5%; the Pale Deuce 55% → 85% (Hearts) and 75% → 85% (Spades). Most other stages build the same deck as before, so their swings are luck. The bot rarely plays area attacks, so it understates that part.
+- Fixed in: the v0.8 update commit
+
+### B-010 · Stage 4 (two bandits, solo) may be too hard
+- Where: Battle > stage 4, Ditch Toll
+- Type: Balance | Priority: P3 | Device: any
+- Expected: a hard but fair end to the solo leg
+- Actual: the test bot wins about 60%. Real players should do better; confirm in playtests.
+- Fix idea: swap one bandit for a Storm Crow, or lower Road Bandit HP from 12 to 10.
+- Status: Closed, no change (Adam, 9 Dec 2026). The bot wins stage 4 about 60% as Hearts (30 fights) and 90% as Spades, inside the 40–85% solo baseline; the first 30% reading was a small sample. Reopen if playtesters find it a wall.
+
+### B-009 · Deck drawer covers most of the phone screen when open
+- Where: Camp > Cards > deck drawer (phone)
+- Type: UI | Priority: P3 | Device: phone
+- Expected: the deck list is easy to see without losing the collection
+- Actual: stats, buttons and saved decks fill the drawer before the card list
+- Fix idea: show the card list first, move stats behind a "Stats" toggle
+- Status: Fixed. On phones the four stat boxes hide behind a new "Stats" button next to Recommended build; the header still shows card count, average cost and rule warnings. On a 390×844 screen the card list now starts at 341px instead of 536px. Laptops always show the stats and hide the button (`UI.stats`, `#statsBtn`, `.dstats.on` in camp.html).
+- Fixed in: the v0.8 update commit
+
+### B-015 · Camp's add button and New badge cover the card's type icon and cost
+- Where: Camp > Cards > collection
+- Type: UI | Priority: P3 | Device: any
+- Actual: the gold "+" button sits on the type icon in the top-right corner, and the red "New" badge sits on the cost in the top-left
+- Fix idea: move the "+" and "New" badges off the corners (e.g. "+" bottom-right, "New" across the top edge between cost and icon)
+- Status: Fixed. "New" now sits at the top centre between the cost and the type icon, and "+" at the bottom-right of the art window just above the name (`.cc .nb` and `.cc .plus` in camp.html). Tapping "+" still adds the card.
+- Fixed in: the v0.8 update commit
+
+### B-014 · Face-down card marker on enemies is too small; status icons add clutter
+- Where: Battle > enemy and party name rows (status tags, face-down card marker)
+- Type: UI | Priority: P2 | Device: phone
+- Actual: the face-down card marker beside enemy HP is a 12×21px card back, hard to see on a phone. Each status tag also has a 14px icon in front of its coloured text, which is too small to read and makes the row busy.
+- Fix idea: drop the icons and show statuses as coloured text only; make the face-down marker easier to spot
+- Status: Fixed. Status icons removed: statuses are coloured text only. The face-down marker on enemies is now a gold "Set Card" text tag instead of a 12×21px card back (battle.html, `foeHTML()` and `.tag.set`).
+- Fixed in: the v0.8 update commit
+
+### B-013 · Card type icons (attack, reaction, item) are too small
+- Where: Every card face > top-right corner
+- Type: UI | Priority: P2 | Device: any
+- Actual: the type icon fills about half of its corner box, so it's tiny on phone-sized cards
+- Fix idea: enlarge the icon in `CARD_CSS` (`.cf-t svg`, data.js) to fill the box
+- Status: Fixed. The icon now fills 86% of its corner box instead of 56% (`.cf-t svg` in data.js).
+- Fixed in: the v0.8 update commit
+
+### B-004 · Card text uses web fonts that need an internet connection
+- Where: Every card
+- Type: UI | Priority: P3
+- Actual: Cinzel and Crimson Text load from Google Fonts; offline, cards fall back to Georgia
+- Fix idea: download the two fonts into `fonts/` and load them locally
+- Status: Fixed. Cinzel 700 and Crimson Text 600 are bundled in `fonts/` (with their Open Font License files) and loaded by `fonts/fonts.css`; index, camp and battle no longer call Google Fonts. Checked with the internet blocked.
+- Fixed in: the v0.8 update commit
+
+### B-001 · Boy hero has no matching new-style portrait check
+- Where: Character creation, battle turn bar
+- Type: Art | Priority: P3
+- Actual: not yet checked side by side that the boy and girl sprites read clearly as different at phone size
+- Status: Fixed (checked). At 390px the boy (dark leathers, short hair) and girl (pale armour, braid) heroes read clearly as different in battle. No change needed.
+- Fixed in: no code change
+
+### B-011 · Six cards say different things in camp than in battle
+- Where: Camp > Cards (text from `CARDS` in data.js) vs Battle > hand (text from `C` in battle.html)
+- Type: UI | Priority: P2 | Device: any
+- Expected: identical text in both places
+- Actual (camp / battle):
+  - Parry: "block 5, deal 2 back." / "block 5 and deal 2 back."
+  - Cleanse: "Remove an ally’s statuses. Heal 3." / "Remove an ally’s statuses and heal 3."
+  - Phoenix Draught: "Revive a fallen ally at 30% HP." / "Epic. Revive a fallen ally at 30% HP."
+  - Cinder: "+4 if Burning." / "+4 if the target is Burning."
+  - Ember Tonic: "Gain 1 energy." / "Gain 1 energy. Keeps the chain alive."
+  - Reshuffle (enemy only): "Clear own statuses." / "Clear an ally’s statuses." (battle targets an ally)
+- Status: Fixed. Both files now use the same text for all six. Dropped "Keeps the chain alive" from Ember Tonic: it still counts as a chain link like any card, so no rule changed.
+- Follow-up: Cinder's new wording ("+4 if the target is Burning") broke its combo hint in camp, which looked for "+4 if Burning". `combo()` in camp.html now reads both wordings. Cinder is the only card using the longer form; the other nine say "+N if Status".
+- Fixed in: the v0.8 update commit (data.js is new in that commit, so B-011 isn't a separate commit)

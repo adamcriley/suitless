@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless · Camp</title>
 <style>
 /* VOICE: the quiet between fights: the same felt table, laid out for planning
-   IDEA: a camp ledger: a skill tree on one page, the deck spread out on the other
-   PICTURE: the tree itself, branches in Hearts teal with gold for what's unlocked
-   COLOUR and TYPE: dark felt, gold for unlocked and choices, Hearts teal for Maren; system sans
-   LAYOUT: header, character strip, tabs; tree then node detail; deck summary, deck list, collection */
-:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;--H:#3aa0c8;--D:#e0703a;--X:#b8ad98}
+   IDEA: a camp ledger: pick the party, then build each member's deck from the shared collection
+   COLOUR and TYPE: dark felt, gold for choices, suit colours per character; system sans
+   LAYOUT: header, party picker, character strip, tabs; deck summary, deck list, collection grid */
+:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;--sc:#b8ad98}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
@@ -19,228 +19,319 @@ header{display:flex;align-items:center;gap:10px;height:40px}
 .back{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;background:var(--felt)}
 h1{margin:0;font-size:20px;font-weight:750;flex:1}
 .ver{font-size:13px;color:var(--dim)}
-.banner{font-size:13px;color:var(--dim);background:var(--felt);border:1px dashed var(--line);border-radius:10px;padding:7px 10px}
-.chars{display:flex;gap:8px}
-.ch{flex:1;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--felt);cursor:pointer;text-align:left;min-height:52px}
-.ch img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#0b100d;flex:none}
-.ch b{display:block;font-size:14px}.ch span{font-size:12px;color:var(--dim)}
-.ch[aria-pressed=true]{border-color:var(--H);background:#13282d}
-.ch:disabled{opacity:.45;cursor:default}
+h2{margin:6px 0 0;font-size:15px;font-weight:650;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font-weight:400;font-size:12px;color:var(--dim)}
+.box{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.partyrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:14px}
+.pchip[aria-pressed=true]{border-color:var(--gold);background:#2a2512}
+.pchip.fixed{cursor:default}
+.pchip .ck{font-size:12px;color:var(--gold)}
+.av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim);flex:none;border:2px solid var(--sc)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.banner{height:120px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) center 60%/cover}
+.row .th .cf>:not(img){display:none}
+.hint{font-size:12px;color:var(--dim);margin:4px 0 0}
+.chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.ch{flex:1 0 108px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--felt);cursor:pointer;text-align:left;min-height:52px}
+.ch b{display:block;font-size:14px}.ch span span{font-size:12px;color:var(--dim)}
+.ch[aria-pressed=true]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc);background:var(--felt2)}
+.ch .bad{color:#ff9a8f}
 .tabs{display:flex;gap:4px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:4px}
 .tab{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer;font-size:15px}
 .tab[aria-selected=true]{background:var(--felt2);color:var(--ink);font-weight:650}
 .pane[hidden]{display:none}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pts{font-size:14px}.pts b{color:var(--gold);font-size:18px}
-.small{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:13px}
-.tree{position:relative;background:linear-gradient(180deg,#13232a,#16211b);border:1px solid var(--line);border-radius:14px;padding:12px 8px 16px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.col{display:flex;flex-direction:column;align-items:center;gap:22px;position:relative}
-.col h3{margin:0 0 -10px;font-size:13px;font-weight:650;color:var(--H);text-align:center}
-.col h3 small{display:block;font-weight:400;color:var(--dim);font-size:12px}
-.sk{position:relative;width:76px;min-height:76px;border-radius:14px;border:2px solid #3d4a40;background:#18241d;color:#8d8a7c;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:12px;line-height:1.15;text-align:center}
-.sk svg{width:22px;height:22px}
-.sk::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:24px;background:#3d4a40;transform:translateX(-50%)}
-.col .sk:first-of-type::before{display:none}
-.sk.av{border-color:var(--gold);color:var(--ink)}
-.sk.on{border-color:var(--gold);background:#3a3115;color:var(--gold)}
-.sk.on::before,.sk.av::before{background:var(--gold)}
-.sk.sel{outline:3px solid var(--ink);outline-offset:3px}
-.sk:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.cap{display:flex;justify-content:center;margin-top:26px;position:relative}
-.cap::before{content:"";position:absolute;top:-26px;left:16.6%;right:16.6%;height:14px;border:2px solid #3d4a40;border-top:0;border-radius:0 0 12px 12px}
-.cap.av::before,.cap.on::before{border-color:var(--gold)}
-.cap .sk{width:180px;min-height:66px;flex-direction:row;gap:8px;font-size:13px}
-.cap .sk::before{display:none}
-.detail{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dh b{font-size:16px}
-.tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
-.tag.card{color:var(--H);border-color:var(--H)}.tag.passive{color:var(--gold);border-color:var(--gold)}.tag.rule{color:#9fd4a0;border-color:#6e9c6a}
-.detail p{margin:0;color:var(--dim);font-size:14px}
-.btn{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font-weight:650;cursor:pointer;padding:0 14px}
-.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
-.btn:disabled{opacity:.45;cursor:default}
-.ults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ult{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--felt2);cursor:pointer}
-.ult[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.ult img,.ult .ph{width:54px;height:94px;border-radius:6px;object-fit:cover;flex:none}
-.ult b{display:block;font-size:14px}.ult span{font-size:12px;color:var(--dim)}
-.ph{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#1b2b30,#1b2b30 6px,#20343a 6px,#20343a 12px);border:2px solid var(--H);color:var(--dim);font-size:11px;text-align:center;padding:4px}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
 .rule{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px;color:var(--dim)}
 .rule b{display:block;font-size:17px;color:var(--ink)}.rule.ok b{color:#9fd4a0}.rule.bad{border-color:#7a3a33}.rule.bad b{color:#ff9a8f}
 .meter{height:6px;border-radius:3px;background:#0b100d;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--gold)}
-.curve{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:4px}.curve span{flex:1;background:var(--H);border-radius:2px 2px 0 0;min-height:2px;position:relative}
+.curve{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:4px}.curve span{flex:1;background:var(--sc);border-radius:2px 2px 0 0;min-height:2px}
 .curve-l{display:flex;gap:3px;font-size:11px;color:var(--dim)}.curve-l span{flex:1;text-align:center}
 .toast{min-height:20px;font-size:13px;color:#ffb4ab}
-h2{margin:6px 0 0;font-size:15px;font-weight:650}
 .list{display:flex;flex-direction:column;gap:4px}
 .row{display:flex;align-items:center;gap:8px;background:var(--felt);border:1px solid var(--line);border-radius:9px;padding:4px 6px}
-.row img,.row .ph{width:30px;height:52px;border-radius:4px;object-fit:cover;flex:none;font-size:0}
+.row .th{width:34px;flex:none}
+.row .th img{width:34px;aspect-ratio:4/7;border-radius:4px;object-fit:cover;display:block}.row .th .drawn{width:34px;border-radius:4px;padding:3px}
+.row .th .drawn>:not(.da){display:none}.row .th .drawn .da{font-size:20px}
 .row .nm{flex:1;font-size:14px}.row .nm span{display:block;font-size:12px;color:var(--dim)}
-.cnt{font-weight:700;width:28px;text-align:center}
-.pm{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:18px;line-height:1}
+.row .nm em{font-style:normal;color:var(--ink);font-size:12px}
+.cnt{font-weight:700;width:24px;text-align:center}
+.pm{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:18px;line-height:1;flex:none}
 .pm:disabled{opacity:.35;cursor:default}
-.filters{display:flex;gap:6px;flex-wrap:wrap}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bar+.grid{margin-top:14px}
 .chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer;font-size:13px}
 .chip[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.small{min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:13px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 8px}
 .cc{position:relative;display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;cursor:pointer;text-align:left}
-.cc .art{width:100%;aspect-ratio:4/7;border-radius:8px;object-fit:cover;box-shadow:0 3px 8px rgba(0,0,0,.6)}
-.cc .ph.art{font-size:12px}
-.cc .meta{font-size:12px;color:var(--dim)}
-.cc .plus{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1b160c;font-weight:800;display:grid;place-items:center}
-.cc.lock .art{filter:grayscale(1) brightness(.45)}
-.cc.lock .plus{display:none}
-.cc .lk{position:absolute;left:6px;right:6px;top:38%;background:rgba(10,14,12,.88);border:1px solid var(--line);border-radius:8px;padding:5px;font-size:11px;color:var(--ink);text-align:center}
-.ph.big{border-radius:8px;font-weight:600;color:var(--ink);font-size:13px;padding:8px;flex-direction:column}
-.ph.big small{color:var(--dim);font-weight:400}
-.sk:disabled{cursor:default}
-.row .ph.big{font-size:0;padding:0;border-width:1px}.row .ph.big small{display:none}
+.cc .art{width:100%;aspect-ratio:4/7;border-radius:8px;object-fit:cover;box-shadow:0 3px 8px rgba(0,0,0,.6);display:block}
+.cc .meta{font-size:12px;color:var(--dim);line-height:1.3}.cc .meta b{color:var(--ink);font-weight:600}
+/* B-015: + sits at the bottom-right of the art window. margin-top % is measured from the card width; the card is 7/4 as tall as wide, so 121% of the width is the top of the name band. */
+.cc .plus{position:absolute;top:0;margin-top:calc(121% - 34px);right:8%;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1b160c;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cc.out .art,.cc.out .drawn{filter:grayscale(.8) brightness(.5)}
+.cc.out .plus{display:none}
+.cc.sel .art,.cc.sel .drawn{outline:3px solid var(--ink);outline-offset:2px}
+.cardsLayout{display:flex;flex-direction:column;gap:10px;padding-bottom:76px}
+.coll{display:flex;flex-direction:column;gap:8px}.coll .bar+.grid{margin-top:6px}
+.sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.sel select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:inherit;font-size:13px;padding:0 6px;max-width:180px}
+.chip#unfBtn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.cc .nb{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#c2453b;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cc .cbo{position:absolute;top:40px;right:6px;background:#0b100d;border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.cc.unf .art,.cc.unf .drawn{filter:grayscale(1) brightness(.22)}.cc.unf .q{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-size:40px;font-weight:800;color:#5b5a50}.cc.unf .meta b{color:var(--dim)}
+.zoom .zc.unfz{filter:grayscale(.85) brightness(.55)}.zoom .zt .nf{color:var(--gold)}.zoom .zt .cbt{color:var(--gold)}
+.deckp{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#141e18;border-top:1px solid var(--gold);box-shadow:0 -10px 30px rgba(0,0,0,.6);max-height:78vh;display:flex;flex-direction:column}
+.deckp .dhead{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 auto;min-height:60px;padding:8px max(3vw,12px);border:0;background:none;color:var(--ink);cursor:pointer;text-align:left}
+.deckp .dt{flex:1;display:flex;flex-direction:column}.deckp .dt b{font-size:15px}.deckp .dt span{font-size:13px;color:var(--dim)}.deckp .dt .bad{color:#ff9a8f}.deckp .chev{font-size:18px;color:var(--gold)}
+.deckp .dbody{display:none;overflow-y:auto;padding:0 max(3vw,12px) 14px;width:100%;max-width:760px;margin:0 auto;flex-direction:column;gap:10px}
+.deckp.open .dbody{display:flex}
+/* B-009: on phones the stat boxes hide behind the Stats button; laptops always show them */
+.dstats:not(.on){display:none}
+.dstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dacts,.slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dacts .small,.slots .small{margin-left:0}
+.slots>span{font-size:13px;color:var(--dim);margin-right:2px}
+.slot{min-height:40px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.1}.slot span{font-size:11px;font-weight:400;color:var(--dim)}.slot:disabled{opacity:.4;cursor:default}.slot.saving{border-color:var(--gold)}
+.small.on{border-color:var(--gold);color:var(--gold)}
+.row .nm span{display:block;font-size:12px;color:var(--dim)}
+@media(min-width:960px){
+.dstats:not(.on){display:grid}#statsBtn{display:none}.wrap{max-width:1180px}.cardsLayout{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;padding-bottom:0}
+ .deckp{position:sticky;top:8px;left:auto;right:auto;bottom:auto;border:1px solid var(--gold);border-radius:12px;max-height:calc(100vh - 16px)}
+ .deckp .dhead{cursor:default}.deckp .chev{display:none}.deckp .dbody{display:flex}.dstats{grid-template-columns:1fr 1fr}}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow-y:auto}
+.zoom .zc{width:min(280px,68vw,calc((100svh - 300px)*4/7));flex:none}.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
+.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:2px 0;font-size:15px}.zoom .zt .why{color:#ffb4ab}
+.zoom .zb{display:flex;gap:8px;width:min(320px,100%)}.zoom .zb .btn{flex:1;min-height:44px}.zoom .zd{width:min(320px,100%);min-height:40px;font-size:13px}.zoom>em{font-style:normal;font-size:12px;color:var(--dim)}
+.row .th{cursor:zoom-in;padding:0;border:0;background:none}
+.detail{background:var(--felt2);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.detail[hidden]{display:none}.dust{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dim);background:var(--felt2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;box-shadow:0 8px 24px rgba(0,0,0,.6)}.dust .btn{min-height:34px;font-size:13px}
+.detail .th{width:64px;flex:none}.detail .th img{width:64px;aspect-ratio:4/7;border-radius:6px;display:block;object-fit:cover}.detail .th .drawn{width:64px}
+.detail .tx{flex:1;font-size:13px;color:var(--dim)}.detail .tx b{display:block;color:var(--ink);font-size:15px}
+.detail .btns{display:flex;flex-direction:column;gap:6px}
+.btn{min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);font-weight:650;cursor:pointer}
+.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
+.btn:disabled{opacity:.4;cursor:default}
+.lock{display:flex;flex-direction:column;gap:8px}
+.br{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--dim)}
+.br b{color:var(--ink);font-size:14px;display:block}
+.ults{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.empty{padding:24px;text-align:center;color:var(--dim)}
+.shopbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.shopbar .sh{font-size:14px;color:var(--dim)}.shopbar .sh b{font-size:22px;color:var(--gold)}
+.cc>.btn{min-height:36px;font-size:13px;padding:0 8px}
+.grid>.cc>.drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.pm:focus-visible,.cc:focus-visible,.ch:focus-visible,.pchip:focus-visible,.tab:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><a class="back" href="index.html">← Map</a><h1>Camp</h1><span class="ver">v0.7</span></header>
-  <div class="banner">Wireframe: tap around freely. Nothing here is saved or used in battle yet.</div>
-  <div class="chars" role="group" aria-label="Party member">
-    <button class="ch" disabled aria-pressed="false"><img src="art/sprites/hero.webp" alt=""><span><b>Suitless</b><span>Later</span></span></button>
-    <button class="ch" aria-pressed="true"><img src="art/sprites/maren.webp" alt=""><span><b>Maren</b><span>Cleric · Lv 6</span></span></button>
-    <button class="ch" disabled aria-pressed="false"><img src="art/sprites/ash.webp" alt=""><span><b>Ash</b><span>Later</span></span></button>
-  </div>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tSk" aria-selected="true" aria-controls="pSk">Skill tree</button>
-    <button class="tab" role="tab" id="tDk" aria-selected="false" aria-controls="pDk">Deck</button>
-  </div>
-
-  <section class="pane" id="pSk" role="tabpanel" aria-labelledby="tSk">
-    <div class="bar" style="margin-bottom:8px"><span class="pts" id="pts"></span><button class="small" id="reset">Reset tree (free at camp)</button></div>
-    <div class="tree"><div class="cols" id="cols"></div><div class="cap" id="cap"></div></div>
-    <div class="detail" id="detail" style="margin-top:10px" aria-live="polite"></div>
-  </section>
-
-  <section class="pane" id="pDk" role="tabpanel" aria-labelledby="tDk" hidden>
-    <div class="rules" id="rules"></div>
-    <div class="toast" id="toast" aria-live="polite"></div>
-    <h2>Maren's deck</h2>
-    <div class="list" id="deck"></div>
-    <h2>Collection</h2>
-    <div class="filters" id="filters"></div>
-    <div class="grid" id="coll"></div>
-  </section>
+<div class="wrap" id="app">
+  <header><a class="back" href="index.html#map">← Map</a><h1>Camp</h1><span class="ver">v0.8</span></header>
+  <div id="body"></div>
 </div>
+<script src="data.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const IC={
- card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg>',
- passive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg>',
- rule:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 012 2v13"/></svg>',
- ult:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.4 9z"/></svg>'
+const SL=window.SL,$=id=>document.getElementById(id);
+document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
+const save=SL.load();
+// Planned skill trees (from the plan doc). Trees unlock after stage 20; this is a preview only.
+const PLAN={
+ hero:{br:[['Steel','Marked payoffs, heavier physical cards'],['Affinity','Deepens your starting suit, then opens a second suit'],['Borrowed','Copies one unlocked companion skill at the same tier']],ult:['Joker’s Gambit','Full House','Cut the Deck']},
+ maren:{br:[['Tides','Soaked lasts longer, water hits harder'],['Mending','Bigger heals, group heal'],['Wards','Reactions that Soak attackers']],ult:['High Tide','Wellspring']},
+ ash:{br:[['Flame','Burning lasts longer, burns hotter'],['Wildfire','Bonuses against Rooted targets'],['Focus','Cheaper cards, energy items']],ult:['Inferno','Supernova']},
+ brannoc:{br:[['Arms','Heavy earth attacks'],['Bulwark','Ally-guarding reactions'],['Grit','More HP, immune to Rooted']],ult:['Earthshatter','Last Stand']},
+ vesper:{br:[['Shadows','Negating reactions'],['Blades','Shocked payoffs'],['Larceny','Steal energy, Unmask']],ult:['Thousand Cuts','Heist']}
 };
-const BR=[
- {n:'Tides',s:'Offense',nodes:[
-  {id:'t1',n:'Rising Water',t:'passive',x:'Riptide’s Soaked lasts 3 turns instead of 2.'},
-  {id:'t2',n:'Tidal Surge',t:'card',card:'surge',x:'Unlocks the Tidal Surge card for Maren’s deck.'},
-  {id:'t3',n:'Drowning Pull',t:'passive',x:'Maren’s water attacks deal +2 to Soaked enemies.'}]},
- {n:'Mending',s:'Support',nodes:[
-  {id:'m1',n:'Gentle Hands',t:'passive',x:'Maren’s heals restore 2 more HP.'},
-  {id:'m2',n:'Sanctuary',t:'card',card:'sanctuary',x:'Unlocks the Sanctuary card for Maren’s deck.'},
-  {id:'m3',n:'Overflow',t:'passive',x:'Healing past full HP becomes a block (up to 5) on that ally’s next hit.'}]},
- {n:'Wards',s:'Defense',nodes:[
-  {id:'w1',n:'Still Waters',t:'card',card:'mirror',x:'Lets Maren put Mirror Pool in her deck.'},
-  {id:'w2',n:'Riptide Ward',t:'passive',x:'Tidal Shield also Soaks the attacker.'},
-  {id:'w3',n:'Deep Reserves',t:'rule',x:'Maren’s deck limit rises from 20 to 22.'}]}
-];
-const CAP={id:'cap',n:'Heart of the Tide',t:'ult',x:'Capstone: choose Maren’s ultimate. Needs 4 other skills first.'};
-const ULTS=[{id:'hightide',n:'High Tide',x:'Heal all allies 10, clear statuses, Soak every enemy.',img:'art/ultimates/ult-maren.webp'},{id:'wellspring',n:'Wellspring',x:'Revive every fallen ally at 25% HP, then heal everyone 6.',img:null}];
-const CARDS={
- riptide:{n:'Riptide',t:'Attack',c:1,r:'Common',own:4,img:'art/cards/riptide.webp'},
- mend:{n:'Mending Tide',t:'Item',c:2,r:'Common',own:3,img:'art/cards/mend.webp'},
- tshield:{n:'Tidal Shield',t:'Reaction',c:1,r:'Rare',own:3,img:'art/cards/tshield.webp'},
- cleanse:{n:'Cleanse',t:'Item',c:1,r:'Common',own:2,img:'art/cards/cleanse.webp'},
- phoenix:{n:'Phoenix Draught',t:'Item',c:6,r:'Epic',own:1,img:'art/cards/phoenix.webp'},
- mirror:{n:'Mirror Pool',t:'Reaction',c:1,r:'Common',own:2,img:'art/cards/mirror.webp',need:'w1'},
- surge:{n:'Tidal Surge',t:'Attack',c:2,r:'Rare',own:2,img:null,x:'Deal 4 water to a Soaked enemy and 2 to another.',need:'t2'},
- sanctuary:{n:'Sanctuary',t:'Item',c:3,r:'Rare',own:1,img:null,x:'Heal all allies 4.',need:'m2'},
- leviathan:{n:'Leviathan’s Call',t:'Attack',c:5,r:'Legendary',own:0,img:null,x:'Deal 10 water to every enemy.',drop:'Drops in the Sunken Cistern'}
-};
-const NODEBY=Object.fromEntries([...BR.flatMap(b=>b.nodes),CAP].map(n=>[n.id,n]));
-const START={riptide:3,mend:3,tshield:3,cleanse:2,phoenix:1};
-let S={pts:5,on:new Set(),ult:null,sel:'t1',tab:'sk',deck:{...START},filter:'All',toast:''};
-const total=()=>Object.values(S.deck).reduce((a,b)=>a+b,0);
-const limit=()=>S.on.has('w3')?22:20;
-const nodeState=(id)=>{
-  if(S.on.has(id))return'on';
-  if(id==='cap')return S.on.size>=4&&S.pts>0?'av':'lock';
-  const [b,i]=[id[0],+id[1]];const prev=b+(i-1);
-  return S.pts>0&&(i===1||S.on.has(prev))?'av':'lock';
-};
-const nameOf=id=>NODEBY[id].n;
-function skBtn(n){const s=nodeState(n.id);return `<button class="sk ${s==='on'?'on':s==='av'?'av':''}${S.sel===n.id?' sel':''}" data-sk="${n.id}" aria-label="${n.n}, ${s==='on'?'unlocked':s==='av'?'available':'locked'}">${IC[n.t]}<span>${n.n}</span></button>`}
-function renderTree(){
-  $('pts').innerHTML=`<b>${S.pts}</b> skill points left`;
-  $('cols').innerHTML=BR.map(b=>`<div class="col"><h3>${b.n}<small>${b.s}</small></h3>${b.nodes.map(skBtn).join('')}</div>`).join('');
-  const cs=nodeState('cap');$('cap').className='cap '+cs;$('cap').innerHTML=skBtn(CAP);
-  const n=NODEBY[S.sel],s=nodeState(n.id);
-  const typeLbl={card:'Card unlock',passive:'Passive',rule:'Deck rule',ult:'Ultimate choice'}[n.t];
-  let need='';
-  if(s==='lock'){need=n.id==='cap'?`<p>Unlock ${Math.max(0,4-S.on.size)} more skill${4-S.on.size===1?'':'s'} first.</p>`:S.pts<=0?'<p>No skill points left.</p>':`<p>Requires ${nameOf(n.id[0]+(+n.id[1]-1))} first.</p>`}
-  let extra='';
-  if(n.id==='cap')extra=`<div class="ults">${ULTS.map(u=>`<button class="ult" data-ult="${u.id}" aria-pressed="${S.ult===u.id}" ${s==='on'?'':'disabled'}>${u.img?`<img src="${u.img}" alt="">`:`<span class="ph">Art to come</span>`}<span><b>${u.n}</b><span>${u.x}</span></span></button>`).join('')}</div>${s==='on'&&!S.ult?'<p>Pick one ultimate.</p>':''}`;
-  if(n.card){const c=CARDS[n.card];extra=`<p><b style="color:var(--ink)">${c.n}</b> · ${c.t} · ${c.c} energy · ${c.r}${c.x?` · ${c.x}`:''}</p>`}
-  const act=s==='on'?`<button class="btn" disabled>Unlocked</button>`:`<button class="btn main" id="unlock" ${s==='av'?'':'disabled'}>Unlock · 1 point</button>`;
-  $('detail').innerHTML=`<div class="dh"><b>${n.n}</b><span class="tag ${n.t==='ult'?'passive':n.t}">${typeLbl}</span></div><p>${n.x}</p>${extra}${need}<div>${act}</div>`;
+const MIN=10,MAX=20,COPIES=3,LEG=2;
+const UI={who:'hero',tab:'deck',filter:'All',sel:null,toast:'',sort:'cost',show:'me',unfound:true,drawer:false,stats:false,saving:false,undo:null};
+const chars=()=>['hero',...save.recruits];
+const info=id=>id==='hero'?{n:save.hero.name,suit:save.hero.suit,cls:'The Suitless',img:SL.heroImg(save)}:{...SL.COMPANIONS[id],cls:SL.COMPANIONS[id].cls};
+const deckOf=id=>save.decks[id];
+const size=d=>Object.values(d).reduce((a,b)=>a+b,0);
+// Copies available to this character = owned minus copies in other characters' decks.
+const usedElsewhere=(id,k)=>chars().filter(c=>c!==id).reduce((a,c)=>a+(save.decks[c][k]||0),0);
+const avail=(id,k)=>(save.owned[k]||0)-usedElsewhere(id,k);
+const legCount=d=>Object.entries(d).filter(([k])=>SL.CARDS[k].r==='Legendary').reduce((a,[,v])=>a+v,0);
+function why(id,k){
+  const d=deckOf(id),c=SL.CARDS[k],inD=d[k]||0;
+  if(!SL.canUse(id,k,save))return `${info(id).n} can’t use ${SL.SUITS[c.s].n} cards yet.`;
+  if(inD>=COPIES)return `Max ${COPIES} copies of ${c.n}.`;
+  if(inD>=avail(id,k))return `No free ${c.n} cards${usedElsewhere(id,k)?': the rest are in other decks':''}.`;
+  if(size(d)>=MAX)return `Deck is full (${MAX}).`;
+  if(c.r==='Legendary'&&legCount(d)>=LEG)return `Max ${LEG} Legendaries.`;
+  return '';
 }
-const cardArt=(c,cls)=>c.img?`<img class="${cls}" src="${c.img}" alt="">`:`<span class="ph big ${cls}">${c.n}<small>Art to come</small></span>`;
-function renderDeck(){
-  const n=total(),lim=limit(),legend=Object.entries(S.deck).filter(([k])=>CARDS[k].r==='Legendary').reduce((a,[,v])=>a+v,0);
-  const types={Attack:0,Item:0,Reaction:0};const curve=[0,0,0,0,0,0,0];let sum=0;
-  for(const [k,v] of Object.entries(S.deck)){const c=CARDS[k];types[c.t]+=v;curve[Math.min(6,c.c)]+=v;sum+=c.c*v}
-  const mx=Math.max(1,...curve);
-  $('rules').innerHTML=`
-    <div class="rule ${n>lim||n<10?'bad':'ok'}"><b>${n} / ${lim}</b>cards (min 10)<div class="meter"><i style="width:${Math.min(100,n/lim*100)}%"></i></div></div>
-    <div class="rule"><b>${types.Attack} · ${types.Item} · ${types.Reaction}</b>attacks · items · reactions</div>
-    <div class="rule"><b>${n?(sum/n).toFixed(1):'0'}</b>average cost<div class="curve">${curve.map(v=>`<span style="height:${v/mx*100}%" title="${v}"></span>`).join('')}</div><div class="curve-l">${curve.map((_,i)=>`<span>${i===6?'6+':i}</span>`).join('')}</div></div>
-    <div class="rule ${legend>2?'bad':'ok'}"><b>${legend} / 2</b>legendaries · max 3 copies each</div>`;
-  $('toast').textContent=S.toast;
-  const rows=Object.entries(S.deck).filter(([,v])=>v>0).sort((a,b)=>CARDS[a[0]].c-CARDS[b[0]].c);
-  $('deck').innerHTML=rows.length?rows.map(([k,v])=>{const c=CARDS[k];return `<div class="row">${cardArt(c,'')}<div class="nm">${c.n}<span>${c.t} · ${c.c} energy · ${c.r}</span></div><button class="pm" data-rm="${k}" aria-label="Remove one ${c.n}">−</button><span class="cnt">${v}</span><button class="pm" data-add="${k}" aria-label="Add one ${c.n}" ${canAdd(k)?'':'disabled'}>+</button></div>`}).join(''):'<div class="rule">The deck is empty.</div>';
-  const F=['All','Attack','Item','Reaction'];
-  $('filters').innerHTML=F.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${S.filter===f}">${f}</button>`).join('');
-  $('coll').innerHTML=Object.entries(CARDS).filter(([,c])=>S.filter==='All'||c.t===S.filter).map(([k,c])=>{
-    const locked=(c.need&&!S.on.has(c.need))||c.own===0;const inD=S.deck[k]||0;
-    const why=!locked?'':c.own===0?c.drop:`Unlock: ${nameOf(c.need)} (${BR.find(b=>b.nodes.some(x=>x.id===c.need)).n})`;
-    return `<button class="cc${locked?' lock':''}" data-add="${k}" ${locked?'aria-disabled="true"':''} aria-label="${c.n}${locked?', locked':''}">${cardArt(c,'art')}${locked?`<span class="lk">${why}</span>`:'<span class="plus">+</span>'}<span class="meta">${c.n}<br>${c.own} owned · ${inD} in deck</span></button>`}).join('');
+const canAdd=(id,k)=>!why(id,k);
+function av(id){const i=info(id);return `<span class="av" style="--sc:${SL.SUITS[i.suit].col}"><img src="${SL.portraitOf(save,id)}" alt=""></span>`}
+
+function partyHTML(){
+  const chips=save.recruits.map(id=>{const on=save.party.includes(id);return `<button class="pchip" data-party="${id}" aria-pressed="${on}">${av(id)}${SL.COMPANIONS[id].n}${on?' <span class="ck">✓</span>':''}</button>`}).join('');
+  return `<h2>Party<small>${save.party.length}/2 companions</small></h2><div class="box"><div class="partyrow"><span class="pchip fixed">${av('hero')}${SL.esc(save.hero.name)} <span class="ck">always</span></span>${chips||'<span class="hint">Companions join at stages 5, 10, 15 and 20.</span>'}</div>${save.recruits.length>2?'<p class="hint">Tap to choose who travels with you.</p>':''}</div>`;
 }
-function canAdd(k){const c=CARDS[k];return !((c.need&&!S.on.has(c.need))||c.own===0)&&(S.deck[k]||0)<Math.min(3,c.own)&&total()<limit()}
+function charsHTML(){
+  return `<div class="chars" role="group" aria-label="Edit deck for">${chars().map(id=>{const i=info(id),n=size(deckOf(id)),bad=n<MIN||n>MAX;
+    return `<button class="ch" data-who="${id}" aria-pressed="${UI.who===id}" style="--sc:${SL.SUITS[i.suit].col}">${av(id)}<span><b>${id==='hero'?SL.esc(i.n):i.n}</b><span class="${bad?'bad':''}">${i.cls} · ${n} cards</span></span></button>`}).join('')}</div>`;
+}
+// ---------- Cards tab: collection (catalog) + deck drawer ----------
+const RV={Common:1,Rare:2,Epic:3,Legendary:4};
+const STS=['Soaked','Burning','Rooted','Shocked','Marked'];
+const nm=id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n;
+// Statuses the party applies, with who applies them: {Soaked:['Maren'], ...}
+function applied(){
+  const out={},team=[...new Set(['hero',...save.party,UI.who])];
+  for(const id of team)for(const k of Object.keys(save.decks[id]||{})){const m=SL.CARDS[k].x.match(/(?:Apply|gains) (\w+)/);if(m&&STS.includes(m[1]))(out[m[1]]??=new Set()).add(nm(id))}
+  return out;
+}
+// Why a card combos with the party (payoffs and amplifiers), or ''.
+function combo(k,ap){
+  const x=SL.CARDS[k].x,r=[];const m=x.match(/\+\d+ if (?:the target is )?(\w+)/);
+  if(m&&ap[m[1]])r.push(`pays off ${m[1]} from ${[...ap[m[1]]].join(' and ')}`);
+  if(/lightning/.test(x)&&ap.Soaked&&!/Soaked/.test(x))r.push(`Conducted: lightning hits Soaked foes harder (${[...ap.Soaked].join(', ')})`);
+  if(/ fire/.test(x)&&ap.Rooted&&!/Rooted/.test(x))r.push(`Wildfire: fire burns Rooted foes longer (${[...ap.Rooted].join(', ')})`);
+  return r.join('; ');
+}
+// Every card a player could ever hold this run (enemy cards and other suits' hero cards left out).
+const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&c.s!==save.hero.suit)});
+function stats(d){const t={Attack:0,Item:0,Reaction:0},cv=[0,0,0,0,0,0,0];let sum=0,n=0;for(const [k,v] of Object.entries(d)){const c=SL.CARDS[k];t[c.t]+=v;cv[Math.min(6,c.c)]+=v;sum+=c.c*v;n+=v}return {t,cv,n,avg:n?sum/n:0}}
+function drawerHTML(){
+  const id=UI.who,d=deckOf(id),S=stats(d),lg=legCount(d),mx=Math.max(1,...S.cv),bad=S.n<MIN||S.n>MAX;
+  const rows=Object.entries(d).filter(([,v])=>v>0).sort((a,b)=>SL.CARDS[a[0]].c-SL.CARDS[b[0]].c||SL.CARDS[a[0]].n.localeCompare(SL.CARDS[b[0]].n));
+  const list=rows.length?rows.map(([k,v])=>{const c=SL.CARDS[k];return `<div class="row"><button class="th" data-card="${k}" aria-label="View ${c.n}">${SL.cardFace(k)}</button><div class="nm">${c.n}<span>${c.c} energy · ${c.t} · ${c.r}</span></div><button class="pm" data-rm="${k}" aria-label="Remove one ${c.n}">−</button><span class="cnt">${v}</span><button class="pm" data-add="${k}" aria-label="Add one ${c.n}" ${canAdd(id,k)?'':'disabled'}>+</button></div>`}).join(''):'<div class="rule">The deck is empty.</div>';
+  const pre=(save.presets[id]||[null,null,null]);
+  const slots=[0,1,2].map(i=>{const p=pre[i];return `<button class="slot${UI.saving?' saving':''}" data-slot="${i}" ${!p&&!UI.saving?'disabled':''}>${UI.saving?'Save to ':''}${i+1}<span>${p?`${size(p)} cards`:'empty'}</span></button>`}).join('');
+  return `<aside class="deckp${UI.drawer?' open':''}" aria-label="${nm(id)}’s deck">
+    <button class="dhead" id="drawerBtn" aria-expanded="${!!UI.drawer}"><span class="dt"><b>${nm(id)}’s deck</b><span class="${bad?'bad':''}">${S.n}/${MAX} cards · avg cost ${S.avg.toFixed(1)}${bad?` · needs ${MIN}–${MAX}`:''}</span></span><span class="chev" aria-hidden="true">${UI.drawer?'▾':'▴'}</span></button>
+    <div class="dbody">
+      <div class="dstats${UI.stats?' on':''}"><div class="rule ${bad?'bad':'ok'}"><b>${S.n} / ${MAX}</b>cards (min ${MIN})<div class="meter"><i style="width:${Math.min(100,S.n/MAX*100)}%"></i></div></div>
+      <div class="rule"><b>${S.t.Attack} · ${S.t.Item} · ${S.t.Reaction}</b>attacks · items · reactions</div>
+      <div class="rule"><b>${S.avg.toFixed(1)}</b>average cost<div class="curve">${S.cv.map(v=>`<span style="height:${v/mx*100}%" title="${v}"></span>`).join('')}</div><div class="curve-l">${S.cv.map((_,i)=>`<span>${i===6?'6+':i}</span>`).join('')}</div></div>
+      <div class="rule ${lg>LEG?'bad':'ok'}"><b>${lg} / ${LEG}</b>legendaries · max ${COPIES} each</div></div>
+      <div class="dacts"><button class="small" id="statsBtn" aria-expanded="${!!UI.stats}">${UI.stats?'Hide stats':'Stats'}</button><button class="small" id="autoBuild">Recommended build</button><button class="small" id="resetDeck">Reset to starter</button>${UI.undo&&UI.undo.who===id?'<button class="small" id="undoDeck">Undo</button>':''}</div>
+      <div class="slots"><span>Saved decks</span>${slots}<button class="small${UI.saving?' on':''}" id="saveMode">${UI.saving?'Cancel':'Save current'}</button></div>
+      <div class="list">${list}</div>
+    </div></aside>`;
+}
+function deckPane(){
+  const id=UI.who,d=deckOf(id),ap=applied();
+  const U=universe(),found=U.filter(k=>save.found[k]).length;
+  let pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter);
+  if(!UI.unfound)pool=pool.filter(k=>save.owned[k]);
+  const by={cost:(a,b)=>SL.CARDS[a].c-SL.CARDS[b].c,rarity:(a,b)=>RV[SL.CARDS[b].r]-RV[SL.CARDS[a].r],name:()=>0,new:(a,b)=>(save.fresh[b]?1:0)-(save.fresh[a]?1:0)||(save.owned[b]?1:0)-(save.owned[a]?1:0)}[UI.sort];
+  pool.sort((a,b)=>by(a,b)||(save.owned[b]?1:0)-(save.owned[a]?1:0)||SL.CARDS[a].c-SL.CARDS[b].c||SL.CARDS[a].n.localeCompare(SL.CARDS[b].n));
+  const grid=pool.length?pool.map(k=>{const c=SL.CARDS[k],own=save.owned[k]||0,inD=d[k]||0;
+    if(!own)return `<button class="cc unf" data-card="${k}" aria-label="${c.n}, not found yet">${SL.cardFace(k,'art')}<span class="q" aria-hidden="true">?</span><span class="meta"><b>${c.n}</b><br>${SL.source(save,k)}</span></button>`;
+    const usable=SL.canUse(id,k,save),ok=canAdd(id,k),cb=usable?combo(k,ap):'',left=Math.max(0,avail(id,k)-inD);
+    return `<button class="cc${ok?'':' out'}" data-card="${k}" aria-label="${c.n}, ${inD} in deck, ${left} free">${SL.cardFace(k,'art')}${save.fresh[k]?'<span class="nb">New</span>':''}${cb?'<span class="cbo" title="'+cb+'">Combo</span>':''}${ok?'<span class="plus" aria-hidden="true">+</span>':''}<span class="meta"><b>${c.n}</b><br>${usable?`${inD} in deck · ${left} free`:`For ${SL.roster(save).filter(x=>SL.canUse(x,k,save)).map(nm).join(', ')||'others'}`}</span></button>`}).join(''):'<div class="rule">No cards match these filters.</div>';
+  const F=['All','Attack','Item','Reaction'],nNew=Object.keys(save.fresh).length;
+  const sel=UI.sel&&SL.CARDS[UI.sel]?UI.sel:null,sc=sel?SL.CARDS[sel]:null;
+  let detail='';
+  if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel,ap):'';
+    detail=`<div class="zoom" id="zoom" role="dialog" aria-label="${sc.n}"><div class="zc${own?'':' unfz'}">${SL.cardFace(sel)}</div>
+    <div class="zt"><b>${sc.n}</b><span>${SL.SUITS[sc.s].n} ${sc.t} · ${sc.c} energy · ${sc.r}</span><p>${sc.x}</p>
+    ${own?`<span>${d[sel]||0} in ${nm(id)}’s deck · you own ${own}${fr>0?` · ${fr} not in any deck`:''}</span>`:`<span class="nf">Not found yet. ${SL.source(save,sel)}</span>`}
+    ${cb?`<span class="cbt">Combo: ${cb}</span>`:''}${own&&why(id,sel)?`<span class="why">${why(id,sel)}</span>`:''}</div>
+    ${own?`<div class="zb"><button class="btn" data-rm="${sel}" ${(d[sel]||0)?'':'disabled'}>Remove</button><button class="btn main" data-add="${sel}" ${canAdd(id,sel)?'':'disabled'}>Add</button></div>
+    ${fr>0?`<button class="btn zd" data-dust="${sel}">Destroy one · +${SL.DUST[sc.r]} shards</button>`:''}`:''}<em>Tap outside the card to close</em></div>`}
+  const ext=SL.extras(save);
+  return `<div class="cardsLayout"><div class="coll">
+    <div class="toast" aria-live="polite">${UI.toast}</div>
+    <h2>Collection<small>${found} of ${U.length} found</small></h2>
+    <div class="bar">${F.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${UI.filter===f}">${f}</button>`).join('')}</div>
+    <div class="bar">
+      <label class="sel">Sort <select id="sortSel">${[['cost','Cost'],['rarity','Rarity'],['name','Name'],['new','New first']].map(([v,l])=>`<option value="${v}" ${UI.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="sel">Show <select id="showSel"><option value="me" ${UI.show==='me'?'selected':''}>Cards ${nm(id)} can use</option><option value="all" ${UI.show==='all'?'selected':''}>Every card</option></select></label>
+      <button class="chip" id="unfBtn" aria-pressed="${!!UI.unfound}">Unfound</button>
+      ${nNew?`<button class="small" id="clearNew">Clear ${nNew} new</button>`:''}${ext.length?`<button class="small" id="dustExtras">Destroy extras · +${ext.reduce((a,[k,n])=>a+SL.DUST[SL.CARDS[k].r]*n,0)}</button>`:''}</div>
+    <div class="grid">${grid}</div></div>
+    ${drawerHTML()}</div>${detail}`;
+}
+// Recommended build (B-008): 12 cards, 7 attacks · 3 reactions · 2 items, tuned for the next stage.
+// Card roles come from the card text, which matches battle.html word for word.
+const isAoe=c=>/to every enemy/.test(c.x);
+const isHeal=c=>c.t==='Item'&&/\bHeal\b|Revive/.test(c.x);
+const dmgOf=c=>{const m=c.x.match(/Deal (\d+)/);return m?+m[1]:0};
+function nextFight(){
+  const st=SL.STAGES[Math.min(save.cleared,SL.STAGES.length-1)],foes=st.foes.map(f=>SL.ENEMIES[f]);
+  return {st,n:foes.length,boss:foes.some(f=>f.boss),elite:foes.some(f=>f.elite)};
+}
+function autoBuild(id){
+  const ap=applied(),fight=nextFight(),big=fight.boss||fight.elite,out={};let n=0,lg=0,c3=0,c4=0;
+  const score=c=>RV[c.r]+(combo(c.k,ap)?1.5:0)+(c.c<=2?.5:0)-(c.c>=4?.8:0)
+    +(isAoe(c)&&!big?(fight.n>=3?2:fight.n===2?.5:0):0)  // many enemies: hit them all (not boss/elite fights, which end when the boss falls)
+    +(big&&c.t==='Attack'&&!isAoe(c)&&dmgOf(c)>=6?1:0)   // boss or elite: big single hits
+    +(big&&isHeal(c)?1:0);                               // and something to heal with
+  const cand=universe().filter(k=>SL.canUse(id,k,save)&&avail(id,k)>0).map(k=>{const c={...SL.CARDS[k],k};return {k,c,sc:score(c)}}).sort((a,b)=>b.sc-a.sc);
+  // Cost spread: at most 4 cards costing 3+, and at most 2 of those costing 4+, so early turns (4 energy) aren't dead.
+  const fits=c=>!(c.c>=3&&c3>=4)&&!(c.c>=4&&c4>=2)&&!(c.r==='Legendary'&&lg>=LEG);
+  const take=(f,quota)=>{for(const o of cand){if(quota<=0||n>=12)break;if(!f(o))continue;while(quota>0&&n<12&&(out[o.k]||0)<Math.min(COPIES,avail(id,o.k))&&fits(o.c)){out[o.k]=(out[o.k]||0)+1;n++;quota--;if(o.c.r==='Legendary')lg++;if(o.c.c>=3)c3++;if(o.c.c>=4)c4++}}};
+  if(big)take(o=>isHeal(o.c),1);
+  take(o=>o.c.t==='Attack',7);take(o=>o.c.t==='Reaction',3);take(o=>o.c.t==='Item',big?1:2);take(()=>true,12);
+  // One line on why, only naming what the deck actually got.
+  const has=f=>Object.keys(out).some(k=>f(SL.CARDS[k]));
+  const why=big&&has(isHeal)?`${fight.boss?'a boss':'an elite'} fight, so big hits and a heal favoured`
+    :fight.n>=3&&has(isAoe)?`${fight.n} enemies, so area attacks favoured`
+    :'costs kept low for the early turns';
+  return {deck:out,why:`Built for ${fight.st.n}: ${why}.`};
+}
+let lastPack=null;
+function shopPane(){
+  const st=SL.stock(save),face=k=>SL.cardFace(k,"art");
+  const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
+  const pack=lastPack?`<h2>Pack opened</h2><div class="grid">${lastPack.map(d=>`<div class="cc">${face(d.id)}<span class="meta"><b>${SL.CARDS[d.id].n}</b><br>${SL.CARDS[d.id].r}</span></div>`).join('')}</div>`:'';
+  return `<div class="shopbar"><span class="sh"><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE}</button></div>
+    <p class="hint">A pack holds 3 cards, at least one Rare or better. Stock refreshes each time you clear a new stage. Legendaries aren’t sold.</p>
+    <div class="toast" aria-live="polite">${UI.toast}</div>${pack}
+    <h2>For sale</h2><div class="grid">${st.length?st.map(k=>{const c=SL.CARDS[k],p=SL.PRICE[c.r];return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${save.shards>=p?' main':''}" data-buy="${k}" ${save.shards>=p?'':'disabled'}>${p} shards</button></div>`}).join(''):'<div class="rule">Sold out until your next new stage.</div>'}</div>`;
+}
+function skillPane(){
+  const p=PLAN[UI.who],open=save.cleared>=20;
+  return `<div class="lock"><div class="box">${open?'<b>Skill trees open next build.</b> You’ve beaten the Pale Deuce; trees arrive with the courts.':'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(save.hero.name):info(UI.who).n}:</div>
+    ${p.br.map(([n,x])=>`<div class="br"><b>${n}</b>${x}</div>`).join('')}
+    <div class="br"><b>Capstone: choose an ultimate</b>${p.ult.join(' · ')}</div></div>`;
+}
 function render(){
-  $('tSk').setAttribute('aria-selected',S.tab==='sk');$('tDk').setAttribute('aria-selected',S.tab==='dk');
-  $('pSk').hidden=S.tab!=='sk';$('pDk').hidden=S.tab!=='dk';
-  renderTree();renderDeck();
+  if(!save){$('body').innerHTML=`<div class="empty">No game in progress.<br><br><a class="btn main" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none">Start a new game</a></div>`;return}
+  if(!chars().includes(UI.who))UI.who='hero';
+  const col=SL.SUITS[info(UI.who).suit].col;
+  $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>${partyHTML()}${charsHTML()}
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="shop" aria-selected="${UI.tab==='shop'}">Shop · ${save.shards}</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button></div>
+    <section class="pane">${UI.tab==='deck'?deckPane():UI.tab==='shop'?shopPane():skillPane()}</section></div>`;
 }
+function add(k){const id=UI.who,w=why(id,k);if(w){UI.toast=w;return}const d=deckOf(id);d[k]=(d[k]||0)+1;UI.toast='';SL.store(save)}
+function rm(k){const d=deckOf(UI.who);if(!d[k])return;d[k]--;if(!d[k])delete d[k];UI.toast='';SL.store(save)}
 document.addEventListener('click',e=>{
-  const t=e.target;
-  if(t.closest('#tSk')){S.tab='sk';render();return}
-  if(t.closest('#tDk')){S.tab='dk';S.toast='';render();return}
-  const sk=t.closest('[data-sk]');if(sk){S.sel=sk.dataset.sk;render();return}
-  if(t.closest('#unlock')){if(nodeState(S.sel)==='av'){S.on.add(S.sel);S.pts--;if(S.sel==='cap')S.ult=null}render();return}
-  const u=t.closest('[data-ult]');if(u&&!u.disabled){S.ult=u.dataset.ult;render();return}
-  if(t.closest('#reset')){S.pts=5;S.on=new Set();S.ult=null;
-    for(const k of Object.keys(S.deck))if(CARDS[k].need&&S.deck[k]){delete S.deck[k]}
-    while(total()>20){const k=Object.keys(S.deck).find(x=>S.deck[x]>0);S.deck[k]--}
-    render();return}
-  const f=t.closest('[data-f]');if(f){S.filter=f.dataset.f;render();return}
-  const rm=t.closest('[data-rm]');if(rm){const k=rm.dataset.rm;S.deck[k]--;if(!S.deck[k])delete S.deck[k];S.toast='';render();return}
-  const ad=t.closest('[data-add]');if(ad){const k=ad.dataset.add,c=CARDS[k];
-    if(c.own===0)S.toast=`${c.n}: ${c.drop}.`;
-    else if(c.need&&!S.on.has(c.need))S.toast=`${c.n} needs the ${nameOf(c.need)} skill.`;
-    else if((S.deck[k]||0)>=3)S.toast=`Max 3 copies of ${c.n}.`;
-    else if((S.deck[k]||0)>=c.own)S.toast=`You only own ${c.own} ${c.n}.`;
-    else if(total()>=limit())S.toast=`Deck is full (${limit()}).`;
-    else{S.deck[k]=(S.deck[k]||0)+1;S.toast=''}
-    render();return}
+  if(!save)return;const t=e.target;
+  // Tapping anywhere outside the card sheet (and not on another card) closes it.
+  if(UI.sel&&t.closest('.zoom')&&!t.closest('.zc,.zt,button')){UI.sel=null;render();return}
+  if(t.closest('#drawerBtn')){UI.drawer=!UI.drawer;render();return}
+  if(t.closest('#unfBtn')){UI.unfound=!UI.unfound;render();return}
+  if(t.closest('#clearNew')){save.fresh={};SL.store(save);render();return}
+  if(t.closest('#statsBtn')){UI.stats=!UI.stats;render();return}
+  if(t.closest('#saveMode')){UI.saving=!UI.saving;render();return}
+  const sl=t.closest('[data-slot]');if(sl){const i=+sl.dataset.slot,P=(save.presets[UI.who]??=[null,null,null]);
+    if(UI.saving){P[i]={...deckOf(UI.who)};UI.saving=false;UI.toast=`Saved to slot ${i+1}.`}
+    else if(P[i]){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const nd={};let miss=0;for(const [k,v] of Object.entries(P[i])){const n=Math.min(v,avail(UI.who,k));if(n>0)nd[k]=n;miss+=v-Math.max(0,n)}save.decks[UI.who]=nd;UI.toast=`Loaded slot ${i+1}.${miss?` ${miss} card${miss>1?'s are':' is'} in other decks or gone.`:''}`}
+    SL.store(save);render();return}
+  if(t.closest('#autoBuild')){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const b=autoBuild(UI.who);save.decks[UI.who]=b.deck;UI.toast=b.why+' Undo is in the deck panel.';SL.store(save);render();return}
+  if(t.closest('#undoDeck')){if(UI.undo){save.decks[UI.undo.who]=UI.undo.deck;UI.undo=null;UI.toast='Undone.';SL.store(save)}render();return}
+  const p=t.closest('[data-party]');if(p){const id=p.dataset.party,i=save.party.indexOf(id);
+    if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
+    SL.store(save);render();return}
+  const w=t.closest('[data-who]');if(w){UI.who=w.dataset.who;UI.sel=null;UI.toast='';render();return}
+  const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';lastPack=null;render();return}
+  if(t.closest('#buyPack')){const r=SL.buyPack(save);if(r){lastPack=r;UI.toast='Pack opened.'}render();return}
+  const by=t.closest('[data-buy]');if(by){const k=by.dataset.buy;if(SL.buy(save,k))UI.toast=`Bought ${SL.CARDS[k].n}.`;render();return}
+  const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
+  if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}
+  const f=t.closest('[data-f]');if(f){UI.filter=f.dataset.f;render();return}
+  if(t.closest('#resetDeck')){
+    const start=UI.who==='hero'?SL.heroDeck(save.hero.suit):{...SL.COMPANIONS[UI.who].deck};
+    UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};save.decks[UI.who]={};for(const [k,v] of Object.entries(start)){const n=Math.min(v,avail(UI.who,k));if(n>0)save.decks[UI.who][k]=n}
+    UI.toast='Deck reset to the starter list.';SL.store(save);render();return}
+  const a=t.closest('[data-add]');if(a){add(a.dataset.add);render();return}
+  const r=t.closest('[data-rm]');if(r){rm(r.dataset.rm);render();return}
+  const c=t.closest('[data-card]');if(c&&t.closest('.plus')){add(c.dataset.card);if(!UI.toast)UI.toast=`Added ${SL.CARDS[c.dataset.card].n}.`;render();return}
+  if(c){const k=c.dataset.card;UI.sel=UI.sel===k?null:k;if(save.fresh[k]){delete save.fresh[k];SL.store(save)}UI.toast='';render();return}
 });
+document.addEventListener('change',e=>{if(e.target.id==='sortSel'){UI.sort=e.target.value;render()}if(e.target.id==='showSel'){UI.show=e.target.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.sel){UI.sel=null;render()}});
 render();
 }
 </script>

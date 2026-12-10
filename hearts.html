@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suitless · Court of Hearts (beta)</title>
+<style>
+/* VOICE: a worn campaign chart on the same felt table as the battles
+   IDEA: the painted Hearts coast chart, stops pressed into it as wax seals
+   PICTURE: the map itself; the Suitless token walks the painted road
+   COLOUR and TYPE: the chart's own teal and moss, gold for what's live; system sans
+   LAYOUT: header, map (tall on phones, wide on big screens), stop detail, legend */
+:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 32px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:baseline;gap:8px;height:34px;padding-top:6px;white-space:nowrap}
+.chap{flex:1;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--dim);flex:none}
+h1{margin:0;font-size:19px;font-weight:750;letter-spacing:.02em;flex:none}
+.map{position:relative;width:min(100%,calc(78vh * 768 / 1344));aspect-ratio:768/1344;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#18241e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.map>img.bgl{display:none}
+.map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
+.map::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+svg.side{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+svg.side .l{display:none}
+.node,.lbl,.tok{--x:var(--px);--y:var(--py)}
+.node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;z-index:2}
+.node img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.node.boss{width:72px;height:72px}
+.node.locked img{filter:grayscale(1) brightness(.5) drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.node.open img{filter:brightness(.9) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.node.live img{filter:sepia(.5) saturate(1.6) brightness(1.08) drop-shadow(0 0 8px rgba(216,178,90,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.node.live{animation:pulse 1.8s ease-in-out infinite}
+.node.done img{filter:sepia(.3) hue-rotate(50deg) saturate(1.2) brightness(.95) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+.node.done::after{content:"\2713";position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#1c2a1f;border:2px solid #6e9c6a;color:#9fd4a0;font:700 13px/18px system-ui;text-align:center}
+.node.sel{box-shadow:0 0 0 3px var(--ink),0 0 0 6px rgba(0,0,0,.5)}
+.node:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.lbl{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,33px);font-size:12px;font-weight:650;color:var(--ink);background:rgba(10,15,12,.72);padding:1px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:2}
+.lbl.boss{transform:translate(-50%,40px)}
+.lbl.dim{color:#a7a596}
+.lbl.la{transform:translate(-29px,33px)}
+.tok{position:absolute;left:var(--x);top:var(--y);width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;background:#0b100d;transform:translate(-50%,-50%);margin-left:32px;margin-top:-26px;transition:left .7s ease-in-out,top .7s ease-in-out;box-shadow:0 4px 8px rgba(0,0,0,.7);z-index:5;pointer-events:none}
+.tok img{width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+@media(min-width:1000px){
+ .wrap{max-width:1120px}
+ .map{width:100%;aspect-ratio:1344/768}
+ .map>img.bgp{display:none}.map>img.bgl{display:block}
+ svg.side .p{display:none}svg.side .l{display:inline}
+ .node,.lbl,.tok{--x:var(--lx);--y:var(--ly)}
+ .lbl,.lbl.la{transform:translate(36px,-50%)}.lbl.boss{transform:translate(42px,-50%)}
+ .tok{margin-left:-34px;margin-top:-22px}
+}
+.sheet{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.si{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sh b{font-size:16px}.kind{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.kind.live{color:var(--gold);border-color:var(--gold)}
+.desc{font-size:13px;color:var(--dim);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foes{display:inline-flex;gap:3px;align-items:center}
+.foes img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid var(--line);background:#0b100d}
+.acts{display:flex}
+.btn{min-width:124px;padding:0 14px;min-height:44px;white-space:nowrap;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.note{font-size:12px;color:var(--dim);margin:0;text-align:center}
+@media(prefers-reduced-motion:reduce){.node.live{animation:none}.tok{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="index.html" style="color:var(--ink);text-decoration:none" aria-label="Back to the game"><h1>← Suitless</h1></a><span class="chap">Court of Hearts (beta)</span><span class="meta"><span id="prog"></span> · v0.8</span></header>
+  <div class="map" id="map">
+    <img class="bgp" src="art/map/act1-portrait.webp" alt="">
+    <img class="bgl" src="art/map/act1-landscape.webp" alt="">
+    <svg class="side" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="side"></svg>
+    <div id="nodes"></div>
+    <div class="tok" id="tok"><img src="art/sprites/hero.webp" alt=""></div>
+  </div>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <p class="note">Beta map. In the full game this is the Court of Hearts; progress here isn’t saved.</p>
+</div>
+<script>
+{
+const SEAL={battle:'seal-battle',camp:'seal-camp',shop:'seal-shop',dungeon:'seal-dungeon',boss:'seal-boss'};
+const N=[
+ {id:'camp',p:[48,89],l:[53,88],k:'camp',n:'Wayside Camp',d:'Change decks, swap party members and spend skill points.',kind:'Camp'},
+ {id:'gate',p:[40,75],l:[51,72],k:'battle',n:'Gate of the Tide Court',d:'Three of the Jack of Hearts’ guards hold the coast road.',kind:'Battle',foes:['tide','guard','thief'],live:true},
+ {id:'market',p:[70,66],l:[64,80],k:'shop',n:'Shrine Market',d:'Buy specific cards or packs with Card Shards.',kind:'Shop',side:'gate'},
+ {id:'causeway',p:[25.5,61.5],l:[47.5,57],k:'battle',n:'Drowned Causeway',d:'A flooded road where the tide hides ambushers.',kind:'Battle'},
+ {id:'marsh',p:[21,48],l:[46.5,44],k:'battle',n:'Saltmarsh Ambush',d:'Reeds, mud and something hunting in both.',kind:'Battle'},
+ {id:'cistern',la:1,p:[12,34],l:[30,45],k:'dungeon',n:'Sunken Cistern',d:'A repeatable side dungeon for farming cards and Card Shards.',kind:'Side dungeon',side:'marsh'},
+ {id:'barracks',p:[35,31],l:[49.5,31],k:'battle',n:'Heartguard Barracks',d:'The Jack’s soldiers, drilled and waiting.',kind:'Battle'},
+ {id:'steps',p:[41,19.5],l:[52,19],k:'battle',n:'Tide Court Steps',d:'The last climb before the throne.',kind:'Battle'},
+ {id:'throne',p:[46,8],l:[52,7],k:'boss',n:'Throne of the Jack of Hearts',d:'The Jack of Hearts. Defeat him and the fight ends.',kind:'Boss'}
+];
+const E=[['camp','gate'],['gate','causeway'],['gate','market'],['causeway','marsh'],['marsh','cistern'],['marsh','barracks'],['barracks','steps'],['steps','throne']];
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const cleared=new Set(location.hash==='#gate-cleared'?['gate']:[]);
+let at=location.hash==='#gate-cleared'?'gate':'camp',sel=at;
+const reach=id=>E.some(([a,b])=>(a===at&&b===id)||(b===at&&a===id));
+function state(n){
+  if(cleared.has(n.id))return'done';
+  if(n.id==='camp'||n.live)return'live';
+  if(E.some(([a,b])=>(cleared.has(a)&&b===n.id)||(cleared.has(b)&&a===n.id)))return'open';
+  return'locked';
+}
+const pos=n=>`--px:${n.p[0]}%;--py:${n.p[1]}%;--lx:${n.l[0]}%;--ly:${n.l[1]}%`;
+function sides(){
+  $('side').innerHTML=N.filter(n=>n.side).map(n=>{const A=byId[n.side],on=state(n)!=='locked';
+    const st=`stroke="${on?'#d8b25a':'#e8dfc4'}" stroke-opacity="${on?.95:.6}" stroke-dasharray="6 5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-width="3"`;
+    return `<path class="p" d="M${A.p[0]} ${A.p[1]}L${n.p[0]} ${n.p[1]}" ${st}/><path class="l" d="M${A.l[0]} ${A.l[1]}L${n.l[0]} ${n.l[1]}" ${st}/>`}).join('');
+}
+function render(){
+  sides();
+  $('nodes').innerHTML=N.map(n=>{const s=state(n);return `<button class="node ${s}${n.k==='boss'?' boss':''}${n.id===sel?' sel':''}" style="${pos(n)}" data-id="${n.id}" aria-label="${n.n}, ${n.kind}${s==='locked'?', locked':s==='done'?', cleared':''}"><img src="art/map/${SEAL[n.k]}.webp" alt="" draggable="false"></button>
+    <span class="lbl${s==='locked'?' dim':''}${n.k==='boss'?' boss':''}${n.la?' la':''}" style="${pos(n)}">${n.n}</span>`}).join('');
+  $('tok').setAttribute('style',pos(byId[at]));
+  $('prog').textContent=`${cleared.size}/5 cleared`;
+  sheet();
+}
+function sheet(){
+  const n=byId[sel],s=state(n),here=sel===at;
+  let btn='';
+  if(n.id==='camp')btn=here?`<a class="btn main" href="camp-beta.html">Enter camp</a>`:(reach('camp')?`<button class="btn" data-go="camp">Travel here</button>`:'');
+  else if(n.live)btn=here?`<a class="btn${cleared.has(n.id)?'':' main'}" href="battle.html">${cleared.has(n.id)?'Fight again':'Start battle'}</a>`:(reach(n.id)?`<button class="btn main" data-go="${n.id}">Travel here</button>`:`<span class="btn" aria-disabled="true">Too far</span>`);
+  else btn=`<span class="btn" aria-disabled="true">${s==='locked'?'Locked':'Soon'}</span>`;
+  const FN={tide:'Tidecaller',guard:'Heartguard',thief:'Cutpurse'};
+  const foes=n.foes?`<span class="foes" aria-label="Enemies">${n.foes.map(f=>`<img src="art/sprites/${f}.webp" alt="${FN[f]}" title="${FN[f]}">`).join('')}</span>`:'';
+  const tag=cleared.has(n.id)?'Cleared':here?'You are here':s==='locked'?'Locked':s==='open'?'Coming soon':n.kind;
+  $('sheet').innerHTML=`<div class="si"><div class="sh"><b>${n.n}</b><span class="kind${s==='live'?' live':''}">${tag}</span>${foes}</div><p class="desc">${s==='locked'?'Clear the stops before it to unlock. ':''}${n.d}</p></div><div class="acts">${btn}</div>`;
+}
+document.addEventListener('click',e=>{
+  const nb=e.target.closest('.node');if(nb){sel=nb.dataset.id;render();return}
+  const g=e.target.closest('[data-go]');if(g&&reach(g.dataset.go)){at=g.dataset.go;sel=at;render()}
+});
+render();
+}
+</script>
+</body>
+</html>

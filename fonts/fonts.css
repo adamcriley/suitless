@@ -1,0 +1,4 @@
+/* Card fonts, bundled so cards look right offline (B-004).
+   Both are free under the SIL Open Font License; see the OFL-*.txt files here. */
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:700;font-display:swap;src:url(cinzel-700.woff2) format('woff2')}
+@font-face{font-family:'Crimson Text';font-style:normal;font-weight:600;font-display:swap;src:url(crimson-text-600.woff2) format('woff2')}

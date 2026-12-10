@@ -3,141 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suitless · Act 1 map</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Suitless</title>
+<meta name="claude:search" content="A browser deck-building card RPG prototype in a dark fantasy world tied to playing-card suits. Players create a character, pick a starting suit, travel a 20-stage starter zone that recruits companions, and build decks at camp. Dark felt card-table look with painted card art.">
 <style>
-/* VOICE: a worn campaign chart on the same felt table as the battles
-   IDEA: the painted Hearts coast chart, stops pressed into it as wax seals
-   PICTURE: the map itself; the Suitless token walks the painted road
-   COLOUR and TYPE: the chart's own teal and moss, gold for what's live; system sans
-   LAYOUT: header, map (tall on phones, wide on big screens), stop detail, legend */
+/* VOICE: the same felt table; the opening of the game
+   IDEA: three screens in one page: title, character creation, the Discard's stage path
+   COLOUR and TYPE: dark felt, gold for choices and what's live, suit colours for the four suits; system sans
+   LAYOUT: one column at phone width; creation fits two short steps; the map is a leg tab row over a 5-stop path */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a}
 *{box-sizing:border-box;min-width:0}
+body.art-bg{background:linear-gradient(180deg,rgba(15,21,18,.55),rgba(15,21,18,.9) 70%),url(art/backgrounds/bg-creation.webp) center top/cover fixed,var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 32px;display:flex;flex-direction:column;gap:8px}
-header{display:flex;align-items:baseline;gap:8px;height:34px;padding-top:6px;white-space:nowrap}
-.chap{flex:1;font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
-.meta{font-size:13px;color:var(--dim);flex:none}
-h1{margin:0;font-size:19px;font-weight:750;letter-spacing:.02em;flex:none}
-.map{position:relative;width:min(100%,calc(78vh * 768 / 1344));aspect-ratio:768/1344;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#18241e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.map>img.bgl{display:none}
-.map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
-.map::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
-svg.side{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-svg.side .l{display:none}
-.node,.lbl,.tok{--x:var(--px);--y:var(--py)}
-.node{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;z-index:2}
-.node img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.75))}
-.node.boss{width:72px;height:72px}
-.node.locked img{filter:grayscale(1) brightness(.5) drop-shadow(0 3px 4px rgba(0,0,0,.7))}
-.node.open img{filter:brightness(.9) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
-.node.live img{filter:sepia(.5) saturate(1.6) brightness(1.08) drop-shadow(0 0 8px rgba(216,178,90,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
-.node.live{animation:pulse 1.8s ease-in-out infinite}
-.node.done img{filter:sepia(.3) hue-rotate(50deg) saturate(1.2) brightness(.95) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
-.node.done::after{content:"\2713";position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#1c2a1f;border:2px solid #6e9c6a;color:#9fd4a0;font:700 13px/18px system-ui;text-align:center}
-.node.sel{box-shadow:0 0 0 3px var(--ink),0 0 0 6px rgba(0,0,0,.5)}
-.node:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
-.lbl{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,33px);font-size:12px;font-weight:650;color:var(--ink);background:rgba(10,15,12,.72);padding:1px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;z-index:2}
-.lbl.boss{transform:translate(-50%,40px)}
-.lbl.dim{color:#a7a596}
-.lbl.la{transform:translate(-29px,33px)}
-.tok{position:absolute;left:var(--x);top:var(--y);width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);overflow:hidden;background:#0b100d;transform:translate(-50%,-50%);margin-left:32px;margin-top:-26px;transition:left .7s ease-in-out,top .7s ease-in-out;box-shadow:0 4px 8px rgba(0,0,0,.7);z-index:5;pointer-events:none}
-.tok img{width:100%;height:100%;object-fit:cover;object-position:50% 4%}
-@media(min-width:1000px){
- .wrap{max-width:1120px}
- .map{width:100%;aspect-ratio:1344/768}
- .map>img.bgp{display:none}.map>img.bgl{display:block}
- svg.side .p{display:none}svg.side .l{display:inline}
- .node,.lbl,.tok{--x:var(--lx);--y:var(--ly)}
- .lbl,.lbl.la{transform:translate(36px,-50%)}.lbl.boss{transform:translate(42px,-50%)}
- .tok{margin-left:-34px;margin-top:-22px}
-}
-.sheet{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
-.si{display:flex;flex-direction:column;gap:3px;min-width:0}
-.sh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sh b{font-size:16px}.kind{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.kind.live{color:var(--gold);border-color:var(--gold)}
-.desc{font-size:13px;color:var(--dim);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.foes{display:inline-flex;gap:3px;align-items:center}
-.foes img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid var(--line);background:#0b100d}
-.acts{display:flex}
-.btn{min-width:124px;padding:0 14px;min-height:44px;white-space:nowrap;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 40px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:8px;min-height:40px}header[hidden]{display:none}
+h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
+.sub{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font-size:13px;color:var(--dim)}
+.view[hidden]{display:none}
+.btn{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font-weight:650;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none;white-space:nowrap}
 .btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
-.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.note{font-size:12px;color:var(--dim);margin:0;text-align:center}
-@media(prefers-reduced-motion:reduce){.node.live{animation:none}.tok{transition:none}}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:default;pointer-events:none}
+.btn.main:disabled{opacity:1;background:var(--felt2);border-color:var(--line);color:#6f6c61}
+.btn:focus-visible,.opt:focus-visible,.stop:focus-visible,.leg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* title */
+.title{min-height:calc(100svh - 48px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.title .top{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;width:100%}
+.title .logo{display:block;width:min(560px,94%);height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
+.title .suits{display:flex;gap:14px}.title .suits img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.foot{font-size:12px;color:var(--dim);display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.title p{margin:0;color:var(--dim);max-width:34ch}
+.title .stack{display:flex;flex-direction:column;gap:8px;width:min(280px,100%)}
+.small{font-size:13px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px}
+/* creation */
+h2{margin:4px 0 0;font-size:16px;font-weight:700}
+h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{position:relative;border:1px solid var(--line);background:var(--felt);border-radius:12px;padding:8px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center}
+.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:#24261a}
+.opt .who{width:56px;height:84px;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.opt .who img{max-height:100%;max-width:100%}
+.sil{width:100%;height:100%;border-radius:8px;border:1px dashed var(--line);display:grid;place-items:center;font-size:11px;color:var(--dim);text-align:center;background:repeating-linear-gradient(45deg,#18241d,#18241d 6px,#1c2a22 6px,#1c2a22 12px)}
+.opt b{display:block;font-size:15px}.opt span{font-size:12px;color:var(--dim)}
+.name{display:flex;gap:8px;align-items:center;margin-top:12px}
+.name label{font-size:14px;color:var(--dim)}
+.name input{flex:1;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--felt);padding:0 10px}
+.suits4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.suit{flex-direction:column;align-items:flex-start;gap:2px;border-left:4px solid var(--sc)}
+.suit .g{display:block;line-height:0}.suit .g img{width:34px;height:34px;object-fit:contain}
+.suit b{font-size:15px}.suit .el{font-size:12px;color:var(--sc)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.tags i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--sc);color:var(--ink)}
+.suit .ally{font-size:12px;color:var(--ink);margin-top:2px}
+.preview{margin-top:16px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.preview .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.preview .ph span{color:var(--dim);font-size:12px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin}
+.strip .cd{flex:none;width:74px;position:relative}
+.strip .cd img{width:74px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.strip .cd .drawn{width:74px}
+.strip .cd .n{position:absolute;right:-2px;top:-4px;background:var(--gold);color:#1b160c;border-radius:999px;font-size:12px;font-weight:800;padding:0 6px}
+.begin{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:16px}
+.begin .btn{flex:1}
+/* map */
+.party{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.av{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.av.hero{border-color:var(--gold)}
+.av.empty{border-style:dashed}
+.party .pl{font-size:13px;color:var(--dim);margin-right:auto}
+.legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:4px}
+.leg{min-height:44px;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer;font-size:12px;line-height:1.15;padding:2px}
+.leg b{display:block;font-size:13px;color:inherit}
+.leg[aria-selected=true]{background:var(--felt2);color:var(--ink)}
+.leg:disabled{opacity:.4;cursor:default}
+.path{position:relative;border-radius:14px;border:1px solid var(--line);background:linear-gradient(rgba(12,18,14,.55),rgba(12,18,14,.7)),var(--map,none) center/cover,#121a15;padding:14px 10px;display:flex;flex-direction:column-reverse;gap:6px}
+.path::before{content:"";position:absolute;left:50%;top:30px;bottom:30px;width:4px;margin-left:-2px;background:repeating-linear-gradient(180deg,#6b6247 0 10px,transparent 10px 18px);opacity:.6}
+.stop{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:min(330px,100%);min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--felt);padding:6px 10px;cursor:pointer;text-align:left}
+.stop:nth-child(odd){align-self:flex-start}.stop:nth-child(even){align-self:flex-end}
+.stop .num{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;background:#0b100d}
+.stop b{display:block;font-size:14px}.stop span{font-size:12px;color:var(--dim)}
+.stop.done .num{border-color:#6e9c6a;color:#9fd4a0}
+.stop.live{border-color:var(--gold)}.stop.live .num{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 4px rgba(216,178,90,.18)}
+.stop.locked{color:var(--dim);background:#141c17}.stop.locked .num{color:#6f6c61}.stop em{font-style:normal}
+.stop.sel{box-shadow:0 0 0 2px var(--ink)}
+.stop .num.seal{position:relative;width:44px;height:44px;border:0;background:none;box-shadow:none}.stop .num.seal img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}.stop.locked .num.seal img{filter:grayscale(.7) brightness(.6)}.stop .num.seal .ck{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#1c2a1f;border:1px solid #6e9c6a;color:#9fd4a0;font-size:11px;display:grid;place-items:center}
+.stop .tg{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.stop .tg.r{color:var(--gold);border-color:var(--gold)}.stop .tg.b{color:#ff9a8f;border-color:#7a3a33}
+.sheet{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sheet .sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sheet .sh b{font-size:16px}
+.kind{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.sheet p{margin:0;font-size:14px;color:var(--dim)}
+.foes{display:flex;flex-wrap:wrap;gap:4px}
+.foe{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0b100d}
+.foe i{font-style:normal;color:var(--sc)}
+.rw{font-size:13px}.rw b{color:var(--gold)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1}
+.toast{background:#24261a;border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:14px}
+.toast[hidden]{display:none}
+.done-all{background:#1c2a1f;border:1px solid #6e9c6a;border-radius:12px;padding:10px 12px;font-size:14px}
+.note{font-size:12px;color:var(--dim);text-align:center;margin:0}
+.stop{box-shadow:0 4px 12px rgba(0,0,0,.5);background:rgba(18,27,22,.8);backdrop-filter:blur(2px)}.stop.locked{background:rgba(14,20,17,.72)}
+@media(min-width:600px){.path{background:linear-gradient(rgba(12,18,14,.5),rgba(12,18,14,.65)),var(--mapw,none) center/cover,#121a15}}
+@media(min-width:640px){.suits4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Suitless</h1><span class="chap">Ch. 1: The Jack of Hearts</span><span class="meta"><span id="prog"></span> · v0.7</span></header>
-  <div class="map" id="map">
-    <img class="bgp" src="art/map/act1-portrait.webp" alt="">
-    <img class="bgl" src="art/map/act1-landscape.webp" alt="">
-    <svg class="side" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="side"></svg>
-    <div id="nodes"></div>
-    <div class="tok" id="tok"><img src="art/sprites/hero.webp" alt=""></div>
-  </div>
-  <section class="sheet" id="sheet" aria-live="polite"></section>
-  <p class="note">Prototype map: progress isn't saved.</p>
+  <header><h1 id="hTitle">Suitless</h1><span class="sub" id="hSub"></span><span class="ver">v0.8</span></header>
+
+  <section class="view title" id="vTitle">
+    <div class="top">
+    <h1 style="margin:0;width:100%;display:flex;justify-content:center"><img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"></h1>
+    <div class="suits" aria-hidden="true"><img src="art/icons/emblem-hearts.webp" alt=""><img src="art/icons/emblem-diamonds.webp" alt=""><img src="art/icons/emblem-clubs.webp" alt=""><img src="art/icons/emblem-spades.webp" alt=""></div>
+    <p>The courts have cast you out. The Joker is reshuffling the realm.</p>
+    <div class="stack">
+      <button class="btn main" id="contBtn" disabled>Continue</button>
+      <button class="btn" id="newBtn">New game</button>
+      <!-- Court of Hearts beta hidden for v0.8 (hearts.html still exists). Restore this line to show it again:
+      <a class="btn" href="hearts.html">Court of Hearts (beta)</a> -->
+    </div>
+    </div>
+    <footer class="foot"><span>Progress is saved on this device.</span><span>v0.8</span></footer>
+  </section>
+
+  <section class="view" id="vCreate" hidden>
+    <h2>Who are you?</h2>
+    <div class="pick2" role="group" aria-label="Character">
+      <button class="opt" data-gender="boy" aria-pressed="false"><span class="who"><img src="art/sprites/hero.webp" alt=""></span><span><b>Boy</b></span></button>
+      <button class="opt" data-gender="girl" aria-pressed="false"><span class="who"><img src="art/sprites/hero-girl.webp" alt=""></span><span><b>Girl</b></span></button>
+    </div>
+    <div class="name"><label for="nameIn">Name</label><input id="nameIn" maxlength="16" placeholder="Wanderer" autocomplete="off"></div>
+    <h2>Starting suit<small>sets 5 of your 12 cards and your first ally</small></h2>
+    <div class="suits4" id="suits" role="group" aria-label="Starting suit"></div>
+    <div class="preview" id="preview" hidden></div>
+    <div class="begin"><button class="btn" id="backBtn">Back</button><button class="btn main" id="beginBtn" disabled>Begin</button></div>
+  </section>
+
+  <section class="view" id="vMap" hidden>
+    <div class="party" id="party"></div>
+    <div class="legs" role="tablist" id="legs"></div>
+    <div class="path" id="path"></div>
+    <div class="toast" id="toast" hidden aria-live="polite"></div>
+    <section class="sheet" id="sheet" aria-live="polite"></section>
+    
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="small" id="clearBtn">Skip this stage (playtest)</button><button class="small" id="wipeBtn">Delete save and start over</button></div>
+  </section>
 </div>
+<script src="data.js"></script>
 <script>
 {
-const SEAL={battle:'seal-battle',camp:'seal-camp',shop:'seal-shop',dungeon:'seal-dungeon',boss:'seal-boss'};
-const N=[
- {id:'camp',p:[48,89],l:[53,88],k:'camp',n:'Wayside Camp',d:'Change decks, swap party members and spend skill points.',kind:'Camp'},
- {id:'gate',p:[40,75],l:[51,72],k:'battle',n:'Gate of the Tide Court',d:'Three of the Jack of Hearts’ guards hold the coast road.',kind:'Battle',foes:['tide','guard','thief'],live:true},
- {id:'market',p:[70,66],l:[64,80],k:'shop',n:'Shrine Market',d:'Buy specific cards or packs with Card Shards.',kind:'Shop',side:'gate'},
- {id:'causeway',p:[25.5,61.5],l:[47.5,57],k:'battle',n:'Drowned Causeway',d:'A flooded road where the tide hides ambushers.',kind:'Battle'},
- {id:'marsh',p:[21,48],l:[46.5,44],k:'battle',n:'Saltmarsh Ambush',d:'Reeds, mud and something hunting in both.',kind:'Battle'},
- {id:'cistern',la:1,p:[12,34],l:[30,45],k:'dungeon',n:'Sunken Cistern',d:'A repeatable side dungeon for farming cards and Card Shards.',kind:'Side dungeon',side:'marsh'},
- {id:'barracks',p:[35,31],l:[49.5,31],k:'battle',n:'Heartguard Barracks',d:'The Jack’s soldiers, drilled and waiting.',kind:'Battle'},
- {id:'steps',p:[41,19.5],l:[52,19],k:'battle',n:'Tide Court Steps',d:'The last climb before the throne.',kind:'Battle'},
- {id:'throne',p:[46,8],l:[52,7],k:'boss',n:'Throne of the Jack of Hearts',d:'The Jack of Hearts. Defeat him and the fight ends.',kind:'Boss'}
-];
-const E=[['camp','gate'],['gate','causeway'],['gate','market'],['causeway','marsh'],['marsh','cistern'],['marsh','barracks'],['barracks','steps'],['steps','throne']];
-const $=id=>document.getElementById(id);
-const byId=Object.fromEntries(N.map(n=>[n.id,n]));
-const cleared=new Set(location.hash==='#gate-cleared'?['gate']:[]);
-let at=location.hash==='#gate-cleared'?'gate':'camp',sel=at;
-const reach=id=>E.some(([a,b])=>(a===at&&b===id)||(b===at&&a===id));
-function state(n){
-  if(cleared.has(n.id))return'done';
-  if(n.id==='camp'||n.live)return'live';
-  if(E.some(([a,b])=>(cleared.has(a)&&b===n.id)||(cleared.has(b)&&a===n.id)))return'open';
-  return'locked';
+const SL=window.SL,$=id=>document.getElementById(id);
+document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
+let save=SL.load();
+const UI={view:'title',gender:null,suit:null,leg:0,sel:0,toast:''};
+const views={title:'vTitle',create:'vCreate',map:'vMap'};
+function show(v){UI.view=v;for(const [k,id] of Object.entries(views))$(id).hidden=k!==v;render()}
+
+// Suit icons as SVG so all four match in size (the heart glyph renders as an emoji on some phones).
+const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[i]]=`<img src="art/icons/emblem-${n}.webp" alt="">`);
+/* ---------- title ---------- */
+function renderTitle(){
+  $('contBtn').disabled=!save;
+  $('contBtn').textContent=save?`Continue · ${save.hero.name}, stage ${Math.min(20,save.cleared+1)}`:'Continue';
 }
-const pos=n=>`--px:${n.p[0]}%;--py:${n.p[1]}%;--lx:${n.l[0]}%;--ly:${n.l[1]}%`;
-function sides(){
-  $('side').innerHTML=N.filter(n=>n.side).map(n=>{const A=byId[n.side],on=state(n)!=='locked';
-    const st=`stroke="${on?'#d8b25a':'#e8dfc4'}" stroke-opacity="${on?.95:.6}" stroke-dasharray="6 5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-width="3"`;
-    return `<path class="p" d="M${A.p[0]} ${A.p[1]}L${n.p[0]} ${n.p[1]}" ${st}/><path class="l" d="M${A.l[0]} ${A.l[1]}L${n.l[0]} ${n.l[1]}" ${st}/>`}).join('');
+
+/* ---------- creation ---------- */
+function renderCreate(){
+  document.querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gender===UI.gender));
+  $('suits').innerHTML=['H','D','C','S'].map(k=>{const s=SL.SUITS[k],ally=SL.COMPANIONS[SL.recruitOrder(k)[0]];
+    return `<button class="opt suit" data-suit="${k}" style="--sc:${s.col}" aria-pressed="${UI.suit===k}"><span class="g">${ICON[k]}</span><b>${s.n}</b><span class="tags">${s.tags.map(t=>`<i>${t}</i>`).join('')}</span><span class="ally">First ally: ${ally.n}, ${ally.cls}</span></button>`}).join('');
+  if(UI.suit){
+    const deck=SL.heroDeck(UI.suit);
+    $('preview').hidden=false;
+    $('preview').innerHTML=`<div class="ph"><b>Starting deck · 12 cards</b><span>Scroll for all</span></div><div class="strip">${Object.entries(deck).map(([id,n])=>`<span class="cd">${SL.cardFace(id)}<span class="n">×${n}</span></span>`).join('')}</div>`;
+  }else $('preview').hidden=true;
+  $('beginBtn').disabled=!(UI.gender&&UI.suit);
+}
+
+/* ---------- map ---------- */
+const legOf=i=>Math.floor(i/5);
+function stopState(i){return i<save.cleared?'done':i===save.cleared?'live':'locked'}
+function heroAv(){return `<span class="av hero" title="${SL.esc(save.hero.name)}"><img src="${SL.portraitOf(save,'hero')}" alt=""></span>`}
+function compAv(id){const m=SL.COMPANIONS[id];return `<span class="av" title="${m.n}" style="border-color:${SL.SUITS[m.suit].col}"><img src="${SL.portraitOf(save,id)}" alt=""></span>`}
+function recruitName(k){return SL.COMPANIONS[SL.recruitOrder(save.hero.suit)[k]]}
+function renderMap(){
+  const S=SL.SUITS[save.hero.suit];
+  $('party').innerHTML=`<span class="pl">Party</span>${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty" title="Empty slot"></span>').join('')}<a class="btn" href="camp.html">Camp</a>`;
+  const maxLeg=legOf(Math.min(19,save.cleared));
+  $('legs').innerHTML=SL.LEGS.map((n,i)=>`<button class="leg" role="tab" data-leg="${i}" aria-selected="${UI.leg===i}" ${i>maxLeg?'disabled':''}><b>${i*5+1}–${i*5+5}</b>${n}</button>`).join('');
+  const ids=[0,1,2,3,4].map(k=>UI.leg*5+k);
+  $('path').style.setProperty('--map',`url(art/map/map-leg${UI.leg+1}.webp)`);$('path').style.setProperty('--mapw',`url(art/map/map-leg${UI.leg+1}-wide.webp)`);
+  $('path').innerHTML=ids.map(i=>{const st=SL.STAGES[i],s=stopState(i),big=st.kind||st.recruit!=null;
+    const tag=st.kind==='boss'?'<span class="tg b">Boss</span>':st.kind==='elite'?'<span class="tg b">Elite</span>':st.recruit!=null?'<span class="tg r">Ally</span>':'';
+    return `<button class="stop ${s}${big?' big':''}${UI.sel===i?' sel':''}" data-stop="${i}" aria-label="Stage ${i+1}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}">${big?`<span class="num seal"><img src="art/map/seal-${st.kind==='boss'?'boss':st.kind==='elite'?'elite':'recruit'}.webp" alt="">${s==='done'?'<em class="ck">✓</em>':''}</span>`:`<span class="num"><em>${s==='done'?'✓':i+1}</em></span>`}<span><b>${st.n}</b><span>${st.foes.length} ${st.foes.length>1?'foes':'foe'}</span></span>${tag}</button>`}).join('');
+  $('toast').hidden=!UI.toast;$('toast').innerHTML=UI.toast;
+  const i=UI.sel,st=SL.STAGES[i],s=stopState(i);
+  const rid=SL.rewardId(st.rw,save.hero.suit);
+  const rec=st.recruit!=null?recruitName(st.recruit):null;
+  const foes=st.foes.map(f=>{const e=SL.ENEMIES[f];return `<span class="foe"><i style="--sc:${SL.SUITS[e.suit].col}">${SL.SUITS[e.suit].g}</i> ${e.n}</span>`}).join('');
+  const kind=st.kind==='boss'?'Boss':st.kind==='elite'?'Elite':rec?'Ally joins':'Battle';
+  const tag=s==='done'?'Cleared':s==='live'?'Next':'Locked';
+  let acts='';
+  const bad=['hero',...save.party].filter(id=>{const n=Object.values(save.decks[id]).reduce((x,y)=>x+y,0);return n<10||n>20}).map(id=>id==='hero'?save.hero.name:SL.COMPANIONS[id].n);
+  if(s==='live')acts=bad.length?`<a class="btn main" href="camp.html">Fix decks at camp</a>`:`<a class="btn main" href="battle.html#stage-${i+1}">Start battle</a>`;
+  else if(s==='done')acts=`<a class="btn" href="battle.html#stage-${i+1}">Replay</a>`;
+  const warn=s==='live'&&bad.length?`<p style="color:#ffb4ab">${bad.join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
+  $('sheet').innerHTML=`<div class="sh"><b>${i+1}. ${st.n}</b><span class="kind">${kind}</span><span class="kind">${tag}</span></div><p>${st.d}</p><div class="foes">${foes}</div>
+    <div class="rw">Reward: ${[rec?`<b>${rec.n} the ${rec.cls} joins</b>`:'',rid?`<b>${SL.CARDS[rid].n}</b> card`:'',(st.kind&&s!=='done')?'<b>a pack</b>':'','a random drop and shards',i===19?'<b>skill trees open</b>':''].filter(Boolean).join(' · ')}</div>${warn}${acts?`<div class="acts">${acts}</div>`:''}`;
 }
 function render(){
-  sides();
-  $('nodes').innerHTML=N.map(n=>{const s=state(n);return `<button class="node ${s}${n.k==='boss'?' boss':''}${n.id===sel?' sel':''}" style="${pos(n)}" data-id="${n.id}" aria-label="${n.n}, ${n.kind}${s==='locked'?', locked':s==='done'?', cleared':''}"><img src="art/map/${SEAL[n.k]}.webp" alt="" draggable="false"></button>
-    <span class="lbl${s==='locked'?' dim':''}${n.k==='boss'?' boss':''}${n.la?' la':''}" style="${pos(n)}">${n.n}</span>`}).join('');
-  $('tok').setAttribute('style',pos(byId[at]));
-  $('prog').textContent=`${cleared.size}/5 cleared`;
-  sheet();
+  document.querySelector('header').hidden=UI.view!=='map';
+  document.body.classList.toggle('art-bg',UI.view!=='map');
+  if(UI.view==='title'){$('hTitle').textContent='Suitless';$('hSub').textContent='';renderTitle()}
+  if(UI.view==='create'){$('hTitle').textContent='New game';$('hSub').textContent='';renderCreate()}
+  if(UI.view==='map'){$('hTitle').textContent='The Discard';$('hSub').textContent=`${save.hero.name} · ${save.cleared>=20?'zone cleared':`${save.cleared}/20`} · ${save.shards} shards`;renderMap()}
 }
-function sheet(){
-  const n=byId[sel],s=state(n),here=sel===at;
-  let btn='';
-  if(n.id==='camp')btn=here?`<a class="btn main" href="camp.html">Enter camp</a>`:(reach('camp')?`<button class="btn" data-go="camp">Travel here</button>`:'');
-  else if(n.live)btn=here?`<a class="btn${cleared.has(n.id)?'':' main'}" href="battle.html">${cleared.has(n.id)?'Fight again':'Start battle'}</a>`:(reach(n.id)?`<button class="btn main" data-go="${n.id}">Travel here</button>`:`<span class="btn" aria-disabled="true">Too far</span>`);
-  else btn=`<span class="btn" aria-disabled="true">${s==='locked'?'Locked':'Soon'}</span>`;
-  const FN={tide:'Tidecaller',guard:'Heartguard',thief:'Cutpurse'};
-  const foes=n.foes?`<span class="foes" aria-label="Enemies">${n.foes.map(f=>`<img src="art/sprites/${f}.webp" alt="${FN[f]}" title="${FN[f]}">`).join('')}</span>`:'';
-  const tag=cleared.has(n.id)?'Cleared':here?'You are here':s==='locked'?'Locked':s==='open'?'Coming soon':n.kind;
-  $('sheet').innerHTML=`<div class="si"><div class="sh"><b>${n.n}</b><span class="kind${s==='live'?' live':''}">${tag}</span>${foes}</div><p class="desc">${s==='locked'?'Clear the stops before it to unlock. ':''}${n.d}</p></div><div class="acts">${btn}</div>`;
-}
+
 document.addEventListener('click',e=>{
-  const nb=e.target.closest('.node');if(nb){sel=nb.dataset.id;render();return}
-  const g=e.target.closest('[data-go]');if(g&&reach(g.dataset.go)){at=g.dataset.go;sel=at;render()}
+  const t=e.target;
+  if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;$('nameIn').value='';show('create');return}
+  if(t.closest('#contBtn')){UI.leg=legOf(Math.min(19,save.cleared));UI.sel=Math.min(19,save.cleared);UI.toast='';show('map');return}
+  if(t.closest('#backBtn')){show('title');return}
+  const g=t.closest('[data-gender]');if(g){UI.gender=g.dataset.gender;render();return}
+  const su=t.closest('[data-suit]');if(su){UI.suit=su.dataset.suit;render();return}
+  if(t.closest('#beginBtn')){
+    if(save&&!confirmOverwrite())return;
+    save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);UI.leg=0;UI.sel=0;
+    UI.toast=`Welcome, ${SL.esc(save.hero.name)}. Your deck is ready at camp.`;show('map');return}
+  const lg=t.closest('[data-leg]');if(lg&&!lg.disabled){UI.leg=+lg.dataset.leg;UI.sel=UI.leg*5;UI.toast='';render();return}
+  const st=t.closest('[data-stop]');if(st){UI.sel=+st.dataset.stop;render();return}
+  if(t.closest('#clearBtn')){
+    if(save.cleared>=20)return;
+    const i=save.cleared,R=SL.winRewards(save,i,'B'),got=[...R.first,`${SL.CARDS[R.drop.id].n} (drop)`,...(R.pack?R.pack.map(d=>`${SL.CARDS[d.id].n} (pack)`):[]),`+${R.shards} shards`];
+    if(got){UI.toast=`Stage ${i+1} skipped at grade B: ${got.join(', ')}.${i===19?' The Discard is cleared. The courts come in a later update.':''}`;
+      if(save.cleared<20){UI.sel=save.cleared;UI.leg=legOf(save.cleared)}}
+    render();return}
+  if(t.closest('#wipeBtn')){if(confirmWipe()){SL.wipe();save=null;show('title')}return}
 });
-render();
+// Two-tap confirmations (no browser dialogs).
+let armed=null;
+function confirmWipe(){if(armed==='wipe')return true;armed='wipe';$('wipeBtn').textContent='Tap again to delete your save';setTimeout(()=>{armed=null;$('wipeBtn').textContent='Delete save and start over'},4000);return false}
+function confirmOverwrite(){if(armed==='over')return true;armed='over';$('beginBtn').textContent='Replace your current save?';setTimeout(()=>{armed=null;$('beginBtn').textContent='Begin'},4000);return false}
+show(location.hash==='#map'&&save?'map':'title');
+if(location.hash==='#map'&&save){UI.leg=legOf(Math.min(19,save.cleared));UI.sel=Math.min(19,save.cleared);render()}
 }
 </script>
 </body>

@@ -1,0 +1,286 @@
+// Suitless shared game data (v0.8). Edit numbers here; index.html and camp.html both read it.
+// Card fields: n name, s suit (H/D/C/S/X), t type, c cost, r rarity, x rules text,
+// img art path (null = no art yet, the game draws the card), enemy = enemy-only card, grp = group for the plan doc.
+window.SL = (() => {
+const A = id => `art/cards/${id}.webp`;
+const CARDS = {
+ // Existing beta cards (art done)
+ strike:{n:'Strike',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 4 physical.',img:A('strike')},
+ expose:{n:'Expose',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 2 physical. Apply Marked.',img:A('expose')},
+ heavy:{n:'Heavy Blow',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 7 physical.',img:A('heavy')},
+ storm:{n:'Storm Edge',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 3 lightning. Apply Shocked.',img:A('storm')},
+ grasp:{n:'Grasping Earth',s:'C',t:'Attack',c:2,r:'Rare',x:'Deal 3 earth. Apply Rooted.',img:A('grasp')},
+ parry:{n:'Parry',s:'X',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 5, deal 2 back.',img:A('parry')},
+ ration:{n:'Field Ration',s:'X',t:'Item',c:1,r:'Common',x:'Heal an ally 6.',img:A('ration')},
+ riptide:{n:'Riptide',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. Apply Soaked.',img:A('riptide')},
+ mend:{n:'Mending Tide',s:'H',t:'Item',c:2,r:'Common',x:'Heal an ally 8.',img:A('mend')},
+ tshield:{n:'Tidal Shield',s:'H',t:'Reaction',c:1,r:'Rare',x:'When any ally is attacked: block 6.',img:A('tshield')},
+ cleanse:{n:'Cleanse',s:'H',t:'Item',c:1,r:'Common',x:'Remove an ally’s statuses. Heal 3.',img:A('cleanse')},
+ phoenix:{n:'Phoenix Draught',s:'H',t:'Item',c:6,r:'Epic',x:'Revive a fallen ally at 30% HP.',img:A('phoenix')},
+ ember:{n:'Ember Lash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 3 fire. Apply Burning.',img:A('ember')},
+ firebolt:{n:'Firebolt',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 5 fire.',img:A('firebolt')},
+ cinder:{n:'Cinder Burst',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 5 fire, +4 if the target is Burning.',img:A('cinder')},
+ flameward:{n:'Flame Ward',s:'D',t:'Reaction',c:2,r:'Rare',x:'When any ally is attacked: block 3, attacker gains Burning.',img:A('flameward')},
+ tonic:{n:'Ember Tonic',s:'D',t:'Item',c:0,r:'Common',x:'Gain 1 energy.',img:A('tonic')},
+ brine:{n:'Brine Lash',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 3 water. Apply Soaked.',img:A('brine'),enemy:1},
+ undertow:{n:'Undertow',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 6 water.',img:A('undertow'),enemy:1},
+ tidemend:{n:'Tide Mend',s:'H',t:'Item',c:2,r:'Common',x:'Heal an ally 6.',img:A('tidemend'),enemy:1},
+ mirror:{n:'Mirror Pool',s:'H',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4.',img:A('mirror')},
+ pike:{n:'Pike Thrust',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 5 physical.',img:A('pike'),enemy:1},
+ crush:{n:'Crushing Swing',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 8 physical.',img:A('crush')},
+ shieldwall:{n:'Shield Wall',s:'X',t:'Reaction',c:1,r:'Common',x:'When any ally is attacked: block 5.',img:A('shieldwall')},
+ siphon:{n:'Siphon Cut',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Steal 1 energy.',img:A('siphon')},
+ unmask:{n:'Unmask',s:'S',t:'Attack',c:1,r:'Common',x:'Destroy the target’s set reaction, then deal 2.',img:A('unmask')},
+ knife:{n:'Static Knife',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 4 lightning. Apply Shocked.',img:A('knife')},
+ veil:{n:'Smoke Veil',s:'S',t:'Reaction',c:2,r:'Rare',x:'When attacked: negate the hit.',img:A('veil')},
+ // New: the hero's suit cards (starter decks)
+ tidecut:{n:'Tide Cut',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. Apply Soaked.',grp:'Hero suit card',hero:1},
+ breaker:{n:'Breaker',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 4 water, +3 if Soaked.',grp:'Hero suit card',hero:1},
+ stillwater:{n:'Still Water',s:'H',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 4, heal 2.',grp:'Hero suit card',hero:1},
+ sparkslash:{n:'Spark Slash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 2 fire. Apply Burning.',grp:'Hero suit card',hero:1},
+ flarecut:{n:'Flare Cut',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 4 fire, +3 if Burning.',grp:'Hero suit card',hero:1},
+ emberguard:{n:'Ember Guard',s:'D',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Burning.',grp:'Hero suit card',hero:1},
+ rootsnare:{n:'Root Snare',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 2 earth. Apply Rooted.',grp:'Hero suit card',hero:1},
+ stonebreaker:{n:'Stonebreaker',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 4 earth, +3 if Rooted.',grp:'Hero suit card',hero:1},
+ stoneskin:{n:'Stone Skin',s:'C',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 6.',grp:'Hero suit card',hero:1},
+ jolt:{n:'Jolt',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Shocked.',grp:'Hero suit card',hero:1},
+ arcstrike:{n:'Arc Strike',s:'S',t:'Attack',c:2,r:'Common',x:'Deal 4 lightning, +3 if Shocked.',grp:'Hero suit card',hero:1},
+ staticstep:{n:'Static Step',s:'S',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Shocked.',grp:'Hero suit card',hero:1},
+ // New: starter-zone drops anyone can use
+ bandage:{n:'Bandage',s:'X',t:'Item',c:0,r:'Common',x:'Heal an ally 3.',grp:'Starter-zone drop'},
+ feint:{n:'Feint',s:'X',t:'Reaction',c:1,r:'Common',x:'When this character is attacked: block 3, attacker gains Marked.',grp:'Starter-zone drop'},
+ sweep:{n:'Sweeping Blow',s:'X',t:'Attack',c:3,r:'Rare',x:'Deal 3 physical to every enemy.',grp:'Starter-zone drop'},
+ wildcard:{n:'Wildcard Strike',s:'X',t:'Attack',c:4,r:'Legendary',x:'Deal 8 physical. Apply the status of your starting suit.',grp:'Starter-zone drop (boss)'},
+ // New: companion cards
+ shieldbash:{n:'Shield Bash',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 3 earth. Apply Rooted.',grp:'Brannoc (Fighter)'},
+ earthsplit:{n:'Earthsplitter',s:'C',t:'Attack',c:3,r:'Rare',x:'Deal 7 earth, +3 if Rooted.',grp:'Brannoc (Fighter)'},
+ secondwind:{n:'Second Wind',s:'C',t:'Item',c:1,r:'Common',x:'Heal an ally 5.',grp:'Brannoc (Fighter)'},
+ quickstrike:{n:'Quickstrike',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 3 lightning.',grp:'Vesper (Rogue)'},
+ backstab:{n:'Backstab',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 5 physical, +3 if Shocked.',grp:'Vesper (Rogue)'},
+ // New: drop-pool cards (random drops and the shop)
+ crashwave:{n:'Crashing Wave',s:'H',t:'Attack',c:3,r:'Rare',x:'Deal 6 water, +4 if Soaked.',grp:'Drop pool'},
+ blaze:{n:'Blaze',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 6 fire, +4 if Burning.',grp:'Drop pool'},
+ bramblewall:{n:'Bramble Wall',s:'C',t:'Reaction',c:2,r:'Rare',x:'When any ally is attacked: block 5, attacker gains Rooted.',grp:'Drop pool'},
+ chainlight:{n:'Chain Lightning',s:'S',t:'Attack',c:3,r:'Rare',x:'Deal 3 lightning to every enemy.',grp:'Drop pool'},
+ rally:{n:'Rally',s:'X',t:'Item',c:0,r:'Rare',x:'Gain 2 energy.',grp:'Drop pool'},
+ riposte:{n:'Riposte',s:'X',t:'Reaction',c:2,r:'Rare',x:'When this character is attacked: block 6, deal 4 back.',grp:'Drop pool'},
+ lastlight:{n:'Last Light',s:'X',t:'Item',c:4,r:'Epic',x:'Heal every ally 8.',grp:'Drop pool'},
+ execute:{n:'Executioner’s Cut',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 8 physical, +6 if Marked.',grp:'Drop pool'},
+ // New: starter-zone enemy cards
+ clubswing:{n:'Club Swing',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 3 physical.',grp:'Enemy',enemy:1},
+ dirtytrick:{n:'Dirty Trick',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 2 physical. Apply Marked.',grp:'Enemy',enemy:1},
+ galepeck:{n:'Gale Peck',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Shocked.',grp:'Enemy',enemy:1},
+ miregrab:{n:'Mire Grab',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 2 earth. Apply Rooted.',grp:'Enemy',enemy:1},
+ coil:{n:'Crushing Coil',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 5 earth.',grp:'Enemy',enemy:1},
+ leech:{n:'Leech',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 4 water. Heal self 2.',grp:'Enemy',enemy:1},
+ wilddeal:{n:'Wild Deal',s:'X',t:'Attack',c:2,r:'Common',x:'Deal 4 of a random element and apply its status.',grp:'Enemy',enemy:1},
+ cutdeck:{n:'Cut the Deck',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4.',grp:'Enemy',enemy:1},
+ toll:{n:'Toll',s:'X',t:'Attack',c:2,r:'Rare',x:'Deal 3 physical. Steal 2 energy.',grp:'Enemy (elite)',enemy:1},
+ gambit:{n:'Deuce’s Gambit',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to every party member.',grp:'Enemy (boss)',enemy:1},
+ reshuffle:{n:'Reshuffle',s:'X',t:'Item',c:2,r:'Rare',x:'Clear an ally’s statuses. Heal 6.',grp:'Enemy (boss)',enemy:1}
+};
+const SUITS = {
+ H:{tags:['Heal','Tanky','Combo setup'],card:'#5e9ea6',n:'Hearts',el:'Water',st:'Soaked',col:'#3aa0c8',g:'♥︎',open:'tidecut',pay:'breaker',rx:'stillwater',blurb:'Sturdy. Soak foes so lightning allies hit harder.'},
+ D:{tags:['Big hits','Burn over time'],card:'#b97a45',n:'Diamonds',el:'Fire',st:'Burning',col:'#e0703a',g:'♦︎',open:'sparkslash',pay:'flarecut',rx:'emberguard',blurb:'Burn foes down over time.'},
+ C:{tags:['Control','Defense'],card:'#6f8f4e',n:'Clubs',el:'Earth',st:'Rooted',col:'#7fae58',g:'♣︎',open:'rootsnare',pay:'stonebreaker',rx:'stoneskin',blurb:'Root foes in place and hold the line.'},
+ S:{tags:['Lots of hits','Energy drain','Fast'],card:'#7c6daa',n:'Spades',el:'Lightning',st:'Shocked',col:'#a68af0',g:'♠︎',open:'jolt',pay:'arcstrike',rx:'staticstep',blurb:'Fast strikes. Shock taxes enemy energy.'},
+ X:{card:'#b5ab95',n:'Suitless',el:'Physical',st:'Marked',col:'#b8ad98',g:'○'}
+};
+const PARTNER = {H:'S',S:'H',D:'C',C:'D'};
+const COMPANIONS = {
+ maren:{n:'Maren',suit:'H',cls:'Cleric',hp:26,spd:1,img:'art/sprites/maren.webp',deck:{riptide:3,mend:3,tshield:3,cleanse:2,phoenix:1}},
+ ash:{n:'Ash',suit:'D',cls:'Sorcerer',hp:26,spd:3,img:'art/sprites/ash.webp',deck:{ember:3,firebolt:2,cinder:3,flameward:2,tonic:2}},
+ brannoc:{n:'Brannoc',suit:'C',cls:'Fighter',hp:32,spd:1,img:'art/sprites/brannoc.webp',deck:{shieldbash:3,earthsplit:2,shieldwall:3,crush:2,secondwind:2}},
+ vesper:{n:'Vesper',suit:'S',cls:'Rogue',hp:24,spd:3,img:'art/sprites/vesper.webp',deck:{quickstrike:3,backstab:2,knife:2,siphon:2,unmask:1,veil:2}}
+};
+const BYSUIT = {H:'maren',D:'ash',C:'brannoc',S:'vesper'};
+function recruitOrder(suit){
+  const first = PARTNER[suit];
+  const mid = ['H','D','C','S'].filter(s => s !== suit && s !== first);
+  return [first, ...mid, suit].map(s => BYSUIT[s]);
+}
+function heroDeck(suit){
+  const S = SUITS[suit];
+  return {[S.open]:2, [S.pay]:2, [S.rx]:1, strike:2, expose:2, parry:2, ration:1};
+}
+const ENEMIES = {
+ bandit:{img:'art/sprites/bandit.webp',n:'Road Bandit',suit:'X',hp:12,spd:2,deck:{clubswing:4,dirtytrick:3,parry:2}},
+ crow:{img:'art/sprites/crow.webp',n:'Storm Crow',suit:'S',hp:10,spd:3,deck:{galepeck:5,siphon:2}},
+ lurker:{img:'art/sprites/lurker.webp',n:'Bog Lurker',suit:'C',hp:18,spd:1,deck:{miregrab:4,coil:3}},
+ leech:{img:'art/sprites/leech.webp',n:'Tide Leech',suit:'H',hp:14,spd:2,deck:{brine:3,leech:3,mirror:2}},
+ imp:{img:'art/sprites/imp.webp',n:'Cinder Imp',suit:'D',hp:12,spd:3,deck:{ember:4,firebolt:2}},
+ shuffler:{img:'art/sprites/shuffler.webp',n:'Shuffler',suit:'X',hp:16,spd:2,deck:{wilddeal:4,cutdeck:2,strike:2}},
+ warden:{img:'art/sprites/warden.webp',n:'Crossroads Warden',suit:'X',hp:40,spd:1,elite:1,deck:{pike:3,crush:2,shieldwall:3,toll:2}},
+ deuce:{img:'art/sprites/deuce.webp',n:'The Pale Deuce',suit:'X',hp:50,spd:2,boss:1,deck:{wilddeal:3,gambit:2,reshuffle:2,cutdeck:2}}
+};
+// Stage rewards: a card id, or 'open' / 'pay' / 'rx' for the chosen suit's card.
+const LEGS = ['Ditchwater Road','Mirefen','Cinderwood','The Joker’s Toll'];
+const STAGES = [
+ {n:'Waking Ditch',foes:['bandit'],rw:'strike',d:'You wake in a ditch with a sword and no name anyone will say.'},
+ {n:'Crossroads Robbery',foes:['bandit','crow'],rw:'bandage',d:'A bandit and his trained crow work the crossroads.'},
+ {n:'Crow-Field',foes:['crow','crow'],rw:'open',d:'Storm crows nest in the dead wheat. They don’t like visitors.'},
+ {n:'Ditch Toll',foes:['bandit','bandit'],rw:'feint',d:'Two bandits charge for the road. They think you’re easy.'},
+ {n:'The First Ally',foes:['bandit','lurker'],rw:'heavy',recruit:0,d:'Someone else is fighting on this road. Help them.'},
+ {n:'Leech Ford',foes:['leech','leech'],rw:'ration',d:'The only ford across the Mirefen. Something drinks there.'},
+ {n:'Sinking Path',foes:['lurker','leech'],rw:'pay',d:'The path sinks a little more with every step.'},
+ {n:'Bog Hollow',foes:['lurker','lurker','leech'],rw:'expose',d:'A hollow full of things that wait under the water.'},
+ {n:'Drowned Shrine',foes:['shuffler','leech'],rw:'sweep',d:'Joker cultists have defaced an old shrine.'},
+ {n:'The Crossroads Warden',foes:['warden','bandit'],rw:'parry',recruit:1,kind:'elite',d:'A hulking toll-keeper who answers to the Joker’s coin.'},
+ {n:'Burnt Mill',foes:['imp','imp'],rw:'rx',d:'Cinderwood begins. The mill still smoulders.'},
+ {n:'Ember Kiln',foes:['imp','crow'],rw:'bandage',d:'Imps feed the kiln. Crows ride its heat.'},
+ {n:'Charred Chapel',foes:['shuffler','imp'],rw:'feint',d:'A cultist preaches the reshuffle to a congregation of ash.'},
+ {n:'Ash Ridge',foes:['imp','crow','bandit'],rw:'sweep',d:'The ridge road, and everything that hunts it.'},
+ {n:'A Third Banner',foes:['lurker','imp','shuffler'],rw:null,recruit:2,d:'An ally is cornered at the ridge’s end.'},
+ {n:'Cult Road',foes:['shuffler','shuffler'],rw:'heavy',d:'Masked pilgrims walk toward the courts.'},
+ {n:'Mask Market',foes:['shuffler','crow','leech'],rw:'pay',d:'The cult trades in faces here.'},
+ {n:'Torn Banners',foes:['lurker','imp','shuffler'],rw:'expose',d:'The courts’ banners, cut down and trampled.'},
+ {n:'Gate of the Courts',foes:['bandit','shuffler','crow'],rw:'ration',d:'The last gate before the four courts.'},
+ {n:'The Pale Deuce',foes:['deuce','shuffler','shuffler'],rw:'wildcard',recruit:3,kind:'boss',d:'The Joker’s herald. Defeat the Deuce and the fight ends.'}
+];
+const rewardId = (rw, suit) => rw==='open'?SUITS[suit].open:rw==='pay'?SUITS[suit].pay:rw==='rx'?SUITS[suit].rx:rw;
+// Who may put a card in their deck: the hero takes Suitless + their suit; companions take their suit + Suitless.
+function canUse(charId, cardId, save){
+  const c = CARDS[cardId]; if(!c || c.enemy) return false;
+  if(charId==='hero') return (c.s==='X' || c.s===save.hero.suit) && !(c.hero && c.s!==save.hero.suit);
+  const m = COMPANIONS[charId]; return !c.hero && (c.s===m.suit || c.s==='X');
+}
+// Save format, versioned. localStorage can be missing in some viewers, so every access is wrapped.
+const KEY = 'suitless.save', VER = 1;
+let mem = null;
+function fix(s){ if(s){ s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {};
+  if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ver===VER) return fix(s); }catch(e){} return fix(mem); }
+function store(s){ mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+function wipe(){ mem = null; try{ localStorage.removeItem(KEY); }catch(e){} }
+function newGame(gender, name, suit){
+  const deck = heroDeck(suit);
+  const s = {ver:VER, hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
+  store(s); return s;
+}
+function addCards(s, deck, isNew){ s.found ??= {}; s.fresh ??= {}; for(const [k,v] of Object.entries(deck)){ s.owned[k]=(s.owned[k]||0)+v; s.found[k]=1; if(isNew) s.fresh[k]=1; } }
+// Clearing a stage: grant its reward and any recruit. Used by the map's playtest button now, and by battles later.
+function clearStage(s, i){
+  if(i!==s.cleared) return null;
+  const st = STAGES[i], got = [];
+  const rid = rewardId(st.rw, s.hero.suit);
+  if(rid){ addCards(s,{[rid]:1},true); got.push(CARDS[rid].n); }
+  if(st.recruit!=null){
+    const id = recruitOrder(s.hero.suit)[st.recruit], m = COMPANIONS[id];
+    s.recruits.push(id); addCards(s, m.deck); s.decks[id] = {...m.deck};
+    if(s.party.length<2) s.party.push(id);
+    got.unshift(`${m.n} joins`);
+  }
+  s.cleared++; store(s); return got;
+}
+// ---------- Rewards (v0.8): first-clear card, a random drop every win, Card Shards, the shop ----------
+const RAR = ['Common','Rare','Epic','Legendary'];
+const ODDS = {S:[55,33,10,2], A:[65,28,6,1], B:[75,21,4,0], C:[85,14,1,0], D:[95,5,0,0]};
+const WIN_SHARDS = {S:10, A:9, B:8, C:7, D:5};
+const DUST = {Common:5, Rare:15, Epic:40, Legendary:100};
+const PRICE = {Common:20, Rare:60, Epic:160};
+const PACK_PRICE = 50, PITY = 8, STOCK = 6;
+const roster = s => ['hero', ...s.recruits];
+// Everything a player can earn here: any non-enemy card someone on the roster can use.
+const pool = s => Object.keys(CARDS).filter(k => !CARDS[k].enemy && roster(s).some(id => canUse(id, k, s)));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function rollRarity(w){ let r = Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<w.length;i++){ if((r-=w[i])<0) return i; } return 0; }
+// One card of a rarity index from the pool; falls back a tier (with 5 bonus shards a step) when that tier is empty.
+function cardOf(s, ri){
+  const P = pool(s); let bonus = 0;
+  for(let i=ri;i>=0;i--){ const c = P.filter(k=>CARDS[k].r===RAR[i]); if(c.length) return {id:pick(c), bonus}; bonus += 5; }
+  return {id:null, bonus};
+}
+function grant(s, id){ if(id) addCards(s, {[id]:1}, true); }
+function rollDrop(s, grade){
+  let ri = rollRarity(ODDS[grade]||ODDS.B);
+  if(ri===0 && s.pity>=PITY-1) ri = 1;            // pity: the 8th dry win in a row upgrades to Rare+
+  const d = cardOf(s, ri);
+  s.pity = CARDS[d.id] && CARDS[d.id].r!=='Common' ? 0 : s.pity+1;
+  grant(s, d.id); return d;
+}
+function openPack(s){
+  const out = [rollDrop(s,'B'), rollDrop(s,'B')];
+  const d = cardOf(s, 1 + rollRarity([80,17,3])); grant(s, d.id); out.push(d);   // one guaranteed Rare+
+  return out;
+}
+// Called on any win (and by the map's playtest skip). Returns what was earned for the victory screen.
+function winRewards(s, i, grade){
+  const st = STAGES[i], first = i===s.cleared, R = {first:[], drop:null, shards:0, pack:null};
+  if(first) R.first = clearStage(s, i) || [];
+  R.drop = rollDrop(s, grade);
+  R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + R.drop.bonus;
+  if(first && st.kind){ R.pack = openPack(s); R.shards += R.pack.reduce((a,d)=>a+d.bonus,0); }
+  s.shards += R.shards; store(s); return R;
+}
+// Copies of a card not in any deck.
+const free = (s, k) => (s.owned[k]||0) - roster(s).reduce((a,id)=>a+((s.decks[id]||{})[k]||0),0);
+function dust(s, k, n=1){ n = Math.min(n, free(s,k)); if(n<=0) return 0; s.owned[k]-=n; if(!s.owned[k]) delete s.owned[k]; const g = DUST[CARDS[k].r]*n; s.shards += g; store(s); return g; }
+// Extras = free copies beyond 3 owned (no deck can hold more than 3).
+const extras = s => Object.keys(s.owned).map(k=>[k, Math.min(free(s,k), s.owned[k]-3)]).filter(([,n])=>n>0);
+function stock(s){
+  if(!s.shop || s.shop.at!==s.cleared){
+    const P = pool(s).filter(k=>CARDS[k].r!=='Legendary'), out = [];
+    while(out.length<STOCK && out.length<P.length){ const k = pick(P); if(!out.includes(k)) out.push(k); }
+    s.shop = {at:s.cleared, stock:out}; store(s);
+  }
+  return s.shop.stock;
+}
+function buy(s, k){ const p = PRICE[CARDS[k].r]; if(!p || s.shards<p || !s.shop.stock.includes(k)) return false; s.shards-=p; grant(s,k); s.shop.stock = s.shop.stock.filter(x=>x!==k); store(s); return true; }
+function buyPack(s){ if(s.shards<PACK_PRICE) return null; s.shards-=PACK_PRICE; const r = openPack(s); s.shards += r.reduce((a,d)=>a+d.bonus,0); store(s); return r; }
+// Where a card comes from, for the collection's unfound cards.
+function source(s, k){
+  const c = CARDS[k], out = [];
+  if(c.hero && c.s!==s.hero.suit) return `Only for a ${SUITS[c.s].n} hero`;
+  if(heroDeck(s.hero.suit)[k]) out.push('Your starting deck');
+  for(const [id,m] of Object.entries(COMPANIONS)) if(m.deck[k]) out.push(`Comes with ${m.n}`);
+  STAGES.forEach((st,i)=>{ if(rewardId(st.rw, s.hero.suit)===k) out.push(`First clear of stage ${i+1}, ${st.n}`); });
+  const usable = roster(s).some(id=>canUse(id,k,s));
+  if(usable) out.push(c.r==='Legendary' ? 'Rare drops and packs' : 'Random drops, packs and the shop');
+  else { const m = Object.values(COMPANIONS).find(m=>m.suit===c.s); out.push(m ? `Drops once ${m.n} joins` : 'Drops later'); }
+  return out.join(' · ');
+}
+const heroImg = s => s.hero.gender==='girl' ? 'art/sprites/hero-girl.webp' : 'art/sprites/hero.webp';
+// Head-and-shoulders portraits for avatars. id: 'hero' or a companion id.
+const portraitOf = (s, id) => id==='hero' ? (s.hero.gender==='girl' ? 'art/portraits/hero-girl.webp' : 'art/portraits/hero.webp') : `art/portraits/${id}.webp`;
+// A card face: the art when it exists, otherwise a drawn card with the text printed (the "Option 2" layout).
+const esc = t => String(t).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const TICON = {
+ Attack:'<svg viewBox="0 0 24 24"><path d="M4 3l6.5 6.5-1.4 1.4L3 4.8V3h1zm16 0h1v1.8l-9.5 9.5 1.6 1.6-1.4 1.4-1.6-1.6-2.8 2.8 1 1-1.4 1.4-1-1-1.6 1.6L3 20.1l1.6-1.6-1-1L5 16.1l1 1 2.8-2.8-1.6-1.6 1.4-1.4 1.6 1.6L19.2 3H20zm-5.1 10.6l1.4-1.4 2.6 2.6 1-1 1.4 1.4-1 1 1.7 1.7L20.6 21l-1.7-1.7-1 1-1.4-1.4 1-1z"/></svg>',
+ Reaction:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zm1 4l-5 7h3.5l-1 5 5-7H12z"/></svg>',
+ Item:'<svg viewBox="0 0 24 24"><path d="M9 3h6l-1.5 3.2c3.5 1.3 6.5 5 6.5 9.3 0 3-2.4 5.5-8 5.5s-8-2.5-8-5.5c0-4.3 3-8 6.5-9.3z"/></svg>',
+ Ultimate:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>'
+};
+// A card face from parts: framed art plus printed cost, type icon, name and rules text.
+function faceHTML(o, cls=''){
+  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.c} energy ${o.t}: ${esc(o.x)}"><img src="${o.img}" alt="" loading="lazy" draggable="false"><i class="cf-c">${o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>58?' long':''}">${esc(o.x)}</span></span>`;
+}
+function cardFace(id, cls=''){
+  const c = CARDS[id], S = SUITS[c.s];
+  if(c.img) return faceHTML(c, cls);
+  return `<span class="drawn r-${c.r.toLowerCase()} ${cls}" style="--sc:${S.card}" role="img" aria-label="${esc(c.n)}, ${c.c} energy: ${esc(c.x)}"><i class="da" style="color:${S.col}">${S.g}</i><i class="dc">${c.c}</i><b class="dn">${esc(c.n)}</b><span class="dx">${esc(c.x)}</span><i class="dt">${c.t} · ${c.r}</i></span>`;
+}
+// Styles for drawn cards; pages add this once.
+const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/7;container-type:inline-size;border-radius:8px;overflow:hidden;text-align:center;font-style:normal;color:#2a2116}
+.cf>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cf i{font-style:normal}
+.cf-c{position:absolute;left:11.7%;top:7.1%;width:15%;height:10.6%;display:grid;place-items:center;font:700 13cqi/1 Cinzel,Georgia,serif;color:#2a2116;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.cf-t{position:absolute;left:73.6%;top:7.1%;width:15%;height:10.6%;display:grid;place-items:center}
+.cf-t svg{width:86%;height:86%;fill:#2a2116;opacity:.9}
+.cf-n{position:absolute;left:12%;right:12%;top:69.2%;height:7.6%;display:grid;place-items:center;font:700 7.6cqi/1.05 Cinzel,Georgia,serif;color:#fbf5e6;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.5);letter-spacing:.01em}
+.cf-n.long{font-size:6.4cqi}
+.cf-x{position:absolute;left:13%;right:13%;top:78.9%;height:12.4%;display:grid;place-items:center;font:600 6.6cqi/1.2 "Crimson Text",Georgia,serif;color:#2a2116}
+.cf-x.long{font-size:5.8cqi}
+.drawn{position:relative;display:flex;flex-direction:column;aspect-ratio:4/7;width:100%;border-radius:8px;background:var(--sc);padding:5%;box-shadow:0 3px 8px rgba(0,0,0,.6);overflow:hidden;text-align:center;container-type:inline-size;color:#231d14}
+.drawn i{font-style:normal}
+.drawn .da{flex:1;border-radius:4px;background:radial-gradient(circle at 50% 45%,#3a3a34,#16150f 80%);display:grid;place-items:center;color:var(--sc);font-size:34cqi;line-height:1;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.drawn .dc{position:absolute;top:4%;left:5%;width:24cqi;height:24cqi;border-radius:22%;background:#e6dcc4;border:2px solid rgba(0,0,0,.35);font:700 15cqi/1 Georgia,serif;display:grid;place-items:center}
+.drawn .dn{margin:4% -5% 0;padding:3% 4%;background:rgba(0,0,0,.18);font:700 11.5cqi/1.1 Georgia,"Crimson Text",serif;color:#fbf5e6;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.drawn .dx{margin:4% 0 6%;min-height:27%;padding:5% 4%;border-radius:4px;background:#e6dcc4;font:600 9.5cqi/1.2 Georgia,"Crimson Text",serif;display:grid;place-items:center}
+.drawn .dt{position:absolute;left:0;right:0;bottom:1.5%;font-size:7cqi;color:rgba(0,0,0,.55);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.drawn.r-rare{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.6)}
+.drawn.r-epic{box-shadow:inset 0 0 0 3px #a68af0,0 3px 8px rgba(0,0,0,.6)}
+.drawn.r-legendary{box-shadow:inset 0 0 0 4px #d8b25a,inset 0 0 0 6px #6b4f12,0 3px 8px rgba(0,0,0,.6)}`;
+// v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
+for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
+return {faceHTML,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,heroDeck,ENEMIES,LEGS,STAGES,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+})();
