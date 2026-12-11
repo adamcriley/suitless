@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-035**
+Next number: **B-036**
 
 ---
 
@@ -41,13 +41,21 @@ Next number: **B-035**
 
 ## Fixed
 
+### B-035 · A newly unlocked seal jumps right, gets a black box and can't be tapped
+- Where: Map, right after winning a new stage
+- Type: UI | Priority: P1 | Device: iPhone (any device)
+- Expected: the new seal does a small bounce in place and can be tapped
+- Actual: it moved right with a dark rectangle behind it and ignored taps, until leaving the map and coming back
+- Status: Fixed. The bounce used the class name "pop", which is also the battle info panel's name, so the seal was drawn and treated as a panel. The bounce now has its own name, "unlocked".
+- Fixed in: not committed yet
+
 ### B-034 · Battle log says "vs Burning" for every bonus
 - Where: Battle > Log, when a card's bonus damage triggers (e.g. Breaker on a Soaked target)
 - Type: UI | Priority: P3 | Device: any
 - Expected: the log names the real status ("+3 vs Soaked")
 - Actual: it always says "vs Burning". Only the wording is wrong; the damage is right. Noticed while building the headless playtester.
 - Status: Fixed. The log now names the real status. Done together with the card redesign.
-- Fixed in: not committed yet
+- Fixed in: 6d274db
 
 ### B-030 · Setting a second reaction silently replaces the first
 - Where: Battle > playing a Reaction on a character who already has one set
