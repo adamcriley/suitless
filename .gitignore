@@ -9,3 +9,6 @@ package-lock.json
 
 # Playtest reports (made by node tools/playtest.mjs)
 reports/
+
+# Play stats files friends send in (read by node tools/stats.mjs). Kept off GitHub.
+playerdata/

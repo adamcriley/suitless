@@ -50,7 +50,7 @@ export async function fight({save, stage, bot, seed, draw = false, keepLog = fal
   } catch(e){ result = 'crash'; problems.add('Crash: ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ').replace(/\s+/g, ' ')); }
   const S = B?.S, hero = S?.units.find(x => x.id==='hero');
   return {result, rounds:S?.round || 0, grade:result==='win' ? (w.els.overlay.innerHTML.match(/class="grade">(.)/)||[])[1] || '?' : null,
-    falls:S?.stats.falls || 0, heroHp:hero ? hero.hp/hero.max : 0, problems:[...problems], plays, log, save:w?.store['suitless.save']};
+    falls:S?.stats.falls || 0, dmg:S?.stats.dmg || 0, heroHp:hero ? hero.hp/hero.max : 0, problems:[...problems], plays, log, save:w?.store['suitless.save']};
 }
 // A save that has reached a stage by winning the ones before it, with starter decks (what tools/sim.mjs uses).
 export function saveAt(SL, suit, stage){

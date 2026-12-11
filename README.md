@@ -55,7 +55,11 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Ultimates:** one per character, once per fight, for 8 energy.
 - **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).
 - **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (+50%, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
-- **Grade:** wins are scored from 100: −1 per 6 damage taken, −6 per round after round 4, −25 per fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Better grades give better drops and more shards.
+- **Grade:** wins are scored from 100: you lose points for damage taken, slow wins and fallen allies. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter. Better grades give better drops and more shards.
+
+## Play stats
+
+The game notes how each fight went (suit, party, decks, result, grade, cards played) on your own device. Nothing is sent anywhere, and your name isn't included. To help with balancing, open the ⋯ menu on the map, tap **Share play stats** and send the file to Adam.
 
 ## Coming later
 

@@ -74,9 +74,9 @@ const CARDS = {
  coil:{n:'Crushing Coil',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 5 earth.',grp:'Enemy',enemy:1},
  leech:{n:'Leech',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 4 water. Heal self 2.',grp:'Enemy',enemy:1},
  wilddeal:{n:'Wild Deal',s:'X',t:'Attack',c:2,r:'Common',x:'Deal 4 of a random element and apply its status.',grp:'Enemy',enemy:1},
- cutdeck:{n:'Cut the Deck',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4.',grp:'Enemy',enemy:1},
+ cutdeck:{n:'Cut the Deck',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4, cut the chain by 1.',grp:'Enemy',enemy:1},
  toll:{n:'Toll',s:'X',t:'Attack',c:2,r:'Rare',x:'Deal 3 physical. Steal 2 energy.',grp:'Enemy (elite)',enemy:1},
- gambit:{n:'Deuce’s Bluff',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to every party member.',grp:'Enemy (boss)',enemy:1},
+ gambit:{n:'Deuce’s Bluff',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to the party. Cut the chain by 2.',grp:'Enemy (boss)',enemy:1},
  reshuffle:{n:'Reshuffle',s:'X',t:'Item',c:2,r:'Rare',x:'Clear an ally’s statuses. Heal 6.',grp:'Enemy (boss)',enemy:1}
 };
 const SUITS = {
@@ -105,15 +105,18 @@ function heroDeck(suit){
   const S = SUITS[suit];
   return {[S.open]:2, [S.pay]:2, [S.rx]:1, strike:2, expose:2, parry:2, ration:1};
 }
+// `deck` is what an enemy plays. `late` replaces it from stage WILY on: those decks shock, root, steal energy, break set cards
+// and cut chains, so later fights attack the player's plan and not just their HP. battle.html also makes them aim smarter from there.
+const WILY = 6;
 const ENEMIES = {
- bandit:{img:'art/sprites/bandit.webp',n:'Road Bandit',suit:'X',hp:12,spd:2,deck:{clubswing:4,dirtytrick:3,parry:2}},
- crow:{img:'art/sprites/crow.webp',n:'Storm Crow',suit:'S',hp:10,spd:3,deck:{galepeck:5,siphon:2}},
- lurker:{img:'art/sprites/lurker.webp',n:'Bog Lurker',suit:'C',hp:18,spd:1,deck:{miregrab:4,coil:3}},
- leech:{img:'art/sprites/leech.webp',n:'Tide Leech',suit:'H',hp:14,spd:2,deck:{brine:3,leech:3,mirror:2}},
- imp:{img:'art/sprites/imp.webp',n:'Cinder Imp',suit:'D',hp:12,spd:3,deck:{ember:4,firebolt:2}},
- shuffler:{img:'art/sprites/shuffler.webp',n:'Shuffler',suit:'X',hp:16,spd:2,deck:{wilddeal:4,cutdeck:2,strike:2}},
- warden:{img:'art/sprites/warden.webp',n:'Crossroads Warden',suit:'X',hp:40,spd:1,elite:1,deck:{pike:3,crush:2,shieldwall:3,toll:2}},
- deuce:{img:'art/sprites/deuce.webp',n:'The Pale Deuce',suit:'X',hp:50,spd:2,boss:1,deck:{wilddeal:3,gambit:2,reshuffle:2,cutdeck:2}}
+ bandit:{img:'art/sprites/bandit.webp',n:'Road Bandit',suit:'X',hp:12,spd:2,deck:{clubswing:4,dirtytrick:3,parry:2},late:{clubswing:3,dirtytrick:2,toll:2,unmask:2,parry:1}},
+ crow:{img:'art/sprites/crow.webp',n:'Storm Crow',suit:'S',hp:10,spd:3,deck:{galepeck:5,siphon:2},late:{galepeck:4,siphon:3,arcstrike:2}},
+ lurker:{img:'art/sprites/lurker.webp',n:'Bog Lurker',suit:'C',hp:18,spd:1,deck:{miregrab:4,coil:3},late:{miregrab:3,coil:2,grasp:2,stonebreaker:2}},
+ leech:{img:'art/sprites/leech.webp',n:'Tide Leech',suit:'H',hp:14,spd:2,deck:{brine:3,leech:3,siphon:2,mirror:2}},
+ imp:{img:'art/sprites/imp.webp',n:'Cinder Imp',suit:'D',hp:12,spd:3,deck:{ember:4,firebolt:2,flarecut:2,unmask:1}},
+ shuffler:{img:'art/sprites/shuffler.webp',n:'Shuffler',suit:'X',hp:16,spd:2,deck:{wilddeal:4,cutdeck:3,unmask:1,toll:1}},
+ warden:{img:'art/sprites/warden.webp',n:'Crossroads Warden',suit:'X',hp:40,spd:1,elite:1,deck:{pike:3,crush:2,shieldwall:2,toll:3}},
+ deuce:{img:'art/sprites/deuce.webp',n:'The Pale Deuce',suit:'X',hp:50,spd:2,boss:1,deck:{wilddeal:3,gambit:3,reshuffle:2,cutdeck:2}}
 };
 // Stage rewards: a card id, or 'open' / 'pay' / 'rx' for the chosen suit's card.
 const LEGS = ['Ditchwater Road','Mirefen','Cinderwood','The Joker’s Toll'];
@@ -140,9 +143,15 @@ const STAGES = [
  {n:'The Pale Deuce',foes:['deuce','shuffler','shuffler'],rw:'wildcard',recruit:3,kind:'boss',d:'The Joker’s herald. Defeat the Deuce and the fight ends.'}
 ];
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
-const TOUGH = [1, 1, 1, 1, 1.5, 1.7, 1.6, 1.1, 1.7, 1, 1.6, 1.35, 1.7, 1.1, 1.25, 1.35, 1.05, 1.1, 1, 1.2];
+const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1, 1.75, 1.6, 1.9, 1.1, 1.1, 1.75, 0.95, 0.95, 1, 1.28];
 // Extra damage on every enemy attack, per stage.
 const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
+// How strict the grade is, per stage. Grades start at 100: −25 per fallen ally, −6 for each round after `rounds`,
+// and −1 for every `dmg` damage the party takes. Smaller numbers make an S harder to earn.
+const GRADING = {
+  rounds:[4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 4, 3, 3, 3, 6],
+  dmg:   [6, 6, 6, 6, 5, 4, 4, 3.5, 3.5, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 4]
+};
 const rewardId = (rw, suit) => rw==='open'?SUITS[suit].open:rw==='pay'?SUITS[suit].pay:rw==='rx'?SUITS[suit].rx:rw;
 // Who may put a card in their deck: the hero takes Suitless + their suit; companions take their suit + Suitless.
 function canUse(charId, cardId, save){
@@ -153,17 +162,45 @@ function canUse(charId, cardId, save){
 // Save format, versioned. localStorage can be missing in some viewers, so every access is wrapped.
 const KEY = 'suitless.save', VER = 1;
 let mem = null;
-function fix(s){ if(s){ s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared;   // at: where the party stands on the map; lit: how far the road is lit
+function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared;   // at: where the party stands on the map; lit: how far the road is lit
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
 function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ver===VER) return fix(s); }catch(e){} return fix(mem); }
 function store(s){ mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
 function wipe(){ mem = null; try{ localStorage.removeItem(KEY); }catch(e){} }
 function newGame(gender, name, suit){
   const deck = heroDeck(suit);
-  const s = {ver:VER, hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
+  const s = {ver:VER, run:Date.now().toString(36), hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
   store(s); return s;
 }
 function addCards(s, deck, isNew){ s.found ??= {}; s.fresh ??= {}; for(const [k,v] of Object.entries(deck)){ s.owned[k]=(s.owned[k]||0)+v; s.found[k]=1; if(isNew) s.fresh[k]=1; } }
+// ---------- play stats ----------
+// Every Discard fight is noted on this device so Adam can balance with real games. Nothing is sent anywhere:
+// the player shares the file from the map menu. It holds no names. It survives "Delete save", so several playthroughs add up.
+const LOG = 'suitless.log', NOW = 'suitless.fight', LOGMAX = 600;
+const peek = (k, none) => { try{ return JSON.parse(localStorage.getItem(k)) ?? none; }catch(e){ return none; } };
+function keep(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+// A short code for the current balance. It changes by itself when enemies, difficulty, grading or cards change, so old and new results aren't mixed up.
+function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, Object.values(CARDS).map(c=>[c.c, c.x])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
+// The log, with a made-up code for this device so files from the same player can be matched up.
+function getLog(){ let L = peek(LOG, null); if(!L){ L = {player:Date.now().toString(36), fights:[]}; keep(LOG, L); } return L; }
+function addLog(f){ const L = getLog(); L.fights.push(f); if(L.fights.length>LOGMAX) L.fights.splice(0, L.fights.length-LOGMAX);
+  while(!keep(LOG, L) && L.fights.length>20) L.fights.splice(0, 20); }   // storage full: drop the oldest
+// A fight that was started and played but never finished (closed the game, went back to the map) is filed as 'left'.
+function fileLeft(){ const f = peek(NOW, null); try{ localStorage.removeItem(NOW); }catch(e){} if(f && Object.keys(f.used).length) addLog({...f, r:'left'}); }
+function fightStart(s, stage, guest, decks){
+  fileLeft(); store(s);
+  const f = {run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), t0:Date.now(), suit:s.hero.suit, stage:stage+1, replay:stage<s.cleared, party:[...s.party], guest, decks, used:{}, chain:0, breaks:0};
+  return f;
+}
+const fightSave = f => keep(NOW, f);
+function fightEnd(f){ f.sec = Math.round((Date.now()-f.t0)/1000); delete f.t0; try{ localStorage.removeItem(NOW); }catch(e){} addLog(f); }
+const logSkip = (s, stage) => addLog({run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), suit:s.hero.suit, stage:stage+1, party:[...s.party], used:{}, r:'skip'});
+// The file to share: every noted fight, plus where the current save stands (decks and cards, not the name).
+function playStats(){
+  const L = getLog(), s = load();
+  return {game:'suitless', version:1, ...L, now:s && {run:s.run, suit:s.hero.suit, cleared:s.cleared, recruits:s.recruits, party:s.party, decks:s.decks, owned:s.owned, shards:s.shards}};
+}
 // Clearing a stage: grant its reward and any recruit. Used by the map's playtest button now, and by battles later.
 function clearStage(s, i){
   if(i!==s.cleared) return null;
@@ -283,7 +320,7 @@ const KEYWORDS = [
   ['Shocked', /\bShocked\b/, 'The bearer’s next card costs 1 more energy (ultimates too). Shocked and Rooted cancel each other.'],
   ['Rooted', /\bRoot(?:ed)?\b/, 'The bearer acts last in the next round’s turn order. Lasts 2 turns. If it is also Burning, the fire deals 4 a turn instead of 2 (Wildfire). Rooted and Shocked cancel each other.'],
   ['Marked', /\bMark(?:ed)?\b/, 'The next physical hit on the bearer deals +3, then the Mark is used up.'],
-  ['Chain', /\bchain\b/, 'Grows by 1 each time a different party member plays a card. It breaks when a party member ends their turn without playing one.'],
+  ['Chain', /\bchain\b/, 'Grows by 1 each time a different party member plays a card. It breaks when a party member ends their turn without playing one, and some enemy cards cut it shorter.'],
   ['Block', /\bblock\b/, 'Takes that much off the damage of the hit that set the reaction off.'],
   ['Conducted', /\bConducted\b/, 'Lightning against a Soaked target: +50% damage, and the shock jumps to another Soaked foe.'],
   ['Wildfire', /\bWildfire\b/, 'Burning on a Rooted target deals 4 damage a turn instead of 2.'],
@@ -349,5 +386,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();
