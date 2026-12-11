@@ -48,7 +48,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .opt b{display:block;font-size:15px}.opt span{font-size:12px;color:var(--dim)}
 .name{display:flex;gap:8px;align-items:center;margin-top:12px}
 .name label{font-size:14px;color:var(--dim)}
-.name input{flex:1;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--felt);padding:0 10px}
+.name input{flex:1;font-size:16px;/* under 16px, iPhones zoom the page in */min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--felt);padding:0 10px}
 .suits4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .suit{flex-direction:column;align-items:flex-start;gap:2px;border-left:4px solid var(--sc)}
 .suit .g{display:block;line-height:0}.suit .g img{width:34px;height:34px;object-fit:contain}
@@ -62,6 +62,11 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .strip .cd{flex:none;width:74px;position:relative}
 .strip .cd img{width:74px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.strip .cd .drawn{width:74px}
 .strip .cd .n{position:absolute;right:-2px;top:-4px;background:var(--gold);color:#1b160c;border-radius:999px;font-size:12px;font-weight:800;padding:0 6px}
+.strip .cd{padding:0;border:0;background:none;cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
+.zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}.zoom .zc img{border-radius:12px}
+.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim)}
 .begin{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:16px}
 .begin .btn{flex:1}
 /* map */
@@ -175,7 +180,7 @@ function renderCreate(){
   if(UI.suit){
     const deck=SL.heroDeck(UI.suit);
     $('preview').hidden=false;
-    $('preview').innerHTML=`<div class="ph"><b>Starting deck · 12 cards</b><span>Scroll for all</span></div><div class="strip">${Object.entries(deck).map(([id,n])=>`<span class="cd">${SL.cardFace(id)}<span class="n">×${n}</span></span>`).join('')}</div>`;
+    $('preview').innerHTML=`<div class="ph"><b>Starting deck · 12 cards</b><span>Tap a card to read it · scroll for all</span></div><div class="strip">${Object.entries(deck).map(([id,n])=>`<button type="button" class="cd" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${SL.cardFace(id)}<span class="n">×${n}</span></button>`).join('')}</div>`;
   }else $('preview').hidden=true;
   $('beginBtn').disabled=!(UI.gender&&UI.suit);
 }
@@ -219,8 +224,17 @@ function render(){
   if(UI.view==='map'){$('hTitle').textContent='The Discard';$('hSub').textContent=`${save.hero.name} · ${save.cleared>=20?'zone cleared':`${save.cleared}/20`} · ${save.shards} shards`;renderMap()}
 }
 
+// Starting deck cards open full size, like in camp.
+function zoom(id){
+  const c=SL.CARDS[id];
+  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id)}</div>
+    <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
 document.addEventListener('click',e=>{
   const t=e.target;
+  if(t.closest('.zoom')){$('zoom').remove();return}
+  const zc=t.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
   if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;$('nameIn').value='';show('create');return}
   if(t.closest('#contBtn')){UI.leg=legOf(Math.min(19,save.cleared));UI.sel=Math.min(19,save.cleared);UI.toast='';show('map');return}
   if(t.closest('#backBtn')){show('title');return}

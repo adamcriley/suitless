@@ -71,7 +71,7 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
 .rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
-.rwr{display:flex;gap:6px;justify-content:center}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}
+.rwr{display:flex;gap:6px;justify-content:center}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}.rwc>b{font-size:12px;font-weight:600;color:var(--dim)}
 .panel{max-height:94vh;overflow-y:auto}
 button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;border-radius:8px}button.rwc:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
@@ -106,7 +106,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .card.sel{top:0;box-shadow:0 0 0 3px var(--gold),0 10px 18px rgba(0,0,0,.7)}
 .card.poor img{filter:brightness(.55)}
 .card.ult{outline:2px dashed var(--gold);outline-offset:-2px}
-.hand.idle .card{cursor:default;opacity:.55}
+.hand.idle .card{cursor:default}.hand.idle .card::after{content:"";position:absolute;inset:0;background:rgba(15,21,18,.5)}
 .hand.disc .card{box-shadow:0 0 0 2px var(--blood)}
 
 .shockcost{position:absolute;top:3%;left:5%;width:26px;height:26px;border-radius:6px;background:#7a5ad6;color:#fff;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
@@ -179,7 +179,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
         <p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. On a party member's turn they draw up to 5. Tap a card to see it, then tap a target. Reactions and items with no target: tap the card twice. Discard costs 1 energy.</p>
         <p><b>Energy:</b> each side shares one pool. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
         <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it. Tap the chain button for details.</p>
-        <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. Enemy reactions show as a card back.</p>
+        <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it triggers or is destroyed, so you can't set another over it. Enemy reactions show as a card back.</p>
         <p><b>Ultimates:</b> one per character, once per fight, 8 energy. It's the gold-outlined card at the end of the hand.</p>
         <p><b>Statuses:</b> Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
         <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
@@ -355,8 +355,8 @@ async function startTurn(){
   if(S.over)return;
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
-  const u=active();S.sel=null;S.disc=false;u.played=0;draw(u);render();
-  if(u.side==='E'){S.busy=true;render();await sleep(300);await runAI(u);S.busy=false;if(!S.over)endTurn()}
+  const u=active();S.sel=null;S.disc=false;u.played=0;draw(u);S.busy=u.side==='E';render();
+  if(u.side==='E'){await sleep(300);await runAI(u);S.busy=false;if(!S.over)endTurn()}
 }
 function endTurn(){
   const u=active();
@@ -422,13 +422,15 @@ function chainUp(u){
   u.played++;
   if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r')}
 }
+// A set card stays until it triggers or is destroyed, so a character who has one can't set another.
+const slotFull=(u,card)=>card.t==='reaction'&&!!u.reaction;
 function play(u,i,t){
   const id=u.hand[i],card=C[id],k=cost(u,card);
+  if(slotFull(u,card))return;
   S.pool[u.side].cur-=k;u.hand.splice(i,1);
   if(u.st.shocked){u.st.shocked=false}
   chainUp(u);
   if(card.t==='reaction'){
-    if(u.reaction){u.discard.push(u.reaction);log(`${u.name} replaces their set card.`)}
     u.reaction=id;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
     checkEnd();return;
   }
@@ -530,10 +532,10 @@ function checkEnd(){
   if(ENC){
     const R=win?SL.winRewards(SAVE,STAGE,r.g):null;
     const sub=win?(boss?`${boss.name} falls.`:`Stage ${STAGE+1} cleared.`):`${U('hero').name} has fallen. The reshuffle continues.`;
-    const face=d=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
+    const face=(d,label)=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
     const rw=R?`</table><div class="rws">${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
-      <div class="rwl"><b>Drop</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face(R.drop)}</div>
-      ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(face).join('')}</div>`:''}</div><table>`:'';
+      <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
+      ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
     $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="grade">${r.g}</div>`:''}
       <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
       <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
@@ -603,6 +605,21 @@ function chainLine(){
   return{t:nx?`Next chain link: ${shortName(nx)}.`:'Next chain link: first party member next round.',w:false};
 }
 const pips=(p,cls)=>Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('');
+// Updates the hand in place: a card's picture is only redrawn when that card changes, which keeps phones smooth.
+function drawHand(cards,mine){
+  const hand=$('hand'),n=cards.length;
+  while(hand.children.length>n)hand.lastElementChild.remove();
+  cards.forEach((c,i)=>{
+    let b=hand.children[i];
+    if(!b){b=document.createElement('button');hand.appendChild(b)}
+    const html=c.html.replace(' loading="lazy"','');
+    if(b.drawn!==html){b.innerHTML=html;b.drawn=html}
+    b.className='card'+c.cls;b.title=c.title;b.disabled=!mine;
+    delete b.dataset.card;delete b.dataset.ult;b.dataset[c.key]=c.val;
+    b.style.left=`calc((100% - var(--cw)) * ${n>1?(i/(n-1)).toFixed(3):0})`;
+    b.style.zIndex=c.cls.includes('sel')?20:i+1;
+  });
+}
 function render(){
   const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,ts=targetSet(),lead=leadMember();
   $('init').innerHTML=`<span class="rnd">R${S.round}</span>`+S.order.map((u,i)=>`<span class="av${u.side==='E'?' e':''}${i===S.ti&&!S.over?' cur':''}${i<S.ti||u.fallen?' done':''}" title="${u.name}">${avatar(u)}${u.mark==='ok'?'<i class="mk ok">✓</i>':u.mark==='pass'?'<i class="mk no">✕</i>':''}</span>`).join('');
@@ -618,11 +635,11 @@ function render(){
   $('party').innerHTML=partyHTML(ts);
   $('turn').innerHTML=`<span>${a?(a.side==='P'?`<b>${shortName(a)}</b>’s turn`:`<b>${a.name}</b> is acting…`):''}</span>`+`<span class="en">Energy <b>${S.pool.P.cur}</b>/${S.pool.P.max}<span class="pips">${pips(S.pool.P)}</span></span>`;
   const who=mine?a:lead,sh=who.st.shocked,uk=8+(sh?1:0);
-  const cards=who.hand.map((id,i)=>{const c=C[id],k=cost(who,c);return{html:`${cardFace(id)}${sh?`<span class="shockcost">${k}</span>`:''}`,attrs:`data-card="${i}" title="${c.n}: ${c.x}"`,cls:`${mine&&S.sel===i?' sel':''}${mine&&k>S.pool.P.cur&&!S.disc?' poor':''}`}});
-  if(!who.ultUsed)cards.push({html:`${ultFace(who,uk)}${sh?`<span class="shockcost">${uk}</span>`:''}`,attrs:`data-ult="1" title="${ULT[who.id].n}: ${ULT[who.id].x}"`,cls:` ult${mine&&S.pool.P.cur<uk?' poor':''}`});
+  const cards=who.hand.map((id,i)=>{const c=C[id],k=cost(who,c);return{html:`${cardFace(id)}${sh?`<span class="shockcost">${k}</span>`:''}`,key:'card',val:i,title:`${c.n}: ${c.x}`,cls:`${mine&&S.sel===i?' sel':''}${mine&&(k>S.pool.P.cur||slotFull(who,c))&&!S.disc?' poor':''}`}});
+  if(!who.ultUsed)cards.push({html:`${ultFace(who,uk)}${sh?`<span class="shockcost">${uk}</span>`:''}`,key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x}`,cls:` ult${mine&&S.pool.P.cur<uk?' poor':''}`});
   const n=cards.length;
   $('hand').className='hand'+(mine?'':' idle')+(S.disc?' disc':'');
-  $('hand').innerHTML=cards.map((c,i)=>`<button class="card${c.cls}" ${c.attrs} style="left:calc((100% - var(--cw)) * ${n>1?(i/(n-1)).toFixed(3):0});z-index:${c.cls.includes('sel')?20:i+1}" ${mine?'':'tabindex="-1" disabled'}>${c.html}</button>`).join('');
+  drawHand(cards,mine);
   const sc=mine&&S.sel!=null?C[a.hand[S.sel]]:null;
   if(sc)$('pick').innerHTML=`<b>${sc.n}</b> · ${cost(a,sc)} energy · ${sc.x} <span class="hint">Tap ${sc.tg==='enemy'?'an enemy':sc.tg==='fallen'?'a fallen ally':'an ally'}.</span>`,$('pick').className='pick';
   else if(mine&&S.disc)$('pick').innerHTML='Tap a card to discard it for 1 energy.',$('pick').className='pick';
@@ -652,6 +669,7 @@ document.addEventListener('click',e=>{
   if(cb){
     const i=+cb.dataset.card,c=C[a.hand[i]],k=cost(a,c);
     if(S.disc){if(S.pool.P.cur>=1){S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`)}S.disc=false;render();return}
+    if(slotFull(a,c)){S.sel=null;render();$('pick').innerHTML=`${shortName(a)} already has ${C[a.reaction].n} set. It stays until it triggers.`;$('pick').className='pick warn';return}
     if(k>S.pool.P.cur){S.sel=null;$('pick').innerHTML=`Not enough energy for ${c.n}.`;return}
     if(c.t==='reaction'||c.tg==='none'){if(S.sel===i){play(a,i,null);S.sel=null}else S.sel=i;render();
       if(S.sel===i)$('pick').innerHTML=`<b>${c.n}</b> · ${k} energy · ${c.x} <span class="hint">Tap the card again to ${c.t==='reaction'?'set it':'use it'}.</span>`;return}

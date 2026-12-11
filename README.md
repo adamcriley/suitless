@@ -49,7 +49,7 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Initiative:** every combatant on both sides acts in one order (speed + d10), rerolled each round.
 - **Shared energy pool:** each side has one pool. It starts at 4, grows by 1 each round (max 10) and refills at the start of every round. Unspent energy is lost.
 - **Hands:** on their turn, each character draws back up to 5 cards. Discarding a card costs 1 energy. When a deck runs out, the discard pile is shuffled back in.
-- **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, and trigger automatically on the enemy's turn.
+- **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, and trigger automatically on the enemy's turn. A set card stays until it triggers or is destroyed; it can't be replaced.
 - **Chain:** each time a different party member plays a card, the chain grows. At chain 3, attacks deal +2, rising to +4 at chain 5. A member who ends their turn without playing a card breaks it.
 - **Ultimates:** one per character, once per fight, for 8 energy.
 - **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).

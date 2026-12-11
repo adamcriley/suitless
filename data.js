@@ -205,8 +205,8 @@ function openPack(s){
 }
 // Called on any win (and by the map's playtest skip). Returns what was earned for the victory screen.
 function winRewards(s, i, grade){
-  const st = STAGES[i], first = i===s.cleared, R = {first:[], drop:null, shards:0, pack:null};
-  if(first) R.first = clearStage(s, i) || [];
+  const st = STAGES[i], first = i===s.cleared, R = {first:[], firstId:null, drop:null, shards:0, pack:null};
+  if(first){ R.firstId = rewardId(st.rw, s.hero.suit) || null; R.first = clearStage(s, i) || []; }
   R.drop = rollDrop(s, grade);
   R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + R.drop.bonus;
   if(first && st.kind){ R.pack = openPack(s); R.shards += R.pack.reduce((a,d)=>a+d.bonus,0); }
@@ -265,8 +265,8 @@ function cardFace(id, cls=''){
 // One list for every page, so camp, rewards and battle never disagree. Each entry: [name, pattern, meaning].
 // Keep these in step with the battle rules (battle.html applyStatus, attack, findReaction) and its Rules panel.
 const KEYWORDS = [
-  ['When attacked', /When attacked/, 'A reaction. Set it face-down in this character’s slot. It is revealed and used up the next time an enemy attacks this character.'],
-  ['If enemy attacks', /If (?:an )?enemy attacks/, 'A reaction that guards the whole party. It is revealed and used up the next time an enemy attacks any of your characters, unless that character has a reaction of their own set.'],
+  ['When attacked', /When attacked/, 'A reaction. Set it face-down in this character’s slot. It is revealed and used up the next time an enemy attacks this character. Until then, they can’t set another.'],
+  ['If enemy attacks', /If (?:an )?enemy attacks/, 'A reaction that guards the whole party. It is revealed and used up the next time an enemy attacks any of your characters, unless that character has a reaction of their own set. Until then, its owner can’t set another.'],
   ['Set reaction', /set reaction/, 'A face-down reaction waiting in a character’s slot. Enemy reactions show as a card back.'],
   ['Statuses', /\bstatus(?:es)?\b/, 'Burning, Soaked, Shocked, Rooted and Marked. Each suit applies one: Hearts Soaked, Diamonds Burning, Clubs Rooted, Spades Shocked, Suitless Marked.'],
   ['Burning', /\bBurning\b/, 'The bearer takes 2 damage at the end of each of its turns, for 2 turns. If it is also Rooted it burns for 4 instead (Wildfire). Soaked puts it out.'],
