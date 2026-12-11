@@ -12,7 +12,8 @@ Open the GitHub Pages link for this repo. It works on phones and desktops, and y
 
 1. **New game:** pick boy or girl, a name and a starting suit.
 2. **The map:** clear the 20 stages of the Discard, in four legs of five.
-3. **Camp:** choose who travels with you, build each character's deck, and spend Card Shards in the shop.
+3. **Camp:** choose who travels with you, and build each character's deck. Camp is always one tap away on the map.
+4. **Market:** walk to a market on the road to spend Card Shards on cards and packs.
 
 ## The world
 
@@ -32,7 +33,7 @@ You are the Suitless, cast out by all four courts, and the Joker's cult is reshu
 
 The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, **Cinderwood** and **the Joker's Toll**.
 
-- **Companions** join at stages 5, 10, 15 and 20: Maren (♥ Cleric), Ash (♦ Sorcerer), Brannoc (♣ Fighter) and Vesper (♠ Rogue). On their recruit stage they fight beside you as a guest. Each has a 12-card starter deck and an ultimate.
+- **Companions** join at stages 5, 10, 15 and 20: Maren (♥ Cleric), Ash (♦ Sorcerer), Brannoc (♣ Fighter) and Vesper (♠ Rogue). Your starting suit decides the order. On their recruit stage they fight beside you as a guest. Each has a 12-card starter deck and an ultimate.
 - **The Crossroads Warden** (stage 10) is an elite fight; **the Pale Deuce** (stage 20) is the boss. Those fights end when the boss falls.
 
 ## Cards and camp
@@ -40,7 +41,7 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Rewards:** each stage gives a card the first time you clear it, plus a random drop (better grades mean rarer drops) and Card Shards. The Warden and the Deuce also give a card pack on the first clear.
 - **Deck rules:** 10 to 20 cards, at most 3 copies of a card and 2 Legendaries. The hero uses Suitless cards and their own suit; companions use their suit and Suitless cards. Copies are shared between decks.
 - **Camp, Cards tab:** your whole collection (cards you haven't found show where to get them), each character's deck, combo hints, a recommended build, and 3 saved decks per character.
-- **Camp, Shop tab:** 6 cards that restock after each new stage, packs for 50 shards, and spare copies you can destroy for shards.
+- **Markets:** one on each leg of the road, opening when you beat the stage before it. Each sells 8 cards (one for each companion who has joined, the rest for the hero) that restock after each new stage, and packs for 50 shards. You can destroy spare copies for shards in camp.
 - **Camp, Skills tab:** a preview of the skill trees, which unlock after the Pale Deuce.
 
 ## How battles work
@@ -49,7 +50,7 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Initiative:** every combatant on both sides acts in one order (speed + d10), rerolled each round.
 - **Shared energy pool:** each side has one pool. It starts at 4, grows by 1 each round (max 10) and refills at the start of every round. Unspent energy is lost.
 - **Hands:** on their turn, each character draws back up to 5 cards. Discarding a card costs 1 energy. When a deck runs out, the discard pile is shuffled back in.
-- **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, and trigger automatically on the enemy's turn. A set card stays until it triggers or is destroyed; it can't be replaced.
+- **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, and trigger automatically on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once); it can't be replaced.
 - **Chain:** each time a different party member plays a card, the chain grows. At chain 3, attacks deal +2, rising to +4 at chain 5. A member who ends their turn without playing a card breaks it.
 - **Ultimates:** one per character, once per fight, for 8 energy.
 - **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).
@@ -67,7 +68,8 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 ```
 index.html        title screen, character creation, the Discard map
 battle.html       the battle screen (battle.html#stage-N plays stage N)
-camp.html         party, deck builder, shop, skills preview
+camp.html         party, deck builder, skills preview
+shop.html         the market: cards and packs
 data.js           shared data and logic: cards, companions, enemies, stages, rewards, save
 hearts.html       v0.7 Court of Hearts beta map (hidden; to be replaced)
 camp-beta.html    v0.7 camp wireframe (to be replaced)
@@ -79,10 +81,11 @@ art/
   sprites/        battle sprites
   portraits/      party portraits
   backgrounds/    one battle backdrop per leg, plus the Deuce
-  map/            map panels per leg (tall and wide) and stage seals
+  map/            the painted road and stage seals
   icons/          suit emblems and status icons
   frame/          card back
-tools/sim.mjs     balance bot that plays every stage and prints win rates
+tools/playtest.mjs  headless playtester: plays thousands of fights and reports problems
+tools/sim.mjs     older balance bot that plays in a real browser
 BUGS.md           bug log
 HANDOFF.md        where the project stands and what's decided
 ```

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Suitless · Market</title>
+<style>
+/* VOICE: a trader's stall by the road: the same felt table, with prices
+   LAYOUT: header, shards and the pack button, then the eight cards for sale. Reached from the Market seals on the map. */
+:root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--gold:#d8b25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 40px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:10px;min-height:44px}
+.back{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;background:var(--felt)}
+h1{margin:0;font:700 22px/1.2 Cinzel,Georgia,serif;flex:1}
+h2{margin:6px 0 0;font-size:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.bar span{font-size:14px;color:var(--dim)}.bar span b{font-size:22px;color:var(--gold)}
+.hint{font-size:13px;color:var(--dim);margin:0}
+.toast{min-height:20px;font-size:14px;color:#ffd98a}
+.btn{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);font-weight:650;cursor:pointer}
+.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.back:focus-visible,.face:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,150px));justify-content:space-between}}
+.cc{display:flex;flex-direction:column;gap:5px}.cc .meta{font-size:12px;color:var(--dim);line-height:1.35;flex:1}.cc .meta b{color:var(--ink);font-size:13px}.cc .btn{padding:0 6px;font-size:13px}
+.face{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}.face .cf,.face .drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.pack{border:1px solid var(--gold);border-radius:12px;padding:10px 12px;background:#1d2218}.pack .grid{grid-template-columns:repeat(3,minmax(0,140px));margin-top:8px}
+.empty{padding:24px;text-align:center;color:var(--dim)}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
+.zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}
+.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="back" href="index.html#map">← Map</a><h1>Market</h1><a class="back" href="camp.html">Camp</a></header>
+  <div id="body" style="display:flex;flex-direction:column;gap:12px"></div>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const SL=window.SL,$=id=>document.getElementById(id),save=SL.load();
+document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
+let toast='',lastPack=null;
+const face=k=>`<button type="button" class="face" data-zoom="${k}" aria-label="View ${SL.CARDS[k].n}">${SL.cardFace(k)}</button>`;
+const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
+function render(){
+  if(!save){$('body').innerHTML='<div class="empty">No game in progress.<br><br><a class="back" href="index.html">Start a new game</a></div>';return}
+  const st=SL.stock(save);
+  $('body').innerHTML=`<div class="bar"><span><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE} shards</button></div>
+    <p class="hint">A pack holds 3 cards, at least one Rare or better. New cards arrive each time you clear a new stage. Every market on the road sells the same stock.</p>
+    <div class="toast" aria-live="polite">${toast}</div>
+    ${lastPack?`<div class="pack"><b>Your pack</b><div class="grid">${lastPack.map(d=>`<div class="cc">${face(d.id)}<span class="meta"><b>${SL.CARDS[d.id].n}</b><br>${SL.CARDS[d.id].r}</span></div>`).join('')}</div></div>`:''}
+    <h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=SL.PRICE[c.r],ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${p} shards</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}`;
+}
+function zoom(id){const c=SL.CARDS[id];
+  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id)}</div>
+    <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
+document.addEventListener('click',e=>{
+  const t=e.target;if(t.closest('.zoom')){$('zoom').remove();return}
+  const z=t.closest('[data-zoom]');if(z){zoom(z.dataset.zoom);return}
+  if(t.closest('#buyPack')){const r=SL.buyPack(save);if(r){lastPack=r;toast='Pack opened. The cards are waiting at camp.'}render();return}
+  const b=t.closest('[data-buy]');if(b){const k=b.dataset.buy;if(SL.buy(save,k))toast=`Bought ${SL.CARDS[k].n}. Add it to a deck at camp.`;render()}
+});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+render();
+}
+</script>
+</body>
+</html>

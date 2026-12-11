@@ -114,7 +114,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .br b{color:var(--ink);font-size:14px;display:block}
 .ults{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .empty{padding:24px;text-align:center;color:var(--dim)}
-.shopbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.shopbar .sh{font-size:14px;color:var(--dim)}.shopbar .sh b{font-size:22px;color:var(--gold)}
+
 .cc>.btn{min-height:36px;font-size:13px;padding:0 8px}
 .grid>.cc>.drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}
 .pm:focus-visible,.cc:focus-visible,.ch:focus-visible,.pchip:focus-visible,.tab:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -122,7 +122,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 </head>
 <body>
 <div class="wrap" id="app">
-  <header><a class="back" href="index.html#map">← Map</a><h1>Camp</h1><span class="ver">v0.8</span></header>
+  <header><a class="back" href="index.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
   <div id="body"></div>
 </div>
 <script src="data.js"></script>
@@ -176,7 +176,7 @@ const nm=id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n;
 // Statuses the party applies, with who applies them: {Soaked:['Maren'], ...}
 function applied(){
   const out={},team=[...new Set(['hero',...save.party,UI.who])];
-  for(const id of team)for(const k of Object.keys(save.decks[id]||{})){const m=SL.CARDS[k].x.match(/(?:Apply|gains) (\w+)/);if(m&&STS.includes(m[1]))(out[m[1]]??=new Set()).add(nm(id))}
+  for(const id of team)for(const k of Object.keys(save.decks[id]||{})){const m=SL.CARDS[k].x.match(/(?:Apply|gains?) (\w+)/);if(m&&STS.includes(m[1]))(out[m[1]]??=new Set()).add(nm(id))}
   return out;
 }
 // Why a card combos with the party (payoffs and amplifiers), or ''.
@@ -270,16 +270,6 @@ function autoBuild(id){
     :'costs kept low for the early turns';
   return {deck:out,why:`Built for ${fight.st.n}: ${why}.`};
 }
-let lastPack=null;
-function shopPane(){
-  const st=SL.stock(save),face=k=>SL.cardFace(k,"art");
-  const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
-  const pack=lastPack?`<h2>Pack opened</h2><div class="grid">${lastPack.map(d=>`<div class="cc">${face(d.id)}<span class="meta"><b>${SL.CARDS[d.id].n}</b><br>${SL.CARDS[d.id].r}</span></div>`).join('')}</div>`:'';
-  return `<div class="shopbar"><span class="sh"><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE}</button></div>
-    <p class="hint">A pack holds 3 cards, at least one Rare or better. Stock refreshes each time you clear a new stage. Legendaries aren’t sold.</p>
-    <div class="toast" aria-live="polite">${UI.toast}</div>${pack}
-    <h2>For sale</h2><div class="grid">${st.length?st.map(k=>{const c=SL.CARDS[k],p=SL.PRICE[c.r];return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${save.shards>=p?' main':''}" data-buy="${k}" ${save.shards>=p?'':'disabled'}>${p} shards</button></div>`}).join(''):'<div class="rule">Sold out until your next new stage.</div>'}</div>`;
-}
 function skillPane(){
   const p=PLAN[UI.who],open=save.cleared>=20;
   return `<div class="lock"><div class="box">${open?'<b>Skill trees open next build.</b> You’ve beaten the Pale Deuce; trees arrive with the courts.':'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(save.hero.name):info(UI.who).n}:</div>
@@ -289,10 +279,11 @@ function skillPane(){
 function render(){
   if(!save){$('body').innerHTML=`<div class="empty">No game in progress.<br><br><a class="btn main" href="index.html" style="display:inline-grid;place-items:center;text-decoration:none">Start a new game</a></div>`;return}
   if(!chars().includes(UI.who))UI.who='hero';
+  $('shards').textContent=`${save.shards} shards`;
   const col=SL.SUITS[info(UI.who).suit].col;
   $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>${partyHTML()}${charsHTML()}
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="shop" aria-selected="${UI.tab==='shop'}">Shop · ${save.shards}</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button></div>
-    <section class="pane">${UI.tab==='deck'?deckPane():UI.tab==='shop'?shopPane():skillPane()}</section></div>`;
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button></div>
+    <section class="pane">${UI.tab==='deck'?deckPane():skillPane()}</section></div>`;
 }
 function add(k){const id=UI.who,w=why(id,k);if(w){UI.toast=w;return}const d=deckOf(id);d[k]=(d[k]||0)+1;UI.toast='';SL.store(save)}
 function rm(k){const d=deckOf(UI.who);if(!d[k])return;d[k]--;if(!d[k])delete d[k];UI.toast='';SL.store(save)}
@@ -315,9 +306,7 @@ document.addEventListener('click',e=>{
     if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
     SL.store(save);render();return}
   const w=t.closest('[data-who]');if(w){UI.who=w.dataset.who;UI.sel=null;UI.toast='';render();return}
-  const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';lastPack=null;render();return}
-  if(t.closest('#buyPack')){const r=SL.buyPack(save);if(r){lastPack=r;UI.toast='Pack opened.'}render();return}
-  const by=t.closest('[data-buy]');if(by){const k=by.dataset.buy;if(SL.buy(save,k))UI.toast=`Bought ${SL.CARDS[k].n}.`;render();return}
+  const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';render();return}
   const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
   if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}
   const f=t.closest('[data-f]');if(f){UI.filter=f.dataset.f;render();return}

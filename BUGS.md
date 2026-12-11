@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-034**
+Next number: **B-035**
 
 ---
 
@@ -41,13 +41,21 @@ Next number: **B-034**
 
 ## Fixed
 
+### B-034 · Battle log says "vs Burning" for every bonus
+- Where: Battle > Log, when a card's bonus damage triggers (e.g. Breaker on a Soaked target)
+- Type: UI | Priority: P3 | Device: any
+- Expected: the log names the real status ("+3 vs Soaked")
+- Actual: it always says "vs Burning". Only the wording is wrong; the damage is right. Noticed while building the headless playtester.
+- Status: Fixed. The log now names the real status. Done together with the card redesign.
+- Fixed in: not committed yet
+
 ### B-030 · Setting a second reaction silently replaces the first
 - Where: Battle > playing a Reaction on a character who already has one set
 - Type: Gameplay | Priority: P2 | Device: any
 - Expected: a warning or a block, so setting a trap feels permanent
 - Actual: the old card goes to the discard pile and its energy is wasted; the only notice is a line in the log
 - Status: Fixed. Blocked (Adam's choice): a character with a set card can't set another until it triggers or is destroyed. The card dims, no energy is spent, and a message names the card already set. The blocked card can still be discarded for 1 energy. Enemies already played this way. Rules panel, keyword definitions and README updated.
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-032 · Battle stutters when a turn ends
 - Where: Battle, most noticeable when ending a turn
@@ -55,7 +63,7 @@ Next number: **B-034**
 - Expected: the turn changes smoothly
 - Actual: the game seems to stutter. Likely cause: every screen update threw away and rebuilt the whole hand, even when no card had changed, and the card images were marked to load late ("lazy").
 - Status: Fixed, pending a check on the real iPhone. The hand now updates in place (`drawHand()`): a card picture is only rebuilt when that card changes (47 rebuilds instead of 201 over the same 8 turns), hand pictures no longer load late, and an enemy turn starts with one screen update instead of two.
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-031 · First-clear reward card is named but not shown
 - Where: Battle > victory screen (seen on stage 3, Jolt)
@@ -63,7 +71,7 @@ Next number: **B-034**
 - Expected: both cards earned are shown
 - Actual: only the random drop is drawn; the first-clear card is just a line of text. The card itself is added to the collection correctly.
 - Status: Fixed. The victory screen shows the first-clear card beside the drop, each labelled. `winRewards()` now also returns `firstId`.
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-029 · Cards in hand turn see-through and overlap during the enemy's turn
 - Where: Battle > hand, after End turn
@@ -71,7 +79,7 @@ Next number: **B-034**
 - Expected: the hand dims but stays solid
 - Actual: each card is drawn at 55% opacity, so the cards underneath show through where the hand overlaps. Not a loading problem.
 - Status: Fixed. Waiting hands are now dimmed with a dark layer over solid cards.
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-028 · Starting deck cards can't be opened full size
 - Where: Title > New game > starting suit > Starting deck strip
@@ -79,7 +87,7 @@ Next number: **B-034**
 - Expected: tap a card to read it full size, like in camp
 - Actual: nothing happens; the cards are 74px wide and hard to read
 - Status: Fixed. Tapping a starting deck card opens it full size with tap-a-keyword; closing it keeps your choices (index.html `zoom()`).
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-027 · iPhone zooms in when typing your name and hides the suit descriptions
 - Where: Title > New game > Name
@@ -87,7 +95,7 @@ Next number: **B-034**
 - Expected: the page stays the same size
 - Actual: iPhone browsers zoom in on any text box with text smaller than 16px (ours was 15px) and don't zoom back out
 - Status: Fixed. The name box is now 16px, and so are the Sort and Show menus in camp, which had the same problem. Needs a check on the real iPhone.
-- Fixed in: not committed yet
+- Fixed in: 71a103c
 
 ### B-026 · Camp combo hint said Wildfire makes fire burn "longer"
 - Where: Camp > Cards > card pop-up (and catalog tiles), the gold "Combo:" line

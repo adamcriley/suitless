@@ -6,3 +6,6 @@ suitless-art-gen/
 node_modules/
 package.json
 package-lock.json
+
+# Playtest reports (made by node tools/playtest.mjs)
+reports/

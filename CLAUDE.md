@@ -9,15 +9,17 @@ The game is **v0.8** and stays labelled v0.8 until Adam says to change it. He'll
 
 ## Files
 Game files sit at the repo root next to the docs (GitHub Pages serves them at `<user>.github.io/<repo>/`).
-- `index.html`: title screen, character creation (boy/girl, name, starting suit), the Discard starter-zone map (20 stages in 4 legs of 5).
+- `index.html`: title screen, character creation (boy/girl, name, starting suit), the Discard map: one long painted road (`art/map/discard.webp`, 768×4198) with a seal per stage, four Market seals and a camp button that stays in the corner. Tapping an open seal walks the party there and opens the battle info beside it. Positions are the `BENDS`, `SPOTS`, `MARKETS` and `LEGNAME` lists, in map pixels.
+- `shop.html`: the market (cards, packs). Reached by walking to a Market seal on the map.
 - `battle.html`: the battle screen. `battle.html#stage-N` runs stage N from the save; no hash runs the old Court of Hearts beta fight.
-- `camp.html`: party picker, Cards tab (collection catalog + deck drawer, card pop-up, combo hints, recommended build, saved decks, sort/filter), Shop tab (cards, packs, shards), Skills tab (planned trees, locked until stage 20).
+- `camp.html`: party picker, Cards tab (collection catalog + deck drawer, card pop-up, combo hints, recommended build, saved decks, sort/filter), Skills tab (planned trees, locked until stage 20).
 - `data.js`: shared data and logic for all pages: cards (name, suit, type, cost, rarity, text, art), suits, companions, enemies, stages, rewards (drops, shards, shop, packs), save/load, and `cardFace()`, which prints cost, type icon, name and text onto the framed card art.
 - `hearts.html`, `camp-beta.html`: leftovers from the v0.7 beta. The title-screen button to them is commented out in index.html for v0.8; they go when the Court of Hearts is built (see HANDOFF.md).
 - `art/`: game-ready WebP art. `art/cards/<id>.webp` are framed illustrations with no text. The art pipeline folder makes these; don't hand-edit them.
 - `logo.webp`: title logo.
 - `fonts/`: the card fonts (Cinzel, Crimson Text) bundled locally, loaded by `fonts/fonts.css`, so the game works offline.
-- `tools/sim.mjs`: balance bot (see Testing).
+- `tools/playtest.mjs` (+ `tools/playtest/`): headless playtester that plays thousands of fights and reports issues (see Testing).
+- `tools/sim.mjs`: the older balance bot, which plays in a real browser (see Testing).
 - `bugs/`: screenshots for bug entries, named by id (`bugs/B-012.png`).
 - `BUGS.md` (repo root): the bug log. `HANDOFF.md`: where the project stands and what's decided.
 - `README.md`: the public page friends see on GitHub.
@@ -26,8 +28,11 @@ Game files sit at the repo root next to the docs (GitHub Pages serves them at `<
 ## How things fit
 - Plain HTML, CSS and JavaScript. No build step, no framework. Each page loads `data.js` with a `<script>` tag.
 - **Cards live in two places:** `data.js` `CARDS` holds what players see (text, rarity, art). `battle.html` `C` holds battle mechanics (dmg, el, ap, bonus, rx, aoe…) with the same ids. Adding or changing a card means updating both and keeping the text identical. `ULT` in battle.html holds ultimates.
-- **Save:** `localStorage` key `suitless.save`, `ver: 1`. `load()` runs `fix()` to fill fields older saves lack. Never break existing saves: add fields through `fix()`, and bump `VER` with a migration only if a change can't be patched.
-- **Rewards:** `winRewards()` in data.js: the stage's first-clear card, a random drop weighted by grade (`ODDS`), Card Shards, a pack on first clear of elite/boss stages. The shop restocks when `cleared` changes.
+- **Save:** `localStorage` key `suitless.save`, `ver: 1`. `load()` runs `fix()` to fill fields older saves lack. `at` is where the party stands on the map (a stage index or `m0`–`m3` for a market) and `lit` is how far the road has lit up. Never break existing saves: add fields through `fix()`, and bump `VER` with a migration only if a change can't be patched.
+- **Rewards:** `winRewards()` in data.js: the stage's first-clear card, a random drop weighted by grade (`ODDS`), Card Shards, a pack on first clear of elite/boss stages. The shop (`stock()`) holds 8 cards, one in the suit of each recruited companion and the rest for the hero, and restocks when `cleared` changes.
+- **Difficulty:** `TOUGH` (enemy HP multiplier) and `FIERCE` (extra damage per enemy hit) in data.js hold one number per Discard stage. Tune fights there, not in the card numbers.
+- **Companion order:** `recruitOrder` sets it by suit; `recruitAt(s, k)` is who joins next in a given save. Use `recruitAt` in pages, so older saves keep the companions they've already met.
+- **Card design:** no card may be a straight upgrade of another in the Discard; Rares and up bring a new trick. The playtester flags breaches. (Court cards may include upgrades later.)
 - **Statuses:** Soaked (water), Burning (fire), Rooted (earth), Shocked (lightning), Marked (physical). Amplifiers: lightning on Soaked = Conducted; fire on Rooted = Wildfire. Rooted and Shocked cancel each other, as do Soaked and Burning.
 - **Keywords:** `KEYWORDS` in data.js holds the definitions players see when they tap a gold word in a zoomed card (camp pop-up, battle reward zoom). Change a status or reaction rule in battle.html and its definition there, and the Rules panel in battle.html, together.
 - **Card text wording:** self reactions start "When attacked:", party-wide reactions "If enemy attacks:". Keep rules text to two lines on the card face (the suit symbols sit under a third line).
@@ -35,8 +40,10 @@ Game files sit at the repo root next to the docs (GitHub Pages serves them at `<
 
 ## Testing
 - Run a local server from the repo root: `npx serve -l 8765 .` (or the VS Code "Live Server" extension on `index.html`), then open http://localhost:8765.
-- The bot needs Playwright once: `npm i -D playwright` then `npx playwright install chromium` (node_modules and package files are git-ignored). A server keeps saves and paths behaving like the hosted game.
-- After any battle or balance change, run the bot for at least two suits: `node tools/sim.mjs H 10 1-20` and `node tools/sim.mjs S 10 1-20`. Current baseline: stages 5–20 win 75–100%, solo stages 1–4 win 40–85% (the bot plays without combos, so real players do better). Report the before/after numbers.
+- **Headless playtester:** `node tools/playtest.mjs` (about 3 minutes; `--quick` about 45 seconds). No server, no installs: it runs the real `data.js`, `battle.html` and `camp.html` code in Node. It writes `reports/playtest.md` (git-ignored) with crashes, stuck fights, rule slips, card text that disagrees with the battle, win rates per stage and suit for three players (casual, steady, careful; steady is the best guess at a friend, so the limits are judged on it), full 20-stage campaigns, card power, and cards that make another card pointless. Any problem comes with a `--replay` command that prints that exact fight. Options are listed at the top of the file; the limits for what counts as a problem are in `LIMITS`.
+- It can't see layout, art, taps or animation, so still check changed screens in a browser. If it stops with "Tester setup: expected to find…", a line it hooks into was moved: update `tools/playtest/engine.mjs`. A new card mechanic needs a line in `bots.mjs` (so the careful player understands it) and `audit.mjs` (so it's compared fairly).
+- The browser bot (`tools/sim.mjs`) needs Playwright once: `npm i -D playwright` then `npx playwright install chromium` (node_modules and package files are git-ignored). A server keeps saves and paths behaving like the hosted game.
+- After any battle or balance change, run `node tools/playtest.mjs` before and after and report both sets of numbers. Baseline (11 December 2026, after the card redesign, starter decks with no drops, suits averaged, steady player): stages 1–13 win 72–100%, stages 14–19 win 52–81%, the Pale Deuce 57%. In full campaigns, where the deck grows, the Deuce falls on the first try 37% of the time and takes about 2.7 tries. Replays near the end are intended. The browser bot (`node tools/sim.mjs H 10 1-20`) is only needed to double-check something in a real page.
 - Check every changed screen at 390px wide and on a laptop width.
 - `window.SLB` in battle.html exposes battle state for the bot; `window.SLFAST = true` skips animation delays.
 
