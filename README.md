@@ -40,7 +40,7 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 
 - **Rewards:** each stage gives a card the first time you clear it, plus a random drop (better grades mean rarer drops) and Card Shards. The Warden and the Deuce also give a card pack on the first clear.
 - **Deck rules:** 10 to 20 cards, at most 3 copies of a card and 2 Legendaries. The hero uses Suitless cards and their own suit; companions use their suit and Suitless cards. Copies are shared between decks.
-- **Camp, Cards tab:** your whole collection (cards you haven't found show where to get them), each character's deck, combo hints, a recommended build, and 3 saved decks per character.
+- **Camp, Cards tab:** each character's deck, the spare cards you can add (with a quick swap when you add one), the cards you haven't found and where to get them, combo hints, a recommended build, and 3 saved decks per character.
 - **Markets:** one on each leg of the road, opening when you beat the stage before it. Each sells 8 cards (one for each companion who has joined, the rest for the hero) that restock after each new stage, and packs for 50 shards. You can destroy spare copies for shards in camp.
 - **Camp, Skills tab:** a preview of the skill trees, which unlock after the Pale Deuce.
 

@@ -47,7 +47,7 @@ Next number: **B-036**
 - Expected: the new seal does a small bounce in place and can be tapped
 - Actual: it moved right with a dark rectangle behind it and ignored taps, until leaving the map and coming back
 - Status: Fixed. The bounce used the class name "pop", which is also the battle info panel's name, so the seal was drawn and treated as a panel. The bounce now has its own name, "unlocked".
-- Fixed in: not committed yet
+- Fixed in: 465148e
 
 ### B-034 · Battle log says "vs Burning" for every bonus
 - Where: Battle > Log, when a card's bonus damage triggers (e.g. Breaker on a Soaked target)
