@@ -175,17 +175,22 @@ function newGame(gender, name, suit){
 }
 function addCards(s, deck, isNew){ s.found ??= {}; s.fresh ??= {}; for(const [k,v] of Object.entries(deck)){ s.owned[k]=(s.owned[k]||0)+v; s.found[k]=1; if(isNew) s.fresh[k]=1; } }
 // ---------- play stats ----------
-// Every Discard fight is noted on this device so Adam can balance with real games. Nothing is sent anywhere:
-// the player shares the file from the map menu. It holds no names. It survives "Delete save", so several playthroughs add up.
+// Every Discard fight is noted on this device so Adam can balance with real games. It holds no names, and it survives
+// "Delete save", so several playthroughs add up. Finished fights are sent to Adam's Google Sheet (tools/sheet/) unless the
+// player turns that off in the map menu. The Share button is still there as a backup.
 const LOG = 'suitless.log', NOW = 'suitless.fight', LOGMAX = 600;
 const peek = (k, none) => { try{ return JSON.parse(localStorage.getItem(k)) ?? none; }catch(e){ return none; } };
 function keep(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 // A short code for the current balance. It changes by itself when enemies, difficulty, grading or cards change, so old and new results aren't mixed up.
 function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, Object.values(CARDS).map(c=>[c.c, c.x])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
 // The log, with a made-up code for this device so files from the same player can be matched up.
-function getLog(){ let L = peek(LOG, null); if(!L){ L = {player:Date.now().toString(36), fights:[]}; keep(LOG, L); } return L; }
-function addLog(f){ const L = getLog(); L.fights.push(f); if(L.fights.length>LOGMAX) L.fights.splice(0, L.fights.length-LOGMAX);
-  while(!keep(LOG, L) && L.fights.length>20) L.fights.splice(0, 20); }   // storage full: drop the oldest
+// Each fight gets a number (n) so the sheet can tell which ones it already has; `sent` is the last number it confirmed.
+function getLog(){ let L = peek(LOG, null); if(!L){ L = {player:Date.now().toString(36), fights:[], next:0, sent:0}; keep(LOG, L); }
+  if(L.next == null){ L.next = 0; L.sent = 0; for(const f of L.fights) f.n = ++L.next; keep(LOG, L); }   // logs from before sending existed
+  return L; }
+function addLog(f){ const L = getLog(); f.n = ++L.next; L.fights.push(f); if(L.fights.length>LOGMAX) L.fights.splice(0, L.fights.length-LOGMAX);
+  while(!keep(LOG, L) && L.fights.length>20) L.fights.splice(0, 20);   // storage full: drop the oldest
+  sendFights(); }
 // A fight that was started and played but never finished (closed the game, went back to the map) is filed as 'left'.
 function fileLeft(){ const f = peek(NOW, null); try{ localStorage.removeItem(NOW); }catch(e){} if(f && Object.keys(f.used).length) addLog({...f, r:'left'}); }
 function fightStart(s, stage, guest, decks){
@@ -196,6 +201,31 @@ function fightStart(s, stage, guest, decks){
 const fightSave = f => keep(NOW, f);
 function fightEnd(f){ f.sec = Math.round((Date.now()-f.t0)/1000); delete f.t0; try{ localStorage.removeItem(NOW); }catch(e){} addLog(f); }
 const logSkip = (s, stage) => addLog({run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), suit:s.hero.suit, stage:stage+1, party:[...s.party], used:{}, r:'skip'});
+// ---------- sending fights ----------
+// The address of Adam's Google Sheet web app (see tools/sheet/fights-sheet.gs). Empty: nothing is sent.
+const SEND_URL = 'https://script.google.com/macros/s/AKfycbwXqQhurdxAEPB3FbsQZ7wUpDBBZgUfyYBJdqjsGy21bf1yKYp3LV8HubJzL9ZSIm7usw/exec';
+const SENDKEY = 'suitless.send';   // 'off' when the player has turned sending off
+const sendOn = () => { try{ return localStorage.getItem(SENDKEY) !== 'off'; }catch(e){ return false; } };
+function setSend(on){ try{ on ? localStorage.removeItem(SENDKEY) : localStorage.setItem(SENDKEY, 'off'); }catch(e){} if(on) sendFights(); }
+let sending = false;
+// Sends fights the sheet hasn't confirmed yet, 25 at a time. Offline or failed: they wait for the next fight or the next visit to the map.
+// Testing on this computer (localhost, 127.0.0.1, Live Server) never sends, so test fights don't land in the sheet.
+async function sendFights(){
+  if(!SEND_URL || sending || !sendOn() || typeof fetch !== 'function' || typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === 'file:') return;
+  const L = getLog(), todo = L.fights.filter(f => f.n > (L.sent||0)).slice(0, 25);
+  if(!todo.length) return;
+  sending = true; let done = false;
+  try{
+    const body = JSON.stringify({game:'suitless', version:1, player:L.player, fights:todo}), opts = {method:'POST', body, headers:{'Content-Type':'text/plain'}, keepalive:body.length < 60000};
+    // Only a clear answer from the sheet counts: 'ok', or 'bad' (it refused them, so sending again won't help).
+    // Anything else (no answer, an error page) and the fights stay on the phone for next time; the sheet ignores repeats.
+    const r = await fetch(SEND_URL, opts), t = (await r.text()).trim();
+    done = r.ok && (t==='ok' || t==='bad');
+    if(done){ const M = getLog(); M.sent = Math.max(M.sent||0, todo.at(-1).n); keep(LOG, M); }
+  }catch(e){}
+  sending = false;
+  if(done && getLog().fights.some(f => f.n > getLog().sent)) sendFights();
+}
 // The file to share: every noted fight, plus where the current save stands (decks and cards, not the name).
 function playStats(){
   const L = getLog(), s = load();
@@ -386,5 +416,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

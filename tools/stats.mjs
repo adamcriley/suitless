@@ -1,8 +1,10 @@
-// Reads the play stats friends share (map menu > Share play stats) and writes a plain report.
-//   1. Put the suitless-stats-….txt files in the playerdata/ folder (git-ignored).
+// Reads the play stats and writes a plain report. Two sources, both go in the playerdata/ folder (git-ignored):
+//   - the Google Sheet the game sends fights to: File > Download > Comma-separated values (.csv)
+//   - files friends send by hand from the map menu (Share play stats), suitless-stats-….txt
+//   1. Put the files in playerdata/. Old downloads can stay: the newest sheet download has everything anyway.
 //   2. node tools/stats.mjs                 writes reports/players.md and prints the highlights
 //      node tools/stats.mjs --balance xyz   only fights played on one version of the balance (codes are listed in the report)
-// Sending a newer file from the same player is fine: repeated fights are counted once.
+// The same fight in several files (a newer download, a shared file) is counted once.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { gameData } from './playtest/engine.mjs';
 
@@ -12,21 +14,39 @@ if(!existsSync(DIR)){ mkdirSync(DIR); console.log('Made the playerdata/ folder. 
 
 // ---------- read and merge ----------
 const fights = new Map(), saves = new Map(), bad = [];
-for(const f of readdirSync(DIR).filter(f => /\.(txt|json)$/i.test(f))){
-  let d; try { d = JSON.parse(readFileSync(new URL(encodeURIComponent(f), DIR), 'utf8')); } catch { bad.push(f); continue; }
-  if(d?.game !== 'suitless' || !Array.isArray(d.fights)){ bad.push(f); continue; }
+// A downloaded sheet: one fight per row, the whole fight in the Data column.
+function fromCsv(text){
+  const rows = [], row = [], s = text.replace(/^\uFEFF/, ''); let cell = '', q = false;
+  for(let i = 0; i < s.length; i++){ const ch = s[i];
+    if(q){ if(ch === '"' && s[i+1] === '"'){ cell += '"'; i++; } else if(ch === '"') q = false; else cell += ch; }
+    else if(ch === '"') q = true; else if(ch === ','){ row.push(cell); cell = ''; } else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && s[i+1] === '\n') i++; row.push(cell); rows.push(row.splice(0)); cell = ''; } else cell += ch; }
+  if(cell || row.length){ row.push(cell); rows.push(row.splice(0)); }
+  const head = rows.shift() || [], P = head.indexOf('Player'), D = head.indexOf('Data');
+  if(P < 0 || D < 0) return null;
+  const byPlayer = {}; for(const r of rows){ try { (byPlayer[r[P]] ??= []).push(JSON.parse(r[D])); } catch {} }
+  return Object.entries(byPlayer).map(([player, fights]) => ({game:'suitless', player, fights}));
+}
+for(const f of readdirSync(DIR).filter(f => /\.(txt|json|csv)$/i.test(f))){
+  const raw = readFileSync(new URL(encodeURIComponent(f), DIR), 'utf8');
+  if(/\.csv$/i.test(f)){ const all = fromCsv(raw); if(!all){ bad.push(f); continue; } for(const d of all) take(d); continue; }
+  let d; try { d = JSON.parse(raw); } catch { bad.push(f); continue; }
+  take(d, f);
+}
+function take(d, f){
+  if(d?.game !== 'suitless' || !Array.isArray(d.fights)){ bad.push(f); return; }
   const seen = {};
   for(const x of d.fights){
     if(!SL.STAGES[x.stage - 1] || !SL.SUITS[x.suit] || !['win','loss','left','skip'].includes(x.r)) continue;
-    const base = [d.player, x.run, x.at, x.stage, x.r, x.sec, x.dmg].join('|'), n = seen[base] = (seen[base] || 0) + 1;
-    fights.set(base + '|' + n, {...x, player:d.player, used:x.used || {}, party:x.party || []});
+    // Fights carry a number (n) since automatic sending began; older ones are matched on what they hold.
+    const base = [d.player, x.run, x.at, x.stage, x.r, x.sec, x.dmg].join('|'), k = x.n != null ? d.player + '#' + x.n : base + '|' + (seen[base] = (seen[base] || 0) + 1);
+    fights.set(k, {...x, player:d.player, used:x.used || {}, party:x.party || []});
   }
   if(d.now) saves.set(d.player + '|' + d.now.run, {player:d.player, ...d.now});
 }
 for(const f of bad) console.log(`Skipped ${f}: not a Suitless stats file.`);
 const versions = {}; for(const f of fights.values()) (versions[f.v] ??= []).push(f);
 const all = [...fights.values()].filter(f => !only || f.v === only);
-if(!all.length && !saves.size){ console.log('No fights found. Put the stats files in playerdata/ first.'); process.exit(); }
+if(!all.length && !saves.size){ console.log('No fights found. Put the sheet download (.csv) or stats files in playerdata/ first.'); process.exit(); }
 
 // ---------- sums ----------
 const pct = (n, of) => of ? Math.round(n / of * 100) + '%' : '–', avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;

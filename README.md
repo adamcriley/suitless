@@ -59,7 +59,7 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 
 ## Play stats
 
-The game notes how each fight went (suit, party, decks, result, grade, cards played) on your own device. Nothing is sent anywhere, and your name isn't included. To help with balancing, open the ⋯ menu on the map, tap **Share play stats** and send the file to Adam.
+After each fight the game sends how it went (suit, party, decks, result, grade, cards played) to Adam's spreadsheet to help balance the game. Your name isn't included. To stop it, open the ⋯ menu on the map and turn off **Send fight results**; the results then stay on your device, and **Share play stats** in the same menu sends them by hand.
 
 ## Coming later
 

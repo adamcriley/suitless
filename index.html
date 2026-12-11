@@ -67,6 +67,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}.zoom .zc img{border-radius:12px}
 .zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim)}
+.note{margin:14px 0 0;font-size:13px;color:var(--dim)}
 .begin{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:16px}
 .begin .btn{flex:1}
 /* map: one painting, 768 x 4198. Everything on it is placed in percent, so it scales with the screen. */
@@ -171,13 +172,14 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
     <h2>Starting suit<small>sets 5 of your 12 cards and your first ally</small></h2>
     <div class="suits4" id="suits" role="group" aria-label="Starting suit"></div>
     <div class="preview" id="preview" hidden></div>
+    <p class="note">Fight results (no names) are sent to Adam to help balance the game. You can turn this off in the ⋯ menu on the map.</p>
     <div class="begin"><button class="btn" id="backBtn">Back</button><button class="btn main" id="beginBtn" disabled>Begin</button></div>
   </section>
 
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="statsBtn">Share play stats</button><button id="clearBtn">Skip this stage (playtest)</button><button id="wipeBtn">Delete save and start over</button></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="statsBtn">Share play stats</button><button id="clearBtn">Skip this stage (playtest)</button><button id="wipeBtn">Delete save and start over</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
@@ -326,11 +328,16 @@ function openPop(i){
 }
 function enterMap(){
   closePop();history.replaceState(null,'','#map');show('map');look(heroY());findCheck();
+  const justWon=(save.lit??save.cleared)<save.cleared;
   // Just won a stage: light the road to the next seal.
   if((save.lit??save.cleared)<save.cleared){const n=save.cleared;save.lit=n;SL.store(save);
     setTimeout(()=>{setLit(n);const el=document.querySelector(`[data-stop="${n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
     say(n>=20?'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[n].n} is open.`)}
   else if(save.lit!==save.cleared){save.lit=save.cleared;SL.store(save)}
+  // Players from before sending existed hear about it once (after any "stage cleared" message).
+  if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
+  try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
+  SL.sendFights();
 }
 
 // What a stage pays out. The first-clear card is a picture you can tap to read; once cleared, only the drop and shards repeat.
@@ -359,7 +366,7 @@ function statsPanel(){
   const n=SL.playStats().fights.length;
   document.body.insertAdjacentHTML('beforeend',`<div class="stats" id="stats" role="dialog" aria-label="Share play stats"><div><b>Share play stats</b>
     <p>${n?`This device has notes on ${n} fight${n>1?'s':''}. Send them to Adam to help balance the game.`:'No fights noted yet, but you can still send your current decks to help balance the game.'}</p>
-    <p class="dimmed">Inside: your suit, party, decks and cards, and how each fight went (win or loss, grade, rounds, damage, cards played, when and how long). Not your name. Nothing is sent unless you share it.</p>
+    <p class="dimmed">Inside: your suit, party, decks and cards, and how each fight went (win or loss, grade, rounds, damage, cards played, when and how long). Not your name.${SL.sendOn()?' These are already sent to Adam after each fight; this file is a backup.':''}</p>
     <button class="btn main" id="sendStats">Send or save the file</button><button class="btn" id="copyStats">Copy as text</button><button class="btn" id="closeStats">Close</button><p id="statsMsg" role="status"></p></div></div>`);
 }
 async function sendStats(){
@@ -370,7 +377,7 @@ async function sendStats(){
   if($('statsMsg'))$('statsMsg').textContent=`Saved as ${name}.`;
 }
 async function copyStats(){let ok=true;try{await navigator.clipboard.writeText(JSON.stringify(SL.playStats()))}catch(e){ok=false}if($('statsMsg'))$('statsMsg').textContent=ok?'Copied. Paste it into a message.':'Copying isn’t allowed here. Use the file instead.'}
-function menu(open){$('menu').hidden=!open;$('moreBtn').setAttribute('aria-expanded',open)}
+function menu(open){$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;$('moreBtn').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('#stats')){if(t.closest('#sendStats'))sendStats();else if(t.closest('#copyStats'))copyStats();else if(t.closest('#closeStats')||!t.closest('#stats>div'))$('stats').remove();return}
@@ -383,6 +390,7 @@ document.addEventListener('click',e=>{
   const su=t.closest('[data-suit]');if(su){UI.suit=su.dataset.suit;render();return}
   if(t.closest('#beginBtn')){
     if(save&&!confirmOverwrite())return;
+    try{localStorage.setItem('suitless.sendNote','1')}catch(e){}   // the creation screen already told them
     save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);enterMap();
     say(`Welcome, ${SL.esc(save.hero.name)}. Tap the glowing seal to begin.`);return}
   // Map: the menu, then the road. Tapping an open seal walks there and shows its battle; tapping anywhere while walking skips ahead.
@@ -402,6 +410,7 @@ document.addEventListener('click',e=>{
     travel('m'+k,()=>{location.href='shop.html'});return}
   if(walking){if(t.closest('.world'))walking.finish();return}
   if(openAt!=null&&t.closest('.world')){closePop();return}
+  if(t.closest('#sendBtn')){SL.setSend(!SL.sendOn());menu(true);say(SL.sendOn()?'Fight results will be sent to Adam. Thank you!':'Fight results stay on this device. You can still share them by hand.');return}
   if(t.closest('#statsBtn')){menu(false);statsPanel();return}
   if(t.closest('#clearBtn')){
     if(save.cleared>=20)return;
