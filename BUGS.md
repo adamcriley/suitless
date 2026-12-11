@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-036**
+Next number: **B-038**
 
 ---
 
@@ -40,6 +40,22 @@ Next number: **B-036**
 ---
 
 ## Fixed
+
+### B-037 · The message box under the hand changes height, moving the End turn button
+- Where: Battle > the box with the chain message, just above Discard and End turn
+- Type: UI | Priority: P3 | Device: phone
+- Expected: End turn stays in the same place all fight
+- Actual: the message takes one to three lines depending on its length, so the buttons below shift up and down. Noticed while fixing B-036.
+- Status: Fixed. Phones keep room for two lines (Adam's choice). Messages for a tapped card are shorter: no energy cost (it's on the card), and "Tap again to set". A few long cards still take three lines, mostly on narrow phones.
+- Fixed in: not committed yet
+
+### B-036 · The turn and energy line wraps on some turns
+- Where: Battle > "Wren's turn · Energy 4/4", above the hand
+- Type: UI | Priority: P2 | Device: iPhone
+- Expected: always one line
+- Actual: it switched between one and two lines, making the hand jump
+- Status: Fixed. The line is now always one line tall. On phones the energy dots are hidden (the number says the same), enemies read "Road Bandit's turn" instead of "is acting…", and very long names are shortened with "…".
+- Fixed in: not committed yet
 
 ### B-035 · A newly unlocked seal jumps right, gets a black box and can't be tapped
 - Where: Map, right after winning a new stage

@@ -98,7 +98,10 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .pr2{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;min-height:0}.pr2:empty{display:none}
 .rset{font-size:12px;color:var(--gold);display:inline-flex;align-items:center;gap:3px}
 .side{display:flex;flex-direction:column;gap:6px}
-.turn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;font-size:14px}
+/* Always one line, so nothing below it jumps between turns: a long name is shortened with “…”, and phones show energy as a number without the dots */
+.turn{display:flex;justify-content:space-between;align-items:center;gap:8px;height:20px;font-size:14px;white-space:nowrap}
+.turn .tn{display:flex;flex:0 1 auto}.turn .tn b{overflow:hidden;text-overflow:ellipsis}.turn .en{flex:none}
+
 .en{font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:5px}.en b{color:var(--ink)}
 .hand{position:relative;height:calc(var(--ch) + 18px)}
 .card{position:absolute;top:18px;width:var(--cw);height:var(--ch);padding:0;border:0;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 4px 10px rgba(0,0,0,.6);cursor:pointer;transition:top .15s}
@@ -132,6 +135,8 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .panel .sub{color:var(--dim);font-size:14px;margin-top:4px}
 .panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
 .panel .btn{width:100%}
+/* Phones: no energy dots in the turn line, and room for two lines of message so End turn stays put */
+@media(max-width:639px){.turn .pips{display:none}.pick{min-height:52px;align-content:center}}
 @media(min-width:640px){:root{--cw:124px;--ch:217px}.fs{height:190px}.bottom{grid-template-columns:230px minmax(0,1fr)}.cluster{height:240px}.pc{height:150px;width:96px;bottom:40px}.pc.l{left:0}.pc.r{right:0}.pc.fr{height:205px;width:120px}.pr1 b{width:80px}}
 @media(prefers-reduced-motion:reduce){.tgt{animation:none}.card{transition:none}}
 </style>
@@ -655,7 +660,7 @@ function render(){
   $('epool').innerHTML=`Enemy energy <b>${S.pool.E.cur}</b>/${S.pool.E.max}<span class="pips red">${pips(S.pool.E)}</span>`;
   $('enemies').innerHTML=side('E').map(u=>foeHTML(u,ts)).join('');
   $('party').innerHTML=partyHTML(ts);
-  $('turn').innerHTML=`<span>${a?(a.side==='P'?`<b>${shortName(a)}</b>’s turn`:`<b>${a.name}</b> is acting…`):''}</span>`+`<span class="en">Energy <b>${S.pool.P.cur}</b>/${S.pool.P.max}<span class="pips">${pips(S.pool.P)}</span></span>`;
+  $('turn').innerHTML=`<span class="tn">${a?`<b>${a.side==='P'?shortName(a):a.name}</b><span>’s turn</span>`:''}</span>`+`<span class="en">Energy <b>${S.pool.P.cur}</b>/${S.pool.P.max}<span class="pips">${pips(S.pool.P)}</span></span>`;
   const who=mine?a:lead,sh=who.st.shocked,uk=8+(sh?1:0);
   const cards=who.hand.map((id,i)=>{const c=C[id],k=cost(who,c);return{html:`${cardFace(id)}${sh?`<span class="shockcost">${k}</span>`:''}`,key:'card',val:i,title:`${c.n}: ${c.x}`,cls:`${mine&&S.sel===i?' sel':''}${mine&&(k>S.pool.P.cur||slotFull(who,c))&&!S.disc?' poor':''}`}});
   if(!who.ultUsed)cards.push({html:`${ultFace(who,uk)}${sh?`<span class="shockcost">${uk}</span>`:''}`,key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x}`,cls:` ult${mine&&S.pool.P.cur<uk?' poor':''}`});
@@ -663,7 +668,7 @@ function render(){
   $('hand').className='hand'+(mine?'':' idle')+(S.disc?' disc':'');
   drawHand(cards,mine);
   const sc=mine&&S.sel!=null?C[a.hand[S.sel]]:null;
-  if(sc)$('pick').innerHTML=`<b>${sc.n}</b> · ${cost(a,sc)} energy · ${sc.x} <span class="hint">Tap ${sc.tg==='enemy'?'an enemy':sc.tg==='fallen'?'a fallen ally':'an ally'}.</span>`,$('pick').className='pick';
+  if(sc)$('pick').innerHTML=`<b>${sc.n}:</b> ${sc.x} <span class="hint">Tap ${sc.tg==='enemy'?'an enemy':sc.tg==='fallen'?'a fallen ally':'an ally'}.</span>`,$('pick').className='pick';
   else if(mine&&S.disc)$('pick').innerHTML='Tap a card to discard it for 1 energy.',$('pick').className='pick';
   else if(!mine&&!S.over)$('pick').innerHTML=`${shortName(lead)}’s hand. ${chainLine().t}`,$('pick').className='pick dim';
   else{const l=chainLine();$('pick').innerHTML=l.t;$('pick').className='pick'+(l.w?' warn':'')}
@@ -694,7 +699,7 @@ document.addEventListener('click',e=>{
     if(slotFull(a,c)){S.sel=null;render();$('pick').innerHTML=`${shortName(a)} already has ${C[a.reaction].n} set. It stays until it triggers.`;$('pick').className='pick warn';return}
     if(k>S.pool.P.cur){S.sel=null;$('pick').innerHTML=`Not enough energy for ${c.n}.`;return}
     if(c.t==='reaction'||c.tg==='none'){if(S.sel===i){play(a,i,null);S.sel=null}else S.sel=i;render();
-      if(S.sel===i)$('pick').innerHTML=`<b>${c.n}</b> · ${k} energy · ${c.x} <span class="hint">Tap the card again to ${c.t==='reaction'?'set it':'use it'}.</span>`;return}
+      if(S.sel===i)$('pick').innerHTML=`<b>${c.n}:</b> ${c.x} <span class="hint">Tap again to ${c.t==='reaction'?'set':'use'}.</span>`;return}
     if(!targets(c,'P').length){$('pick').innerHTML=`No valid target for ${c.n}.`;return}
     S.sel=S.sel===i?null:i;render();return;
   }
