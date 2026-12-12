@@ -143,7 +143,7 @@ const STAGES = [
  {n:'The Pale Deuce',foes:['deuce','shuffler','shuffler'],rw:'wildcard',recruit:3,kind:'boss',d:'The Joker’s herald. Defeat the Deuce and the fight ends.'}
 ];
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
-const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1, 1.75, 1.6, 1.9, 1.1, 1.1, 1.75, 0.95, 0.95, 1, 1.28];
+const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1, 1.75, 1.6, 1.9, 1.2, 1.2, 1.85, 1, 1.05, 1.1, 1.28];
 // Extra damage on every enemy attack, per stage.
 const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
 // How strict the grade is, per stage. Grades start at 100: −25 per fallen ally, −6 for each round after `rounds`,
