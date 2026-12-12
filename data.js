@@ -164,13 +164,15 @@ const KEY = 'suitless.save', VER = 1;
 let mem = null;
 function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
   s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared;   // at: where the party stands on the map; lit: how far the road is lit
+  if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
+    for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
 function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ver===VER) return fix(s); }catch(e){} return fix(mem); }
 function store(s){ mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
 function wipe(){ mem = null; try{ localStorage.removeItem(KEY); }catch(e){} }
 function newGame(gender, name, suit){
   const deck = heroDeck(suit);
-  const s = {ver:VER, run:Date.now().toString(36), hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
+  const s = {ver:VER, run:Date.now().toString(36), hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, best:{}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
   store(s); return s;
 }
 function addCards(s, deck, isNew){ s.found ??= {}; s.fresh ??= {}; for(const [k,v] of Object.entries(deck)){ s.owned[k]=(s.owned[k]||0)+v; s.found[k]=1; if(isNew) s.fresh[k]=1; } }
@@ -277,8 +279,16 @@ function openPack(s){
   return out;
 }
 // Called on any win (and by the map's playtest skip). Returns what was earned for the victory screen.
+// ---------- grades ----------
+// Best first. A stage's best grade shows on its seal on the map; S seals turn gold.
+const GRADES = 'SABCD';
+function noteBest(s, i, g){ s.best ??= {}; const was = s.best[i]; if(GRADES.includes(g) && (!was || GRADES.indexOf(g) < GRADES.indexOf(was))) s.best[i] = g; return was || null; }
+// What an S asks for on stage i: win by this round with nobody fallen, taking at most this much damage.
+// Matches the score in battle.html (S is 90+: each round past the free ones costs 6, each GRADING.dmg damage costs 1).
+const sNeeds = i => ({rounds:GRADING.rounds[i], dmg:Math.ceil(11*GRADING.dmg[i])-1});
 function winRewards(s, i, grade){
   const st = STAGES[i], first = i===s.cleared, R = {first:[], firstId:null, drop:null, shards:0, pack:null};
+  R.was = noteBest(s, i, grade); R.best = s.best[i];   // was: the best grade before this fight (null on the first win)
   if(first){ R.firstId = rewardId(st.rw, s.hero.suit) || null; R.first = clearStage(s, i) || []; }
   R.drop = rollDrop(s, grade);
   R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + R.drop.bonus;
@@ -416,5 +426,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

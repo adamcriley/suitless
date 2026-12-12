@@ -141,6 +141,11 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .over{position:fixed;inset:0;background:rgba(5,8,6,.84);display:grid;place-items:center;padding:16px;z-index:50}
 .panel{background:var(--felt2);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:380px;width:100%;text-align:center}
 .panel h2{margin:0;font-size:28px}.grade{font-size:68px;font-weight:700;color:var(--gold);margin:8px 0;line-height:1}
+.grade.S{color:#ffe39a;text-shadow:0 0 18px rgba(255,205,100,.85),0 0 4px rgba(255,235,170,.9)}
+.gwrap{display:flex;align-items:center;justify-content:center;gap:12px}.nb{font:700 13px Cinzel,Georgia,serif;letter-spacing:.04em;color:#1b160c;background:linear-gradient(#f6d77e,#b88a2c);border-radius:6px;padding:4px 8px;transform:rotate(-8deg);box-shadow:0 0 12px rgba(255,210,110,.7);animation:stamp .45s cubic-bezier(.2,1.6,.4,1) .3s both}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.nb{animation:none}}
+.near{font-size:14px;color:var(--dim);margin:2px 0 8px}.near b{color:var(--gold)}
 .panel .sub{color:var(--dim);font-size:14px;margin-top:4px}
 .panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
 .panel .btn{width:100%}
@@ -620,6 +625,15 @@ function gradeHTML(){
   return `<div class="pool gradebox"><div class="ph"><b>Grade if you win now</b></div><div class="gl"><span class="big">${g}</span><span>${PCT[g]}% rewards<br>score ${Math.max(0,s)}</span></div>${drop}
     <div class="fine">Damage ${st.dmg} (\u2212${dp}) \u00b7 Rounds ${S.round}${rp?` (\u2212${rp})`:` (free through ${FREE})`} \u00b7 Falls ${st.falls}${st.falls?` (\u2212${st.falls*25})`:''}</div></div>`;
 }
+// How close the next grade up was, in things the player can change (shown after a win).
+function nearMiss(){
+  const s=scoreNow(),i=TH.findIndex(t=>t[0]===letter(s));if(i<=0)return '';
+  const up=TH[i-1],pts=up[1]-s,st=S.stats,ways=[],extra=Math.max(0,S.round-FREE),dp=Math.floor(st.dmg/PER);
+  if(extra*6>=pts){const r=Math.ceil(pts/6);ways.push(`win ${r} round${r>1?'s':''} sooner`)}
+  if(dp>=pts){const d=st.dmg-(Math.ceil((dp-pts+1)*PER)-1);ways.push(`take ${d} less damage`)}
+  if(st.falls*25>=pts)ways.push(st.falls>1?'keep everyone standing':'keep that ally standing');
+  return `<b>${up[0]}</b> was ${pts} point${pts>1?'s':''} away: ${ways.length?ways.join(', or '):'win sooner and take less damage'}.`;
+}
 function checkEnd(){
   if(S.over)return true;
   const boss=S.units.find(u=>u.boss);
@@ -635,7 +649,7 @@ function checkEnd(){
     const rw=R?`</table><div class="rws">${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
       <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
-    $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="grade">${r.g}</div>`:''}
+    $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}
       <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
       <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
     return true;
