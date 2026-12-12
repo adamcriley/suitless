@@ -260,14 +260,15 @@ const joinY=at=>typeof at==='string'?MARKETS[+at[1]][2]:SPOTS[at];
 function roadBetween(y0,y1){const out=[],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/14));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;out.push([roadX(y),y])}return out}
 
 function renderMap(){
-  const nS=Object.values(save.best).filter(g=>g==='S').length;
+  // `|| {}`: right after an update a phone can still hold the old data.js for a few minutes; the map must still draw.
+  const nS=Object.values(save.best||{}).filter(g=>g==='S').length;
   $('mapTitle').innerHTML=`<b>The Discard</b><span>${SL.esc(save.hero.name)} · ${save.cleared>=20?'cleared':`${save.cleared} of 20`}${nS?` · ${nS} S`:''} · ${save.shards} shards</span>`;
   $('party').innerHTML=`<a class="pty" href="camp.html" aria-label="Your party. Open camp to change it.">${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty"></span>').join('')}</a>`;
   const fresh=Object.keys(save.fresh||{}).length;
   $('campFab').innerHTML=`<img src="art/map/seal-camp.webp" alt="">Camp${fresh?`<span class="new">${fresh} new</span>`:''}`;
   $('campFab').setAttribute('aria-label',`Camp: party and decks${fresh?`, ${fresh} new cards`:''}`);
   const seals=SL.STAGES.map((st,i)=>{const s=stopState(i),big=st.kind||st.recruit!=null,art=st.kind==='boss'?'boss':st.kind==='elite'?'elite':st.recruit!=null?'recruit':'battle';
-    const g=s==='done'&&save.best[i];
+    const g=s==='done'&&(save.best||{})[i];
     return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(SPOTS[i]),SPOTS[i])};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="Stage ${i+1}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${i+1}. ${st.n}</span></button>`}).join('');
   const markets=MARKETS.map((m,k)=>`<button class="seal ${marketOpen(k)?'open':'locked'}" data-market="${k}" style="${pct(m[0],m[1])}" aria-label="Market${marketOpen(k)?'':', locked'}"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`).join('');
   const line=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
@@ -356,7 +357,8 @@ function enterMap(){
 // What a stage pays out. The first-clear card is a picture you can tap to read; once cleared, only the drop and shards repeat.
 // Best grade so far, and what an S asks for on this stage.
 function gradeHTML(i){
-  const g=save.best[i],n=SL.sNeeds(i);
+  if(!SL.sNeeds)return '';   // an old data.js still in the browser's cache
+  const g=(save.best||{})[i],n=SL.sNeeds(i);
   const best=g?`Best: <b class="g${g}">${g}</b>`:'';
   return `<p class="gr">${g==='S'?`${best} · mastered`:`${best?best+' · ':''}<b>S</b>: win by round ${n.rounds}, take ${n.dmg} damage or less, no one falls.`}</p>`;
 }
