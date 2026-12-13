@@ -7,16 +7,16 @@
 <title>Suitless</title>
 <style>
 /* VOICE: grim card table, game first: everything a turn needs on one phone screen
-   IDEA: a stage: foes stand on a battlefield strip, your party huddles bottom left, the hand fans beside them
-   PICTURE: the battle itself; turn order, chain and energy compressed into one HUD line
+   IDEA: a stage: the party stands on the left of the battlefield and the enemies face them on the right
+   PICTURE: the battle itself; turn order and chain in one HUD line, energy under the scene
    COLOUR and TYPE: dark felt green, gold for your side and the active actor, suit colours for elements; system sans
-   LAYOUT: header, HUD, stage, party cluster | hand, collapsible info panel below the fold */
+   LAYOUT: header (☰ menu: How to play, Battle log), HUD, scene, energy row, picked card, hand of six, Battle log + End turn */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;
 --H:#3aa0c8;--D:#e0703a;--C:#7fae58;--S:#a68af0;--X:#b8ad98;--cw:104px;--ch:182px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 32px;display:flex;flex-direction:column;gap:8px}
+.wrap{max-width:760px;min-height:100svh;margin:0 auto;padding:8px max(3vw,10px) 10px;display:flex;flex-direction:column;gap:8px}
 header{display:flex;align-items:center;justify-content:space-between;height:40px;position:relative}
 h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .hl{display:flex;align-items:center;gap:8px}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
@@ -38,36 +38,60 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .gradebox ul{margin:2px 0 0;padding-left:18px}
 .gl{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:13px;color:var(--dim);line-height:1.3}.gl .big{font-size:40px;font-weight:700;color:var(--gold);line-height:1}
 .hud{display:flex;align-items:center;gap:8px;background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:5px 8px;position:relative}
-.order{display:flex;align-items:center;gap:4px;flex:1;flex-wrap:wrap;padding:3px 0}
+.order{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap;padding:4px 0}
 .rnd{font-size:13px;color:var(--dim);margin-right:2px;flex:none}
 .av{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#0b100d}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .av.e{border-style:dashed}.av.done img{opacity:.45}.av.cur{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(216,178,90,.25)}
-.av .mk{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;font-size:10px;line-height:15px;text-align:center;font-style:normal;font-weight:700;background:#0b100d}
+.av .mk{position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;font-size:10px;line-height:15px;text-align:center;font-style:normal;font-weight:700;background:#0b100d}
 .mk.ok{color:#9fd4a0}.mk.no{color:#ff9a8f}
+/* Turn order numbers: the same number sits on each character's label in the scene. A/B tells copies of one enemy apart. */
+.on2{position:absolute;right:-6px;bottom:-6px;min-width:16px;height:16px;border-radius:50%;font:700 10px/14px system-ui,sans-serif;text-align:center;font-style:normal;background:#0b100d;border:1px solid #6b6455;color:#e8e2d0}
+.av.cur .on2{background:var(--gold);color:#1b160c;border-color:#fff3c4}
+.av .lt{position:absolute;left:-5px;top:-6px;font:700 10px/14px system-ui,sans-serif;font-style:normal;background:#5a2a26;color:#fff;border-radius:4px;padding:0 3px}
 .chainpill{flex:none;min-height:34px;border-radius:999px;border:1px solid var(--line);background:#0b100d;color:var(--dim);font-size:13px;padding:0 11px;cursor:pointer}
 .chainpill.live{color:var(--ink);border-color:var(--gold)}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
-.stage{position:relative;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);padding:26px 6px 8px}
-.epool{position:absolute;top:6px;right:10px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}
-.epool b{color:var(--ink)}
-.pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold)}.pips i.on{background:var(--gold)}
-.pips.red i{border-color:var(--blood)}.pips.red i.on{background:var(--blood)}
-.foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.foe{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid transparent;border-radius:12px;padding:2px 2px 5px;cursor:default}
-.fs{height:150px;width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative}
-.fs img{width:auto;max-width:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7));user-select:none;pointer-events:none}
-.fs::after{content:"";position:absolute;bottom:-3px;left:20%;right:20%;height:10px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);z-index:-1}
-/* Enemy cards: shown over the battlefield as they're played, with a button to look back at them */
-.foeplay{position:absolute;inset:0;z-index:5;border-radius:13px;background:rgba(6,10,8,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;cursor:pointer;animation:fpin .15s ease-out}.foeplay[hidden]{display:none}
+/* The battle scene: party on the left, enemies mirrored on the right, front row lower and nearer.
+   It takes whatever height the screen has left (the page fills the screen), and the figures scale with it (cqh = 1% of the scene's height). */
+.stage{position:relative;flex:1 0 250px;max-height:480px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);overflow:hidden}
+.scene{position:absolute;inset:0;container-type:size}
+.fig{position:absolute;left:clamp(40px,var(--x),calc(100% - 40px));width:23%;transform:translateX(-50%);padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.fig.front{height:min(calc(100cqh - 160px),300px);bottom:52px;z-index:3}
+.fig.back{height:min(calc(100cqh - 182px),250px);top:58px;z-index:2}
+.fig img{width:auto;max-width:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7));user-select:none;pointer-events:none}
+.fig.back img{filter:brightness(.88) drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+.fig::after{content:"";position:absolute;bottom:-4px;left:12%;right:12%;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);z-index:-1}
+.fig.on::after{background:radial-gradient(ellipse,rgba(216,178,90,.75),transparent 70%);height:18px;bottom:-7px}
+.fig.on.foe::after{background:radial-gradient(ellipse,rgba(194,69,59,.8),transparent 70%)}
+.fig.tgt::after{background:radial-gradient(ellipse,rgba(194,69,59,.85),transparent 70%);height:20px;bottom:-8px;animation:glowp 1s ease-in-out infinite}
+@keyframes glowp{50%{opacity:.5}}
+/* Labels: back row along the top, front row along the bottom. The status line is only there when there are statuses,
+   so a back-row label grows downwards and a front-row label grows upwards. */
+.lab{position:absolute;left:clamp(46px,var(--x),calc(100% - 46px));width:88px;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 5px 4px;background:rgba(8,12,10,.86);border:1px solid #2c3a30;border-radius:8px;color:var(--ink);cursor:pointer;font:inherit}
+.lab.back{top:5px}.lab.front{bottom:4px}
+.lab.on{border-color:var(--gold);box-shadow:0 0 10px rgba(216,178,90,.5)}.lab.on.foe{border-color:#d0453b;box-shadow:0 0 10px rgba(208,69,59,.5)}
+.lab .nm{font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lab .hb{display:flex;align-items:center;gap:4px;width:100%}.lab .hb i{flex:1;height:5px;border-radius:3px;background:#3a2626;overflow:hidden;display:block}.lab .hb i b{display:block;height:100%;background:#d0453b;transition:width .3s}
+.lab.ally .hb i b{background:#6fbf73}.lab .hb span{font-size:11px;line-height:1;font-variant-numeric:tabular-nums;color:#d6cfbe}
+.lab .ic{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:1px}.lab .ic span{position:relative;width:19px;height:19px}
+/* a set card: a small card in the label's top-right corner (the turn number is top-left) */
+.lab .setc{position:absolute;right:-3px;top:-8px;width:14px;height:20px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #d8b25a,0 2px 4px rgba(0,0,0,.7)}.lab .setc img{width:100%;height:100%;object-fit:cover;display:block}
+.si{width:19px;height:19px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.lab .ic em{position:absolute;right:-5px;bottom:-4px;min-width:12px;font:800 10px/12px system-ui,sans-serif;font-style:normal;text-align:center;background:#0b100d;color:#fff;border:1px solid #6b6455;border-radius:6px;padding:0 1px}
+#stpop li .si{display:inline-block;vertical-align:middle;margin-right:5px}
+.lab .ord{position:absolute;left:-5px;top:-7px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px system-ui,sans-serif;font-style:normal;background:#0b100d;border:1px solid #6b6455;color:#e8e2d0}
+.lab.on .ord{background:var(--gold);color:#1b160c;border-color:#fff3c4}.lab.done .ord{opacity:.45}
+.lab .fl{font-size:11px;color:var(--dim)}
+.lab.tgt{border-color:var(--blood);box-shadow:0 0 0 2px rgba(194,69,59,.35);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(194,69,59,.2)}}
+.fallen img,.fallen .phs{opacity:.35;filter:grayscale(1)!important}.lab.fallen{opacity:.6}
+/* Enemy cards: shown over the battlefield as they're played. The Battle log lists them again. */
+.foeplay{position:absolute;inset:0;z-index:20;border-radius:13px;background:rgba(6,10,8,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;cursor:pointer;animation:fpin .15s ease-out}.foeplay[hidden]{display:none}
 @keyframes fpin{from{opacity:0}}
 .fpc{flex:1;min-height:0;display:flex;justify-content:center;gap:10px}.fpk{height:100%;aspect-ratio:4/7;border-radius:8px;box-shadow:0 0 0 2px var(--blood),0 8px 20px rgba(0,0,0,.8);overflow:hidden}.fpk.mine{box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.8)}.fpk img{width:100%;height:100%;object-fit:cover;display:block}
 .fpt{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.3;background:#0a0f0c;border-radius:8px;padding:3px 12px}.fpt .did{color:#ffb4ab;font-weight:600}
-.rcb{position:absolute;left:2px;top:-6px;z-index:4;min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);font-size:13px;cursor:pointer}.rcb b{color:var(--gold)}.rcb[hidden]{display:none}
-.rcs{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;max-width:640px;max-height:84vh;overflow-y:auto}.rc{width:104px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3}.rcf{width:100%;aspect-ratio:4/7;border-radius:8px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}.rce{font-style:normal;font-size:12px;color:var(--dim)}
+.rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
 @media(prefers-reduced-motion:reduce){.foeplay{animation:none}}
-.fn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.bar{width:90%;height:8px;border-radius:4px;background:#0b100d;overflow:hidden}.bar i{display:block;height:100%;background:var(--blood);transition:width .3s}
-.fm{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;font-size:12px;min-height:20px}
 .hpn{font-variant-numeric:tabular-nums}
 .tag{font-size:12px;padding:0 5px;border-radius:4px;border:1px solid var(--line);background:#0b100d;white-space:nowrap}
 .tag.burning{color:var(--D);border-color:var(--D)}.tag.soaked{color:var(--H);border-color:var(--H)}.tag.shocked{color:var(--S);border-color:var(--S)}.tag.rooted{color:var(--C);border-color:var(--C)}.tag.marked{color:var(--ink);border-color:var(--ink)}.tag.good{color:#9fd4a0;border-color:#6e9c6a}
@@ -77,10 +101,6 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 #stpop .none{margin:6px 0 0;color:var(--dim)}#stpop em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--dim)}
 #stpop .lk{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:3px}.tag.set{color:var(--gold);border-color:var(--gold)}
 img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
-.foe.acting .fs::before{content:"";position:absolute;inset:auto 12% -4px;height:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(194,69,59,.7),transparent 70%)}
-.tgt{cursor:pointer;border-color:var(--blood)!important;box-shadow:0 0 0 2px rgba(194,69,59,.35);animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(194,69,59,.2)}}
-.fallen{opacity:.35;filter:grayscale(1)}
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
 .rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
@@ -90,67 +110,65 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
 .zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
 .zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim);margin-top:4px}
-.phs{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/5;max-width:100%;pointer-events:none}
+.phs{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/5;max-width:none;pointer-events:none}
 .phs svg{position:absolute;inset:0;width:100%;height:100%;fill:#0b100d;stroke:var(--sc);stroke-width:1.5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
 .phs i{position:relative;font-style:normal;color:var(--sc);font-size:22px;margin-bottom:auto;margin-top:38%}
 .phs b{position:relative;font-size:10px;color:var(--dim);margin-bottom:12%;max-width:90%;text-align:center;line-height:1.1}
 .pha{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-weight:800;font-size:13px}
-.bottom{display:grid;grid-template-columns:146px minmax(0,1fr);gap:8px}
-.cluster{position:relative;height:200px}
-.pc{position:absolute;bottom:48px;height:112px;width:64px;padding:0;background:none;border:1px solid transparent;border-radius:10px;display:flex;justify-content:center;align-items:flex-end;cursor:pointer}
-.pc img{width:auto;max-width:none;pointer-events:none;user-select:none}
-.pc.bk img{filter:brightness(.6) saturate(.8)}.pc.l{left:-4px}.pc.r{right:-4px}
-.pc.fr{left:50%;transform:translateX(-50%);height:150px;width:84px;bottom:16px;z-index:2}
-.pc.fr img{filter:drop-shadow(0 5px 6px rgba(0,0,0,.75))}
-.glow{position:absolute;left:18px;right:18px;bottom:12px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(216,178,90,.55),transparent 70%)}
-.who{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:12px;color:var(--dim)}.who b{color:var(--gold)}
-.prows{display:flex;flex-direction:column;gap:4px;margin-top:4px}
-.prow{display:block;text-align:left;background:var(--felt);border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer}
-.prow.on{border-color:var(--gold)}
-.pr1{display:flex;align-items:center;gap:5px;font-size:13px}.pr1 b{width:58px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr1 .bar{flex:1;width:auto;height:7px}.pr1 .hpn{font-size:12px;width:18px;text-align:right}
-.pr2{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;min-height:0}.pr2:empty{display:none}
-.rset{font-size:12px;color:var(--gold);display:inline-flex;align-items:center;gap:3px}
-.side{display:flex;flex-direction:column;gap:6px}
-/* Always one line, so nothing below it jumps between turns: a long name is shortened with “…”, and phones show energy as a number without the dots */
-.turn{display:flex;justify-content:space-between;align-items:center;gap:8px;height:20px;font-size:14px;white-space:nowrap}
-.turn .tn{display:flex;flex:0 1 auto}.turn .tn b{overflow:hidden;text-overflow:ellipsis}.turn .en{flex:none}
-
-.en{font-size:13px;color:var(--dim);display:inline-flex;align-items:center;gap:5px}.en b{color:var(--ink)}
-.hand{position:relative;height:calc(var(--ch) + 18px)}
-.card{position:absolute;top:18px;width:var(--cw);height:var(--ch);padding:0;border:0;border-radius:8px;overflow:hidden;background:#000;box-shadow:0 4px 10px rgba(0,0,0,.6);cursor:pointer;transition:top .15s}
+/* Energy under the scene: the party's pool on the left (with whoever is acting or up next), the enemies' on the right. */
+.erow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;font-size:14px;white-space:nowrap}
+.erow>span{display:inline-flex;align-items:center;gap:6px;min-width:0}.erow b{overflow:hidden;text-overflow:ellipsis;color:var(--dim);font-weight:600}.erow .live b{color:var(--gold);font-weight:700}.erow .foe.live b{color:#ff9a8f}
+.erow .n{font-variant-numeric:tabular-nums;flex:none}
+.pp{display:inline-flex;gap:3px;flex:none}.pp i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--gold);display:block}.pp i.f{background:var(--gold)}
+.pp.many{gap:2px}.pp.many i{width:8px;height:8px}
+.pp.red i{border-color:#d0453b}.pp.red i.f{background:#d0453b}
+/* The picked card, large: cost, name, text, and the buttons that act on it. The first playable card is picked at the start of each turn. */
+.pv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:177px}
+.pv.live{border-color:var(--gold)}.pv.wait{grid-template-columns:1fr;align-content:center;text-align:center;color:var(--dim)}.pv.wait b{color:var(--ink)}
+.pv .big{aspect-ratio:4/7;border-radius:7px;overflow:hidden;padding:0;border:0;background:#000;cursor:zoom-in;align-self:start;display:block;width:100%}
+.pv .big img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .tx{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.35}
+.pv .hd{display:flex;align-items:center;gap:2px 6px;flex-wrap:wrap}.pv .hd b{color:var(--gold);font-size:16px}
+.pv .hint{color:var(--dim);font-size:13px}.pv .warn{color:#ffb4ab;font-size:13px}
+.pv .row{display:flex;gap:6px;margin-top:auto}
+.pv .row button{flex:1;min-height:46px;border-radius:10px;font:700 15px Cinzel,Georgia,serif;cursor:pointer}
+.pv .go{border:1px solid #fff3c4;background:linear-gradient(#f6d77e,#c99a38);color:#1b160c;box-shadow:0 3px 10px rgba(0,0,0,.5)}.pv .go:active{transform:scale(.97)}
+.pv .dis{border:1px solid var(--line);background:#0b100d;color:var(--ink)}
+.pv .row button:disabled{opacity:.4;cursor:default}
+/* the picked card's cost, big enough to read at a glance; purple when Shocked adds 1, green when the chain makes it cheaper */
+.costpill{display:inline-flex;align-items:center;gap:4px;padding:1px 9px 1px 4px;border-radius:999px;background:#0b100d;border:1px solid var(--gold);font-size:13px;font-weight:600;color:var(--ink);vertical-align:middle;white-space:nowrap}
+.costpill i{font:700 18px/1 Cinzel,Georgia,serif;font-style:normal;color:#1b160c;background:var(--gold);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}
+.costpill.only{padding:0;border:0;background:none}.costpill.dn{border-color:#6e9c6a}.costpill.dn i{background:#9fd4a0}.costpill.up{border-color:#a68af0}.costpill.up i{background:#a68af0;color:#fff}
+/* The hand: one row of up to six cards (five plus the ultimate). Tapping one only picks it. */
+.hand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.card{position:relative;aspect-ratio:4/7;padding:0;border:0;border-radius:7px;overflow:hidden;background:#000;box-shadow:0 3px 8px rgba(0,0,0,.6);cursor:pointer}
 .card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
-.card.sel{top:0;box-shadow:0 0 0 3px var(--gold),0 10px 18px rgba(0,0,0,.7)}
+.card.sel{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.7)}
 .card.poor img{filter:brightness(.55)}
-/* Set / Play / Use: the only way to set a reaction, play a card with no target or use an ultimate, so a double tap can't do it by accident */
-.handwrap{position:relative}
-.actbtn{position:absolute;z-index:30;top:-50px;min-width:max(var(--cw),88px);min-height:44px;padding:0 14px;border:1px solid #fff3c4;border-radius:10px;background:linear-gradient(#f6d77e,#c99a38);color:#1b160c;font:700 15px/1 Cinzel,Georgia,serif;box-shadow:0 4px 12px rgba(0,0,0,.7);cursor:pointer}
-.actbtn[hidden]{display:none}.actbtn:active{transform:scale(.96)}
 .card.ult{outline:2px dashed var(--gold);outline-offset:-2px}
 .hand.idle .card{cursor:default}.hand.idle .card::after{content:"";position:absolute;inset:0;background:rgba(15,21,18,.5)}
-.hand.disc .card{box-shadow:0 0 0 2px var(--blood)}
-
-.shockcost{position:absolute;top:3%;left:5%;width:26px;height:26px;border-radius:6px;background:#7a5ad6;color:#fff;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
-.pick{font-size:13px;background:var(--felt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px}
-.pick b{color:var(--gold)}
-/* the picked card's cost, big enough to read at a glance; red when Shocked adds 1 */
-.costpill{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:1px 9px 1px 4px;border-radius:999px;background:#0b100d;border:1px solid var(--gold);font-size:13px;font-weight:600;color:var(--ink);vertical-align:middle;white-space:nowrap}
-.costpill i{font:700 18px/1 Cinzel,Georgia,serif;font-style:normal;color:#1b160c;background:var(--gold);border-radius:50%;min-width:24px;height:24px;display:grid;place-items:center}
-.costpill.only{padding:0;border:0;background:none}.costpill.dn{border-color:#6e9c6a}.costpill.dn i{background:#9fd4a0}.costpill.up{border-color:#a68af0}.costpill.up i{background:#a68af0;color:#fff}.pick .hint{color:var(--dim)}.pick.warn{color:#ffb4ab;border-color:#7a3a33}.pick.dim{color:var(--dim)}
-.acts{display:flex;gap:6px}
+/* Bottom bar */
+.bbar{display:flex;gap:8px}
+.bbar button{min-height:48px;border-radius:10px;font-size:15px;cursor:pointer}
+#logBtn{flex:1;border:1px solid var(--line);background:var(--felt);text-align:left;padding:0 14px;color:var(--ink)}#logBtn b{color:var(--gold)}
+#endBtn{flex:1.2;border:0;background:var(--gold);color:#1b160c;font-weight:700;font-size:16px}#endBtn:disabled{opacity:.4;cursor:default}
+/* The ☰ menu and the sheets it opens (How to play, Battle log) */
+.menub{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.menu{display:flex;flex-direction:column;gap:4px;width:200px;padding:6px;background:var(--felt2);border:1px solid var(--line);border-radius:10px}
+.menu button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:none;font-size:15px;cursor:pointer}.menu button:hover{background:#0b100d}
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(5,8,6,.84);display:flex;align-items:flex-end;justify-content:center}
+.sheet .sb{width:min(760px,100%);max-height:86svh;overflow-y:auto;background:var(--felt2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:0 14px 18px;font-size:14px;color:var(--dim)}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--felt2);padding:6px 0;z-index:1}
+.sheet .sh b{font:700 17px Cinzel,Georgia,serif;color:var(--gold)}
+.sheet .x{min-width:44px;min-height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.sheet h3{margin:6px 0 2px;font-size:14px;color:var(--ink)}
+.sheet p{margin:8px 0}.sheet p b{color:var(--ink)}
 .btn{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);font-size:14px;cursor:pointer}
 .btn.main{flex:1.4;background:var(--gold);color:#1b160c;border-color:var(--gold);font-weight:700}
-.btn.on{border-color:var(--blood);color:#ffb4ab}.btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.card:focus-visible,.gbtn:focus-visible,.chainpill:focus-visible,.tab:focus-visible,.foe:focus-visible,.prow:focus-visible,.pc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.info{margin-top:6px;background:var(--felt);border:1px solid var(--line);border-radius:12px}
-.tabs{display:flex;align-items:center;gap:4px;padding:4px}
-.tab{min-height:40px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--dim);cursor:pointer;font-size:14px}
-.tab[aria-selected=true]{background:var(--felt2);color:var(--ink);font-weight:600}
-.tog{margin-left:auto;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;color:var(--dim)}
-.ib{padding:4px 12px 12px;font-size:14px;color:var(--dim)}.ib[hidden]{display:none}
-.ib p{margin:8px 0}.ib b{color:var(--ink)}
-.log{max-height:260px;overflow-y:auto}.log div{padding:3px 0;border-bottom:1px solid #1f2b24;color:var(--ink)}.log .r{color:var(--gold)}.log .bad{color:#ff9a8f}.log .good{color:#9fd4a0}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.card:focus-visible,.gbtn:focus-visible,.chainpill:focus-visible,.lab:focus-visible,.fig:focus-visible,.menub:focus-visible,.pv button:focus-visible,.bbar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.log div{padding:3px 0;border-bottom:1px solid #1f2b24;color:var(--ink)}.log .r{color:var(--gold)}.log .bad{color:#ff9a8f}.log .good{color:#9fd4a0}
 .log .lk{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;position:relative;text-decoration:underline dotted 1.5px;text-underline-offset:3px}.log .lk::before{content:"";position:absolute;inset:-10px -3px}
-.log[hidden],#helpPane[hidden]{display:none}
 .over{position:fixed;inset:0;background:rgba(5,8,6,.84);display:grid;place-items:center;padding:16px;z-index:50}
 .panel{background:var(--felt2);border:1px solid var(--gold);border-radius:14px;padding:22px;max-width:380px;width:100%;text-align:center}
 .panel h2{margin:0;font-size:28px}.grade{font-size:68px;font-weight:700;color:var(--gold);margin:8px 0;line-height:1}
@@ -162,11 +180,16 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .panel .sub{color:var(--dim);font-size:14px;margin-top:4px}
 .panel table{width:100%;font-size:15px;margin:10px 0 16px;border-collapse:collapse}.panel td{padding:3px 0;text-align:left}.panel td+td{text-align:right}
 .panel .btn{width:100%}
-/* Phones: no energy dots in the turn line, and room for two lines of message so End turn stays put */
-/* Phones: the box under the hand keeps one height (room for 4 lines, enough for any card even when Shocked), so the buttons below don't jump */
-@media(max-width:639px){.turn .pips{display:none}.pick{min-height:97px;align-content:center}}
-@media(min-width:640px){:root{--cw:124px;--ch:217px}.fs{height:190px}.bottom{grid-template-columns:230px minmax(0,1fr)}.cluster{height:240px}.pc{height:150px;width:96px;bottom:40px}.pc.l{left:0}.pc.r{right:0}.pc.fr{height:205px;width:120px}.pr1 b{width:80px}}
-@media(prefers-reduced-motion:reduce){.tgt{animation:none}.card{transition:none}}
+/* Laptops and tablets: a wider page; the picked card sits beside the hand instead of above it */
+@media(min-width:700px){
+  .wrap{max-width:980px}
+  .stage{flex-basis:340px;max-height:520px}
+  .lab{width:110px}.lab .nm{font-size:13px}
+  .play{display:grid;grid-template-columns:380px minmax(0,1fr);gap:10px;align-items:stretch}
+  .pv{grid-template-columns:110px minmax(0,1fr)}
+  .hand{align-self:end}
+}
+@media(prefers-reduced-motion:reduce){.lab.tgt,.fig.tgt::after{animation:none}}
 </style>
 </head>
 <body>
@@ -176,7 +199,9 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
     <div class="corner">
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
       <span class="ver">v0.8</span>
+      <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
+      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button></div></div>
     </div>
   </header>
   <div class="hud">
@@ -184,44 +209,31 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
     <button class="chainpill" id="chainBtn" aria-expanded="false" aria-controls="chainPop">No chain</button>
     <div class="pop" id="chainPop" hidden></div>
   </div>
-  <section class="stage" aria-label="Enemies">
-    <div class="epool" id="epool"></div><button class="rcb" id="recapBtn" hidden></button>
-    <div class="foes" id="enemies"></div>
+  <section class="stage" aria-label="Battlefield">
+    <div class="scene" id="scene"></div>
     <div class="foeplay" id="foeplay" aria-live="polite" hidden></div>
   </section>
-  <section class="bottom">
-    <div id="party" aria-label="Your party"></div>
-    <div class="side">
-      <div class="turn" id="turn"></div>
-      <div class="handwrap"><div class="hand" id="hand"></div><button class="actbtn" id="actBtn" hidden></button></div>
-      <div class="pick" id="pick" aria-live="polite"></div>
-      <div class="acts">
-        <button class="btn" id="discBtn">Discard 1</button>
-        <button class="btn main" id="endBtn">End turn</button>
-      </div>
-    </div>
-  </section>
-  <section class="info">
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-tab="help" aria-selected="true">How to play</button>
-      <button class="tab" role="tab" data-tab="log" aria-selected="false">Battle log</button>
-      <button class="tog" id="infoTog" aria-expanded="false" aria-controls="infoBody">Show</button>
-    </div>
-    <div class="ib" id="infoBody" hidden>
-      <div id="helpPane">
-        <p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p>
-        <p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. On a party member's turn they draw up to 5. Tap a card to see it, then tap a target. Reactions, cards with no target and ultimates: tap the card, then the Set, Play or Use button above it. Tap a picked card again to put it back. Discard costs 1 energy.</p>
-        <p><b>Energy:</b> each side shares one pool. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
-        <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
-        <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
-        <p><b>Ultimates:</b> one per character, once per fight, 8 energy. It's the gold-outlined card at the end of the hand.</p>
-        <p><b>Statuses:</b> Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
-        <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
-        <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
-      </div>
-      <div class="log" id="log" hidden></div>
-    </div>
-  </section>
+  <div class="erow" id="erow"></div>
+  <div class="play">
+    <div class="pv" id="pv" aria-live="polite"></div>
+    <div class="hand" id="hand" aria-label="Your hand"></div>
+  </div>
+  <div class="bbar">
+    <button id="logBtn" data-sheet="log">Battle log ▸</button>
+    <button id="endBtn">End turn</button>
+  </div>
+</div>
+<div id="helpPane" hidden>
+  <p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p>
+  <p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. The number on each character in the battle matches their place in that order. On a party member's turn they draw up to 5.</p>
+  <p><b>Playing cards:</b> the first card you can play is picked for you and shown large above the hand. Tap another card to pick it instead. For an attack or a card that needs a target, tap the target. Reactions, cards with no target and ultimates: tap Set, Play or Use. Discard throws away the picked card for 1 energy. Tap the large card to read it full size.</p>
+  <p><b>Energy:</b> each side shares one pool, shown under the battle: yours on the left, the enemies' on the right. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
+  <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
+  <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
+  <p><b>Ultimates:</b> one per character, once per fight, 8 energy. It's the gold-outlined card at the end of the hand.</p>
+  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
+  <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
+  <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 </div>
 <div id="overlay"></div>
 <script src="data.js"></script>
@@ -396,7 +408,7 @@ async function startTurn(){
   if(S.over)return;
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
-  const u=active();S.sel=null;S.ult=false;S.disc=false;u.played=0;draw(u);S.busy=u.side==='E';render();
+  const u=active();S.sel=null;S.ult=false;S.view=null;u.played=0;draw(u);S.busy=u.side==='E';render();
   if(u.side==='E'){await sleep(300);   // the last enemy card stays up until the next one replaces it
     await runAI(u);S.busy=false;if(S.order.slice(S.ti+1).find(x=>!x.fallen)?.side!=='E')hideT=setTimeout(hidePlay,2500);if(!S.over)endTurn()}
 }
@@ -567,8 +579,6 @@ function showReveals(){
   r.forEach(x=>noteRecap({...x,to:'',did:`reveals ${C[x.id].n}`}));
   showPlay(r,r.length>1?'and others reveal their set cards':`reveals ${C[r[0].id].n}`,S.over?1:3000);
 }
-// "Last cards": everything the enemies played since your last turn.
-function recapHTML(){return `<div class="zoom" id="zoom" role="dialog" aria-label="Enemy cards played"><div class="rcs">${S.recap.map(x=>`<div class="rc"><div class="rcf">${playFace(x)}</div><b>${x.who}${x.to?` → ${x.to}`:''}</b><span>${x.did}</span></div>`).join('')}</div><em class="rce">Tap anywhere to close</em></div>`}
 async function runAI(u){
   const rem=S.order.slice(S.ti+1).filter(x=>x.side==='E'&&!x.fallen).length;
   const budget=rem?Math.ceil(S.pool.E.cur/(rem+1))+1:S.pool.E.cur;let spent=0;
@@ -677,7 +687,7 @@ function checkEnd(){
   return true;
 }
 
-const UI={gradeOpen:false,chainOpen:false,infoOpen:false,tab:'help'};
+const UI={gradeOpen:false,chainOpen:false,menuOpen:false,sheet:null};
 const HEADY={hero:4,maren:9,ash:3,tide:11,guard:10,thief:4};
 const shortName=u=>u.id==='hero'&&!ENC?'Suitless':u.name;
 const GL={H:'\u2665\uFE0E',D:'\u2666\uFE0E',C:'\u2663\uFE0E',S:'\u2660\uFE0E',X:'\u25CB'};
@@ -687,23 +697,25 @@ const img=(u,cls='')=>u.art?`<img class="${cls}" style="height:${Math.round(100*
 const avatar=u=>u.portrait?`<img src="${u.portrait}" alt="${u.name}" style="object-position:50% 20%">`:u.art?`<img src="${u.art}" alt="${u.name}" style="object-position:50% ${HEADY[u.sk]??6}%">`:`<span class="pha" style="color:${SCOL[u.suit]}" title="${u.name}">${u.name[0]}</span>`;
 const cardFace=id=>SL&&SL.CARDS[id]?SL.cardFace(id):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
 const ultFace=(u,k=8)=>ULTART[u.id]?`<img src="art/ultimates/ult-${u.id}.webp" alt="${ULT[u.id].n}: ${ULT[u.id].x}" draggable="false">`:SL.faceHTML({img:`art/cards/ult-${u.id}.webp`,n:ULT[u.id].n,c:k,t:'Ultimate',x:ULT[u.id].x});
-// Every status a character can carry. The tags on the tiles and the status pop-up both read this list.
+// Every status a character can carry. The icons on the labels in the scene and the status pop-up both read this list.
 // To add one (the courts will bring helpful ones): add a line here with good:true, its effect in the battle code,
-// a KEYWORDS entry in data.js for its meaning, and a .tag.<key> colour if it needs its own.
+// its icon (col: the disc colour, g: the symbol drawn on a 24×24 grid; without g it shows the first letter),
+// a KEYWORDS entry in data.js for its meaning, and a .tag.<key> colour for the pop-up.
 // v is the value in u.st: a number of turns left, or true for one-shot statuses.
 const STATUS=[
-  {k:'burning',n:'Burning',tag:v=>`Burn ${v}`,left:(v,u)=>`${v} more turn${v>1?'s':''}, ${u.st.rooted?'4 a turn (Wildfire: also Rooted)':'2 a turn'}`},
-  {k:'soaked',n:'Soaked',left:v=>`${v} turn${v>1?'s':''} left`},
-  {k:'shocked',n:'Shocked',tag:()=>'Shock',left:()=>'Until their next card'},
-  {k:'rooted',n:'Rooted',left:v=>`${v} turn${v>1?'s':''} left`},
-  {k:'marked',n:'Marked',left:()=>'Until the next physical hit'},
+  {k:'burning',n:'Burning',col:'#e0703a',g:'<path d="M12 3.2c.9 3.4 5.3 5.6 5.3 10.3a5.3 5.3 0 0 1-10.6 0c0-2.6 1.5-4.3 2.7-5.3.1 1.9.9 3 2.1 3.4C10.6 9.3 10.9 6.2 12 3.2z"/>',left:(v,u)=>`${v} more turn${v>1?'s':''}, ${u.st.rooted?'4 a turn (Wildfire: also Rooted)':'2 a turn'}`},
+  {k:'soaked',n:'Soaked',col:'#3aa0c8',g:'<path d="M12 3.4c3.1 4.1 6 7.3 6 10.7a6 6 0 0 1-12 0c0-3.4 2.9-6.6 6-10.7z"/>',left:v=>`${v} turn${v>1?'s':''} left`},
+  {k:'shocked',n:'Shocked',col:'#a68af0',g:'<path d="M13.8 2.6 5.8 13.6h5.1l-1.6 7.8 8.9-11.6h-5.3z"/>',left:()=>'Until their next card'},
+  {k:'rooted',n:'Rooted',col:'#7fae58',g:'<path d="M12 4v9.5M12 13.5 6.8 19.5M12 13.5l5.2 6M12 13.5v7M12 8.6 8.6 5.8M12 10.2l3.4-2.8" fill="none" stroke-width="2.4" stroke-linecap="round"/>',left:v=>`${v} turn${v>1?'s':''} left`},
+  {k:'marked',n:'Marked',col:'#e8e2d0',g:'<circle cx="12" cy="12" r="5.6" fill="none" stroke-width="2.2"/><path d="M12 3.6v4.6M12 15.8v4.6M3.6 12h4.6M15.8 12h4.6" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.7"/>',left:()=>'Until the next physical hit'},
 ];
 const onNow=u=>STATUS.filter(x=>u.st[x.k]);
-function tagsOf(u){return onNow(u).map(x=>`<span class="tag ${x.k}${x.good?' good':''}">${x.tag?x.tag(u.st[x.k]):x.n}</span>`).join('')}
+// A status icon: a filled disc in the status colour with a bold dark symbol, sharp at any size.
+const stIcon=x=>`<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.2" fill="${x.col||(x.good?'#9fd4a0':'#b8ad98')}"/><g fill="#141a15" stroke="#141a15">${x.g||`<text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="800" font-family="system-ui,sans-serif" stroke="none">${x.n[0]}</text>`}</g></svg>`;
 // Tap a party tile or an enemy (when it isn't a target) to see what's affecting them.
 function statusHTML(u){
   const mean=n=>(SL.KEYWORDS.find(k=>k[0]===n)||[])[2]||'';
-  const list=onNow(u).map(x=>`<li class="${x.good?'good':'bad'}"><b class="tag ${x.k}${x.good?' good':''}">${x.n}</b> <span class="lf">${x.left(u.st[x.k],u)}</span><p>${mean(x.n)}</p></li>`).join('');
+  const list=onNow(u).map(x=>`<li class="${x.good?'good':'bad'}">${stIcon(x)}<b class="tag ${x.k}${x.good?' good':''}">${x.n}</b> <span class="lf">${x.left(u.st[x.k],u)}</span><p>${mean(x.n)}</p></li>`).join('');
   // An enemy's set card stays secret until it triggers.
   const rx=u.reaction&&u.side==='E'?`<li class="set"><b class="tag set">Set</b> <span class="lf">A face-down card</span><p>It is revealed when it triggers.</p></li>`:u.reaction?`<li class="set"><b class="tag set">Set</b> <button type="button" class="lk" data-zoom="${u.reaction}">${C[u.reaction].n}</button><p>${SL.esc(C[u.reaction].x)}</p></li>`:'';
   return `<b>${SL.esc(u.name)}</b><span class="hp">${u.fallen?'Fallen':`${u.hp} / ${u.max} HP`}</span>${list||rx?`<ul>${list}${rx}</ul>`:'<p class="none">No statuses.</p>'}<em>Tap anywhere to close</em>`;
@@ -725,23 +737,23 @@ function leadMember(){
   if(a&&a.side==='P')return a;
   return S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen)||S.order.find(x=>x.side==='P'&&!x.fallen)||U('hero');
 }
-function foeHTML(u,ts){
-  const tg=ts.includes(u),a=active();
-  return `<button class="foe${tg?' tgt':''}${u.fallen?' fallen':''}${u===a&&!S.over?' acting':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'} aria-label="${u.name}, ${u.hp} of ${u.max} HP">
-    <div class="fs">${img(u)}</div>
-    <div class="fn"><span style="color:var(--${u.suit})">${G[u.suit]}</span> ${u.name}</div>
-    <div class="bar"><i style="width:${u.hp/u.max*100}%"></i></div>
-    <div class="fm"><span class="hpn">${u.hp}/${u.max}</span>${tagsOf(u)}${u.reaction?'<span class="tag set" title="This enemy has a face-down card set">Set Card</span>':''}</div></button>`;
+// Where everyone stands, as % of the scene's width, front row first ([x, 1 = front]). The party fills these
+// from the left; the enemies mirror them on the right. The hero (or the boss) takes the front spot.
+const SLOTS={1:[[25,1]],2:[[33,1],[13,0]],3:[[24,1],[11,0],[37,0]]};
+// One character: the figure, and its label (turn number, name, HP, then status icons only if there are any).
+function unitHTML(u,x,front,ts){
+  const i=S.order.indexOf(u),on=u===active()&&!S.over,tg=ts.includes(u),ally=u.side==='P';
+  const cls=`${front?'front':'back'} ${ally?'ally':'foe'}${on?' on':''}${i>=0&&i<S.ti?' done':''}${tg?' tgt':''}${u.fallen?' fallen':''}`;
+  const ic=onNow(u).map(s=>`<span title="${s.n}" role="img" aria-label="${s.n}${typeof u.st[s.k]==='number'?`, ${u.st[s.k]} turns`:''}">${stIcon(s)}${typeof u.st[s.k]==='number'?`<em>${u.st[s.k]}</em>`:''}</span>`).join('');
+  const setc=u.reaction&&!u.fallen?`<i class="setc" title="${ally?C[u.reaction].n+' set':'A face-down card'}"><img src="${ally&&SL&&SL.CARDS[u.reaction]&&SL.CARDS[u.reaction].img||'art/frame/card-back.webp'}" alt="Set card"></i>`:'';
+  const tab=tg?'':' tabindex="-1"',at=`style="--x:${x}%" data-unit="${u.id}"${tab}`;
+  return `<button class="fig ${cls}" ${at} aria-hidden="true">${img(u)}</button>`
+    +`<button class="lab ${cls}" ${at} aria-label="${u.name}, ${u.fallen?'fallen':`${u.hp} of ${u.max} HP`}">${i>=0?`<i class="ord">${i+1}</i>`:''}${setc}<span class="nm">${ally?shortName(u):u.name}</span>`
+    +(u.fallen?'<span class="fl">Fallen</span>':`<span class="hb"><i><b style="width:${u.hp/u.max*100}%"></b></i><span>${u.hp}</span></span>`)+(ic?`<span class="ic">${ic}</span>`:'')+'</button>';
 }
-function partyHTML(ts){
-  const a=active(),lead=leadMember(),P=side('P'),others=P.filter(u=>u!==lead);
-  const cl=`<div class="cluster">${others.map((u,i)=>`<button class="pc bk ${i?'r':'l'}${u.fallen?' fallen':''}" data-unit="${u.id}" tabindex="-1" aria-label="${u.name}">${img(u)}</button>`).join('')}
-    <div class="glow"></div><button class="pc fr${ts.includes(lead)?' tgt':''}" data-unit="${lead.id}" ${ts.includes(lead)?'':'tabindex="-1"'} aria-label="${lead.name}">${img(lead)}</button>
-    <div class="who">${a===lead&&!S.over?'Acting':'Up next'}: <b>${shortName(lead)}</b></div></div>`;
-  const rows=P.map(u=>{const tg=ts.includes(u);return `<button class="prow${u===lead?' on':''}${tg?' tgt':''}${u.fallen?' fallen':''}" data-unit="${u.id}" ${tg?'':'tabindex="-1"'} aria-label="${u.name}, ${u.hp} of ${u.max} HP">
-    <div class="pr1"><span style="color:var(--${u.suit})">${G[u.suit]}</span><b>${shortName(u)}</b><div class="bar"><i style="width:${u.hp/u.max*100}%"></i></div><span class="hpn">${u.hp}</span></div>
-    <div class="pr2">${u.mark==='ok'?'<span class="mk ok">✓</span>':u.mark==='pass'?'<span class="mk no">✕</span>':''}${tagsOf(u)}${u.reaction?`<span class="rset"><img class="back" src="${SL&&SL.CARDS[u.reaction]&&SL.CARDS[u.reaction].img||'art/frame/card-back.webp'}" alt="">${C[u.reaction].n}</span>`:''}${u.fallen?'<span class="tag">Fallen</span>':''}</div></button>`}).join('');
-  return cl+`<div class="prows">${rows}</div>`;
+function sceneHTML(ts){
+  const place=(list,flip)=>{const L=[...list].sort((a,b)=>(b.boss?1:0)-(a.boss?1:0));return L.map((u,k)=>{const [x,f]=SLOTS[L.length][k];return unitHTML(u,flip?100-x:x,f,ts)}).join('')};
+  return place(side('P'),false)+place(side('E'),true);
 }
 function chainLine(){
   const ch=S.chain,a=active();
@@ -755,7 +767,47 @@ function chainLine(){
   const nx=S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen);
   return{t:nx?`Next chain link: ${shortName(nx)}.`:'Next chain link: first party member next round.',w:false};
 }
-const pips=(p,cls)=>Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'on':''}"></i>`).join('');
+// Energy dots: filled for what's left this round.
+const pp=(p,red)=>`<span class="pp${red?' red':''}${p.max>6?' many':''}" aria-hidden="true">${Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'f':''}"></i>`).join('')}</span>`;
+// The cost badge: the real cost this turn, with what changed it (Shocked +1, chain discount).
+const pc=(k,base)=>{const m=k>base?'Shocked +1':k<base?'chain discount':'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
+const ultCost=u=>8+(u.st.shocked?1:0);
+// The picked card is S.view: a place in the hand, or 'ult'. It can be shown even when it can't be played;
+// S.sel (or S.ult) is only set when it can, and that is what a tap on a target or the Set / Play / Use button acts on.
+// Why the card can't be played right now ('' if it can):
+function blocker(u,v){
+  if(v==='ult')return u.ultUsed?'Already used this fight.':S.pool.P.cur<ultCost(u)?`Not enough energy: it costs ${ultCost(u)}, you have ${S.pool.P.cur}.`:'';
+  const c=C[u.hand[v]],k=cost(u,c);
+  if(slotFull(u,c))return `${shortName(u)} already has ${C[u.reaction].n} set. It stays until it triggers.`;
+  if(k>S.pool.P.cur)return `Not enough energy: it costs ${k}, you have ${S.pool.P.cur}.`;
+  if(c.t!=='reaction'&&c.tg!=='none'&&!targets(c,'P').length)return 'No valid target.';
+  return '';
+}
+// At the start of a turn and after each card, the first card that can be played is picked.
+function syncPick(a){
+  const n=a.hand.length,ok=v=>!blocker(a,v);
+  if(!(S.view==='ult'?!a.ultUsed:Number.isInteger(S.view)&&S.view<n)){
+    const first=a.hand.findIndex((_,i)=>ok(i));
+    S.view=first>=0?first:n?0:a.ultUsed?null:'ult';
+  }
+  const can=S.view!=null&&ok(S.view);
+  S.ult=S.view==='ult'&&can;S.sel=Number.isInteger(S.view)&&can?S.view:null;
+}
+// The panel above the hand: the picked card large, its cost, text and buttons. On the enemies' turn, who is acting.
+function previewHTML(a,mine,lead){
+  const ch=chainLine();
+  if(!mine)return{cls:'pv wait',html:S.over?'':`<div class="tx">${a&&a.side==='E'?`<span><b>${a.name}</b> is acting. Tap the battlefield to hurry.</span>`:''}<span>${shortName(lead)} is up next. ${ch.t}</span></div>`};
+  const v=S.view,isU=v==='ult',id=isU?null:a.hand[v];
+  if(v==null)return{cls:'pv wait',html:`<div class="tx"><span>No cards left in hand.</span>${ch.w?`<span class="warn">${ch.t}</span>`:''}</div>`};
+  const c=isU?{n:ULT[a.id].n,x:ULT[a.id].x,c:8}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
+  const solo=isU||c.t==='reaction'||c.tg==='none',go=isU?'Use':c.t==='reaction'?'Set':'Play';
+  const hint=why?`<span class="warn">${why}</span>`
+    :`<span class="hint">${isU?'Once per fight. Tap Use.':c.t==='reaction'?'Tap Set: it waits face-down until it triggers.':solo?'No target needed. Tap Play.':`Tap ${c.tg==='enemy'?'an enemy':c.tg==='fallen'?'a fallen ally':'an ally'} to play it.`}</span>`;
+  const zoomable=!isU&&SL&&SL.CARDS[id];
+  return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a,k):cardFace(id)}</button>
+    <div class="tx"><div class="hd">${pc(k,c.c)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${hint}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
+    <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
+}
 // Updates the hand in place: a card's picture is only redrawn when that card changes, which keeps phones smooth.
 function drawHand(cards,mine){
   const hand=$('hand'),n=cards.length;
@@ -767,13 +819,30 @@ function drawHand(cards,mine){
     if(b.drawn!==html){b.innerHTML=html;b.drawn=html}
     b.className='card'+c.cls;b.title=c.title;b.disabled=!mine;
     delete b.dataset.card;delete b.dataset.ult;b.dataset[c.key]=c.val;
-    b.style.left=`calc((100% - var(--cw)) * ${n>1?(i/(n-1)).toFixed(3):0})`;
-    b.style.zIndex=c.cls.includes('sel')?20:i+1;
   });
 }
+// The Battle log and How to play open as sheets from the bottom of the screen.
+function logSheetHTML(){
+  const rc=S.recap.length?`<h3>Enemy cards since your last turn</h3><div class="rcs">${S.recap.map(x=>`<button class="rc"${x.id&&SL.CARDS[x.id]?` data-zoom="${x.id}"`:''}><div class="rcf">${playFace(x)}</div><b>${x.who}${x.to?` → ${x.to}`:''}</b><span>${x.did}</span></button>`).join('')}</div><h3>Everything so far</h3>`:'';
+  return rc+`<div class="log">${S.log.map(l=>`<div class="${l.c}">${logHTML(l.m)}</div>`).join('')}</div>`;
+}
+function fillSheet(){
+  if(!UI.sheet||!$('sheet'))return;
+  $('sheetT').textContent=UI.sheet==='help'?'How to play':'Battle log';
+  $('sheetB').innerHTML=UI.sheet==='help'?$('helpPane').innerHTML.replace(' id="goalTxt"',''):logSheetHTML();
+}
+function openSheet(k){
+  UI.sheet=k;stClose();
+  if(!$('sheet'))document.body.insertAdjacentHTML('beforeend',`<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="sb"><div class="sh"><b id="sheetT"></b><button class="x" aria-label="Close">✕</button></div><div id="sheetB"></div></div></div>`);
+  fillSheet();
+}
+function closeSheet(){UI.sheet=null;const s=$('sheet');if(s)s.remove()}
 function render(){
-  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,ts=targetSet(),lead=leadMember();
-  $('init').innerHTML=`<span class="rnd">R${S.round}</span>`+S.order.map((u,i)=>`<span class="av${u.side==='E'?' e':''}${i===S.ti&&!S.over?' cur':''}${i<S.ti||u.fallen?' done':''}" title="${u.name}">${avatar(u)}${u.mark==='ok'?'<i class="mk ok">✓</i>':u.mark==='pass'?'<i class="mk no">✕</i>':''}</span>`).join('');
+  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,lead=leadMember();
+  if(mine)syncPick(a);else{S.sel=null;S.ult=false}
+  const ts=targetSet();
+  $('init').innerHTML=`<span class="rnd">R${S.round}</span>`+S.order.map((u,i)=>{const m=u.side==='E'&&u.name.match(/ ([A-C])$/);
+    return `<span class="av${u.side==='E'?' e':''}${i===S.ti&&!S.over?' cur':''}${i<S.ti||u.fallen?' done':''}" title="${i+1}. ${u.name}">${avatar(u)}${u.mark==='ok'?'<i class="mk ok">✓</i>':u.mark==='pass'?'<i class="mk no">✕</i>':''}<i class="on2">${i+1}</i>${m?`<i class="lt">${m[1]}</i>`:''}</span>`}).join('');
   const cb=chainBonus();
   $('chainBtn').className='chainpill'+(cb?' hot':S.chain.n?' live':'');
   $('chainBtn').innerHTML=S.chain.n?`Chain ×${S.chain.n}${cb?` <b>+${cb}</b>`:''}`:'No chain';
@@ -781,84 +850,66 @@ function render(){
   $('chainPop').hidden=!UI.chainOpen;if(UI.chainOpen)$('chainPop').innerHTML=chainHTML();
   const gNow=letter(scoreNow());$('gradeBtn').innerHTML=`Grade <b>${gNow}</b>`;$('gradeBtn').setAttribute('aria-expanded',UI.gradeOpen);
   $('gradePop').hidden=!UI.gradeOpen;if(UI.gradeOpen)$('gradePop').innerHTML=gradeHTML();
-  $('epool').innerHTML=`Enemy energy <b>${S.pool.E.cur}</b>/${S.pool.E.max}<span class="pips red">${pips(S.pool.E)}</span>`;
-  $('recapBtn').hidden=!S.recap.length;$('recapBtn').innerHTML=`Last cards <b>${S.recap.length}</b>`;
+  $('menuPop').hidden=!UI.menuOpen;$('menuBtn').setAttribute('aria-expanded',UI.menuOpen);
   if(!S.busy)showReveals();
-  $('enemies').innerHTML=side('E').map(u=>foeHTML(u,ts)).join('');
-  $('party').innerHTML=partyHTML(ts);
-  $('turn').innerHTML=`<span class="tn">${a?`<b>${a.side==='P'?shortName(a):a.name}</b><span>’s turn</span>`:''}</span>`+`<span class="en">Energy <b>${S.pool.P.cur}</b>/${S.pool.P.max}<span class="pips">${pips(S.pool.P)}</span></span>`;
-  const who=mine?a:lead,sh=who.st.shocked,uk=8+(sh?1:0);
-  const cards=who.hand.map((id,i)=>{const c=C[id],k=cost(who,c);return{html:`${cardFace(id)}${sh?`<span class="shockcost">${k}</span>`:''}`,key:'card',val:i,title:`${c.n}: ${c.x}`,cls:`${mine&&S.sel===i?' sel':''}${mine&&(k>S.pool.P.cur||slotFull(who,c))&&!S.disc?' poor':''}`}});
-  if(!who.ultUsed)cards.push({html:`${ultFace(who,uk)}${sh?`<span class="shockcost">${uk}</span>`:''}`,key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x}`,cls:` ult${mine&&S.ult?' sel':''}${mine&&S.pool.P.cur<uk?' poor':''}`});
-  const n=cards.length;
-  $('hand').className='hand'+(mine?'':' idle')+(S.disc?' disc':'');
+  $('scene').innerHTML=sceneHTML(ts);
+  // Energy row: the party's pool and who is acting (or up next) on the left; the enemies' pool on the right, named while one acts.
+  const ea=a&&a.side==='E'&&!S.over;
+  $('erow').innerHTML=`<span class="me${ea?'':' live'}" aria-label="Party energy ${S.pool.P.cur} of ${S.pool.P.max}"><b>${shortName(lead)}</b>${pp(S.pool.P)}<span class="n">${S.pool.P.cur}/${S.pool.P.max}</span></span>`
+    +`<span class="foe${ea?' live':''}" aria-label="Enemy energy ${S.pool.E.cur} of ${S.pool.E.max}">${ea?`<b>${a.name}</b>`:''}<span class="n">${S.pool.E.cur}/${S.pool.E.max}</span>${pp(S.pool.E,true)}</span>`;
+  const who=mine?a:lead;
+  const cards=who.hand.map((id,i)=>({html:cardFace(id),key:'card',val:i,title:`${C[id].n}: ${C[id].x}`,cls:`${mine&&S.view===i?' sel':''}${mine&&blocker(who,i)?' poor':''}`}));
+  if(!who.ultUsed)cards.push({html:ultFace(who,ultCost(who)),key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x}`,cls:` ult${mine&&S.view==='ult'?' sel':''}${mine&&blocker(who,'ult')?' poor':''}`});
+  $('hand').className='hand'+(mine?'':' idle');
   drawHand(cards,mine);
-  const sc=mine&&S.sel!=null?C[a.hand[S.sel]]:null,solo=sc&&(sc.t==='reaction'||sc.tg==='none');
-  // The cost badge at the start of the line: the real cost this turn (Shocked adds 1).
-  const pc=(k,base)=>{const m=k>base?'Shocked +1':k<base?'chain discount':'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
-  const act=mine&&S.ult?{i:n-1,t:'Use'}:solo?{i:S.sel,t:sc.t==='reaction'?'Set':'Play'}:null;
-  // The button sits just above the raised card (centred on it, kept inside the hand), so it never covers another card.
-  const ab=$('actBtn');ab.hidden=!act;
-  if(act){ab.textContent=act.t;const c=$('hand').children[act.i],W=$('hand').clientWidth;ab.style.left=Math.max(0,Math.min(W-ab.offsetWidth,c.offsetLeft+c.offsetWidth/2-ab.offsetWidth/2))+'px'}
-  if(mine&&S.ult)$('pick').innerHTML=`${pc(uk,8)}<b>${ULT[a.id].n}:</b> ${ULT[a.id].x} <span class="hint">Tap Use.</span>`,$('pick').className='pick';
-  else if(solo)$('pick').innerHTML=`${pc(cost(a,sc),sc.c)}<b>${sc.n}:</b> ${sc.x} <span class="hint">Tap ${act.t}.</span>`,$('pick').className='pick';
-  else if(sc)$('pick').innerHTML=`${pc(cost(a,sc),sc.c)}<b>${sc.n}:</b> ${sc.x} <span class="hint">Tap ${sc.tg==='enemy'?'an enemy':sc.tg==='fallen'?'a fallen ally':'an ally'}.</span>`,$('pick').className='pick';
-  else if(mine&&S.disc)$('pick').innerHTML='Tap a card to discard it for 1 energy.',$('pick').className='pick';
-  else if(!mine&&!S.over)$('pick').innerHTML=`${shortName(lead)}’s hand. ${chainLine().t}`,$('pick').className='pick dim';
-  else{const l=chainLine();$('pick').innerHTML=l.t;$('pick').className='pick'+(l.w?' warn':'')}
-  $('endBtn').disabled=!mine;$('discBtn').disabled=!mine||S.pool.P.cur<1;$('discBtn').classList.toggle('on',S.disc);
-  $('infoBody').hidden=!UI.infoOpen;$('infoTog').textContent=UI.infoOpen?'Hide':'Show';$('infoTog').setAttribute('aria-expanded',UI.infoOpen);
-  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===UI.tab));
-  $('helpPane').hidden=UI.tab!=='help';$('log').hidden=UI.tab!=='log';
-  if(UI.infoOpen&&UI.tab==='log')$('log').innerHTML=S.log.map(l=>`<div class="${l.c}">${logHTML(l.m)}</div>`).join('');
+  const pv=previewHTML(a,mine,lead);$('pv').className=pv.cls;$('pv').innerHTML=pv.html;
+  $('endBtn').disabled=!mine;
+  if(UI.sheet==='log')fillSheet();
 }
 
+// Press and hold a character to see their statuses, even when the picked card could target them.
+let holdT=0,held=false;
+document.addEventListener('pointerdown',e=>{held=false;clearTimeout(holdT);const t=e.target.closest('[data-unit]');if(!t)return;
+  const id=t.dataset.unit,cl=t.classList.contains('fig')?'fig':'lab';holdT=setTimeout(()=>{held=true;const el=document.querySelector(`.${cl}[data-unit="${id}"]`);if(el)stOpen(el,U(id))},450)});
+for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>clearTimeout(holdT));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-unit]'))e.preventDefault()});
+let lastAct=0;   // when a card was last played: a second tap straight after is ignored, so a double tap can't play two cards
+const tooSoon=()=>performance.now()-lastAct<450;
 document.addEventListener('click',e=>{
-  if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=false;render();return}
-  if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=false;render();return}
-  const tb=e.target.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.infoOpen=true;render();return}
-  if(e.target.closest('#infoTog')){UI.infoOpen=!UI.infoOpen;render();return}
-  if((UI.gradeOpen||UI.chainOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=false;render()}
-  if(e.target.closest('#again')){init();return}
+  if(held){held=false;return}   // the tap that ends a press-and-hold only opened the statuses
+  if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=UI.menuOpen=false;render();return}
+  if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=UI.menuOpen=false;render();return}
+  if(e.target.closest('#menuBtn')){UI.menuOpen=!UI.menuOpen;UI.gradeOpen=UI.chainOpen=false;render();return}
+  const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
+  // A tap outside an open pop-up only closes it, so it can't play a card by accident.
+  if((UI.gradeOpen||UI.chainOpen||UI.menuOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=UI.menuOpen=false;render();return}
+  if(e.target.closest('#again')){closeSheet();init();return}
   const zc=e.target.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
   if(e.target.closest('.zoom')){$('zoom').remove();return}
+  if($('sheet')){if(e.target.closest('.x')||!e.target.closest('.sb'))closeSheet();return}
   if($('stpop')){stClose();return}
-  // Enemies too, except while their turn is playing out: then a tap on the stage hurries it along.
-  const pt=e.target.closest('.prow[data-unit],.pc[data-unit]')||(!hurry&&e.target.closest('.foe[data-unit]'));
-  if(pt){const u=U(pt.dataset.unit),a0=active(),sel=a0&&a0.side==='P'&&S.sel!=null&&!S.busy?C[a0.hand[S.sel]]:null;
-    if(!(sel&&targets(sel,'P').includes(u))){stOpen(pt,u);return}}
-  if(e.target.closest('#recapBtn')){document.body.insertAdjacentHTML('beforeend',recapHTML());return}
+  // A character: plays the picked card on them if they're a target, otherwise shows their statuses.
+  // While the enemies' turn plays out, tapping an enemy hurries it along.
+  const pt=e.target.closest('[data-unit]');
+  if(pt){const u=U(pt.dataset.unit),a0=active();
+    if(hurry&&u.side==='E'){hurry();return}
+    const c0=a0&&a0.side==='P'&&!S.busy&&!S.over&&S.sel!=null?C[a0.hand[S.sel]]:null;
+    if(c0&&targets(c0,'P').includes(u)){if(tooSoon())return;lastAct=performance.now();const i=S.sel;S.sel=null;S.view=null;play(a0,i,u);render();return}
+    stOpen(pt,u);return}
   if(hurry&&e.target.closest('.stage')){hurry();return}
   if(!S.busy)hidePlay();
   const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
-  if(e.target.closest('#endBtn')){S.sel=null;S.ult=false;endTurn();return}
-  if(e.target.closest('#discBtn')){S.disc=!S.disc;S.sel=null;S.ult=false;render();return}
-  // The Set / Play / Use button: the second, deliberate step.
-  if(e.target.closest('#actBtn')){
-    if(S.ult){S.ult=false;if(!a.ultUsed&&S.pool.P.cur>=8+(a.st.shocked?1:0))ultimate(a);render();return}
-    const i=S.sel;S.sel=null;if(i!=null&&a.hand[i])play(a,i,null);render();return}
-  // Tapping the ultimate only picks it up; tap it again to put it down.
-  if(e.target.closest('[data-ult]')){const k=8+(a.st.shocked?1:0);if(a.ultUsed)return;if(S.pool.P.cur<k){log(`Not enough energy for ${ULT[a.id].n}.`,'bad');render();return}S.sel=null;S.disc=false;S.ult=!S.ult;render();return}
-  // The raised card covers the strip of the card to its right. A tap there means that card, so pass it on.
-  const raised=e.target.closest('.card.sel');
-  if(raised&&e.detail){const kids=[...$('hand').children],k=kids.indexOf(raised),x=e.clientX-$('hand').getBoundingClientRect().left;
-    const meant=kids.slice(k+1).filter(c=>x>=c.offsetLeft).pop();if(meant){meant.click();return}}
-  const cb=e.target.closest('[data-card]');
-  if(cb){
-    const i=+cb.dataset.card,c=C[a.hand[i]],k=cost(a,c);
-    S.ult=false;
-    if(S.disc){if(S.pool.P.cur>=1){S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`)}S.disc=false;render();return}
-    if(slotFull(a,c)){S.sel=null;render();$('pick').innerHTML=`${shortName(a)} already has ${C[a.reaction].n} set. It stays until it triggers.`;$('pick').className='pick warn';return}
-    if(k>S.pool.P.cur){S.sel=null;$('pick').innerHTML=`Not enough energy for ${c.n}: it costs ${k}, you have ${S.pool.P.cur}.`;return}
-    if(c.t==='reaction'||c.tg==='none'){S.sel=S.sel===i?null:i;render();return}   // only picks it up: the Set / Play button on the card does it
-    if(!targets(c,'P').length){$('pick').innerHTML=`No valid target for ${c.n}.`;return}
-    S.sel=S.sel===i?null:i;render();return;
-  }
-  const ub=e.target.closest('[data-unit]');
-  if(ub&&S.sel!=null){
-    const t=U(ub.dataset.unit),c=C[a.hand[S.sel]];
-    if(targets(c,'P').includes(t)){const i=S.sel;S.sel=null;play(a,i,t);render()}
-  }
+  if(e.target.closest('#endBtn')){S.sel=null;S.ult=false;S.view=null;endTurn();return}
+  // Set / Play / Use: the deliberate second step for reactions, cards with no target and the ultimate.
+  if(e.target.closest('#goBtn')){if(tooSoon())return;lastAct=performance.now();
+    if(S.ult){S.ult=false;S.view=null;ultimate(a);render();return}
+    const i=S.sel;S.sel=null;S.view=null;if(i!=null&&a.hand[i])play(a,i,null);render();return}
+  if(e.target.closest('#disBtn')){if(tooSoon())return;lastAct=performance.now();const i=S.view;
+    if(Number.isInteger(i)&&a.hand[i]&&S.pool.P.cur>=1){const c=C[a.hand[i]];S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`);S.view=null;S.sel=null}
+    render();return}
+  // Tapping a card in the hand only picks it.
+  if(e.target.closest('[data-ult]')){if(!a.ultUsed)S.view='ult';render();return}
+  const cb=e.target.closest('[data-card]');if(cb){S.view=+cb.dataset.card;render();return}
 });
 // Reward cards open large so players can read them; tap anywhere or press Escape to close.
 function zoom(id){
@@ -868,7 +919,7 @@ function zoom(id){
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id)}</div>
     <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();stClose()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
 window.SLB={get S(){return S},play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive};
 init();
 }
