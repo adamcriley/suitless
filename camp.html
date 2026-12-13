@@ -140,6 +140,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
   <div id="body"></div>
 </div>
 <script src="data.js"></script>
+<script src="story.js"></script>
 <script>
 {
 const SL=window.SL,$=id=>document.getElementById(id);
@@ -326,8 +327,8 @@ function render(){
   clearTimeout(UI.timer);
   const slid=document.querySelector('.chars')?.scrollLeft||0;   // how far the character row was scrolled
   $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>${partyHTML()}${charsHTML()}
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button></div>
-    <section class="pane">${UI.tab==='deck'?deckPane():skillPane()}</section></div>`;
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>
+    <section class="pane">${UI.tab==='deck'?deckPane():UI.tab==='journal'&&window.STORY?STORY.journalHTML(save):skillPane()}</section></div>`;
   // Keep the character row where it was, with the chosen character fully in view.
   const row=document.querySelector('.chars'),on=row?.querySelector('[aria-pressed=true]');
   if(on){row.scrollLeft=slid;const l=on.offsetLeft-row.offsetLeft,r=l+on.offsetWidth;if(l<row.scrollLeft)row.scrollLeft=l;else if(r>row.scrollLeft+row.clientWidth)row.scrollLeft=r-row.clientWidth}
@@ -368,6 +369,8 @@ document.addEventListener('click',e=>{
     if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
     SL.store(save);render();return}
   const w=t.closest('[data-who]');if(w){UI.who=w.dataset.who;UI.sel=null;UI.toast='';render();return}
+  // Journal (story.js): watch a scene again, then come back to the journal.
+  const sc=t.closest('[data-scene]');if(sc){STORY.replay(sc.dataset.scene,save,render);return}
   const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';render();return}
   const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
   if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}

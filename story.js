@@ -1,0 +1,242 @@
+// Suitless: the story. Scene scripts, the scene player and the camp journal.
+// The outline and the decisions behind it are in STORY.md. Change the words here freely: the player doesn't care
+// what the lines say. battle.html plays scenes before and after fights (STORY.before / STORY.after), camp.html shows
+// the journal (STORY.journalHTML) and replays scenes from it.
+window.STORY = (() => {
+const SL = window.SL;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- who's who in this save ----------
+// The words in curly brackets in the scripts: {name}, {Suit}, {court}, {own}.
+function ctx(s){
+  const suit = SL.SUITS[s.hero.suit] ? s.hero.suit : 'H', Suit = SL.SUITS[suit].n;
+  const own = SL.recruitAt(s, 3);   // your own suit's companion, who always joins last (at the Pale Deuce)
+  return {s, name:s.hero.name, Suit, court:`the Court of ${Suit}`, own, ownName:SL.COMPANIONS[own].n,
+    first:SL.recruitAt(s, 0), has:id => s.recruits.includes(id)};
+}
+const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\}/g, c.Suit).replace(/\{court\}/g, c.court).replace(/\{own\}/g, c.ownName);
+
+// A speaker: a companion id, 'hero', 'first' (the first companion to join), 'own' (your own suit's companion),
+// an enemy id from data.js ENEMIES, 'pilgrim', or '' for narration.
+const NPC = {pilgrim:{n:'Masked pilgrim', img:'art/sprites/shuffler.webp'}};
+function speaker(w, c){
+  if(w === 'first') w = c.first; else if(w === 'own') w = c.own;
+  if(!w) return null;
+  if(w === 'hero') return {id:'hero', n:c.name, img:SL.portraitOf(c.s, 'hero')};
+  if(SL.COMPANIONS[w]) return {id:w, n:SL.COMPANIONS[w].n, img:SL.portraitOf(c.s, w)};
+  const e = SL.ENEMIES[w] || NPC[w];
+  return e ? {id:w, n:e.n, img:e.img, sprite:true} : null;
+}
+
+// ---------- the scripts ----------
+// Each line is [speaker, text]. Text can also be {maren:'…', ash:'…', …}: the line for whichever companion is speaking.
+// [{pick:[ids]}, {id:'…'}] makes the first of those companions who has joined say their line.
+// at: the stage (1-20) the scene belongs to, for its backdrop and its place in the journal.
+const JOIN = {
+  maren:[
+    ['maren', 'You’re bleeding. Sit. No, sit. I’ve seen that look before and it ends with you falling over.'],
+    ['maren', 'The Tide Court turned me out for healing the wrong people. Cultists bleed the same as anyone.'],
+    ['', 'She stops, studying your face.'],
+    ['maren', 'Have we met? There’s a tapestry in the Court of Hearts… no. Never mind. Hold still.']],
+  ash:[
+    ['ash', 'Don’t move. Don’t. Just… write your name. Here.'],
+    ['', 'You write it. The ink smokes, curls, and is gone.'],
+    ['ash', 'Fire doesn’t do that. I would know. I’ve followed the cult’s burned records for a year, and every one of them has a hole exactly that shape.'],
+    ['ash', 'I’m coming with you. Not for you. For the hole.']],
+  brannoc:[
+    ['', 'Brannoc watches you clean your blade. He says nothing for a long time.'],
+    ['brannoc', 'Where’d you learn that guard?'],
+    ['', 'You don’t know.'],
+    ['brannoc', 'Hm. I left the Clubs. Deserted, they’d say. Going your way, if you’ll have an old man.'],
+    ['', 'He doesn’t answer the question you didn’t ask.']],
+  vesper:[
+    ['vesper', 'Good news: the cult is paying very well for you. Bad news: I’ve decided not to sell.'],
+    ['vesper', 'Yet. Don’t make that face, it’s a compliment. Nobody pays that much for a nobody.'],
+    ['vesper', 'So I’d like to know what you’re worth. I’ll tag along until I find out.']],
+};
+// Where each companion joins: a line to set the place before their scene.
+const PLACE = {5:'Someone else was fighting on this road. When the dust settles, they’re still standing.',
+  10:'In the Warden’s shadow, someone else has been waiting for the fight to end.',
+  15:'At the ridge’s end, the ally you came for lowers their guard.'};
+const SCENES = {
+  opening:{at:1, n:'Waking', lines:[
+    ['', 'Rain. Mud. A sword in your hand that you don’t remember picking up.'],
+    ['', 'In your other hand, a card. Its face is blank.'],
+    ['', 'A storm crow watches from a fence post, head tilted.'],
+    ['bandit', 'Another one the courts threw out. Look at it, trying to stand.'],
+    ['', 'You stand.'],
+    ['bandit', 'Got a name, ditch-thing?'],
+    ['', 'You open your mouth. Nothing comes.'],
+    ['hero', '{name}. It’ll do.']]},
+  'warden-before':{at:10, n:'The toll', lines:[
+    ['warden', 'Toll’s due. In the Joker’s coin.'],
+    ['warden', 'Don’t have any? No. You wouldn’t. Not anymore.']]},
+  'warden-after':{at:10, n:'The scratched coin', lines:[
+    ['', 'The Warden falls. A coin rolls from his purse and spins to a stop at your feet.'],
+    ['', 'On its face, a profile, scratched out with a knife. Deliberately. Thoroughly.'],
+    ['first', {maren:'Who scratches a face off a coin? That isn’t robbery. That’s hatred.',
+      ash:'Someone took a knife to this. Carefully. That isn’t wear, that’s work.',
+      brannoc:'Coin with no face. Hm. Seen that before. Never meant anything good.',
+      vesper:'Defaced money. Worthless, technically. Which makes me want it more.'}],
+    ['', 'You turn the coin over. You know the shape of that jaw. You’ve felt it in the rain.']]},
+  cultroad:{at:16, n:'Soon', lines:[
+    ['', 'Masked pilgrims walk the road toward the courts, hundreds of them, silent.'],
+    ['', 'They part around you like water around a stone.'],
+    ['', 'One of them, smaller than the rest, stops. Looks at you for too long.'],
+    ['pilgrim', 'Soon.'],
+    ['', 'Then the crowd closes, and they’re gone.'],
+    [{pick:['vesper','maren','brannoc','ash']}, {vesper:'Friend of yours? No? They seemed very sure.', maren:'That one knew you. I’d swear to it.',
+      brannoc:'Small. Young, maybe. Walked like they’d had training.', ash:'Did anyone else feel that? Like a struck match.'}]]},
+  'deuce-before':{at:20, n:'The herald', lines:[
+    ['', 'The Pale Deuce bows, low and slow, the way a servant bows to a master.'],
+    ['deuce', 'The Discard was meant to keep you. It never keeps anything for long.'],
+    ['deuce', 'The Joker sends its regards. It remembers you fondly. It remembers everything.']]},
+  'deuce-after':{at:20, n:'Ace', lines:[
+    ['', 'The Deuce kneels in the ash and looks up at you, almost tender.'],
+    ['deuce', '…Ace.'],
+    ['', 'It crumbles.'],
+    ['', 'Footsteps. Someone running toward the fight, blade drawn, and stopping dead.'],
+    ['own', 'I came to finish whatever killed the Deuce. I didn’t expect…'],
+    ['own', 'I served beside you. In {court}. You were our Ace.'],
+    ['own', 'I can’t remember your name. None of us can. That isn’t natural.'],
+    ['first', {maren:'An Ace. Of course. You never once let me finish patching you up.',
+      ash:'An Ace whose name burns off paper. I have so many questions.',
+      brannoc:'Knew that was a court guard.',
+      vesper:'An Ace. I should have charged the cult double.'}],
+    ['', 'Behind them, a masked figure steps out of the fleeing cultists, lifts the Deuce’s card from the ashes, and is gone.']]},
+  closing:{at:20, n:'The Gate', lines:[
+    ['', 'The Gate of the Courts stands open.'],
+    ['', 'Beyond it, four courts that threw you away, and the only people who remember why.']]},
+};
+for(const id in JOIN) SCENES['join-'+id] = {n:`${SL.COMPANIONS[id].n} joins`, lines:JOIN[id], join:id};
+
+// ---------- when scenes play ----------
+// By stage index (0 = stage 1). Each scene plays once per save; the journal can replay it.
+const BEFORE = {0:['opening'], 9:['warden-before'], 15:['cultroad'], 19:['deuce-before']};
+const AFTER = {4:['join:0'], 9:['warden-after', 'join:1'], 14:['join:2'], 19:['deuce-after', 'closing']};
+// 'join:k' is the k-th companion to join in this save, with the place line in front.
+const ids = (list, s, i) => list.map(x => { if(!x.startsWith('join:')) return {id:x}; const who = SL.recruitAt(s, +x.slice(5));
+  return {id:'join-'+who, place:PLACE[i+1]}; }).filter(x => SCENES[x.id]);
+// seen: the scenes this save has watched. Saves from before the story count the stages they've already cleared as seen,
+// so their journal fills in (and they can watch those scenes from it) instead of being ambushed on a replay.
+function seen(s){
+  if(!s.seen){ s.seen = []; for(let i = 0; i < s.cleared; i++) for(const x of [...ids(BEFORE[i] || [], s, i), ...ids(AFTER[i] || [], s, i)]) s.seen.push(x.id); }
+  return s.seen;
+}
+const resolve = (list, s, i) => ids(list, s, i).filter(x => !seen(s).includes(x.id));
+const before = (i, s) => s ? resolve(BEFORE[i] || [], s, i) : [];
+const after = (i, s) => s ? resolve(AFTER[i] || [], s, i) : [];
+
+// ---------- the scene player ----------
+// A box at the bottom of the screen with the speaker's portrait, name and line. Tap (or Enter / Space) for the next line;
+// Skip ends the scene. The battlefield stays visible above it. bg: a backdrop picture (for replays from the journal).
+const CSS = `
+.scn{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));cursor:pointer;
+  background:linear-gradient(180deg,rgba(5,8,6,.25),rgba(5,8,6,.55) 45%,rgba(5,8,6,.92) 75%);animation:scnin .3s ease-out}
+.scn.bgd{background-size:cover;background-position:center 35%}
+@keyframes scnin{from{opacity:0}}
+.scn-skip{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2e4035;background:rgba(15,21,18,.85);color:#ece4d2;font:15px system-ui,sans-serif;cursor:pointer}
+.scn-box{width:min(620px,100%);display:flex;gap:12px;align-items:flex-start;background:#16211b;border:1px solid #d8b25a;border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.7);animation:scnl .25s ease-out}
+.scn-box.nar{justify-content:center;text-align:center;border-color:#2e4035;background:rgba(15,21,18,.92)}
+@keyframes scnl{from{opacity:0;transform:translateY(6px)}}
+.scn-por{flex:none;width:76px;height:76px;border-radius:10px;object-fit:cover;object-position:50% 12%;border:1px solid #d8b25a;background:#0b100d}
+.scn-por.spr{object-fit:cover;object-position:50% 4%;filter:brightness(.95)}
+.scn-box.foe{border-color:#c2453b}.scn-box.foe .scn-por{border-color:#c2453b}.scn-box.foe b{color:#ff9a8f}
+.scn-box b{display:block;font:700 16px Cinzel,Georgia,serif;color:#d8b25a;margin-bottom:4px}
+.scn-box p{margin:0;font:17px/1.5 "Crimson Text",Georgia,serif;color:#ece4d2}
+.scn-box.nar p{font-style:italic;color:#d6cfbe}
+.scn-tap{margin-top:8px;font:13px system-ui,sans-serif;color:#a29f91}
+@media(prefers-reduced-motion:reduce){.scn,.scn-box{animation:none}}`;
+const BG = at => `art/backgrounds/bg-${at === 20 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(((at||1)-1)/5)]}.webp`;
+let busy = false;
+// list: scenes from before()/after(), or [{id}] to replay one. done runs when the last one ends or is skipped.
+function play(list, s, done, opt = {}){
+  if(!list.length || busy || localStorage.getItem('suitless.skipScenes') === '1'){ done && done(); return; }
+  busy = true;
+  if(!document.getElementById('scncss')) document.head.insertAdjacentHTML('beforeend', `<style id="scncss">${CSS}</style>`);
+  const c = ctx(s), lines = [];
+  for(const x of list){ const sc = SCENES[x.id]; if(x.place) lines.push(['', x.place]); lines.push(...sc.lines); }
+  const el = document.createElement('div');el.className = 'scn' + (opt.bg ? ' bgd' : '');el.setAttribute('role', 'dialog');el.setAttribute('aria-label', 'Story');
+  if(opt.bg) el.style.backgroundImage = `linear-gradient(180deg,rgba(5,8,6,.2),rgba(5,8,6,.5) 50%,rgba(5,8,6,.92) 78%),url(${opt.bg})`;
+  document.body.appendChild(el);
+  let k = 0;
+  const finish = () => {
+    el.remove(); document.removeEventListener('keydown', key, true); busy = false;
+    if(!opt.replay){ for(const x of list) if(!seen(s).includes(x.id)) seen(s).push(x.id); SL.store(s); }
+    done && done();
+  };
+  const show = () => {
+    // skip lines meant for a companion who isn't here
+    while(k < lines.length){ const [w, t] = lines[k]; let who = w;
+      if(w && w.pick){ who = w.pick.find(c.has); if(!who){ k++; continue; } }
+      const sp = speaker(who, c), text = typeof t === 'string' ? t : t[sp && sp.id];
+      if(who && (!sp || !text)){ k++; continue; }
+      const foe = sp && sp.sprite;
+      el.innerHTML = `<button class="scn-skip" type="button">Skip ›</button><div class="scn-box${sp ? (foe ? ' foe' : '') : ' nar'}" aria-live="polite">${sp ? `<img class="scn-por${foe ? ' spr' : ''}" src="${sp.img}" alt=""><div><b>${esc(sp.n)}</b>` : '<div>'}<p>${fill(text, c)}</p></div></div><div class="scn-tap">Tap to continue</div>`;
+      return; }
+    finish();
+  };
+  const next = () => { k++; show(); };
+  el.addEventListener('click', e => { e.stopPropagation(); if(e.target.closest('.scn-skip')) finish(); else next(); });
+  const key = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
+  document.addEventListener('keydown', key, true);
+  show();
+}
+const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:BG(SCENES[id].at || (SCENES[id].join ? [5,10,15][s.recruits.indexOf(SCENES[id].join)] : 1))});
+
+// ---------- the journal ----------
+// Entries unlock as you play. sec: which part of the journal. when(s, has): true once unlocked
+// (has(id) = that scene has been seen). text can use the same {name}/{court}/{own} words as the scripts.
+const has = s => id => seen(s).includes(id);
+const JOURNAL = [
+  // What we know of you: the mystery, one line at a time.
+  {id:'you-ditch', sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one will say your name, and you can’t remember it. You called yourself {name}.'},
+  {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc knows where from and won’t say.'},
+  {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, the same hole Ash has found in the cult’s burned records.'},
+  {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Court of Hearts.'},
+  {id:'you-price', sec:'you', when:(s,h) => h('join-vesper'), text:'The cult is paying a fortune to find you. Nobody pays that much for a nobody.'},
+  {id:'you-coin', sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you once had that coin, and don’t anymore.'},
+  {id:'you-soon', sec:'you', when:(s,h) => h('cultroad'), text:'The cult’s pilgrims know you. One of them said: “Soon.”'},
+  {id:'you-ace', sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
+  // Companions, as they join.
+  {id:'c-maren', sec:'comp', n:'Maren', when:s => s.recruits.includes('maren'), text:'A cleric of Hearts, turned out of the Tide Court for healing the wrong people. Gentle until pushed. Thinks she knows your face.'},
+  {id:'c-ash', sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has spent a year chasing the cult’s burned records. Travels with you for the mystery, or so Ash says.'},
+  {id:'c-brannoc', sec:'comp', n:'Brannoc', when:s => s.recruits.includes('brannoc'), text:'An old soldier who left the Clubs. Says little, misses nothing, and recognised your guard.'},
+  {id:'c-vesper', sec:'comp', n:'Vesper', when:s => s.recruits.includes('vesper'), text:'A Spades thief the cult paid to find you, who decided not to sell. Yet.'},
+  // The road, one entry per leg of the Discard as you reach it.
+  {id:'r-ditch', sec:'road', n:'Ditchwater Road', when:s => s.cleared >= 0, text:'Where the courts dump what they don’t want. Bandits work the crossroads, and the crows are worse.'},
+  {id:'r-mire', sec:'road', n:'Mirefen', when:s => s.cleared >= 5, text:'A drowned country. The only ford is guarded by things that drink, and the cult has been defacing the old shrines.'},
+  {id:'r-cinder', sec:'road', n:'Cinderwood', when:s => s.cleared >= 10, text:'The forest burned and kept burning. Imps feed the kilns; a cult preacher holds sermons for the ash.'},
+  {id:'r-toll', sec:'road', n:'The Joker’s Toll', when:s => s.cleared >= 15, text:'The last road to the courts, walked by masked pilgrims. The courts’ banners lie trampled in the mud.'},
+  // Found things.
+  {id:'f-card', sec:'found', n:'A blank card', when:(s,h) => h('opening'), text:'You woke holding it. Every card in the realm has a suit. This one has nothing at all.'},
+  {id:'f-coin', sec:'found', n:'The scratched coin', when:(s,h) => h('warden-after'), text:'The Joker’s coin, from the Warden’s purse. The face on it was cut away with a knife. It’s yours.'},
+  {id:'f-mask', sec:'found', n:'A small mask', when:(s,h) => h('cultroad'), text:'The pilgrim who said “Soon” wore a plain white mask, smaller than the rest.'},
+  {id:'f-mask2', sec:'found', n:'The Deuce’s card', when:(s,h) => h('deuce-after'), text:'When the Pale Deuce fell, a masked figure took its card from the ashes. The same small white mask as on Cult Road.'},
+];
+const SECS = [['you','What we know of you'],['comp','Companions'],['road','The road'],['found','Found things']];
+const open = s => JOURNAL.filter(j => j.when(s, has(s)));
+const unread = s => open(s).filter(j => !(s.jread ||= []).includes(j.id));
+// The journal as HTML for camp. Entries new since the last visit get a gold dot; opening the journal marks them read.
+function journalHTML(s){
+  const c = ctx(s), fresh = new Set(unread(s).map(j => j.id)), list = open(s);
+  s.jread = [...new Set([...(s.jread || []), ...list.map(j => j.id)])]; SL.store(s);
+  const dot = j => fresh.has(j.id) ? '<i class="jnew" aria-label="New"></i>' : '';
+  const secs = SECS.map(([k, title]) => { const es = list.filter(j => j.sec === k); if(!es.length) return '';
+    return `<section class="jsec"><h3>${title}</h3>${k === 'you'
+      ? `<ul class="jyou">${es.map(j => `<li>${dot(j)}${fill(j.text, c)}</li>`).join('')}</ul>`
+      : es.map(j => `<div class="jent">${dot(j)}<b>${esc(j.n)}</b><p>${fill(j.text, c)}</p></div>`).join('')}</section>`; }).join('');
+  const sc = Object.keys(SCENES).filter(id => seen(s).includes(id));
+  const scenes = sc.length ? `<section class="jsec"><h3>Scenes</h3><div class="jscn">${sc.map(id => `<button type="button" class="jplay" data-scene="${id}">▶ ${esc(SCENES[id].n)}</button>`).join('')}</div></section>` : '';
+  return (secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
+}
+const JCSS = `.jsec{margin:0 0 14px}.jsec h3{margin:0 0 6px;font:700 15px Cinzel,Georgia,serif;color:#d8b25a}
+.jyou{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:16px/1.45 "Crimson Text",Georgia,serif}
+.jent{background:#16211b;border:1px solid #2e4035;border-radius:10px;padding:8px 10px;margin-bottom:6px}.jent b{font-size:15px}.jent p{margin:4px 0 0;font:15px/1.45 "Crimson Text",Georgia,serif;color:#d6cfbe}
+.jnew{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d8b25a;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px rgba(216,178,90,.8)}
+.jscn{display:flex;flex-wrap:wrap;gap:6px}.jplay{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:#ece4d2;font-size:14px;cursor:pointer}
+.jempty{color:#a29f91}.tab .jnew{margin:0 0 0 6px}`;
+if(typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>${JCSS}</style>`);
+
+return {SCENES, JOURNAL, ctx, before, after, play, replay, journalHTML, unread:s => unread(s).length};
+})();

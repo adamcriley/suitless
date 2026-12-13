@@ -1,0 +1,178 @@
+# Suitless: story outline (draft for Adam to edit)
+
+Direction chosen: **the forgotten champion**. Told through **story scenes** at key moments (portraits, a few lines, tap to continue) and a **journal** at camp that fills in as you play. Everything below is a first draft: change names, cut beats, rewrite lines.
+
+## The spine
+
+**What the player knows at the start:** nothing. You wake in a ditch with a sword. Nobody will say your name, and when you try to write it, the ink won't stay.
+
+**The hidden truth, revealed piece by piece:**
+The Suitless was once an **Ace**: the champion of one of the four courts. Your starting suit is the court you served (a Hearts hero was the Ace of Hearts, and so on), so the choice made at character creation becomes part of the story. The four Aces together kept the Joker out of the realm.
+
+Then something happened that the courts would rather forget. The Joker's cult performed **the Unnaming**: your name was torn out of every deck, every record, every memory. The courts, finding a champion nobody could name, cast you out as a stranger and threw you into **the Discard**, the wasteland where the courts dump what they no longer want.
+
+The part that isn't flattering: you weren't only a victim. **You opened the door.** The Ace's **younger sibling** was marked for death by **the Ace's own court**, which had turned cruel (so it changes with your starting suit: a Hearts player learns Hearts did it). The Ace had protected them all their life. The courts would not save them; the Joker offered to. The Ace made the bargain and let the Joker's hand into the realm, and the Unnaming was the price, or the betrayal. The courts know their part in it (the cruelty that started it all), and cast you out to bury it.
+
+**The sibling now serves the Joker.** The Joker kept its word and saved them, and they owe it everything. They believe the Ace abandoned them, or were told so. They are the Joker's most loyal servant and the face of the deceit: someone the player wants to save, working against you. Their name and how much they remember are for Adam to decide.
+
+**The tone is deceit, with sparks of warmth.** The world lies; the party is the one honest thing in it. Scenes are spare and grim, but the companions earn small moments: a dry joke, a gruff kindness, an argument between friends. Every court has something to hide, the cult lies by nature, and even the Joker tells the truth only when it serves it. That's why the Discard gives so little away: the people who know anything have a reason to keep quiet, and the people who talk are wrong or lying. The truth comes out slowly, court by court, and some of what you're told along the way turns out to be false.
+
+**The Joker** is the only other card in the realm with no suit. It wants to **reshuffle** the realm so that no suit rules anyone. It isn't simply evil: it may even be right about the courts. It is the only one who knows the whole truth about you, and it will offer your name back.
+
+**The ending (1.0)** turns on a choice: take your name back from the Joker and stand with it, or stay Suitless and stop the reshuffle on your own terms. (A third way could be earned by how much of the truth you found.)
+
+**Your name:** the name the player types is the name you give yourself in the ditch. Your old name is never spoken. The world calls you by your title once it's remembered: "Ace".
+
+## The Discard (v0.8): five scenes
+
+1. **Opening** (before stage 1, Waking Ditch). Rain, a ditch, a sword. In your hand, a card with a blank face. A storm crow watches. A passing bandit laughs: "Another one the courts threw out." You stand up anyway.
+
+2. **The first companion joins** (after stage 5, The First Ally). Written four ways, one per companion, since who joins first depends on your suit. Each has their own reason to be on this road (see Companions below). Each notices something odd about you.
+
+3. **The Crossroads Warden** (stage 10, elite). Before the fight, the Warden demands the toll "in the Joker's coin". After he falls, he drops a coin stamped with a face that has been scratched out, and the second companion joins. The coin goes in the journal: *it's your face.*
+
+4. **The road to the courts** (short scenes around stages 15 and 16). The third companion joins at A Third Banner. On Cult Road, masked pilgrims walk past you without a word, as if they know you. One of them, smaller than the rest, stops, looks at you for too long, and says: "Soon." (This is the sibling. Nothing says so.)
+
+5. **The Pale Deuce** (stage 20, boss).
+   - *Before:* the Deuce, the lowest card in the deck, greets you like an old servant greets a master. "The Discard was meant to keep you. It never keeps anything for long."
+   - *After:* dying, it speaks your title: **"Ace."** The fourth companion arrives (always your own suit's companion) and admits: **"I served beside you. I didn't recognise you until now."** They can't remember your name either, only that you were the champion of their court.
+   - *As it ends:* while the companions talk, a masked figure steps out of the crowd of fleeing cultists, picks up the Deuce's card from the ashes, and is gone before anyone can follow. The journal notes it: *the same mask as on Cult Road.*
+   - *Closing:* the Gate of the Courts opens. The courts that threw you out are the only ones who remember why. Hook into v0.9.
+
+## The sibling: a shadow in the Discard
+
+The sibling is never named in the Discard. They appear twice, masked: the pilgrim who says "Soon" on Cult Road, and the figure who takes the Pale Deuce's card. Watchful players will notice it's the same mask; the journal keeps a "Found things" entry about it. In v0.9 they are unmasked in your own court, and they act as the Joker's right hand on the way to the finale.
+
+## Companions (first draft hooks)
+
+Each companion has a reason to be on the road and a thread that pays off in their court in v0.9.
+- **Maren** (Hearts, Cleric): expelled from the Tide Court for healing cultists. Thinks she has seen your face in a tapestry in the Hearts court.
+- **Ash** (Diamonds, Sorcerer): a fire scholar chasing burned records. Obsessed with why your name burns off any page it's written on.
+- **Brannoc** (Clubs, Fighter): an old soldier who deserted the Clubs. Recognises your sword stance but won't say from where.
+- **Vesper** (Spades, Rogue): a thief paid by the cult to find you, who decides not to sell you. Yet.
+
+Your own suit's companion always joins last (at the Deuce) and is the one who served beside you.
+
+## The journal (camp)
+
+A new **Journal** tab at camp. Entries unlock as you play; new ones are marked until read.
+- **What we know of you:** the mystery tracker. A page about the Suitless that fills in, one line per reveal ("You were an Ace." "Your face is on the Joker's coin."). The heart of the journal.
+- **Companions:** one entry each, unlocked when they join, growing with each court.
+- **The road:** one entry per leg of the Discard (Ditchwater Road, Mirefen, Cinderwood, the Joker's Toll), unlocked as you reach it.
+- **Found things:** objects from the scenes (the blank card, the scratched coin, the Deuce's last words).
+- **Scenes:** every story scene, to watch again.
+
+## The courts (v0.9): one arc each
+
+Each court follows the same shape: the **Jack** (stage 7) guards the way in, the **Queen** (stage 14) knows your past, the **King** (stage 20) judged you. Each court reveals one piece of the truth and brings its second companion. Order of the courts to be decided.
+- **Your own court:** you were its Ace, and it is the court that marked the person you loved for death. The hardest homecoming: it lied to you, then threw you out. Every court needs a "this was your court" version of its key scenes (about four extra scenes per court).
+- **One court:** how the Unnaming was done (the cult's ritual).
+- **One court:** your bargain with the Joker (the unflattering part).
+- **One court:** why the courts cast you out (their own guilt).
+
+## The finale (1.0)
+
+The Joker's stage. It offers your name back. The choice above, shaped by what you found.
+
+## Decisions for Adam
+
+1. ~~What was the bargain with the Joker?~~ Decided (13 December 2026): to save someone the Ace loved, who was targeted by a cruel court. A blend of saving someone and a court gone bad, with deceit as the overall tone.
+2. ~~Which court targeted them?~~ Decided (13 December 2026): the Ace's own court, so it follows the starting suit.
+3. ~~Who was that person?~~ Decided (13 December 2026): the Ace's younger sibling, saved by the Joker and now serving it.
+4. ~~When do you first meet the sibling?~~ Decided (13 December 2026): a masked shadow in the Discard (Cult Road, and taking the Deuce's card), unmasked in your own court in v0.9, the Joker's right hand before the finale.
+5. Is the Joker a villain, or right about the courts but wrong in its methods?
+6. ~~How do the companions sound?~~ Decided (13 December 2026): as written in the scene scripts. Maren warm and blunt, Ash curious, Brannoc few words, Vesper dry jokes.
+7. Should the ending be one choice, or depend on how much of the truth you found?
+8. ~~Tone of the companions' scenes?~~ Decided (13 December 2026): grim, with sparks of warmth.
+
+## Scene scripts (v0.8, first draft)
+
+How to read these: **Narration** is in plain text, spoken lines start with the speaker's name. Words in curly brackets are filled in by the game:
+- `{name}`: the name the player typed.
+- `{Suit}`: the starting suit (Hearts, Diamonds, Clubs, Spades).
+- `{court}`: the court of that suit (the Court of Hearts…).
+- `{own}`: the companion of your own suit, who always joins last.
+
+The hero speaks rarely and briefly, so the player can fill them in.
+
+**Voices (first guess):**
+- **Maren:** gentle, devout, with a sharp tongue when pushed.
+- **Ash:** quick, curious, impatient, talks about fire the way others talk about weather.
+- **Brannoc:** few words, gruff, quietly kind.
+- **Vesper:** dry, amused, always pricing things up.
+
+### 1. Opening (after character creation, before stage 1)
+Rain. Mud. A sword in your hand that you don't remember picking up.
+In your other hand, a card. Its face is blank.
+A storm crow watches from a fence post, head tilted.
+Bandit (off the road): Another one the courts threw out. Look at it, trying to stand.
+You stand.
+Bandit: Got a name, ditch-thing?
+You open your mouth. Nothing comes.
+{name} (to yourself): {name}. It'll do.
+
+### 2. A companion joins (after stage 5, 10 or 15)
+Each of these works at any of the three points. A one-line narration before it sets the place: *"Someone else is fighting on this road."* / *"The Warden's toll-house burns behind you."* / *"An ally is cornered at the ridge's end."*
+
+**Maren (Hearts, Cleric)**
+Maren: You're bleeding. Sit. No, sit, I've seen that look before and it ends with you falling over.
+Maren: The Tide Court turned me out for healing the wrong people. Cultists bleed the same as anyone.
+She stops, studying your face.
+Maren: Have we met? There's a tapestry in the Court of Hearts… no. Never mind. Hold still.
+
+**Ash (Diamonds, Sorcerer)**
+Ash: Don't move. Don't. Just… write your name. Here.
+You write it. The ink smokes, curls, and is gone.
+Ash: Fire doesn't do that. I would know. I've been following the cult's burned records for a year and every one of them has a hole exactly that shape.
+Ash: I'm coming with you. Not for you. For the hole.
+
+**Brannoc (Clubs, Fighter)**
+Brannoc watches you clean your blade. He says nothing for a long time.
+Brannoc: Where'd you learn that guard?
+You don't know.
+Brannoc: Hm. (He shoulders his shield.) I left the Clubs. Deserted, they'd say. Going your way, if you'll have an old man.
+He doesn't answer the question you didn't ask.
+
+**Vesper (Spades, Rogue)**
+Vesper: Good news: the cult is paying very well for you. Bad news: I've decided not to sell.
+Vesper: Yet. Don't make that face; it's a compliment. Nobody pays that much for a nobody.
+Vesper: So I'd like to know what you're worth. I'll tag along until I find out.
+
+### 3. The Crossroads Warden (stage 10)
+**Before**
+Warden: Toll's due. In the Joker's coin.
+Warden: Don't have any? (He laughs.) No. You wouldn't. Not anymore.
+**After**
+The Warden falls. A coin rolls from his purse and spins to a stop at your feet.
+On its face: a profile, scratched out with a knife. Deliberately. Thoroughly.
+(First companion): Why would anyone deface their own money?
+You turn the coin over in your hand. You know the shape of that jaw. You've felt it in the rain.
+*Journal: the scratched coin. It's your face.*
+
+### 4. Cult Road (before stage 16)
+Masked pilgrims walk the road toward the courts, hundreds of them, silent.
+They part around you like water around a stone.
+One of them, smaller than the rest, stops. Looks at you for too long.
+Pilgrim: Soon.
+Then the crowd closes and they're gone.
+Vesper (if in the party): Friend of yours? / Maren (if not): That one knew you.
+
+### 5. The Pale Deuce (stage 20)
+**Before**
+The Deuce bows, low and slow, the way a servant bows to a master.
+Pale Deuce: The Discard was meant to keep you. It never keeps anything for long.
+Pale Deuce: The Joker sends its regards. It remembers you fondly. It remembers everything.
+**After**
+The Deuce kneels in the ash. It looks up at you, almost tender.
+Pale Deuce: …Ace.
+It crumbles.
+**Your own suit's companion arrives** ({own}, joining last):
+{own}: I came to kill whatever killed the Deuce. I didn't expect…
+{own}: I served beside you. In {court}. You were our Ace.
+{own}: I can't remember your name. None of us can. That isn't natural.
+(One line from a companion already with you, for warmth; e.g. Brannoc: "Knew that guard was a court guard.")
+While they talk, a masked figure steps from the fleeing cultists, lifts the Deuce's card from the ashes, and is gone.
+*Journal: the same mask as on Cult Road.*
+**Closing**
+The Gate of the Courts stands open. Beyond it, four courts that threw you away, and the only people who remember why.
+

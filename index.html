@@ -141,7 +141,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .foes{display:flex;flex-wrap:wrap;gap:4px}
 .foe{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0b100d}
 .foe i{font-style:normal;color:var(--sc)}
-.pop .gr{font-size:13px}.pop .gr b{color:var(--gold);font-family:Cinzel,Georgia,serif}.pop .gr b.gS{color:#ffe39a;text-shadow:0 0 8px rgba(255,205,100,.8)}
+.pop .esk{font-size:13px;color:#d8b0a8}.pop .esk b{color:#ff9a8f}.pop .gr{font-size:13px}.pop .gr b{color:var(--gold);font-family:Cinzel,Georgia,serif}.pop .gr b.gS{color:#ffe39a;text-shadow:0 0 8px rgba(255,205,100,.8)}
 .rw{font-size:13px}.rw b{color:var(--gold)}
 /* the reward card opens full size; Start battle sits apart on the right so the two don't get mixed up */
 .rwrow{display:flex;gap:12px;align-items:center}
@@ -332,7 +332,7 @@ function openPop(i){
   const act=s==='locked'?'':bad.length?`<a class="btn main" href="camp.html">Fix decks at camp</a>`:`<a class="btn${s==='live'?' main':''}" href="battle.html#stage-${i+1}">${s==='live'?'Start battle':'Replay'}</a>`;
   const note=s==='locked'?`<p>Locked. Clear stage ${save.cleared+1}, ${SL.STAGES[save.cleared].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${i+1}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
-    ${s==='locked'?'':gradeHTML(i)}${rewardHTML(st,i,s,rid,rec)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
+    ${s==='locked'?'':skillHTML(i)+gradeHTML(i)}${rewardHTML(st,i,s,rid,rec)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
   // Below the seal, or above it near the bottom of the map. Then bring seal and info into view together.
   const p=$('pop'),k=scale(),W=$('world').clientWidth,H=$('world').clientHeight,x=roadX(SPOTS[i])*k,y=SPOTS[i]*k,half=document.querySelector(`[data-stop="${i}"]`).offsetHeight/2,below=y+half+34+p.offsetHeight<H-90;
   const left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),top=below?y+half+32:y-half-18-p.offsetHeight;
@@ -356,6 +356,11 @@ function enterMap(){
 
 // What a stage pays out. The first-clear card is a picture you can tap to read; once cleared, only the drop and shards repeat.
 // Best grade so far, and what an S asks for on this stage.
+// The enemies' skills on this stage (data.js foeSkills), so players know before the fight.
+function skillHTML(i){
+  const k=SL.foeSkills?SL.foeSkills(i):[];   // an old cached data.js has none
+  return k.length?`<p class="esk">Enemy skill: ${k.map(x=>`<b>${x.n}</b> +${x.lv}, ${x.x.charAt(0).toLowerCase()+x.x.slice(1)}`).join(' ')}</p>`:'';
+}
 function gradeHTML(i){
   if(!SL.sNeeds)return '';   // an old data.js still in the browser's cache
   const g=(save.best||{})[i],n=SL.sNeeds(i);

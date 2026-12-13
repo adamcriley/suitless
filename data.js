@@ -146,6 +146,11 @@ const STAGES = [
 const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1, 1.75, 1.6, 1.9, 1.2, 1.2, 1.85, 1, 1.05, 1.1, 1.28];
 // Extra damage on every enemy attack, per stage.
 const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
+// Enemy skills on a stage: always-on effects, shown by name in the hit sums (red chips), the enemy pop-up in battle
+// and the stage info on the map. For now the Discard has one, Fierce, from FIERCE above, on every enemy of the stage.
+// The courts will give each enemy its own skills; the party's skill trees will show the same way (green chips).
+// Each skill: k (key), n (name), lv (how much), x (what it does).
+const foeSkills = i => FIERCE[i] ? [{k:'fierce', n:'Fierce', lv:FIERCE[i], x:`Their attacks deal ${FIERCE[i]} more damage on every hit.`}] : [];
 // How strict the grade is, per stage. Grades start at 100: −25 per fallen ally, −6 for each round after `rounds`,
 // and −1 for every `dmg` damage the party takes. Smaller numbers make an S harder to earn.
 const GRADING = {
@@ -354,6 +359,7 @@ const KEYWORDS = [
   ['When attacked', /When attacked/, 'A reaction. Set it face-down in this character’s slot. It is revealed and used up the next time an enemy attacks this character. Until then, they can’t set another.'],
   ['If enemy attacks', /If (?:an )?enemy attacks/, 'A reaction that guards the whole party. It is revealed and used up the next time an enemy attacks any of your characters, unless that character has a reaction of their own set. A card that works several times stays set until its last use. Until then, its owner can’t set another.'],
   ['Set reaction', /set reaction/, 'A face-down reaction waiting in a character’s slot. Enemy reactions show as a card back.'],
+  ['Fierce', /\bFierce\b/, 'An enemy skill: every hit of their attack cards deals more damage, +1 from stage 6 and +2 from stage 16. It shows as a red chip in the sums on the card panel.'],
   ['Statuses', /\bstatus(?:es)?\b/, 'Burning, Soaked, Shocked, Rooted and Marked. Each suit applies one: Hearts Soaked, Diamonds Burning, Clubs Rooted, Spades Shocked, Suitless Marked.'],
   ['Burning', /\bBurning\b/, 'The bearer takes 2 damage at the end of each of its turns, for 2 turns. If it is also Rooted it burns for 4 instead (Wildfire). Soaked puts it out.'],
   ['Soaked', /\bSoak(?:ed)?\b/, 'Lasts 2 turns. Lightning against a Soaked target is Conducted: +50% damage, and the shock jumps to another Soaked foe. Soaked and Burning cancel each other.'],
@@ -426,5 +432,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.8: character creation, the Discard starter zone (20 stages), four companions, card rewards, a shop and a camp deck builder.
+**Current build:** v0.8: character creation, the Discard starter zone (20 stages) and the start of the story, four companions, card rewards, a shop and a camp deck builder with a journal.
 
 ## Play
 
@@ -100,7 +100,7 @@ It's plain HTML, CSS and JavaScript with no build step. To run it locally, start
 
 | Version | Notes |
 | --- | --- |
-| v0.8 | Character creation (boy/girl, name, starting suit); the Discard starter zone with 20 stages, an elite and a boss; four companions with their own decks and ultimates; saved progress; first-clear cards, graded drops, Card Shards, packs and a shop; camp with collection, deck builder, saved decks and combo hints; new art for all 68 cards, sprites, portraits, map, backdrops and status icons, with card text printed by the game |
+| v0.8 | Character creation (boy/girl, name, starting suit); the Discard starter zone with 20 stages, an elite and a boss; four companions with their own decks and ultimates; saved progress; first-clear cards, graded drops, Card Shards, packs and a shop; camp with collection, deck builder, saved decks and combo hints; new art for all 68 cards, sprites, portraits, map, backdrops and status icons, with card text printed by the game; a bigger, clearer battle screen with damage sums and floating numbers; the story begins, told in scenes during battles and a camp journal |
 | v0.7 | Act 1 map as the start screen (painted portrait and landscape charts, wax-seal stops, one live battle node, camp node), battle moved to battle.html with links back to the map, camp wireframe with Maren's skill tree and deck builder |
 | v0.6 | Updated card art and card back; card text normalized (Crimson Text, one title size, one rules size, high-contrast titles); ally targeting highlights only the front party member and the name tiles |
 | v0.5 | Stage layout (layout option B), single-line header, HUD with portrait turn order and chain button, sprite scale correction, collapsible How to play / Battle log panel, tap-twice for reactions and untargeted items |

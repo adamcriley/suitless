@@ -23,12 +23,6 @@ Next number: **B-038**
 
 ## Open
 
-### B-033 · A companion's hand looks empty before their first turn
-- Where: Battle > round 1, when an enemy acts before a party member has had a turn
-- Type: UI | Priority: P3 | Device: any
-- Actual: the waiting hand shows only the ultimate, because characters draw their cards when their own turn starts. Noticed while fixing B-029.
-- Status: Open
-
 ### B-003 · Spades Epic frame sits higher than the other frames
 - Where: Any Spades Epic card
 - Type: Art | Priority: P3
@@ -40,6 +34,13 @@ Next number: **B-038**
 ---
 
 ## Fixed
+
+### B-033 · A companion's hand looks empty before their first turn
+- Where: Battle > round 1, when an enemy acts before a party member has had a turn
+- Type: UI | Priority: P3 | Device: any
+- Actual: the waiting hand shows only the ultimate, because characters draw their cards when their own turn starts. Noticed while fixing B-029.
+- Status: Fixed. Everyone is dealt their opening hand when the fight starts (battle.html `init`), so a waiting hand always shows its cards. Turns still top hands up to 5, and no enemy card touches a hand, so play is unchanged.
+- Fixed in: not committed yet
 
 ### B-037 · The message box under the hand changes height, moving the End turn button
 - Where: Battle > the box with the chain message, just above Discard and End turn

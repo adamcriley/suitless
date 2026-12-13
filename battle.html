@@ -90,7 +90,23 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 @keyframes fpin{from{opacity:.4}}
 .pv .who{font-size:15px}.pv .who b{color:#ff9a8f;font-size:15px}.pv .cn{font:700 15px Cinzel,Georgia,serif;color:var(--ink)}
 .pv .did{color:#ffb4ab;font-weight:700;font-size:15px;min-height:1.35em}.pv .more{font-size:13px;color:var(--dim);margin-top:auto}
-.trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
+.pv.trg{border-color:var(--gold);box-shadow:0 0 16px rgba(216,178,90,.35)}.pv.trg .big{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.7)}
+.rib{display:inline-block;width:max-content;font:700 13px Cinzel,Georgia,serif;letter-spacing:.06em;color:#1b160c;background:linear-gradient(#f6d77e,#c99a38);border-radius:5px;padding:2px 8px;transform:rotate(-3deg);animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}.rib.foe{background:linear-gradient(#ff8a80,#b8372e);color:#fff}
+.pv .cn.me{color:var(--gold)}.pv .wait1{color:var(--gold);font-weight:600;font-size:14px}.pv .res{color:#ffb4ab;font-weight:700;font-size:15px}.pv .gl{color:var(--gold);font-weight:700;font-size:14px}
+.mm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:15px}.mm .n{padding:1px 7px;border-radius:6px;background:#2a1412;color:#ffb4ab;border:1px solid #7a3a33}.mm .b{padding:1px 7px;border-radius:6px;background:#2a2512;color:var(--gold);border:1px solid var(--gold)}.mm .sk{padding:1px 7px;border-radius:6px;background:#2a1214;color:#ff9a8f;border:1px solid #a33b33}.mm .m{padding:1px 7px;border-radius:6px;background:#1f1a2a;color:#d8c8ff;border:1px solid #5d4c8a}.mm .on{font-size:13px;color:var(--dim);font-weight:600}.mm .r{padding:1px 8px;border-radius:6px;background:#ffb4ab;color:#2a1412}
+.minis{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.minis i{position:relative;flex:none;width:24px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;display:block;box-shadow:0 0 0 1px var(--blood)}.minis.gold{color:var(--gold)}.minis.gold i{box-shadow:0 0 0 1px var(--gold)}.minis i img{width:100%;height:100%;object-fit:cover;display:block}
+/* floating numbers and the set-card burst in the scene */
+.flt{position:absolute;z-index:25;transform:translateX(-50%);font:800 22px/1 system-ui,sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 2px 4px #000,0 0 3px #000;animation:fltup 1.5s ease-out forwards}
+.flt.red{color:#ff8a80}.flt.green{color:#8fe39a}.flt.gold{color:#ffd77a;font-size:20px}.flt small{font-size:13px}
+@keyframes fltup{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}12%{opacity:1;transform:translate(-50%,0) scale(1.2)}24%{transform:translate(-50%,-2px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+.trp{position:absolute;z-index:24;transform:translateX(-50%);pointer-events:none;animation:trp 2s ease-out forwards}
+.trp .cd{position:relative;width:54px;aspect-ratio:4/7;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px var(--gold),0 0 22px 6px rgba(255,210,110,.75)}.trp .cd img{width:100%;height:100%;object-fit:cover;display:block}
+.trp.foe .cd{box-shadow:0 0 0 2px var(--blood),0 0 22px 6px rgba(208,69,59,.7)}
+.trp .burst{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,130,.6),rgba(255,200,90,.15) 45%,transparent 70%)}.trp.foe .burst{background:radial-gradient(circle,rgba(255,120,100,.5),rgba(208,69,59,.15) 45%,transparent 70%)}
+@keyframes trp{0%{opacity:0;transform:translate(-50%,24px) scale(.4) rotate(-10deg)}14%{opacity:1;transform:translate(-50%,0) scale(1.18) rotate(3deg)}24%{transform:translate(-50%,0) scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+@media(prefers-reduced-motion:reduce){.flt,.trp,.rib{animation:fadeout 1.5s linear forwards}}
+@keyframes fadeout{80%{opacity:1}100%{opacity:0}}
+.trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{position:relative;width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
 .rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
 @media(prefers-reduced-motion:reduce){.pv.foe{animation:none}}
 .hpn{font-variant-numeric:tabular-nums}
@@ -99,7 +115,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 #stpop{position:fixed;z-index:60;width:min(320px,calc(100vw - 16px));background:#0b100d;border:1px solid #d8b25a;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.75);font-size:14px;line-height:1.4}
 #stpop>b{font:700 15px Cinzel,Georgia,serif;color:var(--gold)}#stpop .hp{float:right;color:var(--dim);font-size:13px}
 #stpop ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}#stpop li p{margin:3px 0 0;color:#c0baa8;font-size:13px}#stpop .lf{color:var(--dim);font-size:13px}
-#stpop .none{margin:6px 0 0;color:var(--dim)}#stpop em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--dim)}
+#stpop .sks{border-top:1px solid #2c3a30;padding-top:8px}.tag.skill{color:#ff9a8f;border-color:#a33b33}#stpop .none{margin:6px 0 0;color:var(--dim)}#stpop em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--dim)}
 #stpop .lk{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:3px}.tag.set{color:var(--gold);border-color:var(--gold)}
 img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
@@ -232,11 +248,13 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
   <p><b>Ultimates:</b> one per character, once per fight, 8 energy. It's the gold-outlined card at the end of the hand.</p>
   <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
+  <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
   <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
   <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 </div>
 <div id="overlay"></div>
 <script src="data.js"></script>
+<script src="story.js"></script>
 <script>
 {
 const SL=window.SL;
@@ -356,6 +374,8 @@ const ROSTER=(ENC?stageRoster():ROSTER0.map(u=>({...u,sk:u.id,art:`art/sprites/$
   .map(u=>({...u,portrait:u.side==='P'&&(ENC||['hero','maren','ash'].includes(u.id))?(ENC?SL.portraitOf(SAVE,u.id):`art/portraits/${u.id}.webp`):null}));
 // Battle backdrop: one per leg of the Discard, the Deuce's arena for stage 20.
 const BG=ENC?`art/backgrounds/bg-${STAGE===19?'deuce':['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(STAGE/5)]}.webp`:null;
+// This stage's enemy skills (data.js foeSkills), applied in attack() and listed in the enemy pop-up.
+const FOESK=ENC&&SL.foeSkills?SL.foeSkills(STAGE):[];
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sleep=ms=>new Promise(r=>setTimeout(r,window.SLFAST?0:ms));
@@ -369,12 +389,17 @@ function init(){
   if(ENC)$('mapLink').href='index.html#map';
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,ultUsed:false,played:0})),
-     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},reveals:[],recap:[],newRecap:false};
-  $('overlay').innerHTML='';
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},reveals:[],hits:[],recap:[],newRecap:false};
+  $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
   if(ENC){log(`Stage ${STAGE+1}: ${ENC.n}. ${ENC.d}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
   if(ENC){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])))}
   else log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
-  newRound();
+  // Everyone is dealt their opening hand now, so a hand shown before its owner's first turn isn't empty (B-033).
+  // Turns still top hands back up to 5 (draw), so this changes no card choices.
+  S.units.forEach(draw);
+  // Story scenes (story.js) that belong before this stage play over the battlefield first, once per save.
+  const pre=ENC&&window.STORY?STORY.before(STAGE,SAVE):[];
+  if(pre.length){render();STORY.play(pre,SAVE,newRound)}else newRound();
 }
 const U=id=>S.units.find(u=>u.id===id);
 const side=s=>S.units.filter(u=>u.side===s);
@@ -447,7 +472,8 @@ function attack(src,t,card){
   if(card.rnd){const [el,st]=RND[Math.floor(Math.random()*RND.length)];card={...card,el,ap:st}}
   if(card.apSuit)card={...card,ap:SUITST[(ENC&&SAVE.hero.suit)||'X']};
   let d=card.dmg;const notes=[],plus=(n,why)=>{d+=n;notes.push(`+${n} ${why}`)};
-  if(ENC&&src.side==='E'&&SL.FIERCE[STAGE])plus(SL.FIERCE[STAGE],'fierce');
+  const hit={by:src.name,on:t.name,base:card.dmg,el:card.el,notes,sk:[],blocked:0,dealt:0};(S.hits||=[]).push(hit);
+  if(src.side==='E')for(const k of FOESK)if(k.k==='fierce'){d+=k.lv;hit.sk.push(`+${k.lv} ${k.n}`)}   // enemy skills
   if(card.finish&&t.hp<t.max/2){d*=2;notes.push('below half: doubled')}
   if(card.perLink&&src.side==='P'&&S.chain.n)plus(Math.min(card.perLink,S.chain.n),'from the chain');
   if(card.perSet){const n=alive(src.side).filter(a=>a.reaction).length;if(n)plus(n*card.perSet,'from set cards')}
@@ -464,10 +490,13 @@ function attack(src,t,card){
   if(r){
     const rcId=r.reaction,rc=C[rcId];r.left=(r.left??rc.rx.uses??1)-1;   // Bramble Wall holds for several hits
     if(r.left<=0){r.discard.push(r.reaction);r.reaction=null;r.left=null}
-    log(`${r.name} reveals ${rc.n}!`,'r');S.reveals.push({id:rcId,side:r.side,who:r.name});
+    // rv: what the set card did, for the "Triggered!" panel: the hit coming in, how much it blocked, what it struck back with.
+    const rv={id:rcId,side:r.side,who:r.name,uid:r.id,on:t.name,by:src.name,inc:d,el:card.el,blocked:0,hit};hit.rx=rcId;
+    log(`${r.name} reveals ${rc.n}!`,'r');S.reveals.push(rv);
     if(rc.rx.cut&&r.side==='E')cutChain(rc.rx.cut,r);
-    if(rc.rx.block)d=Math.max(0,d-rc.rx.block);
-    if(rc.rx.first){log(`${r.name} strikes first for ${rc.rx.first}.`);hurt(src,rc.rx.first);if(src.fallen)return}
+    if(rc.rx.block){rv.blocked=hit.blocked=Math.min(d,rc.rx.block);d=Math.max(0,d-rc.rx.block)}
+    if(rc.rx.counter)rv.back=rc.rx.counter;
+    if(rc.rx.first){rv.first=rc.rx.first;log(`${r.name} strikes first for ${rc.rx.first}.`);hurt(src,rc.rx.first);if(src.fallen)return}
     if(rc.rx.burnAll)alive(src.side).forEach(a=>applyStatus(a,'burning'));
     if(rc.rx.mend)mend=rc.rx.mend;
     if(rc.rx.counter){log(`${src.name} takes ${rc.rx.counter} back.`);hurt(src,rc.rx.counter)}
@@ -477,8 +506,8 @@ function attack(src,t,card){
     if(rc.rx.mark&&!src.fallen){applyStatus(src,'marked');log(`${src.name} is Marked.`)}
     if(rc.rx.heal){const h=Math.min(rc.rx.heal,r.max-r.hp);r.hp+=h;if(h)log(`${r.name} heals ${h}.`)}
   }
-  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${notes.length?' ('+notes.join(', ')+')':''}.`,t.side==='P'?'bad':'good');
-  hurt(t,d);if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
+  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length?' ('+[...hit.sk,...notes].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
+  hit.dealt=d;hurt(t,d);if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
   if(mend&&!t.fallen){const h=Math.min(mend,t.max-t.hp);t.hp+=h;if(h)log(`${t.name} heals ${h}.`)}
   if(t.fallen&&card.refund){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.refund);log(`${src.name} gains ${card.refund} energy.`)}
   if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
@@ -501,6 +530,7 @@ const slotFull=(u,card)=>card.t==='reaction'&&!!u.reaction;
 function play(u,i,t){
   const id=u.hand[i],card=C[id],k=cost(u,card);
   if(slotFull(u,card))return;
+  S.hits=[];   // the sums of this card's hits, for the preview panel
   S.pool[u.side].cur-=k;u.hand.splice(i,1);
   if(u.st.shocked){u.st.shocked=false}
   chainUp(u);noteUse(u,id);
@@ -569,15 +599,16 @@ const playFace=x=>x.id?cardFace(x.id):'<img src="art/frame/card-back.webp" alt="
 // list: the enemy card, plus any of your own reactions it set off. Shown in the preview panel (paintPv) until
 // the next card, a tap, or ms milliseconds.
 let foeShow=null;
-function showPlay(list,text,ms){
-  if(window.SLFAST)return;clearTimeout(hideT);foeShow={list,text};paintPv();if(ms)hideT=setTimeout(hidePlay,ms);
+function showPlay(list,text,ms,extra){
+  if(window.SLFAST)return;clearTimeout(hideT);foeShow={list,text,...extra};paintPv();if(ms)hideT=setTimeout(hidePlay,ms);
 }
 function hidePlay(){clearTimeout(hideT);if(!foeShow)return;foeShow=null;paintPv()}
 // Enemy reactions your own attacks set off. Shown for a moment without stopping you.
 function showReveals(){
   const r=S.reveals.filter(x=>x.side==='E');S.reveals=[];if(!r.length)return;
   r.forEach(x=>noteRecap({...x,to:'',did:`reveals ${C[x.id].n}`}));
-  showPlay(r,r.length>1?'and others reveal their set cards':`reveals ${C[r[0].id].n}`,S.over?1:3000);
+  r.forEach(popCard);
+  showPlay(r,'',S.over?1:3000,{rx:r});
 }
 async function runAI(u){
   const rem=S.order.slice(S.ti+1).filter(x=>x.side==='E'&&!x.fallen).length;
@@ -598,7 +629,11 @@ async function runAI(u){
     const hid=pick.c.t==='reaction',to=hid?null:t||null,before=snap(),shown={id:hid?null:u.hand[pick.i],who:u.name,to:hid?'':pick.c.aoe?'the party':to&&to!==u?to.name:''};
     showPlay([shown],hid?'sets a card face-down':'');await pause(600);
     S.reveals=[];play(u,pick.i,t);const did=hid?'sets a card face-down':changes(before),mine=S.reveals.filter(r=>r.side==='P');S.reveals=[];
-    noteRecap({...shown,did});render();showPlay([shown,...mine],did);await pause(hid?700:1400);
+    noteRecap({...shown,did});
+    if(mine.length){   // one of your set cards fired: beat 1, the attack comes in; beat 2, your card answers
+      showPlay([shown],'',0,{inc:mine});await pause(900);
+      mine.forEach(popCard);render();showPlay([shown],did,0,{rx:mine});await pause(2000);
+    }else{render();showPlay([shown],did,0,{hits:S.hits.slice(0,3)});await pause(hid?700:1400)}
   }
 }
 const TH=[['S',90],['A',80],['B',70],['C',55],['D',-1e9]];
@@ -673,9 +708,12 @@ function checkEnd(){
     const rw=R?`</table><div class="rws">${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
       <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
-    $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}
+    const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}
       <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
-      <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
+      <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`};
+    // Story scenes that follow this win (story.js) play before the results, once per save.
+    const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
+    if(post.length)STORY.play(post,SAVE,show);else show();
     return true;
   }
   $('overlay').innerHTML=`<div class="over"><div class="panel">
@@ -718,7 +756,9 @@ function statusHTML(u){
   const list=onNow(u).map(x=>`<li class="${x.good?'good':'bad'}">${stIcon(x)}<b class="tag ${x.k}${x.good?' good':''}">${x.n}</b> <span class="lf">${x.left(u.st[x.k],u)}</span><p>${mean(x.n)}</p></li>`).join('');
   // An enemy's set card stays secret until it triggers.
   const rx=u.reaction&&u.side==='E'?`<li class="set"><b class="tag set">Set</b> <span class="lf">A face-down card</span><p>It is revealed when it triggers.</p></li>`:u.reaction?`<li class="set"><b class="tag set">Set</b> <button type="button" class="lk" data-zoom="${u.reaction}">${C[u.reaction].n}</button><p>${SL.esc(C[u.reaction].x)}</p></li>`:'';
-  return `<b>${SL.esc(u.name)}</b><span class="hp">${u.fallen?'Fallen':`${u.hp} / ${u.max} HP`}</span>${list||rx?`<ul>${list}${rx}</ul>`:'<p class="none">No statuses.</p>'}<em>Tap anywhere to close</em>`;
+  // Skills: always on. Enemies have this stage's (FOESK); the party's will come from the skill trees.
+  const sk=(u.side==='E'?FOESK:[]).map(k=>`<li class="skill"><b class="tag skill">Skill</b> <b>${k.n}</b> <span class="lf">+${k.lv}</span><p>${k.x}</p></li>`).join('');
+  return `<b>${SL.esc(u.name)}</b><span class="hp">${u.fallen?'Fallen':`${u.hp} / ${u.max} HP`}</span>${list||rx?`<ul>${list}${rx}</ul>`:'<p class="none">No statuses.</p>'}${sk?`<ul class="sks">${sk}</ul>`:''}<em>Tap anywhere to close</em>`;
 }
 function stClose(){const p=$('stpop');if(p){p.remove();return true}return false}
 function stOpen(el,u){
@@ -810,12 +850,57 @@ function previewHTML(a,mine,lead){
 }
 // The preview panel while an enemy card is shown: the card large, who played it on whom, its text, what it did in red,
 // and small cards for any set cards it set off (yours edged in gold).
+// A set card firing (beat 2): the set card large with a ribbon, how it changed the hit, and the result.
+// Gold for yours, red for an enemy's. rx comes from attack() (inc, blocked, back, first).
+// The sum of one hit as chips: "4 fire" "+1 Fierce" (skills: red for enemies) "+4 vs Burning" (purple) "−5 Parry" (gold) "= 5". Empty when nothing changed the card's number.
+function mathRow(h,who){
+  if(!h||(!h.notes.length&&!h.sk.length&&!h.blocked))return '';
+  return `<div class="mm">${who?`<span class="on">${SL.esc(h.on)}</span>`:''}<span class="n">${h.base} ${EL[h.el]||''}</span>${h.sk.map(n=>`<span class="sk">${n}</span>`).join('')}${h.notes.map(n=>`<span class="m">${n}</span>`).join('')}${h.blocked?`<span class="b">−${h.blocked} ${C[h.rx].n}</span>`:''}<span>=</span><span class="r">${h.dealt}</span></div>`;
+}
+const miniFace=x=>x.id?`<img src="${SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img||`art/cards/${x.id}.webp`}" alt="">`:playFace(x);
+function trigPvHTML(mine){
+  const rs=foeShow.rx,r=rs[0],c=C[r.id],yours=r.side==='P',att=yours?foeShow.list[0]:null,zoomable=SL&&SL.CARDS[r.id];
+  const sum=r.hit?mathRow(r.hit):'';
+  const hits=[r.first?`Strikes first: ${SL.esc(r.by)} −${r.first}`:'',r.back?`Strikes back: ${SL.esc(r.by)} −${r.back}`:''].filter(Boolean).map(t=>`<div class="${yours?'gl':'res'}">${t}</div>`).join('');
+  const also=rs.slice(1).map(o=>`<div class="minis gold"><i>${miniFace(o)}</i>Also: ${SL.esc(o.who)}’s ${C[o.id].n}${o.blocked?`, blocked ${o.blocked}`:''}</div>`).join('');
+  const vs=att&&att.id?`<div class="minis"><i>${miniFace(att)}</i>against ${SL.esc(att.who)}’s ${C[att.id].n}</div>`:'';
+  return{cls:`pv ${yours?'trg':'foe'}`,html:`<button class="big"${zoomable?` data-zoom="${r.id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${playFace(r)}</button>
+    <div class="tx"><span class="rib${yours?'':' foe'}">${yours?'Triggered!':'Their set card!'}</span><div><span class="cn${yours?' me':''}">${SL.esc(r.who)}’s ${c.n}</span>${r.on!==r.who?` <span class="hint">guards ${SL.esc(r.on)}</span>`:''}<br>${SL.kwText(c.x)}</div>
+    ${sum}${hits}${foeShow.text?`<div class="res">${foeShow.text}</div>`:''}${also}${vs}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+}
 function foePvHTML(mine){
+  if(foeShow.rx)return trigPvHTML(mine);
   const [x,...rest]=foeShow.list,c=x.id?C[x.id]:null,zoomable=x.id&&SL&&SL.CARDS[x.id];
   const trig=rest.length?`<div class="trig">${rest.map(r=>`<span><i>${playFace(r)}</i>${r.side==='P'?'Your ':''}${C[r.id].n}${r.side==='P'?' triggers':''}</span>`).join('')}</div>`:'';
   return{cls:'pv foe',html:`<button class="big"${zoomable?` data-zoom="${x.id}"`:''} aria-label="${c?(zoomable?'Show '+c.n+' full size':c.n):'A face-down card'}">${playFace(x)}</button>
     <div class="tx"><div class="who"><b>${SL.esc(x.who)}</b>${x.to?` → ${SL.esc(x.to)}`:''}</div><div><span class="cn">${c?c.n:'A face-down card'}</span><br>${c?SL.kwText(c.x):'It is revealed when it triggers.'}</div>
-    <div class="did">${foeShow.text||''}</div>${trig}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+    ${foeShow.inc?`<div class="did">Incoming: ${foeShow.inc.map(r=>`${r.inc} ${EL[r.el]||''}${foeShow.inc.length>1?` at ${SL.esc(r.on)}`:''}`).join(', ')}</div><div class="wait1">${foeShow.inc.length>1?'Set cards trigger…':`${SL.esc(foeShow.inc[0].who)}’s set card triggers…`}</div>`:`${(foeShow.hits||[]).map(h=>mathRow(h,foeShow.hits.length>1)).join('')}<div class="did">${foeShow.text||''}</div>`}${trig}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+}
+// Floating numbers in the scene: every HP change since the last redraw (red damage, green healing), and the
+// "blocked" amount when a set card fires. They're added to .stage, which isn't redrawn, so they finish their float.
+const lastHp={};
+function floatAt(id,html,cls,dx=0){
+  const st=document.querySelector('.stage'),f=st&&st.querySelector(`.fig[data-unit="${id}"]`);if(!f)return;
+  const R=st.getBoundingClientRect(),r=f.getBoundingClientRect(),n=st.querySelectorAll(`.flt[data-for="${id}"]:not(.gold)`).length;
+  const cx=r.left-R.left+r.width/2,toMid=cx<R.width/2?1:-1,card=!dx&&st.querySelector(`.trp[data-for="${id}"]`);
+  const e=document.createElement('div');e.className='flt '+cls;e.dataset.for=id;e.innerHTML=html;
+  // "blocked" goes beside the set card, towards the middle of the field; HP numbers go under the card while it's up
+  e.style.left=(cx+dx*toMid)+'px';e.style.top=(card?card.offsetTop+card.offsetHeight+4+n*26:dx?r.top-R.top+r.height*.12+30:r.top-R.top+r.height*.28+n*26)+'px';
+  st.appendChild(e);setTimeout(()=>e.remove(),1500);
+}
+function floats(){
+  S.units.forEach(u=>{const was=lastHp[u.id];lastHp[u.id]=u.hp;if(was==null||was===u.hp||window.SLFAST)return;
+    floatAt(u.id,u.hp<was?`−${was-u.hp}`:`+${u.hp-was}`,u.hp<was?'red':'green')});
+}
+// A set card bursting up out of the scene above the character who owns it.
+function popCard(rv){
+  if(window.SLFAST||window.NODRAW)return;
+  const st=document.querySelector('.stage'),f=st&&st.querySelector(`.fig[data-unit="${rv.uid}"]`);if(!f)return;
+  const R=st.getBoundingClientRect(),r=f.getBoundingClientRect(),e=document.createElement('div');
+  e.className='trp'+(rv.side==='E'?' foe':'');e.dataset.for=rv.uid;e.innerHTML=`<div class="burst"></div><div class="cd">${playFace(rv)}</div>`;
+  e.style.left=(r.left-R.left+r.width/2)+'px';e.style.top=Math.max(4,r.top-R.top+r.height*.12)+'px';
+  st.appendChild(e);setTimeout(()=>e.remove(),2000);
+  if(rv.blocked)floatAt(rv.uid,`${rv.blocked>=rv.inc?'All':rv.blocked} <small>blocked</small>`,'gold',74);
 }
 function paintPv(){
   if(window.NODRAW)return;
@@ -866,7 +951,7 @@ function render(){
   $('gradePop').hidden=!UI.gradeOpen;if(UI.gradeOpen)$('gradePop').innerHTML=gradeHTML();
   $('menuPop').hidden=!UI.menuOpen;$('menuBtn').setAttribute('aria-expanded',UI.menuOpen);
   if(!S.busy)showReveals();
-  $('scene').innerHTML=sceneHTML(ts);
+  $('scene').innerHTML=sceneHTML(ts);floats();
   // Energy row: the party's pool and who is acting (or up next) on the left; the enemies' pool on the right, named while one acts.
   const ea=a&&a.side==='E'&&!S.over;
   $('erow').innerHTML=`<span class="me${ea?'':' live'}" aria-label="Party energy ${S.pool.P.cur} of ${S.pool.P.max}"><b>${shortName(lead)}</b>${pp(S.pool.P)}<span class="n">${S.pool.P.cur}/${S.pool.P.max}</span></span>`
