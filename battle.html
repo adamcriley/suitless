@@ -85,13 +85,14 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .lab.tgt{border-color:var(--blood);box-shadow:0 0 0 2px rgba(194,69,59,.35);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(194,69,59,.2)}}
 .fallen img,.fallen .phs{opacity:.35;filter:grayscale(1)!important}.lab.fallen{opacity:.6}
-/* Enemy cards: shown over the battlefield as they're played. The Battle log lists them again. */
-.foeplay{position:absolute;inset:0;z-index:20;border-radius:13px;background:rgba(6,10,8,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;cursor:pointer;animation:fpin .15s ease-out}.foeplay[hidden]{display:none}
-@keyframes fpin{from{opacity:0}}
-.fpc{flex:1;min-height:0;display:flex;justify-content:center;gap:10px}.fpk{height:100%;aspect-ratio:4/7;border-radius:8px;box-shadow:0 0 0 2px var(--blood),0 8px 20px rgba(0,0,0,.8);overflow:hidden}.fpk.mine{box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.8)}.fpk img{width:100%;height:100%;object-fit:cover;display:block}
-.fpt{flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.3;background:#0a0f0c;border-radius:8px;padding:3px 12px}.fpt .did{color:#ffb4ab;font-weight:600}
+/* Enemy cards: shown in the preview panel as they are played (who → whom, the card, what it did in red), with any set cards it set off. The Battle log lists them again. */
+.pv.foe{border-color:var(--blood);animation:fpin .15s ease-out}.pv.foe .big{box-shadow:0 0 0 2px var(--blood)}
+@keyframes fpin{from{opacity:.4}}
+.pv .who{font-size:15px}.pv .who b{color:#ff9a8f;font-size:15px}.pv .cn{font:700 15px Cinzel,Georgia,serif;color:var(--ink)}
+.pv .did{color:#ffb4ab;font-weight:700;font-size:15px;min-height:1.35em}.pv .more{font-size:13px;color:var(--dim);margin-top:auto}
+.trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
 .rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
-@media(prefers-reduced-motion:reduce){.foeplay{animation:none}}
+@media(prefers-reduced-motion:reduce){.pv.foe{animation:none}}
 .hpn{font-variant-numeric:tabular-nums}
 .tag{font-size:12px;padding:0 5px;border-radius:4px;border:1px solid var(--line);background:#0b100d;white-space:nowrap}
 .tag.burning{color:var(--D);border-color:var(--D)}.tag.soaked{color:var(--H);border-color:var(--H)}.tag.shocked{color:var(--S);border-color:var(--S)}.tag.rooted{color:var(--C);border-color:var(--C)}.tag.marked{color:var(--ink);border-color:var(--ink)}.tag.good{color:#9fd4a0;border-color:#6e9c6a}
@@ -211,7 +212,6 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   </div>
   <section class="stage" aria-label="Battlefield">
     <div class="scene" id="scene"></div>
-    <div class="foeplay" id="foeplay" aria-live="polite" hidden></div>
   </section>
   <div class="erow" id="erow"></div>
   <div class="play">
@@ -566,13 +566,13 @@ function changes(b){
 }
 function noteRecap(x){if(S.newRecap){S.recap=[];S.newRecap=false}S.recap.push(x)}
 const playFace=x=>x.id?cardFace(x.id):'<img src="art/frame/card-back.webp" alt="A face-down card">';
-// list: the enemy card, plus any of your own reactions it set off.
+// list: the enemy card, plus any of your own reactions it set off. Shown in the preview panel (paintPv) until
+// the next card, a tap, or ms milliseconds.
+let foeShow=null;
 function showPlay(list,text,ms){
-  if(window.SLFAST)return;clearTimeout(hideT);const el=$('foeplay'),x=list[0];
-  el.innerHTML=`<div class="fpc">${list.map(c=>`<div class="fpk${c.side==='P'?' mine':''}">${playFace(c)}</div>`).join('')}</div><div class="fpt"><span><b>${x.who}</b>${x.to?` → ${x.to}`:''}</span><span class="did">${text||'&nbsp;'}</span></div>`;
-  el.hidden=false;if(ms)hideT=setTimeout(hidePlay,ms);
+  if(window.SLFAST)return;clearTimeout(hideT);foeShow={list,text};paintPv();if(ms)hideT=setTimeout(hidePlay,ms);
 }
-function hidePlay(){clearTimeout(hideT);$('foeplay').hidden=true}
+function hidePlay(){clearTimeout(hideT);if(!foeShow)return;foeShow=null;paintPv()}
 // Enemy reactions your own attacks set off. Shown for a moment without stopping you.
 function showReveals(){
   const r=S.reveals.filter(x=>x.side==='E');S.reveals=[];if(!r.length)return;
@@ -796,7 +796,7 @@ function syncPick(a){
 // The panel above the hand: the picked card large, its cost, text and buttons. On the enemies' turn, who is acting.
 function previewHTML(a,mine,lead){
   const ch=chainLine();
-  if(!mine)return{cls:'pv wait',html:S.over?'':`<div class="tx">${a&&a.side==='E'?`<span><b>${a.name}</b> is acting. Tap the battlefield to hurry.</span>`:''}<span>${shortName(lead)} is up next. ${ch.t}</span></div>`};
+  if(!mine)return{cls:'pv wait',html:S.over?'':`<div class="tx">${a&&a.side==='E'?`<span><b>${a.name}</b> is acting. Tap to hurry.</span>`:''}<span>${shortName(lead)} is up next. ${ch.t}</span></div>`};
   const v=S.view,isU=v==='ult',id=isU?null:a.hand[v];
   if(v==null)return{cls:'pv wait',html:`<div class="tx"><span>No cards left in hand.</span>${ch.w?`<span class="warn">${ch.t}</span>`:''}</div>`};
   const c=isU?{n:ULT[a.id].n,x:ULT[a.id].x,c:8}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
@@ -807,6 +807,20 @@ function previewHTML(a,mine,lead){
   return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a,k):cardFace(id)}</button>
     <div class="tx"><div class="hd">${pc(k,c.c)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${hint}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
     <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
+}
+// The preview panel while an enemy card is shown: the card large, who played it on whom, its text, what it did in red,
+// and small cards for any set cards it set off (yours edged in gold).
+function foePvHTML(mine){
+  const [x,...rest]=foeShow.list,c=x.id?C[x.id]:null,zoomable=x.id&&SL&&SL.CARDS[x.id];
+  const trig=rest.length?`<div class="trig">${rest.map(r=>`<span><i>${playFace(r)}</i>${r.side==='P'?'Your ':''}${C[r.id].n}${r.side==='P'?' triggers':''}</span>`).join('')}</div>`:'';
+  return{cls:'pv foe',html:`<button class="big"${zoomable?` data-zoom="${x.id}"`:''} aria-label="${c?(zoomable?'Show '+c.n+' full size':c.n):'A face-down card'}">${playFace(x)}</button>
+    <div class="tx"><div class="who"><b>${SL.esc(x.who)}</b>${x.to?` → ${SL.esc(x.to)}`:''}</div><div><span class="cn">${c?c.n:'A face-down card'}</span><br>${c?SL.kwText(c.x):'It is revealed when it triggers.'}</div>
+    <div class="did">${foeShow.text||''}</div>${trig}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+}
+function paintPv(){
+  if(window.NODRAW)return;
+  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,pv=foeShow?foePvHTML(mine):previewHTML(a,mine,leadMember());
+  $('pv').className=pv.cls;$('pv').innerHTML=pv.html;
 }
 // Updates the hand in place: a card's picture is only redrawn when that card changes, which keeps phones smooth.
 function drawHand(cards,mine){
@@ -862,7 +876,7 @@ function render(){
   if(!who.ultUsed)cards.push({html:ultFace(who,ultCost(who)),key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x}`,cls:` ult${mine&&S.view==='ult'?' sel':''}${mine&&blocker(who,'ult')?' poor':''}`});
   $('hand').className='hand'+(mine?'':' idle');
   drawHand(cards,mine);
-  const pv=previewHTML(a,mine,lead);$('pv').className=pv.cls;$('pv').innerHTML=pv.html;
+  paintPv();
   $('endBtn').disabled=!mine;
   if(UI.sheet==='log')fillSheet();
 }
@@ -884,6 +898,9 @@ document.addEventListener('click',e=>{
   // A tap outside an open pop-up only closes it, so it can't play a card by accident.
   if((UI.gradeOpen||UI.chainOpen||UI.menuOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#again')){closeSheet();init();return}
+  // On your turn the first tap only clears the enemy card from the preview (your picked card was hidden, so it can't fire it).
+  // A tap on a card in your hand also picks that card.
+  if(foeShow&&!S.busy&&!e.target.closest('[data-zoom]')){hidePlay();if(!e.target.closest('[data-card],[data-ult]'))return}
   const zc=e.target.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
   if(e.target.closest('.zoom')){$('zoom').remove();return}
   if($('sheet')){if(e.target.closest('.x')||!e.target.closest('.sb'))closeSheet();return}
@@ -896,8 +913,7 @@ document.addEventListener('click',e=>{
     const c0=a0&&a0.side==='P'&&!S.busy&&!S.over&&S.sel!=null?C[a0.hand[S.sel]]:null;
     if(c0&&targets(c0,'P').includes(u)){if(tooSoon())return;lastAct=performance.now();const i=S.sel;S.sel=null;S.view=null;play(a0,i,u);render();return}
     stOpen(pt,u);return}
-  if(hurry&&e.target.closest('.stage')){hurry();return}
-  if(!S.busy)hidePlay();
+  if(hurry&&e.target.closest('.stage,#pv')){hurry();return}
   const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
   if(e.target.closest('#endBtn')){S.sel=null;S.ult=false;S.view=null;endTurn();return}
   // Set / Play / Use: the deliberate second step for reactions, cards with no target and the ultimate.
