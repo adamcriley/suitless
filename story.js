@@ -128,11 +128,11 @@ const before = (i, s) => s ? resolve(BEFORE[i] || [], s, i) : [];
 const after = (i, s) => s ? resolve(AFTER[i] || [], s, i) : [];
 
 // ---------- the scene player ----------
-// A box at the bottom of the screen with the speaker's portrait, name and line. Tap (or Enter / Space) for the next line;
+// A box in the middle of the screen with the speaker's portrait, name and line. Tap (or Enter / Space) for the next line;
 // Skip ends the scene. The battlefield stays visible above it. bg: a backdrop picture (for replays from the journal).
 const CSS = `
-.scn{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 12px calc(16px + env(safe-area-inset-bottom));cursor:pointer;
-  background:linear-gradient(180deg,rgba(5,8,6,.25),rgba(5,8,6,.55) 45%,rgba(5,8,6,.92) 75%);animation:scnin .3s ease-out}
+.scn{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px 12px calc(16px + env(safe-area-inset-bottom));cursor:pointer;
+  background:radial-gradient(ellipse at center,rgba(5,8,6,.85),rgba(5,8,6,.5) 70%);animation:scnin .3s ease-out}
 .scn.bgd{background-size:cover;background-position:center 35%}
 @keyframes scnin{from{opacity:0}}
 .scn-skip{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #2e4035;background:rgba(15,21,18,.85);color:#ece4d2;font:15px system-ui,sans-serif;cursor:pointer}
@@ -157,7 +157,7 @@ function play(list, s, done, opt = {}){
   const c = ctx(s), lines = [];
   for(const x of list){ const sc = SCENES[x.id]; if(x.place) lines.push(['', x.place]); lines.push(...sc.lines); }
   const el = document.createElement('div');el.className = 'scn' + (opt.bg ? ' bgd' : '');el.setAttribute('role', 'dialog');el.setAttribute('aria-label', 'Story');
-  if(opt.bg) el.style.backgroundImage = `linear-gradient(180deg,rgba(5,8,6,.2),rgba(5,8,6,.5) 50%,rgba(5,8,6,.92) 78%),url(${opt.bg})`;
+  if(opt.bg) el.style.backgroundImage = `radial-gradient(ellipse at center,rgba(5,8,6,.8),rgba(5,8,6,.35) 70%),url(${opt.bg})`;
   document.body.appendChild(el);
   let k = 0;
   const finish = () => {
