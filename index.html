@@ -218,11 +218,14 @@ function renderCreate(){
   document.querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gender===UI.gender));
   $('suits').innerHTML=['H','D','C','S'].map(k=>{const s=SL.SUITS[k],ally=SL.COMPANIONS[SL.recruitOrder(k)[0]];
     return `<button class="opt suit" data-suit="${k}" style="--sc:${s.col}" aria-pressed="${UI.suit===k}"><span class="g">${ICON[k]}</span><b>${s.n}</b><span class="tags">${s.tags.map(t=>`<i>${t}</i>`).join('')}</span><span class="ally">First ally: ${ally.n}, ${ally.cls}</span></button>`}).join('');
-  if(UI.suit){
-    const deck=SL.heroDeck(UI.suit);
+  // Load all four starting decks' pictures as soon as this screen opens, so picking a suit shows its cards straight away.
+  if(!UI.warm){UI.warm=['H','D','C','S'].flatMap(k=>Object.keys(SL.heroDeck(k))).map(id=>{const m=SL.cardFace(id).match(/src="([^"]+)"/),im=new Image();if(m)im.src=m[1];return im})}
+  // Only rebuild the card strip when the suit changes (other taps here redraw the screen too).
+  if(UI.suit&&UI.shown!==UI.suit){
+    const deck=SL.heroDeck(UI.suit);UI.shown=UI.suit;
     $('preview').hidden=false;
     $('preview').innerHTML=`<div class="ph"><b>Starting deck · 12 cards</b><span>Tap a card to read it · scroll for all</span></div><div class="strip">${Object.entries(deck).map(([id,n])=>`<button type="button" class="cd" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${SL.cardFace(id)}<span class="n">×${n}</span></button>`).join('')}</div>`;
-  }else $('preview').hidden=true;
+  }else if(!UI.suit){$('preview').hidden=true;UI.shown=null}
   $('beginBtn').disabled=!(UI.gender&&UI.suit);
 }
 
@@ -323,6 +326,9 @@ addEventListener('resize',()=>{if(UI.view==='map'&&save){if(walking)walking.stop
 /* ---------- battle info beside a seal ---------- */
 let openAt=null;
 function closePop(){openAt=null;const p=$('pop');if(p)p.remove()}
+// Start downloading a fight's pictures (data.js stageArt) while the party walks there, so the battle opens painted.
+const warm=new Set();
+function warmFight(i){for(const u of SL.stageArt(save,i))if(!warm.has(u)){warm.add(u);const im=new Image();im.src=u}}
 function openPop(i){
   closePop();openAt=i;
   const st=SL.STAGES[i],s=stopState(i),rid=SL.rewardId(st.rw,save.hero.suit),rec=st.recruit!=null?recruitName(st.recruit):null;
@@ -383,7 +389,7 @@ function render(){
 // Starting deck cards open full size, like in camp.
 function zoom(id){
   const c=SL.CARDS[id];
-  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id)}</div>
+  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
     <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('stats'))$('stats').remove();else if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
@@ -429,7 +435,7 @@ document.addEventListener('click',e=>{
   const st=t.closest('[data-stop]');if(st){const i=+st.dataset.stop;
     if(walking&&save.at===i){walking.finish();return}
     if(openAt===i){closePop();return}
-    if(stopState(i)==='locked'){if(walking)walking.stop();openPop(i)}else travel(i,()=>openPop(i));return}
+    if(stopState(i)==='locked'){if(walking)walking.stop();openPop(i)}else{warmFight(i);travel(i,()=>openPop(i))}return}
   const mk=t.closest('[data-market]');if(mk){const k=+mk.dataset.market;
     if(!marketOpen(k)){closePop();const n=marketStage(k);say(`Beat stage ${n}, ${SL.STAGES[n-1].n}, to open this market.`);return}
     if(walking&&save.at==='m'+k){walking.finish();return}

@@ -330,6 +330,17 @@ function source(s, k){
   else { const m = Object.values(COMPANIONS).find(m=>m.suit===c.s); out.push(m ? `Drops once ${m.n} joins` : 'Drops later'); }
   return out.join(' · ');
 }
+// A Discard stage's battle backdrop: one per leg, the Deuce's arena for stage 20 (index 19).
+const stageBg = i => `art/backgrounds/bg-${i===19 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(i/5)]}.webp`;
+// Every picture a fight at stage i will show for this save: backdrop, figures, portraits and the party's small card art.
+// The map starts loading these when a seal is tapped, so the battle opens already painted.
+function stageArt(s, i){
+  const st = STAGES[i], ids = ['hero', ...s.party]; if(st.recruit!=null){ const g = recruitAt(s, st.recruit); if(!ids.includes(g)) ids.push(g); }
+  const cards = ids.flatMap(id => [...Object.keys(s.decks[id] || (COMPANIONS[id] && COMPANIONS[id].deck) || {}), 'ult-'+id])
+    .map(k => CARDS[k] && CARDS[k].img ? CARDS[k].img : k.startsWith('ult-') ? `art/cards/${k}.webp` : null).filter(Boolean)
+    .map(p => p.replace(/^art\/cards\//, 'art/cards/small/'));
+  return [stageBg(i), ...st.foes.map(f => ENEMIES[f].img), ...ids.map(id => id==='hero' ? heroImg(s) : COMPANIONS[id].img), ...ids.map(id => portraitOf(s, id)), ...cards].filter(Boolean);
+}
 const heroImg = s => s.hero.gender==='girl' ? 'art/sprites/hero-girl.webp' : 'art/sprites/hero.webp';
 // Head-and-shoulders portraits for avatars. id: 'hero' or a companion id.
 const portraitOf = (s, id) => id==='hero' ? (s.hero.gender==='girl' ? 'art/portraits/hero-girl.webp' : 'art/portraits/hero.webp') : `art/portraits/${id}.webp`;
@@ -343,8 +354,12 @@ const TICON = {
 };
 // A card face from parts: framed art plus printed cost, type icon, name and rules text.
 // A no-break space keeps "block" and its number on the same line ("block 5" never splits).
+// Cards on screen use the small copy of their picture (art/cards/small/, made by tools/thumbs.mjs); pass 'full' in cls
+// for the big zoomed card. If a small copy is missing, the picture falls back to the full one.
+const small = img => img.replace(/^art\/cards\//, 'art/cards/small/');
 function faceHTML(o, cls=''){
-  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.c} energy ${o.t}: ${esc(o.x)}"><img src="${o.img}" alt="" loading="lazy" draggable="false"><i class="cf-c">${o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
+  const full = /\bfull\b/.test(cls), pic = full ? o.img : small(o.img);
+  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.c} energy ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];
@@ -432,5 +447,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

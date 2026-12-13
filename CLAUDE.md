@@ -9,14 +9,14 @@ The game is **v0.8** and stays labelled v0.8 until Adam says to change it. He'll
 
 ## Files
 Game files sit at the repo root next to the docs (GitHub Pages serves them at `<user>.github.io/<repo>/`).
-- `index.html`: title screen, character creation (boy/girl, name, starting suit), the Discard map: one long painted road (`art/map/discard.webp`, 768×4198) with a seal per stage, four Market seals and a camp button that stays in the corner. Tapping an open seal walks the party there and opens the battle info beside it. Positions are the `BENDS`, `SPOTS`, `MARKETS` and `LEGNAME` lists, in map pixels.
+- `index.html`: title screen, character creation (boy/girl, name, starting suit), the Discard map: one long painted road (`art/map/discard.webp`, 768×4198) with a seal per stage, four Market seals and a camp button that stays in the corner. Tapping an open seal walks the party there and opens the battle info beside it. Positions are the `BENDS`, `SPOTS`, `MARKETS` and `LEGNAME` lists, in map pixels. Tapping a seal also starts loading that fight's pictures (`stageArt()` in data.js, which must list what battle.html shows; the battle backdrop comes from `stageBg()`).
 - `shop.html`: the market (cards, packs). Reached by walking to a Market seal on the map.
 - `battle.html`: the battle screen. `battle.html#stage-N` runs stage N from the save; no hash runs the old Court of Hearts beta fight.
 - `camp.html`: party picker, Cards tab (three sections: in the deck, available, not found yet; adding a card opens a "take one out?" strip, `UI.swap`; deck drawer, card pop-up, combo hints, recommended build, saved decks, sort/filter), Skills tab (planned trees, locked until stage 20).
 - `data.js`: shared data and logic for all pages: cards (name, suit, type, cost, rarity, text, art), suits, companions, enemies, stages, rewards (drops, shards, shop, packs), save/load, and `cardFace()`, which prints cost, type icon, name and text onto the framed card art.
 - `story.js`: the story: scene scripts (`SCENES`), when they play (`BEFORE`/`AFTER`, by stage index), the scene player and the camp Journal (`JOURNAL`, `journalHTML`). Loaded by battle.html and camp.html after data.js.
 - `hearts.html`, `camp-beta.html`: leftovers from the v0.7 beta. The title-screen button to them is commented out in index.html for v0.8; they go when the Court of Hearts is built (see HANDOFF.md).
-- `art/`: game-ready WebP art. `art/cards/<id>.webp` are framed illustrations with no text. The art pipeline folder makes these; don't hand-edit them.
+- `art/`: game-ready WebP art. `art/cards/<id>.webp` are framed illustrations with no text. The art pipeline folder makes these; don't hand-edit them. `art/cards/small/` holds small copies (320 px wide) that cards on screen use; zoomed cards pass `'full'` to `cardFace()` for the full picture. After adding or changing card art, run `node tools/thumbs.mjs` (needs `npm i -D sharp` once). A missing small copy falls back to the full picture.
 - `logo.webp`: title logo.
 - `fonts/`: the card fonts (Cinzel, Crimson Text) bundled locally, loaded by `fonts/fonts.css`, so the game works offline.
 - `tools/playtest.mjs` (+ `tools/playtest/`): headless playtester that plays thousands of fights and reports issues (see Testing).

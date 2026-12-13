@@ -58,7 +58,7 @@ function render(){
     <h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=SL.PRICE[c.r],ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${p} shards</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}`;
 }
 function zoom(id){const c=SL.CARDS[id];
-  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id)}</div>
+  document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
     <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
 document.addEventListener('click',e=>{
