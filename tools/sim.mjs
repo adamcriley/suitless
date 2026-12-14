@@ -23,7 +23,7 @@ for(let st=STAGES[0];st<=STAGES[1];st++){
         if(!a||a.side!=='P'||B.S.busy){await w(2);continue}
         for(let n=0;n<8&&!B.S.over;n++){
           const pool=B.S.pool.P.cur;
-          if(!a.ultUsed&&pool>=8+(a.st.shocked?1:0)&&B.S.round>=3){B.ultimate(a);continue}
+          if(B.S.hasMeter&&B.S.meter>=B.METER&&pool>=(a.st.shocked?1:0)){B.ultimate(a);continue}
           const opts=a.hand.map((id,i)=>({i,c:B.C[id],k:B.cost(a,B.C[id])})).filter(o=>o.k<=pool);
           if(!opts.length)break;
           let pick=null,t=null;

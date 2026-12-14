@@ -2,11 +2,12 @@
 //   casual:  plays the biggest hit it can afford and ignores combos (same choices as tools/sim.mjs, the old balance bot)
 //   careful: reads the board: statuses, payoffs, chains, finishing blows, saving energy for allies
 const cheapest = (a, b) => a.k - b.k;
+const ultOk = (B, u) => B.S.hasMeter && B.S.meter >= B.METER && B.S.pool.P.cur >= (u.st.shocked ? 1 : 0);
 const options = (B, u) => u.hand.map((id, i) => ({i, id, c:B.C[id], k:B.cost(u, B.C[id])})).filter(o => o.k <= B.S.pool.P.cur && !(o.c.t==='reaction' && u.reaction));
 
 function casual(B, u, rand){
-  const ultCost = 8 + (u.st.shocked ? 1 : 0);
-  if(!u.ultUsed && B.S.pool.P.cur >= ultCost && B.S.round >= 3) return {ult:true};
+  // The ultimate meter (v0.9): ready when the party's meter is full; costs nothing, or 1 if Shocked.
+  if(ultOk(B, u)) return {ult:true};
   const o = options(B, u), foes = B.alive('E'), boss = foes.find(f => f.boss);
   const low = B.alive('P').filter(x => x.hp/x.max < .5).sort((x, y) => x.hp/x.max - y.hp/y.max)[0];
   const heal = o.find(x => x.c.heal && x.c.t==='item');
@@ -75,8 +76,8 @@ function careful(B, u, rand){
     else add(1, B.targets(c, 'P')[0] || null);   // a new kind of card the bot doesn't know yet: still gets played
   }
   if(rand){ all.forEach(o => { o.v *= .45 + rand() * 1.1; }); }
-  const uk = 8 + (u.st.shocked ? 1 : 0);
-  if(!u.ultUsed && pool >= uk){
+  const uk = u.st.shocked ? 1 : 0;
+  if(ultOk(B, u)){
     const n = foes.length, v = {hero:11*n, ash:foes.reduce((a, f) => a + (f.st.burning ? 12 : 6) + 2, 0), brannoc:7.5*n, vesper:18, maren:mates.reduce((a, m) => a + healWorth(m, 10) + bad(m), 0) + 2*n}[u.id] ?? 12;
     all.push({ult:true, k:uk, v});
   }
