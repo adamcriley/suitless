@@ -148,6 +148,7 @@ const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1.1, 2.3, 1.7, 2.4, 1.3, 1.
 // Steady hand (v0.9): after STEADY_AFTER losses in a row on a stage not yet cleared, the defeat screen offers a retry
 // with enemies at STEADY_HP of their health and the grade capped at B. Strong players still get the challenge; nobody stays stuck.
 const STEADY_HP = 0.75, STEADY_AFTER = 2;
+// Losses in a row on a stage the player hasn't cleared yet (s.lost, by stage index). A win clears it.
 function noteLoss(s, i){ if(i < s.cleared) return 0; s.lost[i] = (s.lost[i]||0) + 1; store(s); return s.lost[i]; }
 const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
 // Enemy skills on a stage: always-on effects, shown by name in the hit sums (red chips), the enemy pop-up in battle
