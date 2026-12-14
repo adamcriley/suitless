@@ -34,8 +34,9 @@ async function campaign({suit, bot, seed}){
     }
     save = clone(save);
     const size = id => Object.values(save.decks[id]).reduce((a, b) => a + b, 0);
+    // Like a player, the bot takes the steady hand (easier retry) after STEADY_AFTER losses in a row.
     let tries = 0, won = false, last;
-    while(!won && tries < MAX){ tries++; const s = seed + ++n * 104729; last = await fight({save, stage:st, bot, seed:s}); note(problems, last, {suit, stage:st, bot, seed:s, campaign:true}); won = last.result==='win'; }
+    while(!won && tries < MAX){ tries++; const s = seed + ++n * 104729; last = await fight({save, stage:st, bot, seed:s, steady:tries > SL.STEADY_AFTER}); note(problems, last, {suit, stage:st, bot, seed:s, campaign:true}); won = last.result==='win'; }
     const changed = Object.keys(save.decks.hero).filter(k => !before.hero[k]);
     out.push({stage:st, tries, won, grade:last.grade, rounds:last.rounds, close:last.heroHp <= .25, shards:save.shards, found:Object.keys(save.found).length, deck:size('hero'), changed});
     if(!won) break;

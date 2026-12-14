@@ -17,7 +17,8 @@ import { run } from './playtest/jobs.mjs';
 const PLAYERS = ['casual','steady','careful'];
 // What counts as a problem. Change these as the target difficulty becomes clearer.
 const LIMITS = {
-  steadyMin:30,    // in a campaign, a steady player should win a stage on the first try at least this often (%)
+  steadyMin:15,    // in a campaign, a steady player should win a stage on the first try at least this often (%). Lowered from 30 in v0.9:
+                   // stages 10-20 are tuned on the careful player (closest to real friends) and weaker players get the steady hand retry.
   steadyMax:97,    // above this nobody is in danger: too easy (the first stage is meant to be easy)
   suitGap:25,      // starting suits further apart than this on one stage feel unfair
   longFight:8,     // average rounds

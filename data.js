@@ -143,8 +143,12 @@ const STAGES = [
  {n:'The Pale Deuce',foes:['deuce','shuffler','shuffler'],rw:'wildcard',recruit:3,kind:'boss',d:'The Joker’s herald. Defeat the Deuce and the fight ends.'}
 ];
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
-const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1, 1.75, 1.6, 1.9, 1.2, 1.2, 1.85, 1, 1.05, 1.1, 1.28];
+const TOUGH = [1, 1, 1, 1, 1.5, 1.3, 1.4, 0.9, 1.65, 1.1, 2.3, 1.7, 2.4, 1.3, 1.6, 2.1, 1.1, 1.2, 1.1, 1.5];
 // Extra damage on every enemy attack, per stage.
+// Steady hand (v0.9): after STEADY_AFTER losses in a row on a stage not yet cleared, the defeat screen offers a retry
+// with enemies at STEADY_HP of their health and the grade capped at B. Strong players still get the challenge; nobody stays stuck.
+const STEADY_HP = 0.75, STEADY_AFTER = 2;
+function noteLoss(s, i){ if(i < s.cleared) return 0; s.lost[i] = (s.lost[i]||0) + 1; store(s); return s.lost[i]; }
 const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
 // Enemy skills on a stage: always-on effects, shown by name in the hit sums (red chips), the enemy pop-up in battle
 // and the stage info on the map. For now the Discard has one, Fierce, from FIERCE above, on every enemy of the stage.
@@ -168,7 +172,7 @@ function canUse(charId, cardId, save){
 const KEY = 'suitless.save', VER = 1;
 let mem = null;
 function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared;   // at: where the party stands on the map; lit: how far the road is lit
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {};   // at: where the party stands on the map; lit: how far the road is lit
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
@@ -293,6 +297,7 @@ function noteBest(s, i, g){ s.best ??= {}; const was = s.best[i]; if(GRADES.incl
 const sNeeds = i => ({rounds:GRADING.rounds[i], dmg:Math.ceil(11*GRADING.dmg[i])-1});
 function winRewards(s, i, grade){
   const st = STAGES[i], first = i===s.cleared, R = {first:[], firstId:null, drop:null, shards:0, pack:null};
+  delete s.lost[i];
   R.was = noteBest(s, i, grade); R.best = s.best[i];   // was: the best grade before this fight (null on the first win)
   if(first){ R.firstId = rewardId(st.rw, s.hero.suit) || null; R.first = clearStage(s, i) || []; }
   R.drop = rollDrop(s, grade);
@@ -448,5 +453,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

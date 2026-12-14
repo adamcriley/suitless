@@ -258,6 +258,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
   <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
   <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
+  <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>
 </div>
 <div id="overlay"></div>
 <script src="data.js"></script>
@@ -364,7 +365,9 @@ const ROSTER0=[
  {id:'thief',spr:1,side:'E',name:'Cutpurse',cls:'Spades sellsword',suit:'S',max:16,spd:3,deck:[...rep('siphon',3),...rep('unmask',3),...rep('knife',2),...rep('veil',2)]}
 ];
 // v0.8: a stage from the Discard (#stage-N) builds its roster from the save; no hash = the Court of Hearts beta fight.
-const STAGE=(()=>{const m=location.hash.match(/^#stage-(\d+)$/);return m?+m[1]-1:null})();
+const STAGE=(()=>{const m=location.hash.match(/^#stage-(\d+)(\/steady)?$/);return m?+m[1]-1:null})();
+// Steady hand (#stage-N/steady): offered after losses in a row (data.js STEADY_AFTER). Enemies have less health; the grade is capped at B.
+const STEADY=STAGE!=null&&/\/steady$/.test(location.hash);
 const SAVE=SL&&STAGE!=null?SL.load():null;
 const ENC=SAVE&&SL.STAGES[STAGE]?SL.STAGES[STAGE]:null;
 const SPRSCALE={maren:1.11,tide:1.15,guard:1.12};
@@ -378,7 +381,7 @@ function stageRoster(){
     if(!S.party.includes(id)&&S.party.length<2)L.push({id,sk:id,art:m.img,spr:SPRSCALE[id]||1,side:'P',name:m.n,cls:m.cls,suit:m.suit,max:m.hp,spd:m.spd,deck:expand(m.deck),guest:true})}
   const total={},seen={};ENC.foes.forEach(f=>total[f]=(total[f]||0)+1);
   ENC.foes.forEach(f=>{const e=SL.ENEMIES[f];seen[f]=(seen[f]||0)+1;const k=seen[f];
-    L.push({id:k>1?f+k:f,sk:f,art:e.img||null,spr:1,side:'E',name:e.n+(total[f]>1?' '+'ABC'[k-1]:''),cls:'',suit:e.suit,max:Math.round(e.hp*SL.TOUGH[STAGE]),spd:e.spd,boss:!!(e.boss||e.elite),deck:expand(STAGE+1>=SL.WILY&&e.late||e.deck)})});
+    L.push({id:k>1?f+k:f,sk:f,art:e.img||null,spr:1,side:'E',name:e.n+(total[f]>1?' '+'ABC'[k-1]:''),cls:'',suit:e.suit,max:Math.round(e.hp*SL.TOUGH[STAGE]*(STEADY?SL.STEADY_HP:1)),spd:e.spd,boss:!!(e.boss||e.elite),deck:expand(STAGE+1>=SL.WILY&&e.late||e.deck)})});
   return L;
 }
 const ROSTER=(ENC?stageRoster():ROSTER0.map(u=>({...u,sk:u.id,art:`art/sprites/${u.id}.webp`})))
@@ -402,8 +405,8 @@ function init(){
   S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
      pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},reveals:[],hits:[],recap:[],newRecap:false};
   $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
-  if(ENC){log(`Stage ${STAGE+1}: ${ENC.n}. ${ENC.d}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
-  if(ENC){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])))}
+  if(ENC){log(`Stage ${STAGE+1}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health. Your grade can't go above B.`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
+  if(ENC){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}
   else log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
   // Everyone is dealt their opening hand now, so a hand shown before its owner's first turn isn't empty (B-033).
   // Turns still top hands back up to 5 (draw), so this changes no card choices.
@@ -658,7 +661,7 @@ const PCT={S:100,A:90,B:80,C:75,D:50};
 // Free rounds, and damage per point lost: stricter on later stages (GRADING in data.js).
 const FREE=ENC?SL.GRADING.rounds[STAGE]:4,PER=ENC?SL.GRADING.dmg[STAGE]:6;
 const scoreNow=()=>100-S.stats.falls*25-Math.max(0,S.round-FREE)*6-Math.floor(S.stats.dmg/PER);
-const letter=s=>TH.find(t=>s>=t[1])[0];
+const letter=s=>{const g=TH.find(t=>s>=t[1])[0];return STEADY&&'SA'.includes(g)?'B':g};   // steady hand caps the grade at B
 function grade(win){
   if(!win)return{g:'\u2014',pct:0};
   const g=letter(scoreNow());
@@ -725,15 +728,15 @@ function checkEnd(){
   const r=grade(win);
   if(ENC){
     if(F){const h=U('hero');SL.fightEnd(Object.assign(F,{r:win?'win':'loss',g:win?r.g:null,score:scoreNow(),rounds:S.round,dmg:S.stats.dmg,falls:S.stats.falls,hp:+(h.hp/h.max).toFixed(2),by:win?null:S.stats.by||'burn or reaction'}));F=null}
-    const R=win?SL.winRewards(SAVE,STAGE,r.g):null;
+    const R=win?SL.winRewards(SAVE,STAGE,r.g):null,lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
     const sub=win?(boss?`${boss.name} falls.`:`Stage ${STAGE+1} cleared.`):`${U('hero').name} has fallen. The reshuffle continues.`;
     const face=(d,label)=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
     const rw=R?`</table><div class="rws">${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
       <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
-    const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}
+    const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
       <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
-      <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`};
+      <div class="row2"><a class="btn${win?' main':''}" href="index.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again">${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
     if(post.length)STORY.play(post,SAVE,show);else show();
@@ -1009,6 +1012,8 @@ document.addEventListener('click',e=>{
   const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
   // A tap outside an open pop-up only closes it, so it can't play a card by accident.
   if((UI.gradeOpen||UI.chainOpen||UI.menuOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=UI.menuOpen=false;render();return}
+  // Try again keeps the same fight; Replay after a steady hand win goes back to full strength. Steady hand reloads the page with the easier hash.
+  if(e.target.closest('#steady')||e.target.closest('#again')&&STEADY&&S.over&&!U('hero').fallen){location.hash=`stage-${STAGE+1}${e.target.closest('#steady')?'/steady':''}`;location.reload();return}
   if(e.target.closest('#again')){closeSheet();init();return}
   // On your turn the first tap only clears the enemy card from the preview (your picked card was hidden, so it can't fire it).
   // A tap on a card in your hand also picks that card.

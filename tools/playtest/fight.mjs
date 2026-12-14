@@ -19,12 +19,12 @@ function broken(B, decks){
   for(const l of S.log.slice(0, 12)) if(/undefined|NaN|\[object|null/.test(l.m)) out.push(`Battle log shows broken text: "${l.m}"`);
   return out;
 }
-export async function fight({save, stage, bot, seed, draw = false, keepLog = false, foeHp = 1}){
+export async function fight({save, stage, bot, seed, draw = false, keepLog = false, foeHp = 1, steady = false}){
   const rand = seeded(seed), think = seeded(seed ^ 0x5bd1e995), problems = new Set(), plays = {}, log = [], seen = new Set();
   let w, B, result = 'stuck';
   const note = () => { if(keepLog) for(const l of [...B.S.log].reverse()) if(!seen.has(l)){ seen.add(l); log.push(l.m); } };
   try {
-    w = openBattle(save, stage, rand, draw); B = w.SLB;
+    w = openBattle(save, stage, rand, draw, steady); B = w.SLB;
     if(foeHp !== 1) for(const u of B.S.units) if(u.side==='E') u.hp = u.max = Math.round(u.max * foeHp);   // tougher enemies, for the card power test
     const decks = Object.fromEntries(B.S.units.map(u => [u.id, u.deck.length + u.hand.length]));
     const check = () => { if(w.CRASH) throw w.CRASH; for(const p of broken(B, decks)) problems.add(p); note(); };

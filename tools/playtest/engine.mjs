@@ -42,8 +42,8 @@ function sandbox(rand, hash = '', store = {}){
 // Just the shared data and save logic (cards, stages, rewards, shop).
 export const gameData = (rand = Math.random) => sandbox(rand).SL;
 // A fight on stage n (1-20) from a save. draw=true also runs the screen-drawing code, to catch crashes there.
-export function openBattle(save, stage, rand, draw = false){
-  const w = sandbox(rand, '#stage-' + stage, {'suitless.save':JSON.stringify(save)});
+export function openBattle(save, stage, rand, draw = false, steady = false){
+  const w = sandbox(rand, '#stage-' + stage + (steady ? '/steady' : ''), {'suitless.save':JSON.stringify(save)});
   w.NODRAW = !draw;
   BATTLE.runInContext(w);
   return w;
