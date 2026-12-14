@@ -66,6 +66,14 @@ const CARDS = {
  riposte:{n:'Riposte',s:'X',t:'Reaction',c:2,r:'Rare',x:'When attacked: deal 8 first. If they fall, no damage.',grp:'Drop pool'},
  lastlight:{n:'Last Light',s:'X',t:'Item',c:4,r:'Epic',x:'Heal every ally 8 and clear their statuses.',grp:'Drop pool'},
  execute:{n:'Executioner’s Cut',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 10 physical. Double if the target is below half HP.',grp:'Drop pool'},
+ // v0.9 court companions. own = the class card belongs to that companion alone (canUse); the hero of that suit can still use it.
+ // Lark (Hearts Bard), Court of Hearts. No art yet: the game draws these cards.
+ shanty:{n:'Sea Shanty',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. The next ally to act becomes Inspired.',grp:'Lark (Bard)',own:'lark',img:null},
+ verse:{n:'Rallying Verse',s:'H',t:'Item',c:2,r:'Common',x:'Every ally becomes Inspired.',grp:'Lark (Bard)',own:'lark',img:null},
+ counterpoint:{n:'Counterpoint',s:'H',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and that ally becomes Inspired.',grp:'Lark (Bard)',own:'lark',img:null},
+ dirge:{n:'Dirge',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 1 water. Apply Soaked and Hushed.',grp:'Lark (Bard)',own:'lark',img:null},
+ harmony:{n:'Harmony',s:'H',t:'Item',c:2,r:'Common',x:'Heal every ally 3, or 6 if they’re Inspired.',grp:'Lark (Bard)',own:'lark',img:null},
+ chord:{n:'Resounding Chord',s:'H',t:'Attack',c:3,r:'Rare',x:'Deal 4 water to every enemy, +2 for each Inspired ally.',grp:'Lark (Bard)',own:'lark',img:null},
  // New: starter-zone enemy cards
  clubswing:{n:'Club Swing',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 3 physical.',grp:'Enemy',enemy:1},
  dirtytrick:{n:'Dirty Trick',s:'X',t:'Attack',c:1,r:'Common',x:'Deal 2 physical. Apply Marked.',grp:'Enemy',enemy:1},
@@ -91,8 +99,20 @@ const COMPANIONS = {
  maren:{n:'Maren',suit:'H',cls:'Cleric',hp:26,spd:1,img:'art/sprites/maren.webp',deck:{riptide:3,mend:3,tshield:3,cleanse:2,phoenix:1}},
  ash:{n:'Ash',suit:'D',cls:'Sorcerer',hp:26,spd:3,img:'art/sprites/ash.webp',deck:{ember:3,firebolt:2,cinder:3,flameward:2,tonic:2}},
  brannoc:{n:'Brannoc',suit:'C',cls:'Fighter',hp:32,spd:1,img:'art/sprites/brannoc.webp',deck:{shieldbash:3,earthsplit:2,shieldwall:3,crush:2,secondwind:2}},
- vesper:{n:'Vesper',suit:'S',cls:'Rogue',hp:24,spd:3,img:'art/sprites/vesper.webp',deck:{quickstrike:3,backstab:2,knife:2,siphon:2,unmask:1,veil:2}}
+ vesper:{n:'Vesper',suit:'S',cls:'Rogue',hp:24,spd:3,img:'art/sprites/vesper.webp',deck:{quickstrike:3,backstab:2,knife:2,siphon:2,unmask:1,veil:2}},
+ // v0.9 court companions (court: joins in a court, not the Discard). img null = no art yet: placeholders are drawn.
+ lark:{n:'Lark',suit:'H',cls:'Bard',hp:24,spd:2,img:null,court:'H',deck:{shanty:3,verse:2,counterpoint:1,dirge:2,harmony:2,chord:2}}
 };
+// Class cards: each companion's own-suit starter cards belong to them alone (Adam, 14 December 2026). Court companions'
+// cards carry own:'id' in CARDS already; the Discard companions' starter cards are marked here.
+for(const [id, m] of Object.entries(COMPANIONS)) for(const k in m.deck) if(CARDS[k].s === m.suit) CARDS[k].own ??= id;
+// Testing on this computer (localhost, Live Server, a file): shows test-only buttons, like recruiting a court companion early.
+const DEV = typeof location !== 'undefined' && (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:');
+// A drawn stand-in for a character with no art yet: a hooded figure in the suit colour.
+const placeholderArt = id => { const m = COMPANIONS[id], col = SUITS[m.suit].col;
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100"><rect width="60" height="100" fill="#141a15"/><path fill="${col}" d="M30 10c-10 0-16 8-16 18 0 6 2 10 5 13-8 5-13 14-13 26v33h48V67c0-12-5-21-13-26 3-3 5-7 5-13 0-10-6-18-16-18z"/><text x="30" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#141a15">${m.n[0]}</text></svg>`); };
+// Test only: a court companion joins this save now, with their starter deck (camp shows the button on localhost only).
+function recruitTest(s, id){ if(s.recruits.includes(id)) return; const m = COMPANIONS[id]; s.recruits.push(id); addCards(s, m.deck); s.decks[id] = {...m.deck}; store(s); }
 const BYSUIT = {H:'maren',D:'ash',C:'brannoc',S:'vesper'};
 function recruitOrder(suit){
   const first = PARTNER[suit];
@@ -100,7 +120,8 @@ function recruitOrder(suit){
   return [first, ...mid, suit].map(s => BYSUIT[s]);
 }
 // Who joins at recruit number k (0-3) in this save: those already met keep their place, the rest follow in order.
-const recruitAt = (s, k) => [...s.recruits, ...recruitOrder(s.hero.suit).filter(id => !s.recruits.includes(id))][k];
+const recruitAt = (s, k) => { const met = s.recruits.filter(id => !COMPANIONS[id].court);   // court companions don't take a Discard place
+  return [...met, ...recruitOrder(s.hero.suit).filter(id => !met.includes(id))][k]; };
 function heroDeck(suit){
   const S = SUITS[suit];
   return {[S.open]:2, [S.pay]:2, [S.rx]:1, strike:2, expose:2, parry:2, ration:1};
@@ -167,7 +188,7 @@ const rewardId = (rw, suit) => rw==='open'?SUITS[suit].open:rw==='pay'?SUITS[sui
 function canUse(charId, cardId, save){
   const c = CARDS[cardId]; if(!c || c.enemy) return false;
   if(charId==='hero') return (c.s==='X' || c.s===save.hero.suit) && !(c.hero && c.s!==save.hero.suit);
-  const m = COMPANIONS[charId]; return !c.hero && (c.s===m.suit || c.s==='X');
+  const m = COMPANIONS[charId]; return !c.hero && (c.s===m.suit || c.s==='X') && (!c.own || c.own===charId);   // class cards: their owner only
 }
 // Save format, versioned. localStorage can be missing in some viewers, so every access is wrapped.
 const KEY = 'suitless.save', VER = 1;
@@ -349,7 +370,7 @@ function stageArt(s, i){
 }
 const heroImg = s => s.hero.gender==='girl' ? 'art/sprites/hero-girl.webp' : 'art/sprites/hero.webp';
 // Head-and-shoulders portraits for avatars. id: 'hero' or a companion id.
-const portraitOf = (s, id) => id==='hero' ? (s.hero.gender==='girl' ? 'art/portraits/hero-girl.webp' : 'art/portraits/hero.webp') : `art/portraits/${id}.webp`;
+const portraitOf = (s, id) => id==='hero' ? (s.hero.gender==='girl' ? 'art/portraits/hero-girl.webp' : 'art/portraits/hero.webp') : COMPANIONS[id] && !COMPANIONS[id].img ? placeholderArt(id) : `art/portraits/${id}.webp`;
 // A card face: the art when it exists, otherwise a drawn card with the text printed (the "Option 2" layout).
 const esc = t => String(t).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const TICON = {
@@ -387,6 +408,8 @@ const KEYWORDS = [
   ['Soaked', /\bSoak(?:ed)?\b/, 'Lasts 2 turns. Lightning against a Soaked target is Conducted: +50% damage, and the shock jumps to another Soaked foe. Soaked and Burning cancel each other.'],
   ['Shocked', /\bShocked\b/, 'The bearer’s next card costs 1 more energy (ultimates too). Shocked and Rooted cancel each other.'],
   ['Rooted', /\bRoot(?:ed)?\b/, 'The bearer acts last in the next round’s turn order. Lasts 2 turns. If it is also Burning, the fire deals 4 a turn instead of 2 (Wildfire). Rooted and Shocked cancel each other.'],
+  ['Inspired', /\bInspired\b/, 'A helpful status. The bearer’s next card costs 1 less energy (ultimates don’t use it up). It doesn’t stack: a second one fizzles. Inspired and Shocked cancel each other.'],
+  ['Hushed', /\bHushed\b/, 'The bearer’s next hit deals 2 less, then Hushed is used up.'],
   ['Marked', /\bMark(?:ed)?\b/, 'The next physical hit on the bearer deals +3, then the Mark is used up.'],
   ['Chain', /\bchain\b/, 'Grows by 1 each time a different party member plays a card. It breaks when a party member ends their turn without playing one, and some enemy cards cut it shorter. Each new link also fills the ultimate meter.'],
   ['Block', /\bblock\b/, 'Takes that much off the damage of the hit that set the reaction off.'],
@@ -453,6 +476,6 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop p{margin:0}
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
-for (const k of Object.keys(CARDS)) CARDS[k].img = `art/cards/${k}.webp`;
-return {STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+for (const k of Object.keys(CARDS)) if(CARDS[k].img !== null) CARDS[k].img = `art/cards/${k}.webp`;   // img: null = no art yet (v0.9 court cards): drawn instead
+return {DEV,recruitTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

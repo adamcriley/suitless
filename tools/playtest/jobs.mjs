@@ -54,7 +54,10 @@ async function power({card, owner, suit, stages, bot, fights, seed, foeHp}){
   const SL = gameData(), t = tally();
   const problems = [];
   for(const st of stages){
-    const save = saveAt(SL, suit, st), deck = {...save.decks[owner]};
+    const save = saveAt(SL, suit, st);
+    // A court companion's card (v0.9): bring them along as the second companion.
+    if(owner !== 'hero' && !save.decks[owner]){ SL.recruitTest(save, owner); save.party = [save.party[0], owner].filter(Boolean); }
+    const deck = {...save.decks[owner]};
     // Make room: drop three cards, one from each of the three most common entries, never the card being measured.
     let drop = 3; while(drop) { const k = Object.keys(deck).filter(x => x !== card).sort((a, b) => deck[b] - deck[a])[0]; if(!--deck[k]) delete deck[k]; drop--; }
     if(card) deck[card] = (deck[card]||0) + 3;

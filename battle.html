@@ -254,7 +254,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
   <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
   <p><b>Ultimates:</b> the card at the end of each hand, once you have a companion. The party shares one ultimate meter: each new link in the chain adds 1, and at 5 it glows gold. Whoever acts then can use their own ultimate for no energy, which empties the meter. A broken chain empties it too, and an enemy cut drains it by as much as it shortens the chain.</p>
-  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit.</p>
+  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Hushed takes 2 off the bearer's next hit. Cleansing removes only harmful statuses.</p>
   <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
   <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
   <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
@@ -334,6 +334,14 @@ const C={
  crashwave:{n:'Crashing Wave',s:'H',t:'attack',c:3,dmg:5,el:'water',bonus:['soaked',3],aoe:true,tg:'none',x:'Deal 5 water to every enemy, +3 if Soaked.'},
  blaze:{n:'Blaze',s:'D',t:'attack',c:3,dmg:10,el:'fire',ap:'burning',spread:true,tg:'enemy',x:'Deal 10 fire. Every enemy gains Burning.'},
  bramblewall:{n:'Bramble Wall',s:'C',t:'reaction',c:2,rx:{tr:'ally',block:4,uses:3},x:'If enemy attacks: block 4. Works 3 times.'},
+ // v0.9 Lark (Hearts Bard). inspireNext: the next party member to act (not the user) becomes Inspired; inspireAll: every ally;
+ // healInsp: heal-all amount for Inspired allies; perInsp: damage per Inspired ally; ap2: a second status to apply; rx.inspire: the guarded ally.
+ shanty:{n:'Sea Shanty',s:'H',t:'attack',c:1,dmg:2,el:'water',inspireNext:true,tg:'enemy',x:'Deal 2 water. The next ally to act becomes Inspired.'},
+ verse:{n:'Rallying Verse',s:'H',t:'item',c:2,inspireAll:true,tg:'none',x:'Every ally becomes Inspired.'},
+ counterpoint:{n:'Counterpoint',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:3,inspire:true},x:'If enemy attacks: block 3, and that ally becomes Inspired.'},
+ dirge:{n:'Dirge',s:'H',t:'attack',c:1,dmg:1,el:'water',ap:'soaked',ap2:'hushed',tg:'enemy',x:'Deal 1 water. Apply Soaked and Hushed.'},
+ harmony:{n:'Harmony',s:'H',t:'item',c:2,healAll:3,healInsp:6,tg:'none',x:'Heal every ally 3, or 6 if they’re Inspired.'},
+ chord:{n:'Resounding Chord',s:'H',t:'attack',c:3,dmg:4,el:'water',perInsp:2,aoe:true,tg:'none',x:'Deal 4 water to every enemy, +2 for each Inspired ally.'},
  chainlight:{n:'Chain Lightning',s:'S',t:'attack',c:3,dmg:3,el:'lightning',echo:'soaked',aoe:true,tg:'none',x:'Deal 3 lightning to every enemy, twice if Soaked.'},
  rally:{n:'Rally',s:'X',t:'item',c:0,energyChain:4,tg:'none',x:'At chain ×4 or more, gain 2 energy.'},
  riposte:{n:'Riposte',s:'X',t:'reaction',c:2,rx:{tr:'self',first:8},x:'When attacked: deal 8 first. If they fall, no damage.'},
@@ -345,9 +353,10 @@ const SUITST={H:'soaked',D:'burning',C:'rooted',S:'shocked',X:'marked'};
 const RND=[['fire','burning'],['water','soaked'],['lightning','shocked'],['earth','rooted']];
 const ULT={
  hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy and Mark them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
- maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{a.st=blank();const h=Math.min(10,a.max-a.hp);a.hp+=h});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
+ maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{clearBad(a);const h=Math.min(10,a.max-a.hp);a.hp+=h});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
  ash:{n:'Inferno',x:'Every enemy: deal 6 fire, +6 if Burning. Apply Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}},
  brannoc:{n:'Earthshatter',x:'Deal 6 earth to every enemy and Root them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Earthshatter',dmg:6,el:'earth',ap:'rooted'}))}},
+ lark:{n:'Crescendo',x:'Every ally becomes Inspired. The chain grows by 2.',run(u){alive('P').forEach(a=>applyStatus(a,'inspired'));growChain(u,2);log('Crescendo: the whole party takes up the song.','good')}},
  vesper:{n:'Thousand Cuts',x:'Deal 3 lightning to a random enemy, 6 times.',run(u){for(let i=0;i<6;i++){const a=alive('E');if(!a.length)break;attack(u,a[Math.floor(Math.random()*a.length)],{n:'Thousand Cuts',dmg:3,el:'lightning'})}}}
 };
 // The ultimate meter (v0.9): one meter for the whole party. Each new link in the chain adds 1; when it holds METER,
@@ -394,7 +403,9 @@ const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sleep=ms=>new Promise(r=>setTimeout(r,window.SLFAST?0:ms));
 const d10=()=>1+Math.floor(Math.random()*10);
-const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false});
+const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false,inspired:false,hushed:false});
+// Cleanse, High Tide and the like remove harmful statuses only; helpful ones (Inspired) stay.
+const clearBad=u=>{const ins=u.st.inspired;u.st=blank();u.st.inspired=ins};
 let S;
 let F=null;   // notes on this fight for the play stats (data.js); only kept for Discard stages
 const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=(x[k]||0)+1;F.chain=Math.max(F.chain,S.chain.n)};
@@ -419,7 +430,7 @@ const U=id=>S.units.find(u=>u.id===id);
 const side=s=>S.units.filter(u=>u.side===s);
 const alive=s=>side(s).filter(u=>!u.fallen);
 const active=()=>S.order[S.ti];
-const cost=(u,c)=>(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)+(u.st.shocked?1:0);
+const cost=(u,c)=>Math.max(0,(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)+(u.st.shocked?1:0)-(u.st.inspired?1:0));
 const chainBonus=()=>S.chain.n>=5?4:S.chain.n>=4?3:S.chain.n>=3?2:0;
 // The log as the player reads it: card names open the card, gold words (statuses, chain…) open their meaning.
 const LOGRX=new RegExp(`\\b(${Object.values(SL.CARDS).map(c=>c.n).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})\\b`);
@@ -447,7 +458,9 @@ async function startTurn(){
   if(S.over)return;
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
-  const u=active();S.sel=null;S.ult=false;S.view=null;u.played=0;draw(u);S.busy=u.side==='E';render();
+  const u=active();S.sel=null;S.ult=false;S.view=null;u.played=0;draw(u);S.busy=u.side==='E';
+  if(S.inspireNext&&u.side==='P'&&u.id!==S.inspireNext){if(u.st.inspired)log(`${u.name} is already Inspired: the song fizzles.`);else{applyStatus(u,'inspired');log(`${u.name} is Inspired.`,'good')}S.inspireNext=null}
+  render();
   if(u.side==='E'){await sleep(300);   // the last enemy card stays up until the next one replaces it
     await runAI(u);S.busy=false;if(S.order.slice(S.ti+1).find(x=>!x.fallen)?.side!=='E')hideT=setTimeout(hidePlay,2500);if(!S.over)endTurn()}
 }
@@ -467,9 +480,11 @@ function applyStatus(u,s){
   const st=u.st;
   if(s==='burning'){if(st.soaked){st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}st.burning=2}
   else if(s==='soaked'){if(st.burning){st.burning=0;log(`${u.name}’s flames are extinguished.`)}st.soaked=2}
-  else if(s==='shocked'){if(st.rooted){st.rooted=0;log(`${u.name} is grounded: the shock and the roots both fade.`);return}st.shocked=true}
+  else if(s==='shocked'){if(st.inspired){st.inspired=false;log(`${u.name}’s inspiration is lost to the shock.`);return}if(st.rooted){st.rooted=0;log(`${u.name} is grounded: the shock and the roots both fade.`);return}st.shocked=true}
   else if(s==='rooted'){if(st.shocked){st.shocked=false;log(`The roots ground ${u.name}’s shock.`)}st.rooted=2}
   else if(s==='marked')st.marked=true;
+  else if(s==='inspired'){if(st.shocked){st.shocked=false;log(`${u.name} is inspired: the shock fades, and so does the lift.`);return}st.inspired=true}
+  else if(s==='hushed')st.hushed=true;
 }
 function hurt(u,n){
   if(u.fallen)return;
@@ -492,6 +507,8 @@ function attack(src,t,card){
   if(card.perLink&&src.side==='P'&&S.chain.n)plus(Math.min(card.perLink,S.chain.n),'from the chain');
   if(card.perSet){const n=alive(src.side).filter(a=>a.reaction).length;if(n)plus(n*card.perSet,'from set cards')}
   if(card.ambush&&S.order.indexOf(t)>S.ti)plus(card.ambush,'ambush');
+  if(card.perInsp){const n=alive(src.side).filter(a=>a.st.inspired).length;if(n)plus(n*card.perInsp,'from Inspired allies')}
+  if(src.st.hushed){const m=Math.min(2,d);d-=m;src.st.hushed=false;notes.push(`−${m} Hushed`)}
   if(card.apSet&&src.reaction)card={...card,ap:card.apSet};
   const was=card.burst&&t.st[card.burst];
   if(card.unmask&&t.reaction){t.discard.push(t.reaction);log(`${src.name} unmasks ${t.name}’s ${C[t.reaction].n} and destroys it.`,t.side==='P'?'bad':'good');t.reaction=null}
@@ -519,6 +536,7 @@ function attack(src,t,card){
     if(rc.rx.root&&!src.fallen){applyStatus(src,'rooted');log(`${src.name} is Rooted.`)}
     if(rc.rx.mark&&!src.fallen){applyStatus(src,'marked');log(`${src.name} is Marked.`)}
     if(rc.rx.heal){const h=Math.min(rc.rx.heal,r.max-r.hp);r.hp+=h;if(h)log(`${r.name} heals ${h}.`)}
+    if(rc.rx.inspire&&!t.fallen){applyStatus(t,'inspired');log(`${t.name} is Inspired.`,'good')}
   }
   log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length?' ('+[...hit.sk,...notes].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
   hit.dealt=d;hurt(t,d);if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
@@ -526,6 +544,7 @@ function attack(src,t,card){
   if(t.fallen&&card.refund){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.refund);log(`${src.name} gains ${card.refund} energy.`)}
   if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
+  if(!t.fallen&&card.ap2)applyStatus(t,card.ap2);
   if(card.spread)alive(t.side).filter(o=>o!==t).forEach(o=>applyStatus(o,card.ap));
   if(was)alive(t.side).filter(o=>o!==t).forEach(o=>attack(src,o,{n:card.n,dmg:card.dmg,el:card.el}));
   if(card.pay&&!src.fallen)src.hp=Math.max(1,src.hp-card.pay);   // never defeats its own user
@@ -552,6 +571,7 @@ function play(u,i,t){
   S.hits=[];   // the sums of this card's hits, for the preview panel
   S.pool[u.side].cur-=k;u.hand.splice(i,1);
   if(u.st.shocked){u.st.shocked=false}
+  if(u.st.inspired){u.st.inspired=false}
   chainUp(u);noteUse(u,id);
   if(card.t==='reaction'){
     u.reaction=id;u.left=null;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
@@ -562,14 +582,31 @@ function play(u,i,t){
   else if(card.t==='attack')for(let k=0;k<(card.hits||1)&&!u.fallen;k++)attack(u,t,card);
   else if(card.revive){t.fallen=false;t.hp=Math.round(t.max*card.revive);log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
     if(!S.order.includes(t))S.order.push(t)}
-  else if(card.healAll){alive(u.side).forEach(a=>{if(card.cleanse)a.st=blank();const h=Math.min(card.healAll,a.max-a.hp);a.hp+=h});log(`${u.name}’s ${card.n} heals every ally for up to ${card.healAll}.`,'good')}
+  else if(card.healAll){alive(u.side).forEach(a=>{if(card.cleanse)clearBad(a);const h=Math.min(card.healInsp&&a.st.inspired?card.healInsp:card.healAll,a.max-a.hp);a.hp+=h});log(`${u.name}’s ${card.n} heals every ally for up to ${card.healInsp?`${card.healAll} (${card.healInsp} if Inspired)`:card.healAll}.`,'good')}
+  else if(card.inspireAll){alive(u.side).forEach(a=>applyStatus(a,'inspired'));log(`${u.name}’s ${card.n}: every ally is Inspired.`,'good')}
   else if(card.healSelf){const h=Math.min(card.healSelf*(u.hp<u.max/2?2:1),u.max-u.hp);u.hp+=h;log(`${u.name} heals ${h}.`)}
   else if(card.energyChain){const n=S.chain.n>=card.energyChain?2:0;S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+n);log(`${u.name} gains ${n} energy.`)}
   else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);log(`${u.name} gains ${card.energy} energy.`)}
-  else if(card.heal){if(card.cleanse)t.st=blank();const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
+  else if(card.heal){if(card.cleanse)clearBad(t);const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
+  if(card.inspireNext&&u.side==='P')inspireNext(u);
   if(card.cut&&u.side==='E')cutChain(card.cut,u);
   checkEnd();
 }
+// The next party member to act after u (not u) becomes Inspired. If nobody else acts this round, the first to act next round does.
+// Inspired doesn't stack (Adam, 14 December 2026): one already there, or one already waiting, means the new one fizzles.
+const nextAlly=u=>S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen&&x!==u);
+function inspireNext(u){const nx=nextAlly(u);
+  if(nx){if(nx.st.inspired)log(`${nx.name} is already Inspired: the song fizzles.`);else{applyStatus(nx,'inspired');log(`${nx.name} is Inspired.`,'good')}}
+  else if(S.inspireNext)log('An Inspired is already waiting for the next ally: the song fizzles.');
+  else{S.inspireNext=u.id;log('The next ally to act will be Inspired.','good')}}
+// Before a card is played: would its Inspired be wasted? Shown as a warning in the card panel ('' if not).
+function wasted(u,c){
+  if(c.inspireNext){const nx=nextAlly(u);if(nx)return nx.st.inspired?`${shortName(nx)} is already Inspired: this one would fizzle.`:'';return S.inspireNext?'An Inspired is already waiting for the next ally: this one would fizzle.':''}
+  if(c.inspireAll){const on=alive('P').filter(a=>a.st.inspired&&a!==u);if(!on.length)return '';return on.length===alive('P').length-1&&!u.st.inspired?`Everyone else is already Inspired: only ${shortName(u)} gains it.`:`${on.map(shortName).join(' and ')} ${on.length>1?'are':'is'} already Inspired: theirs would fizzle.`}
+  return '';
+}
+// Crescendo: the chain grows by n links at once; each fills the ultimate meter like any other link.
+function growChain(u,n){for(let i=0;i<n;i++){S.chain.n++;S.chain.links.push(u.id);fillMeter()}S.chain.last=u.id;S.chain.brokeBy=null;log(`The chain grows to ×${S.chain.n}.`,'r')}
 function ultimate(u){
   const k=ultCost(u);
   S.pool.P.cur-=k;u.st.shocked=false;chainUp(u);S.meter=0;noteUse(u,'ultimate');
@@ -600,7 +637,7 @@ function foeWorth(u,o,p,ps){
 // ---------- showing enemy cards ----------
 let hurry=null,hideT=0;   // hurry: call it to skip the current wait (the player tapped)
 const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms);function done(){clearTimeout(t);hurry=null;r()}hurry=done});
-const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked'};
+const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed'};
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});
 // What changed since a snapshot, in a few words: "Wren −6, Shocked · you lose 2 energy".
 function changes(b){
@@ -760,9 +797,11 @@ const SCOL={H:'#3aa0c8',D:'#e0703a',C:'#7fae58',S:'#a68af0',X:'#b8ad98'};
 const img=(u,cls='')=>u.art?`<img class="${cls}" style="height:${Math.round(100*u.spr)}%" src="${u.art}" alt="" draggable="false">`:`<span class="phs ${cls}" style="--sc:${SCOL[u.suit]};height:${u.boss?92:76}%"><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M30 6c-11 0-18 9-18 20 0 6 2 11 6 14-9 5-14 15-14 28v26h52V68c0-13-5-23-14-28 4-3 6-8 6-14C48 15 41 6 30 6z"/></svg><i>${GL[u.suit]}</i><b>${shortName(u)}</b></span>`;
 const avatar=u=>u.portrait?`<img src="${u.portrait}" alt="${u.name}" style="object-position:50% 20%">`:u.art?`<img src="${u.art}" alt="${u.name}" style="object-position:50% ${HEADY[u.sk]??6}%">`:`<span class="pha" style="color:${SCOL[u.suit]}" title="${u.name}">${u.name[0]}</span>`;
 const cardFace=id=>SL&&SL.CARDS[id]?SL.cardFace(id):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
+// An ultimate with no art yet (a court companion): drawn like the cards, with the meter in the cost spot.
+const ultDrawn=u=>{const r=ultReady(),su=SL.SUITS[u.suit];return `<span class="drawn r-legendary" style="--sc:${su.card}" role="img" aria-label="${ULT[u.id].n}, ultimate, ${r?'ready':`meter ${S.meter} of ${METER}`}: ${ULT[u.id].x}"><i class="da" style="color:${su.col}">★</i><i class="dc">${r?'★':S.meter}</i><b class="dn">${ULT[u.id].n}</b><span class="dx">${ULT[u.id].x}</span><i class="dt">Ultimate</i></span>${r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`}`};
 // An ultimate card: the cost spot shows the meter (3/5) or a star when it's full. While it charges, a dark veil
 // covers the part of the card the meter hasn't filled yet, so the card "fills up" from the bottom.
-const ultFace=u=>{const r=ultReady(),veil=r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`;
+const ultFace=u=>{if(SL.COMPANIONS[u.id]&&!SL.COMPANIONS[u.id].img)return ultDrawn(u);const r=ultReady(),veil=r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`;
   return SL.faceHTML({img:`art/cards/ult-${u.id}.webp`,n:ULT[u.id].n,c:0,ch:r?'★':'—',ca:r?'ready':`meter ${S.meter} of ${METER}`,t:'Ultimate',x:ULT[u.id].x})+veil};
 // Every status a character can carry. The icons on the labels in the scene and the status pop-up both read this list.
 // To add one (the courts will bring helpful ones): add a line here with good:true, its effect in the battle code,
@@ -774,6 +813,8 @@ const STATUS=[
   {k:'soaked',n:'Soaked',col:'#3aa0c8',g:'<path d="M12 3.4c3.1 4.1 6 7.3 6 10.7a6 6 0 0 1-12 0c0-3.4 2.9-6.6 6-10.7z"/>',left:v=>`${v} turn${v>1?'s':''} left`},
   {k:'shocked',n:'Shocked',col:'#a68af0',g:'<path d="M13.8 2.6 5.8 13.6h5.1l-1.6 7.8 8.9-11.6h-5.3z"/>',left:()=>'Until their next card'},
   {k:'rooted',n:'Rooted',col:'#7fae58',g:'<path d="M12 4v9.5M12 13.5 6.8 19.5M12 13.5l5.2 6M12 13.5v7M12 8.6 8.6 5.8M12 10.2l3.4-2.8" fill="none" stroke-width="2.4" stroke-linecap="round"/>',left:v=>`${v} turn${v>1?'s':''} left`},
+  {k:'inspired',n:'Inspired',good:true,col:'#e8c868',g:'<path d="M9.5 17.5V6.2l9-2v11" fill="none" stroke-width="2.2" stroke-linejoin="round"/><circle cx="7.3" cy="17.6" r="2.6"/><circle cx="16.3" cy="15.3" r="2.6"/>',left:()=>'Until their next card: it costs 1 less'},
+  {k:'hushed',n:'Hushed',col:'#9aa6b0',g:'<path d="M4.5 9.5h3.6l4.4-3.8v12.6l-4.4-3.8H4.5z"/><path d="M15.5 9.2l5 5.6M20.5 9.2l-5 5.6" fill="none" stroke-width="2.2" stroke-linecap="round"/>',left:()=>'Until their next hit: 2 less'},
   {k:'marked',n:'Marked',col:'#e8e2d0',g:'<circle cx="12" cy="12" r="5.6" fill="none" stroke-width="2.2"/><path d="M12 3.6v4.6M12 15.8v4.6M3.6 12h4.6M15.8 12h4.6" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.7"/>',left:()=>'Until the next physical hit'},
 ];
 const onNow=u=>STATUS.filter(x=>u.st[x.k]);
@@ -839,7 +880,7 @@ function chainLine(){
 // Energy dots: filled for what's left this round.
 const pp=(p,red)=>`<span class="pp${red?' red':''}${p.max>6?' many':''}" aria-hidden="true">${Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'f':''}"></i>`).join('')}</span>`;
 // The cost badge: the real cost this turn, with what changed it (Shocked +1, chain discount).
-const pc=(k,base)=>{const m=k>base?'Shocked +1':k<base?'chain discount':'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
+const pc=(k,base,u)=>{const m=k>base?'Shocked +1':k<base?(u&&u.st.inspired?'Inspired −1':'chain discount'):'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
 const ultCost=u=>u.st.shocked?1:0;   // the meter pays for it; Shocked still adds 1 energy
 const ultReady=()=>S.hasMeter&&S.meter>=METER;
 // The picked card is S.view: a place in the hand, or 'ult'. It can be shown even when it can't be played;
@@ -871,11 +912,12 @@ function previewHTML(a,mine,lead){
   if(v==null)return{cls:'pv wait',html:`<div class="tx"><span>No cards left in hand.</span>${ch.w?`<span class="warn">${ch.t}</span>`:''}</div>`};
   const c=isU?{n:ULT[a.id].n,x:ULT[a.id].x,c:0}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
   const solo=isU||c.t==='reaction'||c.tg==='none',go=isU?'Use':c.t==='reaction'?'Set':'Play';
+  const waste=!why&&!isU?wasted(a,c):'';
   const hint=why?`<span class="warn">${why}</span>`
     :`<span class="hint">${isU?'The meter is full. Tap Use: it empties the meter.':c.t==='reaction'?'Tap Set: it waits face-down until it triggers.':solo?'No target needed. Tap Play.':`Tap ${c.tg==='enemy'?'an enemy':c.tg==='fallen'?'a fallen ally':'an ally'} to play it.`}</span>`;
   const zoomable=!isU&&SL&&SL.CARDS[id];
   return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a):cardFace(id)}</button>
-    <div class="tx"><div class="hd">${pc(k,c.c)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${hint}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
+    <div class="tx"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${hint}${waste?`<span class="warn">${waste}</span>`:''}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
     <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
 }
 // The preview panel while an enemy card is shown: the card large, who played it on whom, its text, what it did in red,

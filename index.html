@@ -281,7 +281,7 @@ function renderMap(){
     <svg class="trail" ${wide}>${side}</svg><svg class="trail" id="trail" ${wide}><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#000" stroke-opacity=".35" stroke-width="10" stroke-dasharray="1 22"/><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#e9c467" stroke-width="7" stroke-dasharray="1 22"/></svg>
     ${SL.LEGS.map((n,k)=>`<div class="leglbl" style="top:${(LEGNAME[k]/MAPH*100).toFixed(2)}%">${n}</div>`).join('')}<div class="leglbl gate">The Toll Gate<small>${save.cleared>=20?'It stands open. The four courts come in a later update.':'Beyond it lie the four courts'}</small></div>
     ${seals}${markets}`
-    +[...save.party].reverse().map(id=>`<div class="walk pal"><img src="${SL.COMPANIONS[id].img}" alt="" draggable="false"></div>`).join('')+`<div class="walk" id="heroTok"><img src="${SL.heroImg(save)}" alt="" draggable="false"></div>`;
+    +[...save.party].reverse().map(id=>`<div class="walk pal"><img src="${SL.COMPANIONS[id].img||SL.placeholderArt(id)}" alt="" draggable="false"></div>`).join('')+`<div class="walk" id="heroTok"><img src="${SL.heroImg(save)}" alt="" draggable="false"></div>`;
   setLit(Math.min(save.lit??save.cleared,save.cleared));
   settle();
 }

@@ -56,5 +56,7 @@ export async function fight({save, stage, bot, seed, draw = false, keepLog = fal
 export function saveAt(SL, suit, stage){
   SL.wipe(); const s = SL.newGame('boy', 'Bot', suit);
   for(let i = 0; i < stage - 1; i++) SL.clearStage(s, i);
+  // --lark (playtest.mjs sets LARK): from stage 6, Lark joins and takes the newest companion's place, for testing a court companion early.
+  if(process.env.LARK && stage >= 6){ SL.recruitTest(s, 'lark'); s.party = [...s.party.slice(0, -1), 'lark']; }
   return JSON.parse(JSON.stringify(s));
 }

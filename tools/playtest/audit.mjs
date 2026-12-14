@@ -6,7 +6,8 @@ function powers(c){
   return {damage:c.dmg||0, ['apply ' + (c.ap||'')]:c.ap ? 1 : 0, ['bonus vs ' + (c.bonus?.[0]||'')]:c.bonus?.[1]||0, heal:c.heal||0, 'heal all':c.healAll||0, cleanse:+!!c.cleanse, revive:+!!c.revive,
     energy:c.energy||0, 'chain energy':+!!c.energyChain, 'heal self':c.healSelf||0, unblockable:+!!c.pierce, 'pays HP':c.pay ? -c.pay : 0, spreads:+!!c.spread, bursts:+!!c.burst, 'status if set':+!!c.apSet, 'per set card':c.perSet||0, 'per link':c.perLink||0, finisher:+!!c.finish, refund:c.refund||0, hits:c.hits||0, 'hits soaked twice':+!!c.echo, ambush:c.ambush||0, 'free late':+!!c.freeAt,
     'strikes first':r.first||0, 'holds':r.uses||0, 'heals target':r.mend||0, 'burns all':+!!r.burnAll, steal:c.steal||0, unmask:+!!c.unmask, 'hits everyone':+!!c.aoe, 'self heal':c.selfheal||0, random:+!!c.rnd, 'suit status':+!!c.apSuit,
-    block:r.block||0, counter:r.counter||0, 'reaction heal':r.heal||0, 'guards the party':+(r.tr==='ally'), 'burns attacker':+!!r.burn, 'shocks attacker':+!!r.shock, 'roots attacker':+!!r.root, 'marks attacker':+!!r.mark};
+    block:r.block||0, counter:r.counter||0, 'reaction heal':r.heal||0, 'guards the party':+(r.tr==='ally'), 'burns attacker':+!!r.burn, 'shocks attacker':+!!r.shock, 'roots attacker':+!!r.root, 'marks attacker':+!!r.mark,
+    'inspires next':+!!c.inspireNext, 'inspires all':+!!c.inspireAll, 'more heal if inspired':c.healInsp||0, 'per inspired ally':c.perInsp||0, ['apply ' + (c.ap2||'')]:c.ap2 ? 1 : 0, 'reaction inspires':+!!r.inspire};
 }
 export const shape = c => c.t + '|' + (c.el||'') + '|' + Object.entries(powers(c)).filter(([k, v]) => v && k.trim()).map(([k]) => k).sort().join('+');
 function compare(a, b){   // is b at least as good as a everywhere?

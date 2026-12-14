@@ -5,6 +5,7 @@
 //   node tools/playtest.mjs --only stages      one part only: stages, campaign, power or cards (cards = the list check, instant)
 //   node tools/playtest.mjs --suits HS --stages 1-5 --fights 1000     narrow it down
 //   node tools/playtest.mjs --replay S,20,careful,12345               print one fight move by move (the report gives these)
+//   node tools/playtest.mjs --lark --only stages --stages 5-20         Lark in place of the newest companion from stage 6 (testing a court companion early)
 // The report goes to reports/playtest.md (open it in VS Code and press Ctrl+Shift+V for the formatted view).
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -40,6 +41,7 @@ async function runAll(jobs, label){
 
 async function main(){
   const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; }, has = n => process.argv.includes('--' + n);
+  if(has('lark')) process.env.LARK = '1';   // --lark: Lark (court companion, v0.9 test) replaces the newest companion from stage 6
   if(has('replay')) return replay(arg('replay'));
   const quick = has('quick'), only = arg('only'), want = k => !only || only===k;
   const suits = [...arg('suits', 'HDCS').toUpperCase()], [from, to = from] = arg('stages', '1-20').split('-').map(Number), seed = +arg('seed', 1);
@@ -61,7 +63,7 @@ async function main(){
     // Each card is tested by the character who uses it; Suitless cards by a Spades hero. Companions are tested from a fight where they are in the party.
     for(const [k, c] of Object.entries(SL.CARDS)){
       if(c.enemy) continue;
-      const hero = c.hero || c.s==='X', owner = hero ? 'hero' : SL.BYSUIT[c.s];
+      const hero = c.hero || c.s==='X', owner = hero ? 'hero' : c.own || SL.BYSUIT[c.s];
       jobs.push({...base, card:k, owner, suit:c.s==='X' ? 'S' : c.hero ? c.s : SL.PARTNER[c.s]});
     }
     const bases = new Map(jobs.map(j => [j.suit + j.owner, {...base, card:null, owner:j.owner, suit:j.suit}]));

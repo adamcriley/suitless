@@ -37,6 +37,8 @@ function hitWorth(B, u, t, c){
   if(c.perLink) d += Math.min(c.perLink, B.S.chain.n + (B.S.chain.last !== u.id ? 1 : 0));
   if(c.perSet) d += c.perSet * B.alive('P').filter(a => a.reaction).length;
   if(c.ambush && B.S.order.indexOf(t) > B.S.ti) d += c.ambush;
+  if(c.perInsp) d += c.perInsp * B.alive('P').filter(a => a.st.inspired && a !== u).length;
+  if(u.st.hushed) d -= 2;
   const n = B.S.chain.n + (B.S.chain.last !== u.id ? 1 : 0); d += n >= 5 ? 4 : n >= 4 ? 3 : n >= 3 ? 2 : 0;
   if(c.el==='phys' && t.st.marked) d += 3;
   if(c.el==='lightning' && t.st.soaked) d = Math.ceil(d * 1.5);
@@ -45,6 +47,8 @@ function hitWorth(B, u, t, c){
   const real = Math.max(0, Math.min(d, t.hp)), kills = d >= t.hp, boss = B.alive('E').find(f => f.boss);
   let v = real * (boss ? (t===boss ? 1.3 : .7) : 1) + (kills ? 5 : 0) + (1 - t.hp/t.max);
   if(c.ap && !kills) v += statusWorth(B, u, t, c.ap);
+  if(c.ap2==='hushed' && !kills && !t.st.hushed) v += 1.6;
+  if(c.inspireNext) v += inspireWorth(B, u);
   if(c.apSet && u.reaction && !kills) v += statusWorth(B, u, t, c.apSet);
   const rest = B.alive('E').filter(f => f !== t);
   if(c.spread) v += rest.reduce((a, f) => a + statusWorth(B, u, f, c.ap), 0);
@@ -55,6 +59,9 @@ function hitWorth(B, u, t, c){
   if(c.selfheal) v += Math.min(c.selfheal, u.max - u.hp) * .8;
   return v + (c.steal ? c.steal * 1.8 : 0);
 }
+// Inspired is worth about one energy to whoever acts next, more when the pool is tight (it keeps the chain alive).
+const nextAlly = (B, u) => B.S.order.slice(B.S.ti + 1).find(x => x.side==='P' && !x.fallen && x !== u);
+const inspireWorth = (B, u, a = nextAlly(B, u)) => !a ? (B.S.inspireNext ? 0 : .8) : a.st.inspired ? 0 : a.st.shocked ? 1.5 : 1.4 + (B.S.pool.P.cur <= 2 ? 1 : 0);
 const healWorth = (a, n) => Math.min(n, a.max - a.hp) * (a.hp/a.max < .45 ? 1.5 : .75) * (a.leader ? 1.15 : 1);
 const bad = a => (a.st.burning ? 3 : 0) + (a.st.soaked ? 1 : 0) + (a.st.rooted ? 1 : 0) + (a.st.shocked ? 1 : 0) + (a.st.marked ? 2 : 0);
 // steady is careful with human slips: it misjudges how good things are, and sometimes forgets to leave energy for allies.
@@ -64,11 +71,12 @@ function careful(B, u, rand){
   const toAct = B.S.order.slice(B.S.ti + 1).filter(x => x.side==='P' && !x.fallen).length;
   for(const o of options(B, u)){
     const c = o.c, add = (v, t = null) => all.push({...o, t, v});
-    if(c.t==='reaction'){ const r = c.rx; add(Math.min(r.block||0, 7) * .8 + (r.counter||0) * .8 + (r.heal||0) * .6 + (r.burn||r.mark ? 2.2 : 0) + (r.root||r.shock ? 1.2 : 0) + (r.tr==='ally' ? .8 : 0) + (r.first ? 4.5 : 0) + (r.mend||0) * .6 + (r.burnAll ? foes.length * 2.2 : 0) + (r.uses ? (r.uses - 1) * r.block * .6 : 0)); }
+    if(c.t==='reaction'){ const r = c.rx; add(Math.min(r.block||0, 7) * .8 + (r.counter||0) * .8 + (r.heal||0) * .6 + (r.burn||r.mark ? 2.2 : 0) + (r.root||r.shock ? 1.2 : 0) + (r.tr==='ally' ? .8 : 0) + (r.first ? 4.5 : 0) + (r.mend||0) * .6 + (r.burnAll ? foes.length * 2.2 : 0) + (r.uses ? (r.uses - 1) * r.block * .6 : 0) + (r.inspire ? 1.2 : 0)); }
     else if(c.t==='attack' && c.aoe) add(foes.reduce((a, t) => a + hitWorth(B, u, t, c), 0));
     else if(c.t==='attack') foes.forEach(t => add(hitWorth(B, u, t, c), t));
     else if(c.revive) B.targets(c, 'P').forEach(t => add(16, t));
-    else if(c.healAll) add(mates.reduce((a, m) => a + healWorth(m, c.healAll) + (c.cleanse ? bad(m) : 0), 0));
+    else if(c.healAll) add(mates.reduce((a, m) => a + healWorth(m, c.healInsp && m.st.inspired ? c.healInsp : c.healAll) + (c.cleanse ? bad(m) : 0), 0));
+    else if(c.inspireAll) add(B.S.order.slice(B.S.ti + 1).filter(x => x.side==='P' && !x.fallen && !x.st.inspired).reduce((a, x) => a + inspireWorth(B, u, x), 0));
     else if(c.healSelf) add(healWorth(u, c.healSelf * (u.hp < u.max/2 ? 2 : 1)));
     else if(c.energyChain){ const n = Math.min(B.S.chain.n + (B.S.chain.last !== u.id ? 1 : 0) >= c.energyChain ? 2 : 0, 10 - pool); add(u.hand.length > 1 || toAct ? 1.3 * n : 0); }
     else if(c.energy) add(pool < 10 && u.hand.some((id, i) => i!==o.i && B.cost(u, B.C[id]) > pool) ? 3 * c.energy : toAct && pool < 10 ? 1.2 * c.energy : 0);
@@ -78,7 +86,7 @@ function careful(B, u, rand){
   if(rand){ all.forEach(o => { o.v *= .45 + rand() * 1.1; }); }
   const uk = u.st.shocked ? 1 : 0;
   if(ultOk(B, u)){
-    const n = foes.length, v = {hero:11*n, ash:foes.reduce((a, f) => a + (f.st.burning ? 12 : 6) + 2, 0), brannoc:7.5*n, vesper:18, maren:mates.reduce((a, m) => a + healWorth(m, 10) + bad(m), 0) + 2*n}[u.id] ?? 12;
+    const n = foes.length, v = {hero:11*n, ash:foes.reduce((a, f) => a + (f.st.burning ? 12 : 6) + 2, 0), brannoc:7.5*n, vesper:18, maren:mates.reduce((a, m) => a + healWorth(m, 10) + bad(m), 0) + 2*n, lark:mates.length * 2 + 6}[u.id] ?? 12;
     all.push({ult:true, k:uk, v});
   }
   // Leave 1 energy for each ally still to act so the chain survives, unless this is the first card of the turn.

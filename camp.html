@@ -152,7 +152,8 @@ const PLAN={
  maren:{br:[['Tides','Soaked lasts longer, water hits harder'],['Mending','Bigger heals, group heal'],['Wards','Reactions that Soak attackers']],ult:['High Tide','Wellspring']},
  ash:{br:[['Flame','Burning lasts longer, burns hotter'],['Wildfire','Bonuses against Rooted targets'],['Focus','Cheaper cards, energy items']],ult:['Inferno','Supernova']},
  brannoc:{br:[['Arms','Heavy earth attacks'],['Bulwark','Ally-guarding reactions'],['Grit','More HP, immune to Rooted']],ult:['Earthshatter','Last Stand']},
- vesper:{br:[['Shadows','Negating reactions'],['Blades','Shocked payoffs'],['Larceny','Steal energy, Unmask']],ult:['Thousand Cuts','Heist']}
+ vesper:{br:[['Shadows','Negating reactions'],['Blades','Shocked payoffs'],['Larceny','Steal energy, Unmask']],ult:['Thousand Cuts','Heist']},
+ lark:{br:[['Rhythm','Chain bonus starts at chain 2'],['Ballads','Songs that give allies energy'],['Dirges','Soaked enemies deal 2 less']],ult:['Crescendo','Lament']}
 };
 const MIN=10,MAX=20,COPIES=3,LEG=2;
 const UI={who:'hero',tab:'deck',filter:'All',sel:null,toast:'',sort:'cost',show:'me',unfound:false,drawer:false,stats:false,saving:false,undo:null,
@@ -196,7 +197,12 @@ function av(id){const i=info(id);return `<span class="av" style="--sc:${SL.SUITS
 
 function partyHTML(){
   const chips=save.recruits.map(id=>{const on=save.party.includes(id);return `<button class="pchip" data-party="${id}" aria-pressed="${on}">${av(id)}${SL.COMPANIONS[id].n}${on?' <span class="ck">✓</span>':''}</button>`}).join('');
-  return `<h2>Party<small>${save.party.length}/2 companions</small></h2><div class="box"><div class="partyrow"><span class="pchip fixed">${av('hero')}${SL.esc(save.hero.name)} <span class="ck">always</span></span>${chips||'<span class="hint">Companions join at stages 5, 10, 15 and 20.</span>'}</div>${save.recruits.length>2?'<p class="hint">Tap to choose who travels with you.</p>':''}</div>`;
+  return `<h2>Party<small>${save.party.length}/2 companions</small></h2><div class="box"><div class="partyrow"><span class="pchip fixed">${av('hero')}${SL.esc(save.hero.name)} <span class="ck">always</span></span>${chips||'<span class="hint">Companions join at stages 5, 10, 15 and 20.</span>'}</div>${save.recruits.length>2?'<p class="hint">Tap to choose who travels with you.</p>':''}${SL.DEV?devHTML():''}</div>`;
+}
+// Test only (localhost): recruit a court companion before their court exists. Friends never see this.
+function devHTML(){
+  const ids=Object.keys(SL.COMPANIONS).filter(id=>SL.COMPANIONS[id].court&&!save.recruits.includes(id));
+  return ids.length?`<p class="hint">Test (this computer only): ${ids.map(id=>`<button class="pchip" data-devrecruit="${id}">Recruit ${SL.COMPANIONS[id].n}</button>`).join(' ')}</p>`:'';
 }
 function charsHTML(){
   return `<div class="chars" role="group" aria-label="Edit deck for">${lineup().map(id=>{const i=info(id),n=size(deckOf(id)),bad=n<MIN||n>MAX;
@@ -371,6 +377,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#autoBuild')){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const b=autoBuild(UI.who);save.decks[UI.who]=b.deck;UI.toast=b.why;SL.store(save);render();return}
   // Undo puts the old deck back, leaving out copies that have since gone to another deck or been destroyed.
   if(t.closest('[data-undo]')){if(UI.undo){const {who,deck}=UI.undo,nd={};hold(t);for(const [k,v] of Object.entries(deck)){const n=Math.min(v,avail(who,k));if(n>0)nd[k]=n}save.decks[who]=nd;UI.undo=null;UI.toast='Undone.';SL.store(save)}render();return}
+  const dr=t.closest('[data-devrecruit]');if(dr&&SL.DEV){SL.recruitTest(save,dr.dataset.devrecruit);UI.toast=`${SL.COMPANIONS[dr.dataset.devrecruit].n} joined (test).`;render();return}
   const p=t.closest('[data-party]');if(p){const id=p.dataset.party,i=save.party.indexOf(id);
     if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
     SL.store(save);render();return}
