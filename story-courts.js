@@ -1,0 +1,401 @@
+// Suitless: the story of the four courts (v0.9, first draft for Adam to edit). Only words live here; story.js plays them.
+//
+// Each line is [who, 'what they say']. who: '' is narration, 'hero', a companion (maren, ash, brannoc, vesper, lark, tamsin, rowan, morrow),
+// 'own' (your own suit's companion), an enemy from courts.js (jackS, queenS, kingS…), 'pilgrim' (the masked one), 'sibling' or 'joker'.
+// {name}, {court} (the court you came from) and {own} are filled in by the game, as in story.js.
+//
+// Scenes with own and guest: `own` plays when this is the court you served as Ace (always your first), `guest` when it isn't.
+// When they play: arrive before stage 1, jack before 7, join after 10, queenBefore and queenAfter around 14, thread after 17, kingBefore before 20.
+// REVEALS play after each King, in the order you visit: the first King brings the first one, wherever you are.
+window.COURTSTORY = (() => {
+const COURTS = {
+ // ==================== Spades: the Night Court ====================
+ S:{
+  arrive:{n:'The Lampless Gate',
+   own:[
+    ['', 'The gate of the Night Court has no guards and no torches. It never did. You know that, and you don’t know how.'],
+    ['vesper', 'You used to come in over that wall. Third stone from the left is loose. I loosened it.'],
+    ['', 'Your hand finds the third stone before you look for it.'],
+    ['vesper', 'They’ll have heard us by now. They heard us a week ago. Keep walking like you own the place.'],
+    ['hero', 'Did I?'],
+    ['vesper', 'You guarded it. Around here that’s better than owning. People ask fewer questions.']],
+   guest:[
+    ['', 'The road ends at a gate with nobody on it. Every window above it is dark, and every window is open.'],
+    ['vesper', 'Welcome to the Night Court. Anything you say here is for sale by morning.'],
+    ['maren', 'Then we say nothing.'],
+    ['vesper', 'Silence costs extra.'],
+    ['', 'Somewhere above, a shutter closes, very gently.']]},
+  jack:{n:'The Jack of Spades',
+   own:[
+    ['jackS', 'Well. The stranger with my captain’s walk.'],
+    ['jackS', 'I was told you were nobody. I was told it four times, by four people, and not one of them could look at me.'],
+    ['vesper', 'Then step aside, Jack.'],
+    ['jackS', 'I guard the door. You taught me that, whoever you are. You said the door doesn’t care who’s right.']],
+   guest:[
+    ['jackS', 'An Ace with no name, a thief with a price on their head and a door with me in front of it.'],
+    ['jackS', 'I know what you want. I know who told you to want it. I even know how this ends.'],
+    ['hero', 'How?'],
+    ['jackS', 'Loudly. Which is a shame. We try not to be.']]},
+  join:{n:'Morrow joins', lines:[
+    ['', 'The last cell in the Cursed Ward has no lock. The door is chalked with warnings in six different hands.'],
+    ['morrow', 'It’s open. It’s always been open. Nobody who put me here was brave enough to check.'],
+    ['morrow', 'They had me curse people for them. Debtors, rivals, a cook. Then I asked what the cook had done.'],
+    ['', 'Morrow looks at you, and then at the air around you, with interest.'],
+    ['morrow', 'Someone has taken a very large bite out of you. I’ve only ever seen a hole that shape from the outside.'],
+    ['morrow', 'I would like to meet whoever did it. Professionally.'],
+    ['vesper', 'Oh good. Another cheerful one.']]},
+  queenBefore:{n:'The Queen of Spades',
+   own:[
+    ['queenS', 'Sit, if you like. That was your chair.'],
+    ['queenS', 'I know every secret in this realm, and there is one I paid to have taken out of my own head. Yours. I can feel the gap with my tongue.'],
+    ['queenS', 'But I write things down.']],
+   guest:[
+    ['queenS', 'The other court’s Ace. You’ve come for what I know, and you think you’ll have to beat it out of me.'],
+    ['queenS', 'You will, of course. I’d lose my reputation otherwise.']]},
+  queenAfter:{n:'One drawer, no label',
+   own:[
+    ['', 'She slides a key across the floor. It fits a drawer with no label.'],
+    ['queenS', 'Every bad winter there’s a list. Who eats, who goes. I keep it, because I keep everything.'],
+    ['queenS', 'Somebody on it belonged to you. A child, nearly grown. Their suit was fading, and we don’t feed blank cards here.'],
+    ['queenS', 'I moved the name down for you. Twice. The third time you asked, the King heard us.'],
+    ['', 'The paper is in her hand. Beside the one line, in ink that won’t hold still, is the word: sibling.'],
+    ['hero', 'Where are they?'],
+    ['queenS', 'I don’t know. Do you understand how long it’s been since I said that?']],
+   guest:[
+    ['queenS', 'Your court wrote to me. They had an Ace who wouldn’t stop asking questions, and they wanted to know how you make a person disappear.'],
+    ['vesper', 'And you told them.'],
+    ['queenS', 'I sent them a name. Not mine. There’s only one man in the realm who can do it properly, and he used to sleep in a ditch.'],
+    ['queenS', 'I’ve sold worse. I’ve never sold anything that came back to my door.']]},
+  thread:{n:'The pardon room', lines:[
+    ['', 'Vesper stops in front of an empty chair and doesn’t make a joke.'],
+    ['vesper', 'I sat there for nine days. I was eleven. I’d stolen bread, and I’d been told if I waited politely there’d be a pardon.'],
+    ['vesper', 'There isn’t a pardon. There’s no one behind that door. It’s a wall. I checked, on day nine.'],
+    ['vesper', 'So I learned doors.'],
+    ['', 'Vesper turns the chair to face the window, and you go on.']]},
+  kingBefore:{n:'The King of Spades',
+   own:[
+    ['', 'The King of Spades doesn’t look up. He hasn’t spoken in ten winters, they say. A clerk stands beside him to read what he writes.'],
+    ['', 'He writes for a long time. The clerk goes pale.'],
+    ['kingS', '“I signed the list. I would sign it again. There was bread for four hundred and we were four hundred and one.”'],
+    ['hero', 'You could have shared it.'],
+    ['', 'The pen stops. For the first time in ten winters the King of Spades looks at someone.'],
+    ['', 'Then he stands up and reaches for his sword.']],
+   guest:[
+    ['', 'The King of Spades sits with his hands folded. A clerk reads from a card that was clearly written long ago, for whoever finally came.'],
+    ['kingS', '“Ten winters ago I heard them at the gate. I have very good ears. I heard every one of them, and then I heard fewer.”'],
+    ['kingS', '“I have not trusted myself to speak since. Do not mistake that for being sorry.”'],
+    ['', 'The clerk puts down the card and runs. The King draws his sword without a sound.']]},
+ },
+
+ // ==================== Hearts: the Tide Court ====================
+ H:{
+  arrive:{n:'The Tidewalk',
+   own:[
+    ['', 'The Tidewalk is bright with flags. Somebody has been told you’re coming, and has decided it’s a festival.'],
+    ['maren', 'They did this for you every spring. You hated it. You used to hide in my infirmary until the speeches were over.'],
+    ['', 'A guard smiles at you, warmly, with his hand on his spear.'],
+    ['maren', 'Nobody will be unkind. That’s how you’ll know it’s going badly.']],
+   guest:[
+    ['', 'The road runs through the sea, and at the end of it people are waving.'],
+    ['maren', 'Smile back. If you don’t, they’ll ask what’s wrong, and if you tell them, they’ll help you.'],
+    ['vesper', 'That sounds nice.'],
+    ['maren', 'They helped my last patient right out of the gate in his nightshirt.']]},
+  jack:{n:'The Jack of Hearts',
+   own:[
+    ['jackH', 'There you are! Oh, look at you. Look at you. You’re so thin.'],
+    ['jackH', 'I told them you’d come home. I don’t know why I said it. I don’t know who you are. I cried all night, isn’t that funny?'],
+    ['maren', 'Let us by, Jack. Please.'],
+    ['jackH', 'I can’t, darling. They asked me so nicely.']],
+   guest:[
+    ['jackH', 'A hero! We love heroes. We have a whole room for them.'],
+    ['jackH', 'You’ll stay, won’t you? Everyone stays. There’s supper, and music, and then you give me that sword.'],
+    ['hero', 'No.'],
+    ['jackH', 'Oh, I do hope you change your mind. I’d hate to have to break your heart. I’m awfully good at it.']]},
+  join:{n:'Lark joins', lines:[
+    ['', 'On the stage, a singer sits with a closed mouth and a bruised hand. The front row is all guards.'],
+    ['lark', 'They want the welcome song. The one about the open gate.'],
+    ['lark', 'I sang it ten winters ago, on the wall, while the gate was shut. They told me it was to keep spirits up. I didn’t look down until the second verse.'],
+    ['', 'Lark picks up the lute and tests a string with a thumb that won’t quite bend.'],
+    ['lark', 'I’ve written a new one since. It isn’t finished. I think you’re in it.'],
+    ['maren', 'Give me that hand first. Then you can be poetic.']]},
+  queenBefore:{n:'The Queen of Hearts',
+   own:[
+    ['queenH', 'My dear. My dear. Come here and let me look at you.'],
+    ['queenH', 'I don’t remember your name, and I have missed you every single day. Do you know how strange that is? To set a place at table and not know who for?'],
+    ['', 'She’s really crying. She’s also standing in front of the door.']],
+   guest:[
+    ['queenH', 'You poor thing. They told me you’d been thrown out in the rain. I wept.'],
+    ['ash', 'Did you do anything else?'],
+    ['queenH', 'I wept for hours, dear.']]},
+  queenAfter:{n:'Loose thread',
+   own:[
+    ['queenH', 'There was a child. Yours to look after. Such lovely manners, and their suit going out like a candle.'],
+    ['queenH', 'A heart that stops being a heart frightens people. The King said it would be kinder if it was quick.'],
+    ['hero', 'And you?'],
+    ['queenH', 'I said it was a great pity. I said it beautifully. I think I believed that was the same as saying no.'],
+    ['', 'From her sleeve she takes a little spool of red and gold thread, and folds your fingers round it.'],
+    ['queenH', 'Your face, from the tapestry. They made me unpick it. I couldn’t make myself throw it away.']],
+   guest:[
+    ['queenH', 'There was a tapestry of the four Aces. You were in it. An order came from your own court to take you out, so I did it myself. Four nights, with a needle.'],
+    ['maren', 'I knew it. I knew I’d seen that face.'],
+    ['', 'She presses a spool of thread into your hand: red, gold, and the exact colour of your eyes.'],
+    ['queenH', 'I kept you. I thought that was the kind part. It’s in a drawer, I told myself, so it isn’t gone.'],
+    ['queenH', 'That’s what he does, you know. The Joker. He’d keep everyone in a drawer.']]},
+  thread:{n:'The other ward', lines:[
+    ['', 'Maren stands at the foot of a narrow bed. There’s a date scratched in the frame, and under it, a small drawing of a mask.'],
+    ['maren', 'She was a cultist. Seventeen. She’d come to burn the place down, and she had a fever, so I gave her a bed.'],
+    ['maren', 'They asked me whose side I was on. I said hers, until her temperature came down.'],
+    ['maren', 'They moved her while I slept. I’ve never stopped being angry. I’ve just got very polite about it.'],
+    ['', 'She strips the bed, folds the sheet, corners square, and leaves it ready for someone.']]},
+  kingBefore:{n:'The King of Hearts',
+   own:[
+    ['kingH', 'My Ace. I want you to know, before anything else, that I forgive you.'],
+    ['hero', 'For what?'],
+    ['kingH', 'For making me do it.'],
+    ['', 'He means it. There’s real love in his face. It’s the most frightening thing you’ve seen since the ditch.'],
+    ['maren', 'Don’t listen to him. I did, for eleven years.']],
+   guest:[
+    ['kingH', 'I went out on the wall that winter, you know. I blessed them. All of them, down there in the snow. I want that remembered.'],
+    ['maren', 'You blessed them.'],
+    ['kingH', 'It was all we could spare.'],
+    ['', 'Behind you, very quietly, Maren unrolls a bandage and winds it round her knuckles.']]},
+ },
+
+ // ==================== Diamonds: the Gilded Court ====================
+ D:{
+  arrive:{n:'The Coin Road',
+   own:[
+    ['', 'A clerk at the first tollgate looks you up in a book. He turns the page, turns it back, and licks his thumb.'],
+    ['ash', 'There’s a hole in the book, isn’t there? Go on. Show me. Is it warm?'],
+    ['', 'It’s warm.'],
+    ['ash', 'This is home. I hate that it still smells like home. You used to pay the toll for whoever was behind you, every time, and it drove them mad. They couldn’t find a column for it.']],
+   guest:[
+    ['ash', 'Rules of the Gilded Court. Don’t sign anything. Don’t say thank you, it’s a verbal contract. Don’t say sorry, that’s an admission.'],
+    ['brannoc', 'What can I say?'],
+    ['ash', 'You’re perfect. Don’t change.'],
+    ['', 'The road ahead is paved with coins, worn smooth. All the faces have been walked off them.']]},
+  jack:{n:'The Jack of Diamonds',
+   own:[
+    ['jackD', 'I’ve got a receipt for you. Honest. One Ace, used, sold as seen.'],
+    ['jackD', 'Can’t read who signed it. Can’t read who’s on it. But I know I was sick for a week after, and I’ve never been sick over money in my life.'],
+    ['ash', 'You could let us through. For free. As an experiment.'],
+    ['jackD', 'Free? Here? They’d hang me.']],
+   guest:[
+    ['jackD', 'Stealing’s legal, if you’ve got the licence. I’ve got the licence. You’ve got a nice sword.'],
+    ['vesper', 'I’d like it noted that I find this person embarrassing.'],
+    ['jackD', 'And you’ve got no licence at all, have you? Naughty.']]},
+  join:{n:'Tamsin joins', lines:[
+    ['', 'The chain round the bench is as thick as your wrist. The person at the bench is oiling it.'],
+    ['tamsin', 'Don’t touch that! It’s holding up the ceiling. I mean, it’s holding me too, but that’s less urgent.'],
+    ['tamsin', 'I made them a gate once. Beautiful thing. Closes by itself in the cold. I thought that was so people inside would be warm.'],
+    ['tamsin', 'They sent me the bill for it afterwards. The materials. I’ve been paying it off for ten winters.'],
+    ['', 'Tamsin pulls one small pin. The chain falls off, the guards’ boots catch fire, and the ceiling stays exactly where it is.'],
+    ['tamsin', 'Finished that in the second year. I just didn’t know anybody to leave with.']]},
+  queenBefore:{n:'The Queen of Diamonds',
+   own:[
+    ['queenD', 'You’re early. You’re also dead, or written off, which is the same page.'],
+    ['queenD', 'I can tell you what you cost to train, to the coin. I can tell you what you earned us. I can’t tell you your name, and it has put the whole year out of balance.'],
+    ['ash', 'She’s upset. That’s what it looks like when she’s upset.']],
+   guest:[
+    ['queenD', 'You’ll want to see the ledger. Everybody wants to see the ledger.'],
+    ['queenD', 'There’s a fee.']]},
+  queenAfter:{n:'The burned page',
+   own:[
+    ['queenD', 'One dependant. Younger sibling of the Ace. Suit failing, expected to be blank by spring. Upkeep rising, return none.'],
+    ['', 'She reads it out the way you’d read a shopping list, and then she closes the book and keeps her hand flat on the cover.'],
+    ['queenD', 'I marked the line. That’s all I do. Someone else decides what a mark means.'],
+    ['ash', 'You knew what it meant. You’re the cleverest person I ever met, and you’re hiding behind a pen.'],
+    ['queenD', 'Yes. It’s a very good pen.']],
+   guest:[
+    ['', 'The page for that winter has a hole burned clean through it, in the shape of a name.'],
+    ['ash', 'That’s it. That’s the hole. A year of my life, and there it is.'],
+    ['queenD', 'We were paid for our seal. All four courts were. Your own court asked, and each King put his stamp on it, and the Joker supplied the fire.'],
+    ['ash', 'It needed four seals. So it isn’t something he can do alone. He can’t just take a name. Somebody has to hand it over.'],
+    ['queenD', 'You’re wasted on honesty, you know.']]},
+  thread:{n:'The cult’s account', lines:[
+    ['', 'Ash is sitting on the floor with a ledger open across both knees, reading with one finger.'],
+    ['ash', 'The Joker’s been buying things here for ten winters. I thought it would be powder. Weapons. Look.'],
+    ['ash', 'Blankets. Onions. Boots, children’s sizes. Boots. Boots. Medicine, then a lot of medicine, then a small box, then no more of that size of boots.'],
+    ['', 'Ash shuts the book very carefully.'],
+    ['ash', 'I followed the fires because I thought whoever was setting them must be a monster. That would have been so much easier to write up.']]},
+  kingBefore:{n:'The King of Diamonds',
+   own:[
+    ['kingD', 'I have nothing against you. I want that understood. It was arithmetic.'],
+    ['kingD', 'A court is a sum. If one line costs more than it brings in, you take the line out, or everyone’s line gets shorter. I have twelve thousand lines.'],
+    ['hero', 'That line was a person.'],
+    ['kingD', 'They are all people. That is why somebody has to be able to do it without crying.']],
+   guest:[
+    ['kingD', 'I ran the numbers that winter. If we opened the gates we’d have been short by the first week of March. Short. Not starving. I’ve checked it since. I check it most nights.'],
+    ['tamsin', 'And?'],
+    ['kingD', 'It was the second week of March. We’d have been fine until the second week.'],
+    ['', 'He takes off his rings one at a time and sets them in a line on the arm of the throne. Then he picks up a hammer.']]},
+ },
+
+ // ==================== Clubs: the Briar Court ====================
+ C:{
+  arrive:{n:'The Picket Line',
+   own:[
+    ['', 'A boy on the picket line sees you and stands to attention. Then he looks confused, and stays at attention anyway.'],
+    ['brannoc', 'You drilled his whole company. Body remembers.'],
+    ['', 'All down the trench, one after another, they’re getting to their feet.'],
+    ['brannoc', 'Don’t salute. You’ll break their hearts. And they’ve got orders.']],
+   guest:[
+    ['brannoc', 'Keep behind me. They’ve a rope with my name on it.'],
+    ['vesper', 'Literally?'],
+    ['brannoc', 'Brass tag. Very neat. Clubs like things labelled.'],
+    ['', 'In the trees beyond the trench, boots turn slowly on their laces.']]},
+  jack:{n:'The Jack of Clubs',
+   own:[
+    ['jackC', 'Halt. Name.'],
+    ['hero', '{name}.'],
+    ['jackC', 'That’s not on the list.'],
+    ['jackC', 'I had an officer once who told me a list is only as good as whoever wrote it. I can’t remember who. I think about it on every watch.'],
+    ['jackC', 'Still. It’s not on the list.']],
+   guest:[
+    ['jackC', 'Nobody has come past this post in thirty-one years.'],
+    ['brannoc', 'I did. Going the other way.'],
+    ['jackC', '“Nobody has come past this post in thirty-one years,” says the report. I wrote that report for you, Brannoc. I only had the one lie in me.']]},
+  join:{n:'Rowan joins', lines:[
+    ['', 'The oak is as wide as a house and burnt up one side. Someone stands in front of it with bare feet and both arms out.'],
+    ['rowan', 'You’re treading on the seedlings. Everyone treads on the seedlings.'],
+    ['rowan', 'They want this one for gates. It remembers the last gates. It told me, and I asked it not to tell me again.'],
+    ['', 'Rowan puts a hand on the bark, listens, and nods at something.'],
+    ['rowan', 'It says a forest that drops its weak trees to save the strong ones is called a field.'],
+    ['rowan', 'It says I should go with you. It’ll be all right. It’s very old and it’s extremely angry.'],
+    ['brannoc', 'Hm. I like the tree.']]},
+  queenBefore:{n:'The Queen of Clubs',
+   own:[
+    ['queenC', 'You’re out of uniform.'],
+    ['queenC', 'There’s a bunk in the officers’ row that nobody sleeps in. It’s made every morning. I asked who it’s for, and forty soldiers looked at their boots.'],
+    ['queenC', 'I don’t like not knowing my own people. Draw.']],
+   guest:[
+    ['queenC', 'I held the gate that winter. My order, my voice. If you’ve come to ask whether I sleep, I don’t.'],
+    ['queenC', 'I’d hold it again. An order you only follow when it’s easy isn’t an order. Draw.']]},
+  queenAfter:{n:'Unfit for service',
+   own:[
+    ['queenC', 'There was a recruit. Brother or sister to an officer. Suit fading, hands shaking, best shot in the company until then.'],
+    ['queenC', 'Unfit for service. There’s a box for that, on the form. There isn’t a box for what you do next, so it goes to the King.'],
+    ['brannoc', 'You could have left the box empty.'],
+    ['queenC', 'I’ve thought of that. I thought of it about a day too late. It’s a very small box.'],
+    ['', 'She hands you a tin whistle on a cord, the kind they give to children. It’s been in her breast pocket. She doesn’t say whose it was.']],
+   guest:[
+    ['queenC', 'We weren’t the only wall. All four courts had people up there that night. I could see your court’s torches across the valley.'],
+    ['queenC', 'There was an Ace on your wall. Stood there all night, in front of a shut gate, like I did. Followed the order, like I did.'],
+    ['queenC', 'Then, about dawn, whoever it was took off their cloak and threw it down.'],
+    ['', 'Nobody says anything. You’re cold, suddenly, across the shoulders.'],
+    ['queenC', 'I had a cloak. I’ve still got it.']]},
+  thread:{n:'The postern', lines:[
+    ['', 'Brannoc has stopped in front of a small door in the thickest part of the wall. It’s been bricked up.'],
+    ['brannoc', 'Told you I deserted.'],
+    ['brannoc', 'That winter. I had this door. Orders were no one in. About midnight I opened it.'],
+    ['brannoc', 'Got eleven through before they caught us. Children mostly. Then they hanged the lad I was on watch with, and I ran.'],
+    ['hero', 'Eleven.'],
+    ['brannoc', 'There were three hundred.'],
+    ['', 'He puts his palm on the bricks for a moment, the way you’d touch a horse. Then he picks up his shield.']]},
+  kingBefore:{n:'The King of Clubs',
+   own:[
+    ['kingC', 'Ace.'],
+    ['', 'He says it like a roll-call. He doesn’t know your name either. He’s just the first one honest enough to use your rank.'],
+    ['kingC', 'You were the best I ever had. Then you were asked to let one person go, for the good of the rest, and you said no. To me. In front of the men.'],
+    ['kingC', 'I can’t have a wall where every stone gets to choose.'],
+    ['hero', 'I’m not a stone.'],
+    ['kingC', 'No. That was the trouble.']],
+   guest:[
+    ['kingC', 'Four Kings met that night. One vote each. Open or shut. I’ll tell you how it went, since the others won’t.'],
+    ['kingC', 'I looked at Hearts, Hearts looked at Diamonds, Diamonds looked at Spades, and Spades looked at me. And nobody would be the one to say open.'],
+    ['kingC', 'So nobody ever said shut, either. It was shut already. We just went to bed.'],
+    ['', 'He stands. He’s enormous, and he’s very tired.'],
+    ['kingC', 'I’ve waited ten winters for someone to come and hit me for it. Don’t disappoint me.']]},
+ },
+};
+
+// ==================== the four reveals, in the order you visit ====================
+const REVEALS = [
+ // 1. Always your own court: your sibling is alive, and serves him.
+ {n:'The smallest mask', lines:[
+  ['', 'The King is down. In the quiet, someone starts to clap, slowly, from the gallery.'],
+  ['pilgrim', 'You did it. You actually came back and did it. A year too late, but still.'],
+  ['', 'A small white mask. You’ve seen it twice before: on Cult Road, and in the Deuce’s ashes.'],
+  ['', 'They take it off.'],
+  ['', 'You know the face the way you know your own hands. There’s no name to go with it. There’s only the certainty, like falling, that you taught this person to swim.'],
+  ['sibling', 'They signed my death in this room. I was waiting in that corridor with my shoes in my hand. I thought: it’s all right. My Ace will come.'],
+  ['sibling', 'You didn’t. He did. He carried me out in his own coat, and he’s never once asked me for anything.'],
+  ['hero', 'I don’t remember.'],
+  ['sibling', 'No. That’s convenient, isn’t it?'],
+  ['own', 'Wait. There was more to it. I can’t… I was there, I know there was more to it.'],
+  ['sibling', 'He’s going to fix it. So nobody ever stands in that corridor again. Don’t follow me. Please. I don’t want to have to be the one.'],
+  ['', 'The mask goes back on. By the time you reach the gallery there’s only an open window, and on the sill, a pair of outgrown shoes.']]},
+ // 2. What happened at the gates.
+ {n:'Ten winters ago', lines:[
+  ['', 'The King’s crown rolls across the floor and stops against a pair of patched boots.'],
+  ['joker', 'Please, don’t get up. I only came to see his face. I’ve been looking forward to it, and now I’m here it doesn’t do a thing for me.'],
+  ['', 'He isn’t what you expected. He’s thin, and not young, and his motley has been mended by somebody who was good at it.'],
+  ['joker', 'I was born without a suit. They put me out of the gate at six. I found some others, and we found some more, and after twenty years there were three hundred of us and we had a sort of town.'],
+  ['joker', 'Then there was a bad winter. I told them: the courts have fires. The courts have walls. They’re people. We’ll ask.'],
+  ['joker', 'I walked them there. All four gates, one after another. I knocked. I was very polite.'],
+  ['brannoc', 'Three hundred.'],
+  ['joker', 'Thirty-eight, by morning. I know all the others by name. I say them at night. It takes a while.'],
+  ['joker', 'Do you know what I worked out, in the snow? There was no villain. I looked for one for years. It’s just what a suit is. As long as there’s an inside, somebody’s outside it.'],
+  ['joker', 'So. No more suits. I’d like you to come and help. And you, of all people, might.'],
+  ['', 'He looks at your shoulders, as if something’s missing from them. Then he’s gone, and the crown is the only thing left to look at.']]},
+ // 3. How the Unnaming was done.
+ {n:'How to lose a name', lines:[
+  ['', 'On the dead fire behind the throne there’s a scrap of card, still warm. Ash has it in the tongs before anyone can breathe.'],
+  ['ash', 'This is it. This is the method. Four royal seals, one for each suit, so there’s nowhere left for the name to live. Then you burn the card, and everybody who ever held it lets go.'],
+  ['vesper', 'Everybody? At once?'],
+  ['ash', 'Everything. Letters. Gravestones. The bit of your mother’s voice that says it.'],
+  ['sibling', 'It doesn’t hurt. He promised me it wouldn’t hurt them.'],
+  ['', 'The small mask is at the far end of the hall, hands empty, keeping the length of the table between you.'],
+  ['sibling', 'Yours was the first. He had to know it could be done to one person before he did it for everyone. That’s the Reshuffle. No suits, no courts, no lists. Nobody remembers they were ever thrown away.'],
+  ['maren', 'Child, nobody will remember they were loved, either.'],
+  ['sibling', 'That’s… He says that’s a fair price.'],
+  ['hero', 'What’s my name?'],
+  ['', 'They open their mouth. You watch them look for it. You watch them not find it, and you see that nobody had ever told them that they’d lost it too.'],
+  ['', 'They run. They don’t look like someone running to anything.']]},
+ // 4. The bargain you made with him.
+ {n:'The bargain', lines:[
+  ['', 'The last King falls, and four gates, in four courts, swing open on their own. Nobody’s left who would give the order to shut them.'],
+  ['', 'A chair has been set in the middle of the hall. There’s a cloak over the back of it: an Ace’s cloak, ten winters old, darned at the collar.'],
+  ['joker', 'You threw that down to me. You’d stood there all night with the gate shut behind you, and you couldn’t open it, and you couldn’t bear it. I’ve had worse nights than that one, but I’ve never been given a better coat.'],
+  ['joker', 'So when you came to find me, I’d have done it for nothing. I want you to know that. You were the one who insisted on paying.'],
+  ['hero', 'Paying what?'],
+  ['joker', 'They’d have hunted the child for as long as there was an Ace to shame. You said: then let there not be one. You asked me to take your name out of the world, and theirs out of danger with it. You held the card in the fire yourself.'],
+  ['joker', 'And you made me swear not to tell them. So I’ve had to listen to them hate you. I’d have broken my word, if you’d left me anyone to ask.'],
+  ['own', 'That’s what I couldn’t remember. You didn’t leave. You gave it away.'],
+  ['joker', 'You thought it was worth it. Everything you were, and everyone who knew you, so that one person wouldn’t be thrown away. I thought it was the finest thing I ever saw.'],
+  ['joker', 'I only want to do it for everybody.'],
+  ['hero', 'You never asked them.'],
+  ['', 'For the first time, he has nothing to say. He folds the cloak, and leaves it on the chair, and at the door he turns round.'],
+  ['joker', 'Come and see me, Ace. The tent in the middle of the realm. I’ll tell you your name, if you want it. I’ve been keeping it for you.']]},
+];
+
+// ---------- the journal ----------
+// on: the scene that unlocks the entry (a court's letter and the scene, or 'reveal-1' to 'reveal-4'). own / guest: only after that version of it.
+const JOURNAL = [
+ {id:'y-list', sec:'you', on:'queenAfter', own:1, text:'Every bad winter the courts make a list of who they won’t feed. Someone of yours was on it: your younger sibling, whose suit was fading.'},
+ {id:'y-sib', sec:'you', on:'reveal-1', text:'Your sibling is alive. They serve the Joker, who carried them out when your court had signed their death. They believe you never came.'},
+ {id:'y-gate', sec:'you', on:'reveal-2', text:'Ten winters ago the Joker brought three hundred outcasts to the courts for shelter. All four kept their gates shut. Thirty-eight lived.'},
+ {id:'y-how', sec:'you', on:'reveal-3', text:'A name is burned with four royal seals and a fire, and everyone who knew it lets go. Yours was the trial run. The Reshuffle would do it to everyone.'},
+ {id:'y-bargain', sec:'you', on:'reveal-4', text:'You gave your name away. It was the price you chose, so that nobody would hunt your sibling. You made the Joker swear not to tell them.'},
+ {id:'y-cloak', sec:'you', on:'C-queenAfter', guest:1, text:'On the night of the shut gates an Ace stood on your court’s wall until dawn, then threw their own cloak down into the snow.'},
+ {id:'cc-morrow', sec:'comp', n:'Morrow', on:'S-join', text:'Cursed people for the Night Court until the day they asked why. Sees the hole where your name was, and is curious about it.'},
+ {id:'cc-lark', sec:'comp', n:'Lark', on:'H-join', text:'Sang the welcome song on the wall while the gate was shut. Hasn’t sung it since. Is writing another.'},
+ {id:'cc-tamsin', sec:'comp', n:'Tamsin', on:'D-join', text:'Built the gate that closes by itself in the cold, and was sent the bill. Could have left years ago, with somebody to leave with.'},
+ {id:'cc-rowan', sec:'comp', n:'Rowan', on:'C-join', text:'Keeper of the last old oak in the Briar Court, and the only one who can hear what it says. It is mostly furious.'},
+ {id:'cv-vesper', sec:'comp', n:'Vesper, aged eleven', on:'S-thread', text:'Waited nine days in the Night Court for a pardon. There was no one behind the door.'},
+ {id:'cv-maren', sec:'comp', n:'Maren’s patient', on:'H-thread', text:'A cultist of seventeen with a fever. The Tide Court moved her while Maren slept. It’s why Maren was thrown out.'},
+ {id:'cv-ash', sec:'comp', n:'What Ash found', on:'D-thread', text:'The Joker’s account at the Gilded Court: blankets, onions and children’s boots, and then no more of the smallest size.'},
+ {id:'cv-brannoc', sec:'comp', n:'Why Brannoc ran', on:'C-thread', text:'Opened a side door on the night of the shut gates, and got eleven people through before it was found.'},
+ {id:'cr-S', sec:'road', n:'The Night Court', on:'S-arrive', text:'Spades. No torches and no privacy. They trade in secrets, and they keep the list of who was cast out.'},
+ {id:'cr-H', sec:'road', n:'The Tide Court', on:'H-arrive', text:'Hearts. Everyone is loved here, loudly, until the day they need something.'},
+ {id:'cr-D', sec:'road', n:'The Gilded Court', on:'D-arrive', text:'Diamonds. Every person is a line in a ledger. Some lines get crossed out.'},
+ {id:'cr-C', sec:'road', n:'The Briar Court', on:'C-arrive', text:'Clubs. They hold the wall whatever the cost, and somebody else always pays it.'},
+ {id:'f-shoes', sec:'found', n:'Outgrown shoes', on:'reveal-1', text:'Left on a window sill. Your sibling was holding them in the corridor, waiting for you.'},
+ {id:'f-crown', sec:'found', n:'A dented crown', on:'reveal-2', text:'The Joker came to see a King fall, and found it didn’t help.'},
+ {id:'f-scrap', sec:'found', n:'A scrap of burned card', on:'reveal-3', text:'What’s left of a name after four seals and a fire. Still warm.'},
+ {id:'f-cloak', sec:'found', n:'An old cloak', on:'reveal-4', text:'You threw it down from the wall ten winters ago. Somebody has kept it mended.'},
+ {id:'f-thread', sec:'found', n:'A spool of thread', on:'H-queenAfter', text:'Your face, unpicked from the tapestry of the four Aces. The Queen of Hearts couldn’t throw it away.'},
+ {id:'f-whistle', sec:'found', n:'A tin whistle', on:'C-queenAfter', own:1, text:'The kind they give to children. The Queen of Clubs carried it in her breast pocket.'},
+];
+return {COURTS, REVEALS, JOURNAL};
+})();

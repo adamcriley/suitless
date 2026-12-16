@@ -13,6 +13,9 @@
 //   node tools/playtest.mjs --only parties --skills "vesper=3,0,3,1"    the same with skills: how far down each branch, then 1 for the capstone
 //   node tools/playtest.mjs --only worth                               what each card adds to a late party, for camp's Recommended build in the courts:
 //                                                                      rewrites the WORTH list in camp.html (about 10 minutes; run after adding or changing cards)
+//   node tools/playtest.mjs --only courts                              the four courts (courts.js) with realistic saves: every stage as your own court, and the big
+//                                                                      fights as your 2nd, 3rd and 4th; writes reports/courts.md (--suits S: one court)
+//   node tools/playtest.mjs --only tune --suits S                       finds the numbers in courts.js TUNE that give the win rates in AIM below, and writes them in
 // The report goes to reports/playtest.md (open it in VS Code and press Ctrl+Shift+V for the formatted view).
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,6 +35,11 @@ const LIMITS = {
   longFight:8,     // average rounds
   stuckTries:4     // campaign attempts on one stage
 };
+// The courts: how often the careful player should win at the first try, per stage. The sim's players take random companions and skills, so a player who
+// builds a party with a plan does better than this; the steady hand is there for everyone else.
+const AIM = [68,66,64,62,60,57, 50, 62,60,56,57,55,53, 45, 55,53,51,49,46, 38];
+const EASE = 9;   // tuning looks at the careful and the steady player together, so no court is far harsher than another on weaker players; their average aims this far below AIM
+const share = t => Math.round(t.wins/t.fights*100);
 
 if(!isMainThread) parentPort.on('message', async job => parentPort.postMessage(await run(job)));
 else await main();
@@ -57,6 +65,8 @@ async function main(){
   if(has('court')) process.env.COURT = arg('court');   // --court off: the party sweep leaves the court card sets out
   if(has('skills')) process.env.SKILLS = arg('skills');   // --skills "vesper=3,0,3,1": the party sweep gives these characters these skills
   if(only==='parties') return parties({quick, seed:+arg('seed', 1), fights:+arg('fights', quick ? 15 : 40)});
+  if(only==='courts') return courts({suits, seed, players:+arg('fights', quick ? 60 : 240)});
+  if(only==='tune') return tune({suits, seed, players:+arg('fights', quick ? 80 : 240)});
   if(only==='worth') return worth({seed:+arg('seed', 1), fights:+arg('fights', quick ? 20 : 200)});
   if(only && !['stages','campaign','power','cards'].includes(only) || suits.some(s => !'HDCS'.includes(s)) || !(from >= 1 && to <= 20 && from <= to)){ console.log('Check the options: --only stages|campaign|power|cards, --suits from HDCS, --stages between 1-20.'); process.exitCode = 1; return; }
   const fights = +arg('fights', quick ? 40 : 200), runs = quick ? 4 : 20, powerFights = quick ? 25 : 100;
@@ -87,6 +97,60 @@ async function main(){
   writeFileSync(new URL('../reports/playtest.md', import.meta.url), R.md);
   console.log('\n' + R.brief + '\n\nFull report: reports/playtest.md');
   if(R.broken) process.exitCode = 1;
+}
+
+// ---------- the courts ----------
+async function tune({suits, seed, players}){
+  const file = new URL('../courts.js', import.meta.url);
+  let src = readFileSync(file, 'utf8');
+  const SL = gameData(), now = {}; { const m = {window:{}}; new Function('window', src).call(null, m.window); Object.assign(now, JSON.parse(JSON.stringify(m.window.COURTS.TUNE))); }
+  for(const c of suits){
+    const T = now[c];
+    // 1. Enemy health and bite on each stage, as a first court. Each pass nudges health towards the win rate in AIM; a fight that drags
+    //    gets a harder bite and less health, one that's over too soon the other way round. All 20 stages at once.
+    let hp = [...T.hp], bite = [...T.bite]; const tail = hp.map(() => []), GO = 8, BOTH = ['careful','steady'];
+    const both = rs => Object.values(rs.reduce((m, r) => { const x = m[r.step + '-' + r.n] ??= {step:r.step, n:r.n, fights:0, wins:0, rounds:0}; x.fights += r.fights; x.wins += r.wins; x.rounds += r.rounds; return m; }, {}));
+    for(let go = 0; go < GO; go++){
+      const res = both(await runAll(BOTH.flatMap(bot => hp.map((_, i) => ({kind:'court', c, step:0, n:i + 1, bot, players:Math.ceil(players/2), fights:1, seed:seed + go * 77, tune:{[c]:{...T, hp, bite}}}))), `${SL.SUITS[c].n}, health, pass ${go + 1} of ${GO}`));
+      hp = [...hp]; bite = [...bite];
+      for(const r of res){ const i = r.n - 1, long = r.rounds/r.fights, big = [7,14,20].includes(r.n);
+        hp[i] = Math.min(5, Math.max(.7, hp[i] * Math.exp((share(r) - AIM[i] + EASE)/100 * (2.2 - go * .2))));
+        if(go < GO - 3){ if((long > (big ? 6 : 5.2) || hp[i] > 3.6) && bite[i] < (i < 7 ? 2 : 3)){ bite[i]++; hp[i] *= .78; } else if(long < (big ? 4 : 3.4) && bite[i]){ bite[i]--; hp[i] *= 1.25; } }
+        else tail[i].push(hp[i]); }
+    }
+    T.hp = tail.map(t => Math.round(t.reduce((a, b) => a + b)/t.length * 20)/20); T.bite = bite;
+    // 2. How much tougher it is as a 2nd, 3rd and 4th court.
+    const key = [4, 7, 10, 13, 14, 18, 19, 20]; let step = [1, 1.1, 1.1, 1.25]; const last = [[], [], [], []];
+    for(let go = 0; go < 6; go++){
+      const res = both(await runAll([1, 2, 3].flatMap(k => key.flatMap(n => BOTH.map(bot => ({kind:'court', c, step:k, n, bot, players:Math.round(players * .35), fights:1, seed:seed + go * 91, tune:{[c]:{...T, step}}})))), `${SL.SUITS[c].n}, later visits, pass ${go + 1} of 6`));
+      step = [...step];
+      for(const k of [1, 2, 3]){ const gap = res.filter(r => r.step===k).reduce((x, r) => x + share(r) - AIM[r.n - 1] + EASE, 0)/key.length; step[k] = Math.min(4, Math.max(.7, step[k] * Math.exp(gap/100 * (2.2 - go * .25)))); if(go > 2) last[k].push(step[k]); }
+    }
+    T.step = [1, ...[1, 2, 3].map(k => Math.round(last[k].reduce((a, b) => a + b)/last[k].length * 20)/20)];
+    for(const k of [1, 2, 3]) T.step[k] = Math.max(T.step[k], T.fierce[k] > T.fierce[k - 1] ? 1 : T.step[k - 1] + (k > 1 ? .05 : 0));   // never easier than the visit before
+    // 3. Grades: an S for about a quarter of wins. Free rounds: what a quick win takes; the damage number then sets the share.
+    const res = await runAll(T.hp.map((_, i) => ({kind:'court', c, step:0, n:i + 1, bot:'careful', players:players * 2, fights:1, seed:seed + 5000, tune:{[c]:T}})), `${SL.SUITS[c].n}, grades`);
+    for(const r of res){ const rounds = r.runs.map(x => x[0]).sort((x, y) => x - y), free = rounds[Math.floor(rounds.length * .35)] || 4; T.rounds[r.n - 1] = free;
+      let best = 3, gap = 9; for(let d = 1; d <= 9; d += .5){ const S = r.runs.filter(([ro, dm, f]) => 100 - f * 25 - Math.max(0, ro - free) * 6 - Math.floor(dm/d) >= 90).length/(r.runs.length || 1); if(Math.abs(S - .25) < gap){ gap = Math.abs(S - .25); best = d; } }
+      T.dmg[r.n - 1] = best; }
+    src = readFileSync(file, 'utf8').replace(new RegExp(` ${c}:\\{hp:.*`), ` ${c}:{hp:[${T.hp}], bite:[${T.bite}], step:[${T.step}], fierce:[${T.fierce}], rounds:[${T.rounds}], dmg:[${T.dmg}]},`);
+    writeFileSync(file, src); console.log(`${SL.SUITS[c].n}: hp ${T.hp}\n  bite ${T.bite}\n  step ${T.step}\n  rounds ${T.rounds}\n  dmg ${T.dmg}`);
+  }
+}
+async function courts({suits, seed, players}){
+  const SL = gameData(), jobs = [], key = [1, 4, 7, 10, 14, 17, 20], began = Date.now();
+  for(const c of suits) for(let step = 0; step < 4; step++) for(let n = 1; n <= 20; n++) if(!step || key.includes(n)) for(const bot of step ? ['careful'] : ['steady','careful']) jobs.push({kind:'court', c, step, n, bot, players, fights:1, seed});
+  const res = await runAll(jobs, 'Courts'), at = (c, step, n, bot) => res.find(r => r.c===c && r.step===step && r.n===n && r.bot===bot), md = ['# The courts', '', `${new Date().toISOString().slice(0, 10)} · ${players} players per box, each with their own save · ${Math.round((Date.now() - began)/1000)}s`, '',
+    'Share of fights won at the first try, %. Every pretend player arrives with real rewards from the stages before, two random companions, random skills and camp’s Recommended build. A real player who picks a party with a plan should do better.', ''];
+  for(const c of suits){
+    const C = SL.COURTS[c]; md.push(`## ${C.name} (${SL.SUITS[c].n})`, '', '| Stage | Steady, 1st court | Careful, 1st | 2nd | 3rd | 4th | Rounds | Grades |', '|---|---|---|---|---|---|---|---|');
+    for(let n = 1; n <= 20; n++){ const a = at(c, 0, n, 'careful'), g = a.grades, w = a.wins || 1; md.push(`| ${n}. ${C.stages[n - 1].n} | ${share(at(c, 0, n, 'steady'))} | ${share(a)} | ${[1, 2, 3].map(k => key.includes(n) ? share(at(c, k, n, 'careful')) : '').join(' | ')} | ${(a.rounds/a.fights).toFixed(1)} | ${['S','A','B','C','D'].filter(k => g[k]).map(k => `${k} ${Math.round(g[k]/w*100)}%`).join(', ')} |`); }
+    md.push('');
+  }
+  const probs = res.flatMap(r => r.problems), kinds = [...new Set(probs.map(p => p.what.replace(/\d+/g, '#')))];
+  if(probs.length) md.push('## Problems', '', ...kinds.slice(0, 30).map(k => { const p = probs.find(p => p.what.replace(/\d+/g, '#')===k); return `- ${p.what} (${p.suit} hero, stage ${p.stage}, seed ${p.seed})`; }));
+  mkdirSync(new URL('../reports/', import.meta.url), {recursive:true}); writeFileSync(new URL('../reports/courts.md', import.meta.url), md.join('\n'));
+  console.log(md.join('\n')); if(probs.length) process.exitCode = 1;
 }
 
 // Card worth: plays every party with part-random decks, then solves for how many points of win rate one copy of each card adds

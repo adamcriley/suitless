@@ -1,18 +1,59 @@
-# Suitless: handoff (updated 13 December 2026)
+# Suitless: handoff (updated 16 December 2026)
 
 Game development moved from a claude.ai chat prototype into this repo. From here, this repo is the source of truth. The full design lives in the planning doc "Suitless — Starter Zone and Progression Plan" on claude.ai (export it here as Markdown if you want it versioned).
 
-## Where things stand (13 December 2026): v0.8 frozen, v0.9 next
-- **v0.8 is finished and frozen.** The last pieces were the battle-screen rework, enemy skills (Fierce), the story scenes and Journal, and B-033. Adam committed it and will push it to friends as one update. Fixes to v0.8 come from friends' bug reports in `BUGS.md`. The label stays v0.8 until Adam says otherwise.
-- **v0.9 = the courts.** Each court is a zone (20 stages + 2 dungeons) with its own small story arc (STORY.md, "The courts"), building toward the Joker finale in 1.0. 1.0 = the finale plus polish.
-- **Start a new session by reading** this file, `STORY.md` and `BUGS.md`. Then settle the v0.9 decisions below with Adam, one question at a time, with options and a recommendation.
-- **v0.9 decisions to make first** (suggested order):
-  1. The order of the courts: fixed, or the player picks from a world map past the toll gate (the plan says the player picks). Also, how the story handles "your own court" coming first, last or anywhere.
-  2. The first court to build. The Court of Hearts is the obvious one, since it replaces the v0.7 beta pages (`hearts.html`, `camp-beta.html`).
-  3. What a court brings: the Jack/Queen/King bosses, the second companion (Lark, Tamsin, Rowan, Morrow, placeholder names), per-enemy skills (shown like Fierce), new cards (straight upgrades are allowed in the courts), the court market, and the two dungeons.
-  4. Skill trees: the plan opens them after the Pale Deuce. The Skills tab in camp shows the planned trees and is locked until stage 20. Party skills show as green chips in the hit sums.
-  5. Story questions still open: is the Joker a villain or right about the courts; is the ending one choice or shaped by how much you found. Needed before the court arcs are written.
-- **Speed (do early in v0.9): keep the game on the phone.** Add a service worker that stores the game's files on the phone, so it opens instantly on return visits and plays with no signal. Browsers otherwise re-check every file with GitHub Pages about every 10 minutes. The catch: after an update, friends get the new version on their second launch unless the game shows a "New version: tap to reload" note, so build that note with it. Decided 13 December 2026 to leave this out of the frozen v0.8. Already done in v0.8: small card pictures (`art/cards/small/`, `tools/thumbs.mjs`), the map pre-loading a fight's art when its seal is tapped (`stageArt` in data.js), the creation screen pre-loading all four starting decks, and the camp card pop-up opening without redrawing the whole screen.
+## Where things stand (16 December 2026): all four courts built on `v0.9`, stand-in art
+- **v0.8 is with friends for testing** (branch `main`). Nothing from v0.9 goes there until Adam says so. The label stays v0.8 until Adam says otherwise.
+- **v0.9 (branch `v0.9`) now has:** ultimates meter, eight companions, all court cards, every skill tree, the world map, **all four courts** (20 stages each, Jack/Queen/King, enemies with their own skills, the court companion, rewards, first-draft story) and **offline play**. How each part works is in CLAUDE.md.
+- **Next, in this order (Adam):** dungeons and court markets, then a big art session, then a last balance pass. 1.0 = the Joker finale plus polish.
+- **Start a new session by reading** this file, `STORY.md` and `BUGS.md`.
+
+### Courts: what was decided (Adam, 15 December 2026)
+- Your own court comes first for everyone; there you unmask your sibling, who gets away. Then the other three open in any order. Each companion asks you to come to their court: a marker on the world map, a nudge and not a lock.
+- Enemies get tougher with each King beaten (four steps, one set of fights per court). No court should need another one first, but Kings should be hard enough that upgrades clearly help. Overall: pretty challenging.
+- The Joker is a sympathetic villain with a real problem and the wrong method (STORY.md, "The Joker").
+
+### Courts: choices made while building, for Adam to react to
+- Names: the Night Court (Spades), the Tide Court (Hearts), the Gilded Court (Diamonds), the Briar Court (Clubs). Enemy, stage and skill names are first drafts, all in `courts.js`.
+- A court's cards drop only there, and reach packs and the market once its King falls. The Jack, Queen and King give their Legendary on first clear only. Stages with no new card to give pay 15 extra shards the first time.
+- The old market can be reached from the world map until the courts have their own.
+- The Joker's Stage is on the world map, closed.
+- Skip buttons for testing are in the map's ⋯ menu; "Skip to the next big fight" shows on localhost only. Skipping doesn't play story scenes.
+- The difficulty target is a careful player with a random party winning about 2 in 3 at the first stages, half against the Jack and Queen, and 4 in 10 against the King. Players with a planned party do better; the steady hand still helps after two losses.
+
+### Dungeons: decided so far (Adam, 16 December 2026; nothing built yet)
+- A dungeon is a run of three fights. Fights 1 and 2 are drawn from a list of enemy groups (about six per dungeon, never the same twice in a run); fight 3 is always the same boss.
+- Between fights you pick one of two boons. Proposed, and not objected to: health carries over, statuses clear, decks reshuffle, a fallen companion comes back at a quarter health, the hero falling ends the run, and a run can be left and picked up again.
+- Bosses grow out of the story already written. First dungeon (opens after stage 10, was after the Jack): the new companion's unfinished business, with a rule that rewards that companion. Night: the Wardkeeper (2 less damage per status on them). Tide: the Choirmaster (heals each round unless the chain reaches 5). Gilded: the Debt Collector (attacks twice a turn). Briar: the Master of Axes (every attack hits the whole party).
+- Second dungeon (opens after the Queen, repeatable): what the court hides, for its Discard companion. Night: the Unpardoned (another petitioner every second round). Tide: the Fever (Maren's patient, now the Joker's; damage climbs, Soaked cools it). Gilded: a fire demon under the Counting House that burns the court's records (burns a card from a hand each round; Quittance). Briar: the Lad on Watch (a heavy shield every third round).
+- The Fever and the Lad may end without a killing (Maren finishes her treatment; Brannoc relieves him of duty). The boss rules are untested sketches.
+- **Rewards:** the first win gives a Legendary locked to that dungeon's companion (Adam agreed all eight, 16 December 2026; numbers untested, to be measured). Each deck still holds at most 2 Legendaries. Repeat runs pay shards and a card from that court; the second dungeon also has a small chance of an extra Legendary.
+  - Morrow, The Cook's Curse (2): deal 4 lightning, move every harmful status on the party to the target, apply Hexed.
+  - Lark, The New Song (3): every ally becomes Inspired and stays Inspired until Lark's next turn. May need to cost 4.
+  - Tamsin, The Contraption (3): until Tamsin's next turn, every card anyone plays fires 3 at a random enemy. Watch: may be too strong.
+  - Rowan, The Old Oak (3): for the rest of the fight, each round ends with 10 earth to the enemy who dealt the most damage.
+  - Vesper, Nine Days (2): deal 6 lightning, +6 for each round it has waited in Vesper's hand, up to 24.
+  - Maren, Vigil (3): at Maren's next turn, each standing ally heals back the damage taken since.
+  - Ash, Burn the Books (3): discard the rest of the hand, deal 5 fire for each card, apply Burning.
+  - Brannoc, The Watch Holds (3): until Brannoc's next turn, the party's set cards stay set when they trigger. Overlaps with Unbroken; the least sure of the eight.
+
+### Courts: numbers (16 December 2026, `--only courts --fights 120`)
+Chance to win at the first try, first court, careful player / steady player. Pretend players take two random companions and random skills, so someone with a plan does better.
+
+| Court | Stages 1-6 | Jack | Stages 8-13 | Queen | Stages 15-19 | King |
+|---|---|---|---|---|---|---|
+| Night (Spades) | 53-72 / 38-57 | 46 / 44 | 38-64 / 31-41 | 52 / 19 | 42-57 / 20-46 | 44 / 20 |
+| Tide (Hearts) | 72-87 / 24-41 | 51 / 26 | 55-73 / 19-38 | 60 / 13 | 47-64 / 19-30 | 51 / 15 |
+| Gilded (Diamonds) | 58-85 / 24-55 | 57 / 17 | 50-70 / 24-43 | 45 / 33 | 47-63 / 24-28 | 46 / 13 |
+| Briar (Clubs) | 71-85 / 28-43 | 69 / 30 | 57-77 / 24-37 | 48 / 16 | 56-62 / 16-30 | 36 / 12 |
+
+Fights last 2.5 to 4.8 rounds. An S is about 1 win in 4. Visited second, third or fourth, each court stays about as hard, because enemies grow with each King beaten just as the party does. The Discard plays exactly as before (same wins with the same luck in 60 Spades campaigns).
+Where the two players differ most (Hearts, Clubs), enemies guard and heal each other, so hitting the wrong one costs a lot.
+
+### To do by hand
+- **Redeploy the Google Sheet script** before v0.9 goes out: it used to refuse any stage above 20, so court fights would be lost. The new `tools/sheet/fights-sheet.gs` accepts them (Apps Script: paste, then Deploy > Manage deployments > edit > New version).
+- `hearts.html` and `camp-beta.html` (v0.7 beta) have now been replaced by the Tide Court and can be deleted when Adam agrees.
+
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
 
 
@@ -117,9 +158,8 @@ Game development moved from a claude.ai chat prototype into this repo. From here
   - **The Suitless, built as drafted (15 December 2026):** Steel (Opening, Old Wounds, Killing Edge), Affinity (True Colours, Kinship, Second Suit), Borrowed (three rows, one skill on offer per companion met; list in `SKILLS.hero`), capstones Full House and New Deal. Second Suit gives that suit's five starter cards once, and leaves out class cards. Average win rate of all 112 parties (84.1 with no skills): Opening alone 85.7, Steel 87.5, True Colours alone 84.7, Affinity 86.8, Borrowed (Heavy Hands, Hold the Line, Old Scars) 88.1; either capstone adds almost nothing. Each borrowed skill alone adds 0 to 3, except **Slippery: 94.9 on its own**, since a fight is lost only when the Suitless falls. Trial with Live Wire in its place: Live Wire 84.3 alone, Borrowed (Gentle Hands, Keep the Beat, Twice Wound) 88.5, 1-1-1 86.2, Steel + Affinity + New Deal 87.8, Steel + Borrowed + Full House 90.5, Affinity + Borrowed + Full House 90.4. **Changed the same day, with Adam:** Live Wire replaces Slippery. Balance pass: Hearts heroes gain least from Steel (81.4 to 81.9); Live Wire weak.
   - **Small balance pass (15 December 2026, Adam: before he playtests on this branch; nothing goes to friends yet).** Aim: a finished branch adds about 3 to 8 points. Static Edge and Groundbreaker only worked with Backstab and Crushing Swing, which Recommended decks leave out: now Vesper's first attack each turn applies Shocked, Brannoc's applies Rooted. Vanish: when Vesper sets a card (was: when it triggers). Slippery: first hit on the party each round deals 1 less (was 3, Vesper only; 2 gave +7 alone). Heavy Hands +3 (was 2, also when borrowed). Aftershock: full damage (was half). Deep Breath: printed cost 4 or more (was 3). Barbed Wire 2 (was 3). Snapped Shut: Burning only (was Rooted too). Before and after, points over no skills: Vesper Shadows 0 to +4.2, Blades +1 to +6.1, Brannoc Arms +0.8 to +3.0, Ash Focus +10.1 to +7.7, Tamsin Traps +10.5 to +5.6. Left for the final pass: Rowan's Thorns and Growth strong; Maren's Wards, Ash's Wildfire, Tamsin's Demolition weak; Rowan and Tamsin behind without skills; Hearts heroes and Steel.
 - Skills and how they show (13 December 2026): Fierce (the +1/+2 enemy damage from `FIERCE`) is now shown as an enemy skill: a red chip in the hit sums, in the enemy pop-up and in the map's stage info (built). Still to do: per-enemy skills in the courts, and the party's skill-tree skills shown the same way in green.
-- Story questions still open (STORY.md): is the Joker a villain or right about the courts; is the ending one choice or shaped by how much truth you found. Both can wait for v0.9.
-- The Court of Hearts as a full zone (20 stages + 2 dungeons), replacing the v0.7 beta pages. Adam wants more phone playtesting of the Discard first. For v0.8 the beta button on the title screen is commented out in index.html; `hearts.html` and `camp-beta.html` are kept until the zone replaces them (was bug B-005).
-- Dungeons, second companions, the other three courts, the Joker finale.
+- Story question still open (STORY.md): is the ending one choice, or shaped by how much truth you found. For 1.0.
+- Dungeons, court markets, court art, the Joker finale.
 
 ## Playtesting
 Adam is playtesting v0.8 and logging issues in `BUGS.md`. Fix in batches by priority.

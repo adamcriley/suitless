@@ -53,7 +53,7 @@ export async function fight({save, stage, bot, seed, draw = false, keepLog = fal
   const S = B?.S, hero = S?.units.find(x => x.id==='hero');
   // What cards did after they were played (blocks, Barkskin, burn ticks, reactions; battle.html cred()), added to their numbers.
   for(const [id, c] of Object.entries(S?.credit || {})){ const p = plays[id] ??= {n:0, dmg:0, heal:0, cost:0, saved:0, energy:0}; for(const k in c) p[k] += c[k]; }
-  return {result, rounds:S?.round || 0, grade:result==='win' ? (w.els.overlay.innerHTML.match(/class="grade">(.)/)||[])[1] || '?' : null,
+  return {result, rounds:S?.round || 0, grade:result==='win' ? (w.els.overlay.innerHTML.match(/class="grade[^>]*>(.)/)||[])[1] || '?' : null,
     falls:S?.stats.falls || 0, flow, dmg:S?.stats.dmg || 0, heroHp:hero ? hero.hp/hero.max : 0, problems:[...problems], plays, log, save:w?.store['suitless.save']};
 }
 // A save that has reached a stage by winning the ones before it, with starter decks (what tools/sim.mjs uses).

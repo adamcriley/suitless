@@ -27,3 +27,6 @@ for (const f of readdirSync(src).filter(f => f.endsWith('.webp'))) {
 }
 const kb = n => Math.round(n / 1024);
 console.log(`Small card pictures: ${made} made${kept ? `, ${kept} already up to date` : ''}.` + (made ? ` ${kb(before)} KB of full pictures became ${kb(after)} KB.` : ''));
+
+// The picture list for offline play changes with the art.
+(await import('./offline.mjs')).writeList(root);

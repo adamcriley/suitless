@@ -18,14 +18,15 @@ const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\
 
 // A speaker: a companion id, 'hero', 'first' (the first companion to join), 'own' (your own suit's companion),
 // an enemy id from data.js ENEMIES, 'pilgrim', or '' for narration.
-const NPC = {pilgrim:{n:'Masked pilgrim', img:'art/sprites/shuffler.webp'}};
+const NPC = {pilgrim:{n:'Masked pilgrim', img:'art/sprites/shuffler.webp'},
+  sibling:{n:'Your sibling', suit:'X'}, joker:{n:'The Joker', suit:'X'}};   // no art yet: drawn stand-ins
 function speaker(w, c){
   if(w === 'first') w = c.first; else if(w === 'own') w = c.own;
   if(!w) return null;
   if(w === 'hero') return {id:'hero', n:c.name, img:SL.portraitOf(c.s, 'hero')};
   if(SL.COMPANIONS[w]) return {id:w, n:SL.COMPANIONS[w].n, img:SL.portraitOf(c.s, w)};
   const e = SL.ENEMIES[w] || NPC[w];
-  return e ? {id:w, n:e.n, img:e.img, sprite:true} : null;
+  return e ? {id:w, n:e.n, img:e.img || SL.standIn(e, e.boss || e.elite), sprite:true, kind:w === 'sibling' || w === 'joker'} : null;
 }
 
 // ---------- the scripts ----------
@@ -110,6 +111,18 @@ const SCENES = {
 };
 for(const id in JOIN) SCENES['join-'+id] = {n:`${SL.COMPANIONS[id].n} joins`, lines:JOIN[id], join:id};
 
+// The courts' scenes (story-courts.js). Their ids: 'S-arrive', 'S-join'…, with '-own' or '-guest' when there are two versions; 'reveal-1' to 'reveal-4'.
+const CS = window.COURTSTORY || {COURTS:{}, REVEALS:[], JOURNAL:[]}, WHEN = {arrive:[1], jack:[7], queenBefore:[14], kingBefore:[20], join:[10, 1], queenAfter:[14, 1], thread:[17, 1]};   // [stage, 1 if after the fight]
+for(const c in CS.COURTS) for(const k in CS.COURTS[c]){ const x = CS.COURTS[c][k], at = SL.courtAt(c) + WHEN[k][0];
+  if(x.lines) SCENES[`${c}-${k}`] = {at, n:x.n, lines:x.lines}; else for(const v of ['own', 'guest']) SCENES[`${c}-${k}-${v}`] = {at, n:x.n, lines:x[v]}; }
+CS.REVEALS.forEach((x, i) => SCENES['reveal-' + (i + 1)] = {n:x.n, lines:x.lines});
+// Which court scenes belong to stage i in this save. after: the ones that follow the win.
+function courtScenes(i, s, after){
+  const c = SL.courtOf(i), n = SL.stageNo(i), out = []; if(!c || !CS.COURTS[c]) return out;
+  for(const k in WHEN) if(WHEN[k][0] === n && !!WHEN[k][1] === after) out.push(CS.COURTS[c][k].lines ? `${c}-${k}` : `${c}-${k}-${c === s.hero.suit ? 'own' : 'guest'}`);
+  if(after && n === 20) out.push('reveal-' + (SL.stepOf(s, c) + 1));
+  return out;
+}
 // ---------- when scenes play ----------
 // By stage index (0 = stage 1). Each scene plays once per save; the journal can replay it.
 const BEFORE = {0:['opening'], 9:['warden-before'], 15:['cultroad'], 19:['deuce-before']};
@@ -124,8 +137,8 @@ function seen(s){
   return s.seen;
 }
 const resolve = (list, s, i) => ids(list, s, i).filter(x => !seen(s).includes(x.id));
-const before = (i, s) => s ? resolve(BEFORE[i] || [], s, i) : [];
-const after = (i, s) => s ? resolve(AFTER[i] || [], s, i) : [];
+const before = (i, s) => s ? resolve(BEFORE[i] || courtScenes(i, s, false), s, i) : [];
+const after = (i, s) => s ? resolve(AFTER[i] || courtScenes(i, s, true), s, i) : [];
 
 // ---------- the scene player ----------
 // A box in the middle of the screen with the speaker's portrait, name and line. Tap (or Enter / Space) for the next line;
@@ -147,7 +160,7 @@ const CSS = `
 .scn-box.nar p{font-style:italic;color:#d6cfbe}
 .scn-tap{margin-top:8px;font:13px system-ui,sans-serif;color:#a29f91}
 @media(prefers-reduced-motion:reduce){.scn,.scn-box{animation:none}}`;
-const BG = at => `art/backgrounds/bg-${at === 20 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(((at||1)-1)/5)]}.webp`;
+const BG = at => at > 20 ? SL.stageBg(at - 1) : `art/backgrounds/bg-${at === 20 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(((at||1)-1)/5)]}.webp`;
 let busy = false;
 // list: scenes from before()/after(), or [{id}] to replay one. done runs when the last one ends or is skipped.
 function play(list, s, done, opt = {}){
@@ -171,8 +184,8 @@ function play(list, s, done, opt = {}){
       if(w && w.pick){ who = w.pick.find(c.has); if(!who){ k++; continue; } }
       const sp = speaker(who, c), text = typeof t === 'string' ? t : t[sp && sp.id];
       if(who && (!sp || !text)){ k++; continue; }
-      const foe = sp && sp.sprite;
-      el.innerHTML = `<button class="scn-skip" type="button">Skip ›</button><div class="scn-box${sp ? (foe ? ' foe' : '') : ' nar'}" aria-live="polite">${sp ? `<img class="scn-por${foe ? ' spr' : ''}" src="${sp.img}" alt=""><div><b>${esc(sp.n)}</b>` : '<div>'}<p>${fill(text, c)}</p></div></div><div class="scn-tap">Tap to continue</div>`;
+      const foe = sp && sp.sprite && !sp.kind;
+      el.innerHTML = `<button class="scn-skip" type="button">Skip ›</button><div class="scn-box${sp ? (foe ? ' foe' : '') : ' nar'}" aria-live="polite">${sp ? `<img class="scn-por${sp.sprite ? ' spr' : ''}" src="${sp.img}" alt=""><div><b>${esc(sp.n)}</b>` : '<div>'}<p>${fill(text, c)}</p></div></div><div class="scn-tap">Tap to continue</div>`;
       return; }
     finish();
   };
@@ -182,7 +195,7 @@ function play(list, s, done, opt = {}){
   document.addEventListener('keydown', key, true);
   show();
 }
-const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:BG(SCENES[id].at || (SCENES[id].join ? [5,10,15][s.recruits.indexOf(SCENES[id].join)] : 1))});
+const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:id.startsWith('reveal-') ? SL.stageBg(SL.courtAt(s.kings[id.slice(7) - 1] || s.hero.suit) + 19) : BG(SCENES[id].at || (SCENES[id].join ? [5,10,15][s.recruits.indexOf(SCENES[id].join)] : 1))});
 
 // ---------- the journal ----------
 // Entries unlock as you play. sec: which part of the journal. when(s, has): true once unlocked
@@ -214,6 +227,9 @@ const JOURNAL = [
   {id:'f-mask', sec:'found', n:'A small mask', when:(s,h) => h('cultroad'), text:'The pilgrim who said “Soon” wore a plain white mask, smaller than the rest.'},
   {id:'f-mask2', sec:'found', n:'The Deuce’s card', when:(s,h) => h('deuce-after'), text:'When the Pale Deuce fell, a masked figure took its card from the ashes. The same small white mask as on Cult Road.'},
 ];
+// The courts' entries (story-courts.js): each unlocks with its scene, or only with your own court's version of it, or only with a visitor's.
+for(const j of CS.JOURNAL) JOURNAL.push({...j, when:s => { const ids = /^[SHDC]-/.test(j.on) ? [j.on] : j.on.startsWith('reveal') ? [j.on] : 'SHDC'.split('').map(c => `${c}-${j.on}`);
+  return ids.some(x => (j.own ? [x + '-own'] : j.guest ? [x + '-guest'] : [x, x + '-own', x + '-guest']).some(y => seen(s).includes(y))); }});
 const SECS = [['you','What we know of you'],['comp','Companions'],['road','The road'],['found','Found things']];
 const open = s => JOURNAL.filter(j => j.when(s, has(s)));
 const unread = s => open(s).filter(j => !(s.jread ||= []).includes(j.id));

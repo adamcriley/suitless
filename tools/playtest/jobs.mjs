@@ -1,5 +1,5 @@
 // The three kinds of test a worker can run. Each returns plain numbers the report adds up.
-import { gameData, recommended, setUps, seeded } from './engine.mjs';
+import { gameData, recommended, setUps, seeded, setTune } from './engine.mjs';
 import { fight, saveAt } from './fight.mjs';
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -118,4 +118,47 @@ async function worth({suit, pair, stages, fights, seed}){
   }
   return {kind:'worth', suit, pair, rows, problems};
 }
-export const run = job => ({stage, campaign, power, party, worth})[job.kind](job);
+// 6. Courts. A save like a real player's on arriving at stage n (1-20) of court c as their (step+1)th court: every stage before it won at a
+// mixed grade, with its real rewards, packs bought with the shards, and skill points spent. Your own court is first, so it sets the hero's suit;
+// the courts in between come in a random order. The party is two companions picked at random (a player with a plan does better than this),
+// except that people like to try a new companion in their own court.
+export function arrive(SL, c, step, n, rand, suit){
+  const any = a => a[Math.floor(rand() * a.length)], mix = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  suit ??= step ? any(SL.ORDER.filter(x => x !== c)) : c;
+  SL.wipe(); const s = SL.newGame('boy', 'Bot', suit), grade = () => any(['S','A','A','B','B','C']);
+  const buy = () => { while(s.shards >= SL.PACK_PRICE) SL.buyPack(s); };
+  for(let i = 0; i < SL.DISCARD; i++) SL.winRewards(s, i, grade());
+  buy();
+  const before = step ? [suit, ...mix(SL.ORDER.filter(x => x !== c && x !== suit))].slice(0, step) : [];
+  for(const x of before){ for(let i = 0; i < 20; i++) SL.winRewards(s, SL.courtAt(x) + i, grade()); buy(); }
+  for(let i = 0; i < n - 1; i++) SL.winRewards(s, SL.courtAt(c) + i, grade());
+  buy(); s.at = SL.courtAt(c) + n - 1; s.courts[c] ??= 0;
+  s.party = mix(s.recruits).slice(0, 2);
+  // Skills: each point goes where it can, most often further down a branch already begun.
+  for(const id of ['hero', ...s.party]){
+    const t = {b:[0, 0, 0], cap:0}; if(id==='hero') Object.assign(t, {pick:[], suit2:null});
+    let p = SL.skillPoints(s), go = Math.floor(rand() * 3);
+    while(p-- > 0){ if(t.b[go] === 3){ if(!t.cap && rand() < .7){ t.cap = 1 + Math.floor(rand() * SL.ultsOf(id).length); continue; } const left = [0, 1, 2].filter(i => t.b[i] < 3); if(!left.length) break; go = any(left); } t.b[go]++; }
+    if(id==='hero'){
+      SL.SKILLS.hero.br.forEach((b, i) => b.sk.slice(0, t.b[i]).forEach(k => { if(Array.isArray(k.pick)){ const o = k.pick.filter(o => s.recruits.includes(o.from)); if(o.length) t.pick.push(any(o).id); } }));
+      if(t.b[1] === 3){ t.suit2 = any(SL.ORDER.filter(x => x !== suit)); s.skills.hero = t; SL.giftSuit(s, t.suit2); }
+    }
+    s.skills[id] = t;
+  }
+  const save = clone(s);
+  for(const id of ['hero', ...save.party]) save.decks[id] = recommended(save, id);
+  return clone(save);
+}
+// Many players at one court stage, each with their own save. tune: try these difficulty numbers instead of the ones in courts.js.
+async function court({c, step, n, bot, players, fights, seed, tune}){
+  setTune(tune || null);
+  const rand = seeded(seed + step * 31 + n * 1009), SL = gameData(rand), t = tally(), problems = [], runs = [];
+  for(let p = 0; p < players; p++){
+    const save = arrive(SL, c, step, n, rand), stage = SL.courtAt(c) + n;
+    for(let i = 0; i < fights; i++){ const s = seed + n * 1e6 + p * 7919 + i * 104729, f = await fight({save, stage, bot, seed:s, draw:p % 20===0 && !i});
+      add(t, f); if(f.result==='win') runs.push([f.rounds, f.dmg, f.falls]); for(const x of f.problems) problems.push({suit:save.hero.suit, stage, bot, seed:s, what:x}); if(f.result==='stuck') problems.push({suit:save.hero.suit, stage, bot, what:`The fight never ended (stopped at round ${f.rounds})`}); }
+  }
+  setTune(null);
+  return {kind:'court', c, step, n, bot, ...t, problems, runs};
+}
+export const run = job => ({stage, campaign, power, party, worth, court})[job.kind](job);

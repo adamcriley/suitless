@@ -151,7 +151,9 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
   <header><a class="back" href="index.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
   <div id="body"></div>
 </div>
+<script src="courts.js"></script>
 <script src="data.js"></script>
+<script src="story-courts.js"></script>
 <script src="story.js"></script>
 <script>
 {
@@ -243,7 +245,7 @@ function combo(k,ap){
   return r.join('; ');
 }
 // Every card a player could ever hold this run (enemy cards and other suits' hero cards left out).
-const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&!SL.heroSuits(save).includes(c.s))&&(save.owned[k]||!SL.unmet(save,k))});
+const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&!SL.heroSuits(save).includes(c.s))&&(save.owned[k]||!SL.unseen(save,k))});
 function stats(d){const t={Attack:0,Item:0,Reaction:0},cv=[0,0,0,0,0,0,0];let sum=0,n=0;for(const [k,v] of Object.entries(d)){const c=SL.CARDS[k];t[c.t]+=v;cv[Math.min(6,c.c)]+=v;sum+=c.c*v;n+=v}return {t,cv,n,avg:n?sum/n:0}}
 function drawerHTML(){
   const id=UI.who,d=deckOf(id),S=stats(d),lg=legCount(d),mx=Math.max(1,...S.cv),bad=S.n<MIN||S.n>MAX;
@@ -339,7 +341,7 @@ function setUp(k,decks){
   return Math.min(1,n/6);
 }
 function nextFight(){
-  const st=SL.STAGES[Math.min(save.cleared,SL.STAGES.length-1)],foes=st.foes.map(f=>SL.ENEMIES[f]);
+  const st=SL.STAGES[SL.nextStage(save)],foes=st.foes.map(f=>SL.ENEMIES[f]);
   return {st,n:foes.length,boss:foes.some(f=>f.boss),elite:foes.some(f=>f.elite)};
 }
 // The starter deck's shape: how many of the 12 cards are attacks, reactions and items.

@@ -62,9 +62,23 @@ A new **Journal** tab at camp. Entries unlock as you play; new ones are marked u
 - **Found things:** objects from the scenes (the blank card, the scratched coin, the Deuce's last words).
 - **Scenes:** every story scene, to watch again.
 
+## The Joker (agreed with Adam, 16 December 2026)
+
+**He is trying to solve a real problem the wrong way.** Every hard winter the courts make a list of who they won't feed, and throw those people into the Discard. Ten winters ago he led the outcasts to the gates of all four courts, and all four Kings kept them shut. He watched who lived and who didn't. Since then he has one idea: if nobody has a suit, nobody can be on a list. So he will reshuffle the realm.
+
+**Why he must be stopped:** the reshuffle wipes every name and every memory along with the suits. People would be equal because nobody would remember who they were. He knows, and he has never asked anyone if they agree.
+
+**What makes him hard to hate:** he keeps his word. He really did save your sibling when your own court had signed the order. Beating him doesn't fix the Discard, and the game shouldn't pretend it does.
+
+**How it comes out:** one piece after each King, in the order you visit them, so any route works. (1) Your sibling is alive and serves him. (2) The gates. (3) How the Unnaming was done. (4) The bargain.
+
+**Added in the first draft of the scenes, for Adam to keep, change or cut:** your sibling's suit was fading, which is why they were on the list; you were the Ace on the wall that winter, and threw your cloak down to him, which is why he speaks of you fondly; burning a name takes all four royal seals, so every court helped; you chose the price yourself and swore him to secrecy; Brannoc opened a small gate and got eleven people through; the Queen of Hearts unpicked your face from the tapestry herself.
+
+**The scenes are written** in `story-courts.js`, first draft: plain lines anyone can edit.
+
 ## The courts (v0.9): one arc each
 
-Each court follows the same shape: the **Jack** (stage 7) guards the way in, the **Queen** (stage 14) knows your past, the **King** (stage 20) judged you. Each court reveals one piece of the truth and brings its second companion. Order of the courts to be decided.
+Each court follows the same shape: the **Jack** (stage 7) guards the way in, the **Queen** (stage 14) knows your past, the **King** (stage 20) judged you. Each court reveals one piece of the truth and brings its second companion. Your own court comes first, then the others in any order (decided 16 December 2026).
 - **Your own court:** you were its Ace, and it is the court that marked the person you loved for death. The hardest homecoming: it lied to you, then threw you out. Every court needs a "this was your court" version of its key scenes (about four extra scenes per court).
 - **One court:** how the Unnaming was done (the cult's ritual).
 - **One court:** your bargain with the Joker (the unflattering part).
@@ -80,7 +94,7 @@ The Joker's stage. It offers your name back. The choice above, shaped by what yo
 2. ~~Which court targeted them?~~ Decided (13 December 2026): the Ace's own court, so it follows the starting suit.
 3. ~~Who was that person?~~ Decided (13 December 2026): the Ace's younger sibling, saved by the Joker and now serving it.
 4. ~~When do you first meet the sibling?~~ Decided (13 December 2026): a masked shadow in the Discard (Cult Road, and taking the Deuce's card), unmasked in your own court in v0.9, the Joker's right hand before the finale.
-5. Is the Joker a villain, or right about the courts but wrong in its methods?
+5. ~~Is the Joker a villain, or right about the courts but wrong in its methods?~~ Decided (16 December 2026): a sympathetic villain. Right about the courts, wrong in his method, and he must be stopped. See "The Joker" above.
 6. ~~How do the companions sound?~~ Decided (13 December 2026): as written in the scene scripts. Maren warm and blunt, Ash curious, Brannoc few words, Vesper dry jokes.
 7. Should the ending be one choice, or depend on how much of the truth you found?
 8. ~~Tone of the companions' scenes?~~ Decided (13 December 2026): grim, with sparks of warmth.

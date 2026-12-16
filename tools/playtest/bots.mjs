@@ -69,6 +69,7 @@ function hitWorth(B, u, t, c){
   if(u.st.hushed) d -= 2;
   if(t.st.barkskin) d = Math.max(0, d - 3);
   const n = B.S.chain.n + (B.S.chain.last !== u.id ? 1 : 0); d += B.bonusAt(n);
+  if(t.fsk && B.foeLess) d = Math.max(0, d - B.foeLess(t).reduce((a, x) => a + x[0], 0));   // court enemies' own skills
   if(u.st.inspired && B.knows){ const on = B.alive('P'); if(on.some(a => B.knows(a, 'stirring'))) d += 2; if(on.some(a => B.knows(a, 'harmonise'))) d += 2 * on.filter(a => a !== u && a.st.inspired).length; }
   if(c.s && B.HSUITS?.includes(c.s)){ if(B.knows(u, 'truecolours')) d += 1; if(B.kindred(t) && B.knows(u, 'kinship')) d += 2; }
   const opens = u.did && B.opens?.(u);
@@ -80,6 +81,10 @@ function hitWorth(B, u, t, c){
   if(t.reaction && !c.unmask && !c.pinch && !c.pierce) d -= 3;
   const real = Math.max(0, Math.min(d, t.hp)), kills = d >= t.hp, boss = B.alive('E').find(f => f.boss);
   let v = real * (boss ? (t===boss ? 1.3 : .7) : 1) + (kills ? 5 : 0) + (1 - t.hp/t.max);
+  // In the courts: first whoever guards, heals or leads the others; and a Rigged attacker takes half of it back.
+  if(t.fsk && B.alive('E').length > 1) v *= t.fsk.guard || t.fsk.choir || t.fsk.rally || t.fsk.hoard ? 1.3 : 1;
+  if(t.fsk?.spikes && !kills) v -= 2;
+  if(u.st.rigged){ const back = Math.ceil(d/2); v = v * .5 - back * (u.leader ? 1 : .7) - (back >= u.hp ? 40 : 0) + 3; }
   if(opens && !t.st.marked && !kills && (c.el!=='phys' || B.knows(u, 'oldwounds'))) v += statusWorth(B, u, t, 'marked');
   const edge = u.did && B.edges?.(u); if(edge && !kills) v += statusWorth(B, u, t, edge);
   if(t.st.rooted && B.shakes?.(u)) v += B.alive('E').filter(f => f !== t).reduce((a, f) => a + Math.min(d, f.hp) + (d >= f.hp ? 5 : 0), 0);

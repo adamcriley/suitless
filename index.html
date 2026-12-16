@@ -88,6 +88,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .fog{position:absolute;left:0;right:0;top:0;pointer-events:none;background:linear-gradient(rgba(6,10,9,.62),rgba(6,10,9,.55) calc(100% - 160px),transparent);transition:height 1.2s ease}
 .trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:clip-path 1.1s ease-in-out}
 .leglbl{position:absolute;left:4cqw;width:min-content;font:700 clamp(16px,4.6cqw,28px)/1.1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#d9cfb6;text-shadow:0 2px 4px #000,0 0 14px #000;pointer-events:none;opacity:.9}
+.leglbl.right{left:auto;right:4cqw;text-align:right}
 .leglbl.gate{left:0;width:100%;text-align:center;top:1.5%}
 .leglbl small{display:block;margin-top:5px;font:500 12px/1 system-ui,sans-serif;letter-spacing:0;color:#bdb39b}
 /* seals */
@@ -121,6 +122,21 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .walk img{position:absolute;bottom:-4px;left:0;height:clamp(58px,16cqw,104px);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .walk.pal{z-index:3}.walk.pal img{height:clamp(50px,13.5cqw,88px)}
 .walk::before{content:"";position:absolute;left:-15px;top:-4px;width:30px;height:9px;border-radius:50%;background:rgba(0,0,0,.45)}
+/* the realm: four courts round the Joker's stage, with the Discard's gate below (drawn stand-in until it's painted) */
+.place{position:absolute;width:30cqw;max-width:230px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;z-index:3;color:#f1e9d6;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
+.place svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8));transition:transform .15s}
+.place:hover svg{transform:scale(1.04)}.place:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+.place b{font:700 clamp(14px,3.9cqw,20px)/1.2 Cinzel,Georgia,serif;text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
+.place small{font-size:12px;line-height:1.35;color:#cfc6ae;text-shadow:0 1px 2px #000,0 0 8px #000;white-space:nowrap}
+.place.shut svg{filter:grayscale(.85) brightness(.5)}.place.shut b,.place.shut small{color:#a39d8c}
+.place.beaten b{color:#ffd98a}
+.place.call::before{content:"";position:absolute;left:8%;right:8%;top:-4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,206,104,.42),rgba(216,178,90,.16) 55%,transparent 70%);animation:glow 2.4s ease-in-out infinite;pointer-events:none}
+.place .asks{position:absolute;right:2%;top:0;width:44px;height:44px}.place .asks .av{width:38px;height:38px}
+.place .asks i{position:absolute;right:-2px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b160c;font:800 13px/18px system-ui,sans-serif;font-style:normal}
+.pop .says{margin:0;padding-left:10px;border-left:2px solid var(--gold);font:16px/1.4 "Crimson Text",Georgia,serif;color:#e6dcc4}
+.realmbtn{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#101713;font-size:14px;cursor:pointer;white-space:nowrap}.realmbtn[hidden]{display:none}.realmbtn.hot{border-color:var(--gold);color:var(--gold)}
+.leglbl.gate button{pointer-events:auto;margin-top:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:rgba(20,16,8,.88);color:#ffd98a;font:600 14px system-ui,sans-serif;letter-spacing:0;cursor:pointer}
+.foes.sk{flex-direction:column;gap:3px}
 /* battle info, beside the seal */
 .pop{position:absolute;z-index:8;width:min(350px,calc(100cqw - 20px));background:#0d1310;border:1px solid #6b5c35;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 14px 40px rgba(0,0,0,.8);cursor:default;user-select:text;-webkit-user-select:text;animation:rise .18s ease-out}
 .pop::before{content:"";position:absolute;left:var(--ax);width:14px;height:14px;margin-left:-7px;background:rgb(13,19,16);border:1px solid #6b5c35;transform:rotate(45deg)}
@@ -151,8 +167,9 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .acts{display:flex;justify-content:flex-end;margin-top:4px}.acts .btn{min-width:124px}
 .toast{position:fixed;z-index:40;top:64px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 24px));background:#24261a;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .toast[hidden]{display:none}
+.newver{position:fixed;z-index:41;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #fff3c4;background:var(--gold);color:#1b160c;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
 @media(min-width:800px){.world>.paint,.fog{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
-@media(prefers-reduced-motion:reduce){.seal.gS::before,.seal.gS::after,.seal.live::before,.seal.unlocked img,.pop{animation:none}.trail,.fog{transition:none}}
+@media(prefers-reduced-motion:reduce){.place.call::before,.seal.gS::before,.seal.gS::after,.seal.live::before,.seal.unlocked img,.pop{animation:none}.trail,.fog{transition:none}}
 @media(min-width:640px){.suits4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
@@ -189,13 +206,15 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 
 </div>
 <section class="view" id="vMap" hidden>
-  <div class="mapbar"><div class="mt" id="mapTitle"></div><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="statsBtn">Share play stats</button><button id="clearBtn">Skip this stage (playtest)</button><button id="wipeBtn">Delete save and start over</button></div></div>
+  <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="clearBtn">Skip this stage (playtest)</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete save and start over</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
 <div class="toast" id="toast" hidden aria-live="polite"></div>
+<script src="courts.js"></script>
 <script src="data.js"></script>
+<script src="offline.js"></script>
 <script>
 {
 const SL=window.SL,$=id=>document.getElementById(id);
@@ -210,7 +229,7 @@ const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[
 /* ---------- title ---------- */
 function renderTitle(){
   $('contBtn').disabled=!save;
-  $('contBtn').textContent=save?`Continue · ${save.hero.name}, stage ${Math.min(20,save.cleared+1)}`:'Continue';
+  $('contBtn').textContent=save?`Continue · ${save.hero.name}, ${SL.stageName(SL.nextStage(save)).replace(/^Stage/,'stage')}`:'Continue';
 }
 
 /* ---------- creation ---------- */
@@ -233,17 +252,29 @@ function renderCreate(){
 // The painting is 768 x 4198. BENDS are the middle of the road at each bend, from the ditch (bottom) to the toll gate (top);
 // the road is a smooth curve through them. SPOTS is how far up the road each stage sits. MARKETS are the shop's four pitches,
 // one per leg: [x, y, where its side path leaves the road]. To move something, change its number here.
-const MAPW=768,MAPH=4198;
-const BENDS=[[270,4196],[486,3955],[309,3734],[488,3546],[261,3325],[508,3060],[221,2735],[468,2486],[303,2309],[475,2110],[276,1882],[464,1662],[228,1447],[495,1193],[236,888],[484,641],[296,468],[411,298],[400,247]];
-const SPOTS=[4080,3890,3710,3520,3320, 3110,2920,2740,2560,2370, 2170,1990,1810,1630,1440, 1180,900,690,500,320];
-const MARKETS=[[640,3700,3640],[640,2760,2860],[110,1610,1690],[610,960,1010]];
-const LEGNAME=[4040,3085,2175,1215];   // how far up each leg's name sits, on the open ground left of the road
+// The courts share one drawn road (COURTROAD) until each has its own painting; two of them are mirrored.
+// Roads work in map pixels for whichever map is open: region(null) is the Discard, region('S') the Court of Spades.
+const MAPW=768;
+const DISCARD={MAPH:4198,BENDS:[[270,4196],[486,3955],[309,3734],[488,3546],[261,3325],[508,3060],[221,2735],[468,2486],[303,2309],[475,2110],[276,1882],[464,1662],[228,1447],[495,1193],[236,888],[484,641],[296,468],[411,298],[400,247]],
+ SPOTS:[4080,3890,3710,3520,3320, 3110,2920,2740,2560,2370, 2170,1990,1810,1630,1440, 1180,900,690,500,320],
+ MARKETS:[[640,3700,3640],[640,2760,2860],[110,1610,1690],[610,960,1010]],
+ LEGNAME:[4040,3085,2175,1215]};   // LEGNAME: how far up each leg's name sits, on the open ground left of the road
+const COURTROAD={MAPH:4100,BENDS:[[384,4098],[500,3880],[270,3680],[505,3480],[262,3270],[490,3060],[280,2850],[512,2640],[270,2430],[494,2220],[262,2010],[500,1800],[276,1590],[508,1380],[268,1170],[480,960],[290,750],[470,560],[384,400],[384,330]],
+ SPOTS:[3960,3790,3610,3430,3250,3070,2870, 2680,2500,2320,2140,1960,1780,1580, 1390,1210,1030,850,670,430], MARKETS:[], LEGNAME:null};   // a court's leg names find their own open ground (region)
+let REG=null,MAPH,BENDS,SPOTS,MARKETS,LEGNAME;   // the open map; REG is its court, or null
+function region(c){REG=c;({MAPH,BENDS,SPOTS,MARKETS,LEGNAME}=c?COURTROAD:DISCARD);if(!c)return;const flip=c==='H'||c==='C';if(flip)BENDS=BENDS.map(([x,y])=>[MAPW-x,y]);
+  // each leg's name sits across from the first of its seals that leans the other way
+  LEGNAME=[0,5,10,15].map(k=>SPOTS.slice(k,k+5).find(y=>flip?roadX(y)<360:roadX(y)>408)-50);LEGNAME[0]=3750}   // clear of the camp button
+region(null);
+const spot=i=>SPOTS[SL.posOf(i)];          // how far up its own road a stage sits (i counts through the Discard and the courts)
+const base=()=>SL.courtAt(REG),done=()=>SL.doneIn(save,REG);
+const lit=()=>REG?save.clit[REG]??done():save.lit??save.cleared;
+const keepLit=n=>{if(REG)save.clit[REG]=n;else save.lit=n;SL.store(save)};
 const roadX=y=>{for(let i=1;i<BENDS.length;i++){const a=BENDS[i-1],b=BENDS[i];if(y>=b[1]){const t=(a[1]-y)/(a[1]-b[1]);return a[0]+(b[0]-a[0])*(1-Math.cos(Math.PI*Math.max(0,t)))/2}}return BENDS.at(-1)[0]};
 const pct=(x,y)=>`left:${(x/MAPW*100).toFixed(2)}%;top:${(y/MAPH*100).toFixed(2)}%`;
 const scale=()=>$('world').clientWidth/MAPW;   // map pixels to screen pixels
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const legOf=i=>Math.floor(i/5);
-function stopState(i){return i<save.cleared?'done':i===save.cleared?'live':'locked'}
+const stopState=i=>SL.stopState(save,i);
 // A market opens once you beat the last stage before its side path.
 const marketStage=k=>SPOTS.filter(y=>y>=MARKETS[k][2]).length;
 const marketOpen=k=>save.cleared>=marketStage(k);
@@ -253,36 +284,87 @@ function recruitName(k){return SL.COMPANIONS[SL.recruitAt(save,k)]}
 let toastT=0;
 function say(html,ms=5000){clearTimeout(toastT);$('toast').hidden=!html;$('toast').innerHTML=html;if(html)toastT=setTimeout(()=>{$('toast').hidden=true},ms)}
 
-// Where the party stands: a stage number (0-19) or 'm0'..'m3' for a market. Saved, so the party is where you left it.
-const place=()=>typeof save.at==='number'||/^m[0-3]$/.test(save.at||'')&&marketOpen(+save.at[1])?save.at:Math.min(19,save.cleared);
+// Where the party stands on the open map: a stage's index or 'm0'..'m3' for a market. Saved, so the party is where you left it.
+const place=()=>typeof save.at==='number'&&SL.courtOf(save.at)===REG||!REG&&/^m[0-3]$/.test(save.at||'')&&marketOpen(+save.at[1])?save.at:base()+Math.min(19,done());
 // The hero stops just beside a seal, so the seal stays visible.
 function standAt(at){const gap=46/scale();
   if(typeof at==='string'){const m=MARKETS[+at[1]];return [m[0]+(m[0]>MAPW/2?-gap:gap),m[1]+14/scale()]}
-  const y=SPOTS[at],x=roadX(y),big=SL.STAGES[at].kind||SL.STAGES[at].recruit!=null;return [x+(x<MAPW/2?1:-1)*(big?gap*1.15:gap),y+14/scale()]}
-const joinY=at=>typeof at==='string'?MARKETS[+at[1]][2]:SPOTS[at];
+  const y=spot(at),x=roadX(y),big=SL.STAGES[at].kind||SL.STAGES[at].recruit!=null;return [x+(x<MAPW/2?1:-1)*(big?gap*1.15:gap),y+14/scale()]}
+const joinY=at=>typeof at==='string'?MARKETS[+at[1]][2]:spot(at);
 function roadBetween(y0,y1){const out=[],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/14));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;out.push([roadX(y),y])}return out}
 
+// The drawn stand-in for a court's map: a night town in the court's colours, walls between its four parts and the throne at the top.
+function courtPaint(c){
+  const C=SL.COURTS[c],H=MAPH,rnd=(k=>()=>(k=(k*16807)%2147483647)/2147483647)(c.charCodeAt(0)*7919),pts=[];
+  for(let y=H;y>=BENDS.at(-1)[1];y-=20)pts.push(`${roadX(y).toFixed(0)} ${y}`);
+  let houses='';
+  for(let y=H-40;y>520;y-=58)for(const sd of [-1,1])for(let k=0;k<2;k++){const r=roadX(y),w=54+rnd()*46,h=44+rnd()*62,x=r+sd*(130+k*112+rnd()*34)-w/2;if(x<-60||x>MAPW+10||rnd()<.2)continue;
+    const top=y-h,lamp=rnd()<.55;houses+=`<g opacity="${(.95-k*.25).toFixed(2)}"><path d="M${x.toFixed(0)} ${y}V${top.toFixed(0)}l${(w/2).toFixed(0)} ${(-18-rnd()*26).toFixed(0)} ${(w/2).toFixed(0)} 0z" fill="${C.wall}"/><path d="M${x.toFixed(0)} ${y}V${top.toFixed(0)}h${w.toFixed(0)}V${y}z" fill="${C.wall}" stroke="#000" stroke-opacity=".35"/>${lamp?`<rect x="${(x+w*.28).toFixed(0)}" y="${(top+14).toFixed(0)}" width="8" height="13" rx="3" fill="${C.lamp}" opacity=".8"/>`:''}${lamp&&rnd()<.5?`<rect x="${(x+w*.6).toFixed(0)}" y="${(top+14).toFixed(0)}" width="8" height="13" rx="3" fill="${C.lamp}" opacity=".5"/>`:''}</g>`}
+  // a wall with an open gate between the parts of the town
+  const walls=[3160,2230,1300].map(y=>{const g=roadX(y),bit=(x0,x1)=>{let d=`M${x0} ${y+46}V${y}`;for(let x=x0;x<x1;x+=32)d+=`h14v-14h14v14h4`;return d+`V${y+46}z`};
+    return `<path d="${bit(-10,g-74)}" fill="#0d0f10"/><path d="${bit(g+74,MAPW+10)}" fill="#0d0f10"/>${[-74,44].map(o=>`<path d="M${g+o} ${y+54}v-104h6v-12h6v12h6v-12h6v12h6v104z" fill="#0a0c0d" stroke="${C.lamp}" stroke-opacity=".45"/>`).join('')}`}).join('');
+  const t=`<g fill="#0b0d0e" stroke="${C.lamp}" stroke-opacity=".5"><path d="M180 420V190h26v-22h26v22h26V420z"/><path d="M510 420V190h26v-22h26v22h26V420z"/><path d="M262 420V140l122-96 122 96V420z"/></g><text x="384" y="260" text-anchor="middle" font-family="Georgia,serif" font-size="130" fill="${C.lamp}">${SL.SUITS[c].g}</text>`;
+  return SL.enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAPW} ${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[1]}"/><stop offset=".35" stop-color="${C.sky[0]}"/><stop offset="1" stop-color="#090c0b"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient></defs><rect width="${MAPW}" height="${H}" fill="url(#g)"/><circle cx="384" cy="260" r="430" fill="url(#r)"/>${t}${houses}<path d="M${pts.join('L')}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="64" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="${C.sky[1]}" stroke-width="50" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="#e6dcc4" stroke-opacity=".13" stroke-width="42" stroke-linejoin="round"/>${walls}</svg>`);
+}
+const paints={};
+/* ---------- the realm: where you choose a court ---------- */
+const REALM={H:[19.5,60],S:[29,25],D:[71,25],C:[80.5,60]};   // the middle of each court, as % across and % down
+const realmH=()=>Math.round(Math.max(940,Math.min(1800,768*(innerHeight-50)/Math.min(innerWidth,760))));   // the drawing is as tall as the screen
+function castle(c){const C=SL.COURTS[c],col=SL.SUITS[c].col,w=C.wall;
+  return `<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="150" rx="94" ry="17" fill="#000" opacity=".45"/><g fill="${w}" stroke="${col}" stroke-width="2" stroke-linejoin="round"><path d="M22 150V84h10v-9h9v9h9v-9h9v9h9v66z"/><path d="M132 150V84h9v-9h9v9h9v-9h9v9h10v66z"/><path d="M56 150V62l44-40 44 40v88z"/></g><path d="M100 22V4l20 7-20 7" fill="${col}"/><path d="M86 150v-22a14 14 0 0 1 28 0v22z" fill="${C.lamp}" opacity=".8"/><text x="100" y="104" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="${col}">${SL.SUITS[c].g}</text></svg>`}
+const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.say};
+function renderRealm(){
+  $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
+  const H=realmH(),roads=Object.values(REALM).map(([a,b])=>{const x=a*7.68,y=b/100*H+150,g=H*.9;return `<path d="M384 ${g}Q${(384+x)/2+(x<384?-20:20)} ${(g+y)/2+50} ${x} ${y}"/>`}).join(''),trees=Array.from({length:60},(_,k)=>{const x=(k*197+k*k*31+23)%768,y=(k*347+60)%(H-40)+30;return `<path d="M${x} ${y}l9 -20 9 20z"/>`}).join('');
+  const all=save.kings.length===4,tent=`<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="150" rx="80" ry="14" fill="#000" opacity=".5"/><path d="M30 150Q60 92 100 30Q140 92 170 150z" fill="#2a1420" stroke="#c2453b" stroke-width="2"/><path d="M66 150Q84 96 100 30Q116 96 134 150z" fill="#d6cfbe" opacity=".5"/><path d="M92 150q8-40 16 0z" fill="#0b0710"/><path d="M100 30V10l18 6-18 6" fill="#c2453b"/></svg>`;
+  const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
+    const line=beat?'King beaten':!open?'Locked':n?`${n} of 20`:own?'Your court':'Open';
+    return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small></button>`}).join('');
+  $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
+  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#2a3528"/><stop offset=".6" stop-color="#18211b"/><stop offset="1" stop-color="#0a0f0c"/></radialGradient></defs><rect width="768" height="${H}" fill="url(#rg)"/><path d="M0 ${H*.5}Q90 ${H*.54} 50 ${H*.68}T110 ${H}H0z" fill="#12303c"/><g fill="#0f1812" opacity=".9">${trees}</g><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 17">${roads}</g></svg>${courts}
+    <button class="place shut" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, closed">${tent}<b>The Joker’s Stage</b><small>${all?'Opens in a later update':'Closed'}</small></button>
+    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M36 112V30h20V18h14v12h14v82zM116 112V30h14V18h14v12h20v82z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/><path d="M84 40h32v14H84z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/></svg><b>The Discard</b><small>Back down the road</small></button>
+    <button class="seal open" data-shop="1" style="left:17%;top:88%" aria-label="Market"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`;
+}
+function openRealmPop(c){
+  closePop();const C=SL.COURTS[c],S2=SL.SUITS[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,k=SL.stepOf(save,c),ask=own?SL.recruitAt(save,3):C.asks,m=SL.COMPANIONS[ask],[x0,y0]=REALM[c],new2=SL.COMPANIONS[C.recruit];
+  const why=open?'':save.cleared<20?'<p>Beat the Pale Deuce to pass the toll gate.</p>':`<p>Locked. Your own court comes first: beat the King of ${SL.SUITS[save.hero.suit].n}.</p>`;
+  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${C.name}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${C.name}</b><span class="kind">Court of ${S2.n}</span></div><p>${C.hook}</p>${open&&!beat&&save.recruits.includes(ask)?`<p class="says">${m.n}: ${says(c)}</p>`:''}${why}
+    ${open?`<p class="gr">${beat?'<b>The King is beaten.</b> Replay any stage for drops and better grades.':`<b>${n} of 20</b> stages cleared. ${save.recruits.includes(C.recruit)?'':'Someone here may join you. '}The King gives a skill point.`}</p>`:''}
+    ${open&&k&&!beat?`<p class="esk">You’ve beaten <b>${k} King${k>1?'s':''}</b>, and the courts are on their guard: everyone here is tougher.</p>`:''}${open?`<div class="acts"><button class="btn main" data-enter="${c}">${n?'Go in':'Enter'}</button></div>`:''}</div>`);
+  const p=$('pop'),W=$('world').clientWidth,kx=W/MAPW,el=document.querySelector(`[data-court="${c}"]`),x=x0/100*W,y=y0/100*$('world').clientHeight,below=y0<45,left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),half=el.offsetHeight/2;
+  p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?y+half+12:y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
+  const r=p.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-20)scrollBy({top:r.top<64?r.top-70:r.bottom-innerHeight+90,behavior:calm()?'auto':'smooth'});
+}
+function enterRealm(note){closePop();if(walking)walking.stop();UI.realm=true;history.replaceState(null,'','#world');show('map');scrollTo(0,0);
+  const b=document.querySelector('.place.call');if(b&&innerHeight<700)b.scrollIntoView({block:'center'});if(note)say(note,7000)}
+function enterCourt(c){save.courts[c]??=0;save.clit[c]??=0;save.at=SL.courtAt(c)+Math.min(19,SL.doneIn(save,c));SL.store(save);enterMap()}
+
 function renderMap(){
-  // `|| {}`: right after an update a phone can still hold the old data.js for a few minutes; the map must still draw.
-  const nS=Object.values(save.best||{}).filter(g=>g==='S').length;
-  $('mapTitle').innerHTML=`<b>The Discard</b><span>${SL.esc(save.hero.name)} · ${save.cleared>=20?'cleared':`${save.cleared} of 20`}${nS?` · ${nS} S`:''} · ${save.shards} shards</span>`;
-  $('party').innerHTML=`<a class="pty" href="camp.html" aria-label="Your party. Open camp to change it.">${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty"></span>').join('')}</a>`;
+  $('realmBtn').hidden=save.cleared<20||!!UI.realm;$('realmBtn').classList.toggle('hot',save.cleared>=20&&done()>=20);$('world').className='world';
+  const at=$('party');at.innerHTML=`<a class="pty" href="camp.html" aria-label="Your party. Open camp to change it.">${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty"></span>').join('')}</a>`;
   const fresh=Object.keys(save.fresh||{}).length;
   $('campFab').innerHTML=`<img src="art/map/seal-camp.webp" alt="">Camp${fresh?`<span class="new">${fresh} new</span>`:''}`;
   $('campFab').setAttribute('aria-label',`Camp: party and decks${fresh?`, ${fresh} new cards`:''}`);
-  const seals=SL.STAGES.map((st,i)=>{const s=stopState(i),big=st.kind||st.recruit!=null,art=st.kind==='boss'?'boss':st.kind==='elite'?'elite':st.recruit!=null?'recruit':'battle';
+  $('findBtn').hidden=true;
+  if(UI.realm){renderRealm();return}
+  $('world').style.aspectRatio=`${MAPW}/${MAPH}`;
+  // `|| {}`: right after an update a phone can still hold the old data.js for a few minutes; the map must still draw.
+  const nS=Object.entries(save.best||{}).filter(([i,g])=>g==='S'&&SL.courtOf(+i)===REG).length,n0=done(),C=REG&&SL.COURTS[REG];
+  $('mapTitle').innerHTML=`<b>${C?C.name:'The Discard'}</b><span>${C?'':SL.esc(save.hero.name)+' · '}${n0>=20?'cleared':`${n0} of 20`}${nS?` · ${nS} S`:''} · ${save.shards} shards</span>`;
+  const seals=SL.STAGES.slice(base(),base()+20).map((st,j)=>{const i=base()+j,s=stopState(i),big=st.kind||st.recruit!=null,art=st.kind==='boss'?'boss':st.kind==='elite'?'elite':st.recruit!=null?'recruit':'battle';
     const g=s==='done'&&(save.best||{})[i];
-    return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(SPOTS[i]),SPOTS[i])};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="Stage ${i+1}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${i+1}. ${st.n}</span></button>`}).join('');
+    return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(spot(i)),spot(i))};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="${SL.stageName(i)}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${j+1}. ${st.n}</span></button>`}).join('');
   const markets=MARKETS.map((m,k)=>`<button class="seal ${marketOpen(k)?'open':'locked'}" data-market="${k}" style="${pct(m[0],m[1])}" aria-label="Market${marketOpen(k)?'':', locked'}"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`).join('');
   const line=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
   const side=MARKETS.map((m,k)=>`<path d="M${roadX(m[2]).toFixed(1)} ${m[2]}L${m[0]} ${m[1]}" stroke="#cdbf9c" stroke-width="4" stroke-dasharray="3 13" opacity="${marketOpen(k)?.75:.25}"/>`).join('');
   const wide=`viewBox="0 0 ${MAPW} ${MAPH}" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"`;
-  $('world').innerHTML=`<img class="paint" src="art/map/discard.webp" width="768" height="4198" alt="A long road from a dark ditch, through fields, a bog and a burning forest, up to a ruined toll gate" draggable="false"><div class="fog" id="fog"></div>
+  $('world').innerHTML=`<img class="paint" src="${C?paints[REG]??=courtPaint(REG):'art/map/discard.webp'}" width="768" height="${MAPH}" alt="${C?`The road through ${C.name}, up to the throne`:'A long road from a dark ditch, through fields, a bog and a burning forest, up to a ruined toll gate'}" draggable="false"><div class="fog" id="fog"></div>
     <svg class="trail" ${wide}>${side}</svg><svg class="trail" id="trail" ${wide}><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#000" stroke-opacity=".35" stroke-width="10" stroke-dasharray="1 22"/><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#e9c467" stroke-width="7" stroke-dasharray="1 22"/></svg>
-    ${SL.LEGS.map((n,k)=>`<div class="leglbl" style="top:${(LEGNAME[k]/MAPH*100).toFixed(2)}%">${n}</div>`).join('')}<div class="leglbl gate">The Toll Gate<small>${save.cleared>=20?'It stands open. The four courts come in a later update.':'Beyond it lie the four courts'}</small></div>
+    ${(C?C.legs:SL.LEGS).map((n,k)=>`<div class="leglbl${C&&(REG==='H'||REG==='C')?' right':''}" style="top:${(LEGNAME[k]/MAPH*100).toFixed(2)}%">${n}</div>`).join('')}${C?'':`<div class="leglbl gate">The Toll Gate${save.cleared>=20?'<br><button type="button" data-realm="1">On to the four courts</button>':'<small>Beyond it lie the four courts</small>'}</div>`}
     ${seals}${markets}`
     +[...save.party].reverse().map(id=>`<div class="walk pal"><img src="${SL.COMPANIONS[id].img||SL.placeholderArt(id)}" alt="" draggable="false"></div>`).join('')+`<div class="walk" id="heroTok"><img src="${SL.heroImg(save)}" alt="" draggable="false"></div>`;
-  setLit(Math.min(save.lit??save.cleared,save.cleared));
+  setLit(Math.min(lit(),done()));
   settle();
 }
 // Lights the trail, and lifts the fog, as far as stage number n (the next one to play).
@@ -319,9 +401,9 @@ function travel(to,then){
 }
 const trim=R=>{const end=R.at(-1)[2];return R.filter(q=>q[2]>end-300).map(q=>[q[0],q[1]])};
 function settleOn(R){putParty(R,R.at(-1)[2],0);findCheck()}
-function findCheck(){if(UI.view!=='map'||!crumbs.length)return;const y=heroY()-scrollY;$('findBtn').hidden=!!walking||(y>60&&y<innerHeight+10)}
+function findCheck(){if(UI.view!=='map'||UI.realm||!crumbs.length)return;const y=heroY()-scrollY;$('findBtn').hidden=!!walking||(y>60&&y<innerHeight+10)}
 addEventListener('scroll',findCheck,{passive:true});
-addEventListener('resize',()=>{if(UI.view==='map'&&save){if(walking)walking.stop();settle();if(openAt!=null)openPop(openAt)}});
+addEventListener('resize',()=>{if(UI.view==='map'&&save){if(UI.realm){closePop();renderRealm();return}if(walking)walking.stop();settle();if(openAt!=null)openPop(openAt)}});
 
 /* ---------- battle info beside a seal ---------- */
 let openAt=null;
@@ -336,24 +418,24 @@ function openPop(i){
   const kind=st.kind==='boss'?'Boss':st.kind==='elite'?'Elite':rec?'Ally joins':'';
   const bad=['hero',...save.party].filter(id=>{const n=Object.values(save.decks[id]).reduce((x,y)=>x+y,0);return n<10||n>20}).map(id=>id==='hero'?save.hero.name:SL.COMPANIONS[id].n);
   const act=s==='locked'?'':bad.length?`<a class="btn main" href="camp.html">Fix decks at camp</a>`:`<a class="btn${s==='live'?' main':''}" href="battle.html#stage-${i+1}">${s==='live'?'Start battle':'Replay'}</a>`;
-  const note=s==='locked'?`<p>Locked. Clear stage ${save.cleared+1}, ${SL.STAGES[save.cleared].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
-  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${i+1}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
+  const note=s==='locked'?`<p>Locked. Clear stage ${done()+1}, ${SL.STAGES[base()+done()].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
+  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${SL.stageNo(i)}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
     ${s==='locked'?'':skillHTML(i)+gradeHTML(i)}${rewardHTML(st,i,s,rid,rec)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
   // Below the seal, or above it near the bottom of the map. Then bring seal and info into view together.
-  const p=$('pop'),k=scale(),W=$('world').clientWidth,H=$('world').clientHeight,x=roadX(SPOTS[i])*k,y=SPOTS[i]*k,half=document.querySelector(`[data-stop="${i}"]`).offsetHeight/2,below=y+half+34+p.offsetHeight<H-90;
+  const p=$('pop'),k=scale(),W=$('world').clientWidth,H=$('world').clientHeight,x=roadX(spot(i))*k,y=spot(i)*k,half=document.querySelector(`[data-stop="${i}"]`).offsetHeight/2,below=y+half+34+p.offsetHeight<H-90;
   const left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),top=below?y+half+32:y-half-18-p.offsetHeight;
   p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=top+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
   const w0=$('world').getBoundingClientRect().top+scrollY,a=w0+(below?y-half:top)-70,b=w0+(below?top+p.offsetHeight:y+half+30)+86;
   if(scrollY>a||scrollY+innerHeight<b)scrollTo({top:Math.max(0,Math.min(a,b-innerHeight)<a&&b-a>innerHeight?a:scrollY>a?a:b-innerHeight),behavior:calm()?'auto':'smooth'});
 }
 function enterMap(){
-  closePop();history.replaceState(null,'','#map');show('map');look(heroY());findCheck();
-  const justWon=(save.lit??save.cleared)<save.cleared;
+  closePop();UI.realm=false;region(typeof save.at==='number'?SL.courtOf(save.at):null);history.replaceState(null,'','#map');show('map');look(heroY());findCheck();
+  const n=done(),justWon=lit()<n;
   // Just won a stage: light the road to the next seal.
-  if((save.lit??save.cleared)<save.cleared){const n=save.cleared;save.lit=n;SL.store(save);
-    setTimeout(()=>{setLit(n);const el=document.querySelector(`[data-stop="${n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
-    say(n>=20?'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[n].n} is open.`)}
-  else if(save.lit!==save.cleared){save.lit=save.cleared;SL.store(save)}
+  if(justWon){keepLit(n);
+    setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
+    say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.`)}
+  else if(lit()!==n)keepLit(n);
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
@@ -364,8 +446,9 @@ function enterMap(){
 // Best grade so far, and what an S asks for on this stage.
 // The enemies' skills on this stage (data.js foeSkills), so players know before the fight.
 function skillHTML(i){
-  const k=SL.foeSkills?SL.foeSkills(i):[];   // an old cached data.js has none
-  return k.length?`<p class="esk">Enemy skill: ${k.map(x=>`<b>${x.n}</b> +${x.lv}, ${x.x.charAt(0).toLowerCase()+x.x.slice(1)}`).join(' ')}</p>`:'';
+  const k=SL.foeSkills(i,save),own=[...new Set(SL.STAGES[i].foes)].flatMap(f=>SL.skillsOfFoe(f).map(x=>`<b>${x.name}</b> (${SL.ENEMIES[f].n}): ${x.x}`));
+  const all=[...k.map(x=>`<b>${x.n}</b> +${x.lv}: ${x.x}`),...own];
+  return all.length?own.length?`<div class="esk foes sk">${all.map(x=>`<span>${x}</span>`).join('')}</div>`:`<p class="esk">Enemy skill: ${k.map(x=>`<b>${x.n}</b> +${x.lv}, ${x.x.charAt(0).toLowerCase()+x.x.slice(1)}`).join(' ')}</p>`:'';
 }
 function gradeHTML(i){
   if(!SL.sNeeds)return '';   // an old data.js still in the browser's cache
@@ -375,7 +458,7 @@ function gradeHTML(i){
 }
 function rewardHTML(st,i,s,rid,rec){
   const done=s==='done',c=rid&&SL.CARDS[rid];
-  const lines=[done?'A random drop and shards':'', !done&&rec?`<b>${rec.n} the ${rec.cls} joins</b>`:'', !done&&c?`<b>${c.n}</b>`:'', !done&&st.kind?'<b>A card pack</b>':'', !done&&i===19?'<b>Skill trees open</b>':'', done?'':'Plus a random drop and shards'].filter(Boolean);
+  const lines=[done?'A random drop and shards':'', !done&&rec?`<b>${rec.n} the ${rec.cls} joins</b>`:'', !done&&c?`<b>${c.n}</b>`:'', !done&&st.kind?'<b>A card pack</b>':'', !done&&i===19?'<b>Skill trees open</b>':'', !done&&i>19&&SL.posOf(i)===19?'<b>A skill point for everyone</b>':'', !done&&i>19&&!c?`<b>${SL.BONUS} extra shards</b>`:'', done?'':'Plus a random drop and shards'].filter(Boolean);
   return `<div class="rwrow">${c?`<button type="button" class="rwcard${done?' got':''}" data-zoom="${rid}" aria-label="View reward card ${c.n}">${SL.cardFace(rid)}</button>`:''}<div class="rw"><span class="rl">${done?'Replay reward':'First-clear reward'}${c&&!done?' · tap the card to read it':''}</span>${lines.map(l=>`<span>${l}</span>`).join('')}${done&&c?`<span class="rl">${c.n} already earned</span>`:''}</div></div>`;
 }
 function render(){
@@ -409,7 +492,14 @@ async function sendStats(){
   if($('statsMsg'))$('statsMsg').textContent=`Saved as ${name}.`;
 }
 async function copyStats(){let ok=true;try{await navigator.clipboard.writeText(JSON.stringify(SL.playStats()))}catch(e){ok=false}if($('statsMsg'))$('statsMsg').textContent=ok?'Copied. Paste it into a message.':'Copying isn’t allowed here. Use the file instead.'}
-function menu(open){$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;$('moreBtn').setAttribute('aria-expanded',open)}
+/* offline play (offline.js): the menu button, and the note when a new version is ready */
+async function saveLabel(){const st=await OFFLINE.state(),b=$('saveBtn');if(st==='busy')return;b.hidden=!st;b.disabled=st==='done';b.textContent=st==='done'?'Saved for offline play ✓':`Save for offline play (${st} MB)`}
+async function saveGame(){const b=$('saveBtn');b.disabled=true;
+  try{await OFFLINE.saveAll(p=>{b.textContent=`Saving for offline play: ${p}%`});say('The whole game is on this device now. It works with no signal.',6000)}
+  catch(e){say('The download stopped. Try again when you have a signal; it picks up where it left off.',7000)}
+  b.disabled=false;saveLabel()}
+OFFLINE.start(()=>{const n=document.createElement('button');n.className='newver';n.textContent='New version: tap to reload';n.onclick=()=>location.reload();document.body.append(n)});
+function menu(open){$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;if(open)saveLabel();$('moreBtn').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('#stats')){if(t.closest('#sendStats'))sendStats();else if(t.closest('#copyStats'))copyStats();else if(t.closest('#closeStats')||!t.closest('#stats>div'))$('stats').remove();return}
@@ -431,7 +521,16 @@ document.addEventListener('click',e=>{
   if(t.closest('#titleBtn')){menu(false);closePop();history.replaceState(null,'','index.html');show('title');scrollTo(0,0);return}
   if(t.closest('#findBtn')){look(heroY(),true);return}
   if(t.closest('#popX')){closePop();return}
+  // The realm: courts, the Discard's gate and the market.
+  if(t.closest('#realmBtn')||t.closest('[data-realm]')){enterRealm();return}
+  const en=t.closest('[data-enter]');if(en){enterCourt(en.dataset.enter);return}
   if(t.closest('.pop'))return;
+  if(UI.realm){const c=t.closest('[data-court]');
+    if(c){if(UI.rc===c.dataset.court&&$('pop'))closePop();else{UI.rc=c.dataset.court;openRealmPop(UI.rc)}return}
+    if(t.closest('[data-discard]')){save.at=19;SL.store(save);enterMap();return}
+    if(t.closest('[data-shop]')){location.href='shop.html';return}
+    if(t.closest('[data-tent]')){say(save.kings.length===4?'All four Kings have fallen. The Joker’s Stage opens in a later update.':'Closed, for now. The music inside stops when you come near.');return}
+    if(t.closest('.world')){closePop();return}}
   const st=t.closest('[data-stop]');if(st){const i=+st.dataset.stop;
     if(walking&&save.at===i){walking.finish();return}
     if(openAt===i){closePop();return}
@@ -443,11 +542,16 @@ document.addEventListener('click',e=>{
   if(walking){if(t.closest('.world'))walking.finish();return}
   if(openAt!=null&&t.closest('.world')){closePop();return}
   if(t.closest('#sendBtn')){SL.setSend(!SL.sendOn());menu(true);say(SL.sendOn()?'Fight results will be sent to Adam. Thank you!':'Fight results stay on this device. You can still share them by hand.');return}
+  if(t.closest('#saveBtn')){saveGame();return}
   if(t.closest('#statsBtn')){menu(false);statsPanel();return}
   if(t.closest('#clearBtn')){
-    if(save.cleared>=20)return;
-    const i=save.cleared;SL.logSkip(save,i);const R=SL.winRewards(save,i,'B'),got=[...R.first,`${SL.CARDS[R.drop.id].n} (drop)`,...(R.pack?R.pack.map(d=>`${SL.CARDS[d.id].n} (pack)`):[]),`+${R.shards} shards`];
-    save.at=i;SL.store(save);menu(false);enterMap();say(`Stage ${i+1} skipped at grade B: ${got.join(', ')}.`,8000);return}
+    const i=base()+done();if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
+    SL.logSkip(save,i);const R=SL.winRewards(save,i,'B'),got=[...R.first,`${SL.CARDS[R.drop.id].n} (drop)`,...(R.pack?R.pack.map(d=>`${SL.CARDS[d.id].n} (pack)`):[]),`+${R.shards} shards`];
+    save.at=i;SL.store(save);menu(false);enterMap();say(`Stage ${SL.stageNo(i)} skipped at grade B: ${got.join(', ')}.`,8000);return}
+  if(t.closest('#bossBtn')){   // this computer only: win everything up to the next Jack, Queen, King, Warden or Deuce at grade B
+    if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
+    const last=()=>SL.STAGES[base()+done()];do{SL.winRewards(save,base()+done(),'B')}while(done()<20&&!last().kind);
+    save.at=base()+Math.min(19,done());SL.store(save);menu(false);enterMap();return}
   if(t.closest('#wipeBtn')){if(confirmWipe()){SL.wipe();save=null;show('title')}return}
 });
 // Two-tap confirmations (no browser dialogs).
@@ -457,7 +561,8 @@ function confirmOverwrite(){if(armed==='over')return true;armed='over';$('beginB
 // The phone's Back button can bring this page back from memory; reload so cards, shards and progress are current.
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 history.scrollRestoration='manual';
-if(location.hash==='#map'&&save)enterMap();else show('title');
+$('bossBtn').hidden=!SL.DEV;
+if(location.hash==='#map'&&save)enterMap();else if(location.hash==='#world'&&save&&save.cleared>=20)enterRealm();else show('title');
 }
 </script>
 </body>
