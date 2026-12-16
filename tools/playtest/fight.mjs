@@ -28,7 +28,7 @@ export async function fight({save, stage, bot, seed, draw = false, keepLog = fal
   try {
     w = openBattle(save, stage, rand, draw, steady); B = w.SLB;
     if(foeHp !== 1) for(const u of B.S.units) if(u.side==='E') u.hp = u.max = Math.round(u.max * foeHp);   // tougher enemies, for the card power test
-    const decks = Object.fromEntries(B.S.units.map(u => [u.id, u.deck.length + u.hand.length]));
+    const decks = Object.fromEntries(B.S.units.map(u => [u.id, u.deck.length + u.hand.length + (u.robbed || 0)]));   // robbed: Quittance burns a card as the first round starts
     const check = () => { if(w.CRASH) throw w.CRASH; for(const p of broken(B, decks)) problems.add(p); note(); };
     for(let guard = 0; guard < 2000 && !B.S.over && B.S.round <= MAX_ROUNDS; guard++){
       for(let k = 0; k < 400 && !B.S.over && (B.S.busy || B.active()?.side !== 'P'); k++) await null;   // let the enemies finish

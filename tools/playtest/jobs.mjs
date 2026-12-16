@@ -130,7 +130,10 @@ export function arrive(SL, c, step, n, rand, suit){
   for(let i = 0; i < SL.DISCARD; i++) SL.winRewards(s, i, grade());
   buy();
   const before = step ? [suit, ...mix(SL.ORDER.filter(x => x !== c && x !== suit))].slice(0, step) : [];
-  for(const x of before){ for(let i = 0; i < 20; i++) SL.winRewards(s, SL.courtAt(x) + i, grade()); buy(); }
+  for(const x of before){ for(let i = 0; i < 20; i++) SL.winRewards(s, SL.courtAt(x) + i, grade());
+    // --extras on: this player also won both dungeons of every court so far and bought its market's free card.
+    if(process.env.EXTRAS) { for(const d of SL.DUNLIST.filter(d => d[0] === x)){ const k = SL.DUNGEONS[d].card; s.owned[k] = 1; s.dun.done[d] = 1; } s.shards = Math.max(s.shards, 250); SL.buyCourt(s, x, SL.FREEBIE[x]); }
+    buy(); }
   for(let i = 0; i < n - 1; i++) SL.winRewards(s, SL.courtAt(c) + i, grade());
   buy(); s.at = SL.courtAt(c) + n - 1; s.courts[c] ??= 0;
   s.party = mix(s.recruits).slice(0, 2);
@@ -161,4 +164,32 @@ async function court({c, step, n, bot, players, fights, seed, tune}){
   setTune(null);
   return {kind:'court', c, step, n, bot, ...t, problems, runs};
 }
-export const run = job => ({stage, campaign, power, party, worth, court})[job.kind](job);
+// 7. Dungeons (dungeons.js). A save like a real player's at the point where the dungeon opens (arrive), usually bringing the companion it's about, goes
+// through a whole run: health carries over, and a boon is picked like a person would (heal when hurt, otherwise whatever is there).
+// k: just one of the seven fights at full health instead (0-5 the fights on the way, 6 the boss), to keep them about as hard as each other.
+async function dungeon({id, step, bot, players, seed, tune, k = null}){
+  setTune(tune || null);
+  const rand = seeded(seed + step * 31 + 7), SL = gameData(rand), D = SL.DUNGEONS[id], problems = [], t = {runs:0, wins:0, fell:[0, 0, 0], rounds:0, left:0, boons:{}, perDay:{}};
+  for(let p = 0; p < players; p++){
+    let save = arrive(SL, D.court, step, D.opens + 1, rand);
+    if(!save.party.includes(D.who) && rand() < .75){ save.party[1] = D.who; save.decks[D.who] = recommended(save, D.who); }
+    save = clone(save); SL.dunStart(save, id); t.runs++;
+    if(k != null) save.dun.run.path = [k, k], save.dun.run.at = k === 6 ? 2 : 0;
+    const got = [];
+    for(;;){
+      const at = save.dun.run.at, s = seed + p * 7919 + at * 104729, f = await fight({save, stage:'dungeon', bot, seed:s, draw:p % 15===0});
+      t.rounds += f.rounds;
+      for(const x of f.problems) problems.push({what:x, seed:s, stage:id + ' fight ' + (at + 1)}); if(f.result==='stuck') problems.push({what:'The fight never ended', seed:s, stage:id + ' fight ' + (at + 1)});
+      if(f.result !== 'win'){ t.fell[at]++; break; }
+      if(k != null){ t.wins++; const u = Object.values(JSON.parse(f.save).dun.run?.hp || {}); t.left += u.length ? u.reduce((a, x) => a + x.hp/x.max, 0)/u.length : f.heroHp; break; }
+      save = JSON.parse(f.save);
+      const r = save.dun.run; if(!r){ t.wins++; break; }
+      const team = Object.values(r.hp), share = team.reduce((a, x) => a + x.hp/x.max, 0)/team.length, heal = r.offer.find(b => SL.BOONS[b].now), b = heal && share < .7 ? heal : r.offer[Math.floor(rand() * 2)];
+      SL.takeBoon(save, b); got.push(b); save = clone(save);
+    }
+    for(const b of got){ const x = t.boons[b] ??= [0, 0]; x[0]++; x[1] += !save.dun.run; }
+  }
+  setTune(null);
+  return {kind:'dungeon', id, step, bot, k, ...t, problems};
+}
+export const run = job => ({stage, campaign, power, party, worth, court, dungeon})[job.kind](job);

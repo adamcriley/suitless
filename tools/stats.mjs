@@ -52,7 +52,7 @@ if(!all.length && !saves.size){ console.log('No fights found. Put the sheet down
 const pct = (n, of) => of ? Math.round(n / of * 100) + '%' : '–', avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 const one = a => a.length ? avg(a).toFixed(1) : '–', group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const suit = s => SL.SUITS[s].n, card = k => k === 'ultimate' ? 'Ultimate' : SL.CARDS[k]?.n || k, who = id => id === 'hero' ? 'Hero' : SL.COMPANIONS[id]?.n || id;
-const wins = a => a.filter(f => f.r === 'win'), real = all.filter(f => f.r === 'win' || f.r === 'loss');
+const wins = a => a.filter(f => f.r === 'win'), real = all.filter(f => (f.r === 'win' || f.r === 'loss') && !f.dun), deep = all.filter(f => f.dun && f.r !== 'left');   // dungeon fights get their own table: they aren't graded, and a run is three fights
 // Attempts at a stage the player hadn't beaten yet, grouped by playthrough: this is what "first try" and "tries" come from.
 const fresh = real.filter(f => !f.replay), runs = Object.values(group(fresh, f => [f.player, f.run, f.stage].join('|')));
 const grades = a => { const w = wins(a); return 'SABCD'.split('').map(g => `${g} ${pct(w.filter(f => f.g === g).length, w.length)}`).join(', '); };
@@ -74,6 +74,8 @@ table('By party', 'Companions chosen for the fight; guests on recruit stages are
 const C = {}; for(const f of real) for(const id in f.decks || {}) for(const k in f.decks[id]){ const c = C[k] ??= {f:0, w:0, n:0, st:[]}; c.f++; c.w += f.r === 'win'; c.n += f.used[id]?.[k] || 0; c.st.push(f.stage); }
 table('Cards people take', 'Win rate is for fights where the card was in a deck, so strong players and early stages push it up. “Plays” is per fight.', Object.entries(C).sort((a, b) => b[1].f - a[1].f).map(([k, c]) => [card(k), c.f, pct(c.w, c.f), (c.n / c.f).toFixed(1), leg(Math.round(avg(c.st)))]), ['Card', 'Fights', 'Win rate', 'Plays', 'Mostly in']);
 table('What beats people', '', Object.entries(group(real.filter(f => f.r === 'loss'), f => `${f.stage}|${f.by || '?'}`)).sort((a, b) => b[1].length - a[1].length).slice(0, 15).map(([k, a]) => { const [st, by] = k.split('|'); return [label(+st), by, a.length]; }), ['Stage', 'Final blow', 'Losses']);
+// Dungeons: how runs end. A run is over at its first loss, or when the third fight is won.
+table('Dungeons', 'Runs finished (the hero fell, or the boss did), including repeats after a win.', SL.DUNLIST.map(id => { const a = deep.filter(f => f.dun === id), lost = a.filter(f => f.r === 'loss'), won = a.filter(f => f.r === 'win' && f.fight === 3).length; return [`${SL.DUNGEONS[id].n} (${SL.DUNGEONS[id].boss.n})`, won + lost.length, pct(won, won + lost.length), [1, 2, 3].map(n => lost.filter(f => f.fight === n).length).join(' / ')]; }).filter(r => r[1]), ['Dungeon', 'Runs', 'Won', 'Lost in fight 1 / 2 / 3']);
 if(saves.size){ md.push('', '## Current decks', ''); for(const s of saves.values()){ md.push(`**Player ${s.player}, ${suit(s.suit)}, ${s.cleared} of 20 cleared.** Party: ${s.party.map(who).join(', ') || 'none'}`, ''); for(const id of ['hero', ...s.party]) if(s.decks[id]) md.push(`- ${who(id)}: ${Object.entries(s.decks[id]).map(([k, n]) => `${n}× ${card(k)}`).join(', ')}`); md.push(''); } }
 mkdirSync(new URL('reports/', ROOT), {recursive:true}); writeFileSync(new URL('reports/players.md', ROOT), md.join('\n') + '\n');
 console.log(`${md[2]}\nWon first try: ${pct(runs.filter(r => r[0].r === 'win').length, runs.length)} of stages. Grades on wins: ${grades(real)}.\nFull report: reports/players.md`);

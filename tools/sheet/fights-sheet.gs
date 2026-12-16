@@ -51,7 +51,7 @@ function fine(f){
   if(!f || typeof f !== 'object' || JSON.stringify(f).length > 20000) return false;
   const ids = a => Array.isArray(a) && a.length <= 3 && a.every(x => /^[a-z]{2,12}$/.test(x));
   return Number.isInteger(f.n) && f.n > 0 && ID.test(String(f.run)) && ID.test(String(f.v)) && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(f.at)
-    && 'HDCS'.indexOf(f.suit) >= 0 && f.suit.length === 1 && Number.isInteger(f.stage) && f.stage >= 1 && f.stage <= 100
+    && 'HDCS'.indexOf(f.suit) >= 0 && f.suit.length === 1 && Number.isInteger(f.stage) && f.stage >= 1 && f.stage <= 200
     && ['win', 'loss', 'left', 'skip'].indexOf(f.r) >= 0 && (f.g == null || /^[SABCD]$/.test(f.g)) && ids(f.party) && (f.guest == null || /^[a-z]{2,12}$/.test(f.guest));
 }
 const num = x => typeof x === 'number' && isFinite(x) ? x : '';

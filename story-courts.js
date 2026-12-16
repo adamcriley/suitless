@@ -6,6 +6,7 @@
 //
 // Scenes with own and guest: `own` plays when this is the court you served as Ace (always your first), `guest` when it isn't.
 // When they play: arrive before stage 1, jack before 7, join after 10, queenBefore and queenAfter around 14, thread after 17, kingBefore before 20.
+// DUNS play in the dungeons: before the boss, and after the first win.
 // REVEALS play after each King, in the order you visit: the first King brings the first one, wherever you are.
 window.COURTSTORY = (() => {
 const COURTS = {
@@ -369,8 +370,147 @@ const REVEALS = [
   ['joker', 'Come and see me, Ace. The tent in the middle of the realm. I’ll tell you your name, if you want it. I’ve been keeping it for you.']]},
 ];
 
+// ==================== the dungeons ====================
+// before: ahead of the boss, the first time you reach it. after: the first time you win. The names are the dungeons' in dungeons.js.
+const DUNS = {
+ // Morrow: the cook.
+ S1:{
+  before:{n:'The list', lines:[
+    ['', 'At the end of the corridor there’s a desk, a lamp turned low, and someone who doesn’t look up from their writing.'],
+    ['wardkeeper', 'Cell forty. You’re out. That’s all right. They all come back when they’re tired.'],
+    ['morrow', 'You gave me a cook.'],
+    ['wardkeeper', 'I gave you four hundred and six names. I don’t choose them. I only look after them.'],
+    ['morrow', 'What had the cook done?'],
+    ['wardkeeper', 'Do you know, you’re the only one who ever asked.']]},
+  after:{n:'The cook', lines:[
+    ['', 'The list is still on the desk. Morrow turns the pages back, a long way, with one finger.'],
+    ['morrow', 'Here. “Cook. Fed a child at the kitchen door.” That’s all of it. That’s what the cook had done.'],
+    ['vesper', 'There was a cook who used to leave that door on the latch. Then one winter it was locked. I thought I’d been a nuisance.'],
+    ['', 'Nobody says anything for a while.'],
+    ['morrow', 'I can’t take it back. They only go one way.'],
+    ['', 'Morrow tears out the page and folds it very small.'],
+    ['morrow', 'But I can choose who gets the next one.']]}},
+ // Vesper: the ones who are still waiting.
+ S2:{
+  before:{n:'The front of the queue', lines:[
+    ['', 'There’s a chair beside the door. Vesper walks round it the long way.'],
+    ['unpardoned', 'Is it our turn?'],
+    ['', 'It’s a great many people, or it was. They’ve stood so close, for so long, that they’ve run together.'],
+    ['unpardoned', 'They said to wait politely. We’ve been so polite.'],
+    ['vesper', 'I know you have. Nobody’s coming. I should have come back and told you.'],
+    ['unpardoned', 'Then you can go to the back of the line.']]},
+  after:{n:'Pardoned', lines:[
+    ['', 'They come apart quietly, one person at a time, and stand about as if they’ve forgotten what a room is for.'],
+    ['vesper', 'Right. Listen. You’re pardoned. All of you. Bread, lying, being cold in the wrong street, the lot.'],
+    ['maren', 'Can you do that?'],
+    ['vesper', 'Nobody else was going to.'],
+    ['', 'An old man asks if there’s a paper. Vesper writes one out, spells three words wrong, and stamps it with the heel of a boot.'],
+    ['', 'They leave by the window. Vesper shows them how.']]}},
+ // Lark: who kept the singing loud.
+ H1:{
+  before:{n:'From the top', lines:[
+    ['', 'Twelve music stands in a half circle, and a thirteenth with a stool in front of it, much too small for Lark now.'],
+    ['choirmaster', 'You’re flat, dear. You’ve been flat for ten winters. We’ve all been so worried.'],
+    ['lark', 'There used to be a window there. You could see the gate from it.'],
+    ['choirmaster', 'It was putting people off.'],
+    ['lark', 'You knew, then.'],
+    ['choirmaster', 'Somebody had to keep time. From the top, please.']]},
+  after:{n:'The window', lines:[
+    ['', 'The baton rolls under a chair. Nobody picks it up.'],
+    ['choirmaster', 'I could hear them under the second verse. So I had you all sing louder. I thought, if nobody else hears it, then it’s only me who has to.'],
+    ['lark', 'It wasn’t only you.'],
+    ['', 'Brannoc puts a shoulder to the new plaster. Behind it is the window, and a long way down is the gate.'],
+    ['lark', 'I’ve got the tune now. All of it. What I haven’t got is their names.'],
+    ['lark', 'Somebody must know their names.']]}},
+ // Maren: the patient who was moved.
+ H2:{
+  before:{n:'Every four hours', lines:[
+    ['', 'The last ward has one bed in it. The paint on the wall behind has blistered, in the shape of someone sitting up.'],
+    ['maren', 'That’s my writing on the chart. “Every four hours. Do not move her.”'],
+    ['fever', 'You said you’d only shut your eyes for a minute.'],
+    ['maren', 'I did. And when I opened them your bed was made.'],
+    ['fever', 'Someone came. He had a patched coat. He held the cup for me. Then they wouldn’t let him in any more, either.'],
+    ['fever', 'It’s so hot. Everyone who gets near me gets hot.'],
+    ['maren', 'Then we’ll do it the hard way. Somebody find me some water.']]},
+  after:{n:'The last dose', lines:[
+    ['', 'The steam thins. There’s a young woman sitting on the floor, wet through, with her teeth chattering.'],
+    ['maren', 'Shivering’s good. Shivering’s lovely. Open.'],
+    ['', 'She takes the cup in both hands, and pulls a face.'],
+    ['fever', 'That’s disgusting.'],
+    ['maren', 'It was disgusting then, too. I’m sorry it’s late.'],
+    ['', 'Maren sits with her for four hours, gives her the next one exactly on time, and doesn’t shut both eyes at once.']]}},
+ // Tamsin: what the gate was for.
+ D1:{
+  before:{n:'A charge for leaving', lines:[
+    ['', 'The office is one long counter. On the wall behind it, in a frame, is a child’s drawing of a gate.'],
+    ['debtcollector', 'Tamsin. Materials, labour, interest, interest on the interest. And now a charge for leaving.'],
+    ['tamsin', 'I paid that. In the second year. I’ve got a receipt. I built the machine that prints the receipts.'],
+    ['debtcollector', 'It said you were paid up, so we had it melted down. You’ll find the coal on your bill.'],
+    ['tamsin', 'That’s my drawing. I was fourteen. I did the hinges in red.'],
+    ['debtcollector', 'That’s the court’s drawing.']]},
+  after:{n:'Behind the drawing', lines:[
+    ['', 'Tamsin lifts the frame down. A second sheet slides out from behind the first: the order for the gate.'],
+    ['', '“To close by itself in hard frost. Not to be held open from outside. Maker not to be told.”'],
+    ['tamsin', 'I thought it was about draughts. I was so pleased with the spring.'],
+    ['ash', 'You were fourteen.'],
+    ['tamsin', 'Yes. And whoever signed this wasn’t.'],
+    ['', 'Tamsin turns the order over, finds a pencil, and starts to draw something with a great many legs on the back.'],
+    ['tamsin', 'This one’s mine. It only does what I tell it.']]}},
+ // Ash: what ought to burn.
+ D2:{
+  before:{n:'The reader', lines:[
+    ['', 'Under the last shelf, in a nest of burned paper, something enormous is reading. It reads each page once.'],
+    ['quittance', 'A scholar! Have you come to be let off?'],
+    ['ash', 'You’ve eaten ten winters of records. Births. Wages. Who lived where.'],
+    ['quittance', 'Who owed. Who owed. Who owed. Nobody ever wept to see a page go.'],
+    ['ash', 'For some of them it was the only proof they’d been here at all.'],
+    ['quittance', 'Proof is how they find you, little ember.']]},
+  after:{n:'Two piles', lines:[
+    ['', 'It sinks down to a flame about the size of a candle’s, and looks up at Ash.'],
+    ['quittance', 'You’d have let me have the debts. I saw your face.'],
+    ['ash', 'The debts. Yes.'],
+    ['', 'The candle goes out. Ash works along the shelves for an hour: names on the left, debts on the right. The pile on the right is much bigger.'],
+    ['brannoc', 'Is that legal?'],
+    ['ash', 'Not remotely. Stand back.']]}},
+ // Rowan: the last nine trees.
+ C1:{
+  before:{n:'Nine trees', lines:[
+    ['', 'There are nine oaks left, each with a white cross painted on it. Rowan stops at every one and says something too quiet to hear.'],
+    ['axemaster', 'Don’t give them names. It only makes it harder on the lads.'],
+    ['rowan', 'I’m not naming them. They’re introducing themselves.'],
+    ['axemaster', 'The King wants gates, and gates want oak. I’ve never missed a quota.'],
+    ['rowan', 'It says you’ve never looked up, either.'],
+    ['axemaster', 'Mind your heads.']]},
+  after:{n:'It’s keeping that', lines:[
+    ['', 'The axe is in the oldest trunk, up to the handle. The bark has already closed round it.'],
+    ['axemaster', 'It won’t come out.'],
+    ['rowan', 'No. It says it’s keeping that.'],
+    ['', 'One acorn drops, from a long way up, straight into Rowan’s hand.'],
+    ['rowan', 'It says thank you. It says if we’re ever in trouble I’m to put this in the ground and stand well back.'],
+    ['vesper', 'How far back?'],
+    ['rowan', 'It didn’t say. It laughed.']]}},
+ // Brannoc: the lad.
+ C2:{
+  before:{n:'Who goes there', lines:[
+    ['', 'Behind the bricks there’s a guard post no bigger than a cupboard, a lantern that isn’t lit, and a lad standing very straight.'],
+    ['ladonwatch', 'Halt. Nobody in and nobody out till I’m relieved.'],
+    ['brannoc', 'Evening, Jem.'],
+    ['ladonwatch', 'Sergeant? You said you’d be back in an hour.'],
+    ['brannoc', 'I did.'],
+    ['ladonwatch', 'I’ve kept it shut ever since. I thought, if I did it properly this time, they’d let me go home.'],
+    ['brannoc', 'Shields up. Go easy on him.']]},
+  after:{n:'Relieved', lines:[
+    ['', 'The lad’s spear is shaking. Brannoc walks right up to the point of it and stands to attention.'],
+    ['brannoc', 'Private. Sergeant of the watch, come to relieve you.'],
+    ['ladonwatch', 'Did they get away? The ones we let through?'],
+    ['brannoc', 'Every one. There’s one who’s a baker now. Never stops talking.'],
+    ['ladonwatch', 'That’s good. That’s all right, then.'],
+    ['', 'He holds out the lantern. By the time Brannoc’s fingers close on the handle, there’s nobody on the other side of it.'],
+    ['', 'Brannoc lights it, hangs it in the doorway, and leaves the door open.']]}},
+};
+
 // ---------- the journal ----------
-// on: the scene that unlocks the entry (a court's letter and the scene, or 'reveal-1' to 'reveal-4'). own / guest: only after that version of it.
+// on: the scene that unlocks the entry (a court's letter and the scene, 'reveal-1' to 'reveal-4', or 'dun-S1-after'). own / guest: only after that version of it.
 const JOURNAL = [
  {id:'y-list', sec:'you', on:'queenAfter', own:1, text:'Every bad winter the courts make a list of who they won’t feed. Someone of yours was on it: your younger sibling, whose suit was fading.'},
  {id:'y-sib', sec:'you', on:'reveal-1', text:'Your sibling is alive. They serve the Joker, who carried them out when your court had signed their death. They believe you never came.'},
@@ -386,6 +526,14 @@ const JOURNAL = [
  {id:'cv-maren', sec:'comp', n:'Maren’s patient', on:'H-thread', text:'A cultist of seventeen with a fever. The Tide Court moved her while Maren slept. It’s why Maren was thrown out.'},
  {id:'cv-ash', sec:'comp', n:'What Ash found', on:'D-thread', text:'The Joker’s account at the Gilded Court: blankets, onions and children’s boots, and then no more of the smallest size.'},
  {id:'cv-brannoc', sec:'comp', n:'Why Brannoc ran', on:'C-thread', text:'Opened a side door on the night of the shut gates, and got eleven people through before it was found.'},
+ {id:'cd-morrow', sec:'comp', n:'Morrow’s cook', on:'dun-S1-after', text:'Cursed for feeding a child at the kitchen door. The child was Vesper, who thought the cook had simply had enough.'},
+ {id:'cd-vesper', sec:'comp', n:'Vesper’s pardons', on:'dun-S2-after', text:'Vesper went back for the people still waiting, pardoned every one of them on no authority at all, and showed them the window.'},
+ {id:'cd-lark', sec:'comp', n:'Lark’s new song', on:'dun-H1-after', text:'The Choirmaster had them sing louder so that nobody would hear the gate. The new song has its tune. It’s waiting for the names.'},
+ {id:'cd-maren', sec:'comp', n:'The last dose', on:'dun-H2-after', text:'Maren’s patient never got better; she got hotter. She’s had the rest of her medicine now, ten winters late and exactly on time.'},
+ {id:'cd-tamsin', sec:'comp', n:'The order for the gate', on:'dun-D1-after', text:'It was always meant to shut people out, and the order said not to tell the maker. Tamsin was fourteen.'},
+ {id:'cd-ash', sec:'comp', n:'Two piles', on:'dun-D2-after', text:'Quittance burned everything so that nobody could owe. Ash kept the names and burned the debts.'},
+ {id:'cd-rowan', sec:'comp', n:'An acorn', on:'dun-C1-after', text:'From the oldest of the nine trees still standing. To be planted in an emergency, from a distance.'},
+ {id:'cd-brannoc', sec:'comp', n:'Jem', on:'dun-C2-after', text:'The lad who was on watch with Brannoc. He kept the door shut for ten winters, waiting to be relieved, and now he has been.'},
  {id:'cr-S', sec:'road', n:'The Night Court', on:'S-arrive', text:'Spades. No torches and no privacy. They trade in secrets, and they keep the list of who was cast out.'},
  {id:'cr-H', sec:'road', n:'The Tide Court', on:'H-arrive', text:'Hearts. Everyone is loved here, loudly, until the day they need something.'},
  {id:'cr-D', sec:'road', n:'The Gilded Court', on:'D-arrive', text:'Diamonds. Every person is a line in a ledger. Some lines get crossed out.'},
@@ -397,5 +545,5 @@ const JOURNAL = [
  {id:'f-thread', sec:'found', n:'A spool of thread', on:'H-queenAfter', text:'Your face, unpicked from the tapestry of the four Aces. The Queen of Hearts couldn’t throw it away.'},
  {id:'f-whistle', sec:'found', n:'A tin whistle', on:'C-queenAfter', own:1, text:'The kind they give to children. The Queen of Clubs carried it in her breast pocket.'},
 ];
-return {COURTS, REVEALS, JOURNAL};
+return {COURTS, REVEALS, DUNS, JOURNAL};
 })();

@@ -115,9 +115,12 @@ for(const id in JOIN) SCENES['join-'+id] = {n:`${SL.COMPANIONS[id].n} joins`, li
 const CS = window.COURTSTORY || {COURTS:{}, REVEALS:[], JOURNAL:[]}, WHEN = {arrive:[1], jack:[7], queenBefore:[14], kingBefore:[20], join:[10, 1], queenAfter:[14, 1], thread:[17, 1]};   // [stage, 1 if after the fight]
 for(const c in CS.COURTS) for(const k in CS.COURTS[c]){ const x = CS.COURTS[c][k], at = SL.courtAt(c) + WHEN[k][0];
   if(x.lines) SCENES[`${c}-${k}`] = {at, n:x.n, lines:x.lines}; else for(const v of ['own', 'guest']) SCENES[`${c}-${k}-${v}`] = {at, n:x.n, lines:x[v]}; }
+// The dungeons' scenes: 'dun-S1-before' ahead of the boss, 'dun-S1-after' at the first win.
+for(const d in CS.DUNS || {}) for(const k of ['before', 'after']) SCENES[`dun-${d}-${k}`] = {at:SL.dunAt(d) + 7, ...CS.DUNS[d][k]};
 CS.REVEALS.forEach((x, i) => SCENES['reveal-' + (i + 1)] = {n:x.n, lines:x.lines});
 // Which court scenes belong to stage i in this save. after: the ones that follow the win.
 function courtScenes(i, s, after){
+  const d = SL.dunOf(i); if(d) return i === SL.dunAt(d) + 6 ? [`dun-${d}-${after ? 'after' : 'before'}`] : [];
   const c = SL.courtOf(i), n = SL.stageNo(i), out = []; if(!c || !CS.COURTS[c]) return out;
   for(const k in WHEN) if(WHEN[k][0] === n && !!WHEN[k][1] === after) out.push(CS.COURTS[c][k].lines ? `${c}-${k}` : `${c}-${k}-${c === s.hero.suit ? 'own' : 'guest'}`);
   if(after && n === 20) out.push('reveal-' + (SL.stepOf(s, c) + 1));
@@ -228,7 +231,7 @@ const JOURNAL = [
   {id:'f-mask2', sec:'found', n:'The Deuce’s card', when:(s,h) => h('deuce-after'), text:'When the Pale Deuce fell, a masked figure took its card from the ashes. The same small white mask as on Cult Road.'},
 ];
 // The courts' entries (story-courts.js): each unlocks with its scene, or only with your own court's version of it, or only with a visitor's.
-for(const j of CS.JOURNAL) JOURNAL.push({...j, when:s => { const ids = /^[SHDC]-/.test(j.on) ? [j.on] : j.on.startsWith('reveal') ? [j.on] : 'SHDC'.split('').map(c => `${c}-${j.on}`);
+for(const j of CS.JOURNAL) JOURNAL.push({...j, when:s => { const ids = /^([SHDC]|reveal|dun)-/.test(j.on) ? [j.on] : 'SHDC'.split('').map(c => `${c}-${j.on}`);
   return ids.some(x => (j.own ? [x + '-own'] : j.guest ? [x + '-guest'] : [x, x + '-own', x + '-guest']).some(y => seen(s).includes(y))); }});
 const SECS = [['you','What we know of you'],['comp','Companions'],['road','The road'],['found','Found things']];
 const open = s => JOURNAL.filter(j => j.when(s, has(s)));

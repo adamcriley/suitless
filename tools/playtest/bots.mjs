@@ -40,7 +40,9 @@ function plainStatus(B, u, t, s){
   if(t.st[CANCEL[s]]) return -2;
   const later = B.alive('P').flatMap(a => a.hand.map(id => B.C[id]));
   const knew = k => !!B.knows && B.alive('P').some(a => B.knows(a, k)), rest = B.alive('E').length - 1;
-  let v = {burning:3 + (knew('whiteheat') ? 1.5 : 0) + (knew('flareup') ? 2 : 0), soaked:.5, rooted:1.2, shocked:1.2, marked:.3, rigged:4 + (knew('barbedwire') ? 2.5 : 0) + (knew('snappedshut') ? 3 : 0), hushed:knew('lownotes') ? 3.2 : 1.6}[s] ?? 1;
+  // The dungeon bosses: each status takes the Wardkeeper's bonus down, and water puts the Fever out.
+  const boss = t.fsk?.yoke && statuses(t) < t.fsk.yoke.n/t.fsk.yoke.per ? t.fsk.yoke.per * 1.3 : s==='soaked' && t.fsk?.fever ? 1 + t.st.heat * 1.6 : 0;
+  let v = boss + {burning:3 + (knew('whiteheat') ? 1.5 : 0) + (knew('flareup') ? 2 : 0), soaked:.5, rooted:1.2, shocked:1.2, marked:.3, rigged:4 + (knew('barbedwire') ? 2.5 : 0) + (knew('snappedshut') ? 3 : 0), hushed:knew('lownotes') ? 3.2 : 1.6}[s] ?? 1;
   if(s==='soaked' && knew('deepsorrow')) v += 3;
   if(s==='rooted' && knew('strangle')) v += 3.5;
   if(s==='soaked') v += Math.min(2, later.filter(c => c.el==='lightning').length) * 1.5;
@@ -58,6 +60,8 @@ function hitWorth(B, u, t, c){
   if(c.perSet) d += c.perSet * B.alive('P').filter(a => a.reaction).length;
   if(c.perLost) d += Math.floor((u.max - u.hp)/c.perLost);
   if(c.perGuard) d += c.perGuard * B.alive('P').reduce((a, m) => a + !!m.reaction + !!m.st.barkskin, 0);
+  if(c.wait) d += Math.min(c.waitMax, c.wait * (u.nine || 0));
+  if(c.burnHand) d = c.dmg * Math.max(0, u.hand.length - 1);
   if(c.ambush && B.S.order.indexOf(t) > B.S.ti) d += c.ambush;
   if(u.did && B.knows){ if(t.st.shocked && B.knows(u, 'livewire')) d += 2; if(c.n==='Siphon Cut' && B.knows(u, 'lighttouch')) d += 2;
     if(c.el==='water' && t.st.soaked && B.knows(u, 'swell')) d += 2; if(t.st.rooted && B.knows(u, 'tinder')) d += 3; if(u.reaction && B.knows(u, 'heavyhands')) d += 3; if(u.wound) d += 4;
@@ -93,6 +97,9 @@ function hitWorth(B, u, t, c){
   if(c.ap && !kills) v += statusWorth(B, u, t, c.ap);
   if((c.ap2==='hushed' || c.n==='Sea Shanty' && B.knows?.(u, 'funeral')) && !kills && !t.st.hushed) v += statusWorth(B, u, t, 'hushed');
   if(c.inspireNext) v += inspireWorth(B, u);
+  if(c.wait && (u.nine || 0) < 2 && !kills) v *= u.nine ? .75 : .5;   // Nine Days: worth keeping
+  if(c.burnHand) v -= u.hand.filter((id, i) => B.C[id].n!==c.n && B.cost(u, B.C[id]) <= B.S.pool.P.cur - B.cost(u, c)).length * 2;   // cards that could still have been played
+  if(c.passOn) v += B.alive('P').reduce((a, m) => a + bad(m) * 1.2 + BAD.filter(k => m.st[k] && !t.st[k]).reduce((x, k) => x + (kills ? 0 : statusWorth(B, u, t, k)), 0), 0);
   if(c.barkSelf) v += barkWorth(B, u);
   if(c.apSet && u.reaction && !kills) v += statusWorth(B, u, t, c.apSet);
   const rest = B.alive('E').filter(f => f !== t);
@@ -164,6 +171,11 @@ function careful(B, u, rand){
     else if(c.curse) foes.forEach(t => add(c.curse.reduce((a, s) => a + (s==='hushed' ? (t.st.hushed ? 0 : statusWorth(B, u, t, 'hushed')) : statusWorth(B, u, t, s)), 0) + 2 * c.curse.filter(s => s!=='hexed' && !t.st[s]).length
       + (statuses(t) < 3 ? nightmare(B, t, statuses(t), statuses(t) + c.curse.filter(s => !t.st[s]).length) : 0), t));
     else if(c.curseAll) add(foes.reduce((a, t) => a + c.curseAll.reduce((x, s) => x + statusWorth(B, u, t, s) + (t.st[s] ? 0 : t.st.hexed ? 2 : .5), 0), 0));
+    else if(c.mark==='gadget') add(mates.some(m => m.st.gadget) ? -5 : 4 * (3 + foes.length) + (foes.filter(f => f.hp <= 4).length * 4));
+    else if(c.mark==='holds'){ const set = mates.filter(m => m.reaction).length; add(mates.some(m => m.st.holds) || !set ? -5 : 5 * set + 2 * foes.length); }
+    else if(c.mark==='vigil'){ const low = mates.find(m => m.leader); add(mates.some(m => m.st.vigil) ? -5 : 10 + 3 * foes.length - (low && low.hp < 8 ? 8 : 0)); }
+    else if(c.oak) add(B.S.round <= 2 ? 24 : 14);
+    else if(c.mark==='song') add(mates.some(m => m.st.song) ? -5 : 6 + B.S.order.slice(B.S.ti + 1).filter(x => x.side==='P' && !x.fallen).length * 5);
     else if(c.silence) add(foes.some(f => f.st.silenced) ? -5 : 14 + 2 * B.S.round + (mates.some(m => m.leader && m.hp/m.max < .45) ? 5 : 0) - (foes.every(f => f.hp < 8) ? 10 : 0));
     else if(c.harvest){ const on = foes, hit = f => Math.min(f.hp, (B.hexFor ? B.hexFor(f) : 2) * (BAD.filter(k => f.st[k]).length + !f.st.hexed)) + (f.st.hexed ? 0 : 2), hero = mates.find(m => m.leader) || u; add(on.length ? on.reduce((a, f) => a + hit(f) + (hit(f) >= f.hp ? 5 : 0), 0) + drainWorth(hero, on.reduce((a, f) => a + hit(f), 0)) : -5); }
     else if(c.energy && c.payOnce){ const have = Math.min(10, pool - o.k + c.energy); add((u.hand.some((id, i) => { const k = B.cost(u, B.C[id]); return i!==o.i && k > pool && k <= have; }) ? 6 : toAct && have > pool ? 3 : 0) - (u.hp > c.payOnce + 8 ? 1.4 : 6)); }

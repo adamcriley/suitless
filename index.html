@@ -116,6 +116,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .seal.gS .nm{color:#ffd98a}
 @keyframes halo{50%{transform:scale(1.1);opacity:.7}}
 @keyframes glint{0%,70%{background-position:150% 0}90%,100%{background-position:-50% 0}}
+.seal .rn{position:absolute;right:0;top:2%;width:22px;height:22px;border-radius:50%;background:var(--gold);border:1px solid #fff3c4;color:#2a1d05;font:700 14px/1 system-ui,sans-serif;display:grid;place-items:center;font-style:normal;box-shadow:0 0 8px rgba(255,210,110,.9)}   /* a run is going here */
 .seal .ck{position:absolute;right:0;bottom:4%;width:20px;height:20px;border-radius:50%;background:#1c2a1f;border:1px solid #6e9c6a;color:#9fd4a0;font-size:12px;display:grid;place-items:center;font-style:normal}
 /* the party, walking the road */
 .walk{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;will-change:transform}
@@ -164,7 +165,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .rwcard{flex:none;width:64px;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}.rwcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rwcard .cf,.rwcard .drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}.rwcard.got{opacity:.55}
 .rw{display:flex;flex-direction:column;gap:3px}.rw .rl{font-size:12px;color:var(--dim)}
-.acts{display:flex;justify-content:flex-end;margin-top:4px}.acts .btn{min-width:124px}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:4px}.acts .btn{min-width:124px}
 .toast{position:fixed;z-index:40;top:64px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 24px));background:#24261a;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .toast[hidden]{display:none}
 .newver{position:fixed;z-index:41;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #fff3c4;background:var(--gold);color:#1b160c;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
@@ -213,6 +214,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 </section>
 <div class="toast" id="toast" hidden aria-live="polite"></div>
 <script src="courts.js"></script>
+<script src="dungeons.js"></script>
 <script src="data.js"></script>
 <script src="offline.js"></script>
 <script>
@@ -260,9 +262,10 @@ const DISCARD={MAPH:4198,BENDS:[[270,4196],[486,3955],[309,3734],[488,3546],[261
  MARKETS:[[640,3700,3640],[640,2760,2860],[110,1610,1690],[610,960,1010]],
  LEGNAME:[4040,3085,2175,1215]};   // LEGNAME: how far up each leg's name sits, on the open ground left of the road
 const COURTROAD={MAPH:4100,BENDS:[[384,4098],[500,3880],[270,3680],[505,3480],[262,3270],[490,3060],[280,2850],[512,2640],[270,2430],[494,2220],[262,2010],[500,1800],[276,1590],[508,1380],[268,1170],[480,960],[290,750],[470,560],[384,400],[384,330]],
- SPOTS:[3960,3790,3610,3430,3250,3070,2870, 2680,2500,2320,2140,1960,1780,1580, 1390,1210,1030,850,670,430], MARKETS:[], LEGNAME:null};   // a court's leg names find their own open ground (region)
-let REG=null,MAPH,BENDS,SPOTS,MARKETS,LEGNAME;   // the open map; REG is its court, or null
-function region(c){REG=c;({MAPH,BENDS,SPOTS,MARKETS,LEGNAME}=c?COURTROAD:DISCARD);if(!c)return;const flip=c==='H'||c==='C';if(flip)BENDS=BENDS.map(([x,y])=>[MAPW-x,y]);
+ SPOTS:[3960,3790,3610,3430,3250,3070,2870, 2680,2500,2320,2140,1960,1780,1580, 1390,1210,1030,850,670,430], MARKETS:[], LEGNAME:null,
+ SIDES:{m:[645,2775,2785], 1:[125,2290,2270], 2:[655,1545,1500]}};   // off the road: the court's market, its first dungeon and its second. A court's leg names find their own open ground (region)
+let REG=null,MAPH,BENDS,SPOTS,MARKETS,LEGNAME,SIDES;   // the open map; REG is its court, or null
+function region(c){REG=c;({MAPH,BENDS,SPOTS,MARKETS,LEGNAME,SIDES}=c?COURTROAD:DISCARD);if(!c)return;const flip=c==='H'||c==='C';if(flip){BENDS=BENDS.map(([x,y])=>[MAPW-x,y]);SIDES=Object.fromEntries(Object.entries(SIDES).map(([k,[x,y,j]])=>[k,[MAPW-x,y,j]]))}
   // each leg's name sits across from the first of its seals that leans the other way
   LEGNAME=[0,5,10,15].map(k=>SPOTS.slice(k,k+5).find(y=>flip?roadX(y)<360:roadX(y)>408)-50);LEGNAME[0]=3750}   // clear of the camp button
 region(null);
@@ -278,6 +281,10 @@ const stopState=i=>SL.stopState(save,i);
 // A market opens once you beat the last stage before its side path.
 const marketStage=k=>SPOTS.filter(y=>y>=MARKETS[k][2]).length;
 const marketOpen=k=>save.cleared>=marketStage(k);
+// Places off the road are named in the save: 'm0'-'m3' a market in the Discard, 'mS' a court's market, 'dS1' a dungeon. spotOf gives [x, y, where its path leaves the road].
+const spotOf=at=>REG?SIDES[at[0]==='m'?'m':at[2]]:MARKETS[+at[1]];
+const sideOpen=at=>at[0]==='d'?SL.dunOpen(save,at.slice(1)):REG?SL.courtMarketOpen(save,REG):marketOpen(+at[1]);
+const dunsHere=()=>REG?SL.DUNLIST.filter(id=>id[0]===REG):[];
 function heroAv(){return `<span class="av hero"><img src="${SL.portraitOf(save,'hero')}" alt=""></span>`}
 function compAv(id){const m=SL.COMPANIONS[id];return `<span class="av" style="border-color:${SL.SUITS[m.suit].col}"><img src="${SL.portraitOf(save,id)}" alt=""></span>`}
 function recruitName(k){return SL.COMPANIONS[SL.recruitAt(save,k)]}
@@ -285,12 +292,12 @@ let toastT=0;
 function say(html,ms=5000){clearTimeout(toastT);$('toast').hidden=!html;$('toast').innerHTML=html;if(html)toastT=setTimeout(()=>{$('toast').hidden=true},ms)}
 
 // Where the party stands on the open map: a stage's index or 'm0'..'m3' for a market. Saved, so the party is where you left it.
-const place=()=>typeof save.at==='number'&&SL.courtOf(save.at)===REG||!REG&&/^m[0-3]$/.test(save.at||'')&&marketOpen(+save.at[1])?save.at:base()+Math.min(19,done());
+const place=()=>typeof save.at==='number'&&SL.courtOf(save.at)===REG||typeof save.at==='string'&&SL.roadOf(save.at)===REG&&sideOpen(save.at)?save.at:base()+Math.min(19,done());
 // The hero stops just beside a seal, so the seal stays visible.
 function standAt(at){const gap=46/scale();
-  if(typeof at==='string'){const m=MARKETS[+at[1]];return [m[0]+(m[0]>MAPW/2?-gap:gap),m[1]+14/scale()]}
+  if(typeof at==='string'){const m=spotOf(at);return [m[0]+(m[0]>MAPW/2?-gap:gap),m[1]+14/scale()]}
   const y=spot(at),x=roadX(y),big=SL.STAGES[at].kind||SL.STAGES[at].recruit!=null;return [x+(x<MAPW/2?1:-1)*(big?gap*1.15:gap),y+14/scale()]}
-const joinY=at=>typeof at==='string'?MARKETS[+at[1]][2]:spot(at);
+const joinY=at=>typeof at==='string'?spotOf(at)[2]:spot(at);
 function roadBetween(y0,y1){const out=[],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/14));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;out.push([roadX(y),y])}return out}
 
 // The drawn stand-in for a court's map: a night town in the court's colours, walls between its four parts and the throne at the top.
@@ -306,6 +313,8 @@ function courtPaint(c){
   const t=`<g fill="#0b0d0e" stroke="${C.lamp}" stroke-opacity=".5"><path d="M180 420V190h26v-22h26v22h26V420z"/><path d="M510 420V190h26v-22h26v22h26V420z"/><path d="M262 420V140l122-96 122 96V420z"/></g><text x="384" y="260" text-anchor="middle" font-family="Georgia,serif" font-size="130" fill="${C.lamp}">${SL.SUITS[c].g}</text>`;
   return SL.enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAPW} ${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[1]}"/><stop offset=".35" stop-color="${C.sky[0]}"/><stop offset="1" stop-color="#090c0b"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient></defs><rect width="${MAPW}" height="${H}" fill="url(#g)"/><circle cx="384" cy="260" r="430" fill="url(#r)"/>${t}${houses}<path d="M${pts.join('L')}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="64" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="${C.sky[1]}" stroke-width="50" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="#e6dcc4" stroke-opacity=".13" stroke-width="42" stroke-linejoin="round"/>${walls}</svg>`);
 }
+// The stand-in seal for a dungeon: an archway and a stair going down, in the court's colours.
+const dunSeal=c=>{const C=SL.COURTS[c],col=SL.SUITS[c].col;return SL.enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="${C.wall}" stroke="#1a140c" stroke-width="4"/><circle cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="4"/><path d="M34 92V56a26 26 0 0 1 52 0v36z" fill="#050607" stroke="${col}" stroke-width="3"/><path d="M40 90h40M44 82h32M48 74h24M52 66h16" stroke="${C.lamp}" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="52" r="5" fill="${C.lamp}"/></svg>`)};
 const paints={};
 /* ---------- the realm: where you choose a court ---------- */
 const REALM={H:[19.5,60],S:[29,25],D:[71,25],C:[80.5,60]};   // the middle of each court, as % across and % down
@@ -323,14 +332,13 @@ function renderRealm(){
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
   $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#2a3528"/><stop offset=".6" stop-color="#18211b"/><stop offset="1" stop-color="#0a0f0c"/></radialGradient></defs><rect width="768" height="${H}" fill="url(#rg)"/><path d="M0 ${H*.5}Q90 ${H*.54} 50 ${H*.68}T110 ${H}H0z" fill="#12303c"/><g fill="#0f1812" opacity=".9">${trees}</g><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 17">${roads}</g></svg>${courts}
     <button class="place shut" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, closed">${tent}<b>The Joker’s Stage</b><small>${all?'Opens in a later update':'Closed'}</small></button>
-    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M36 112V30h20V18h14v12h14v82zM116 112V30h14V18h14v12h20v82z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/><path d="M84 40h32v14H84z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/></svg><b>The Discard</b><small>Back down the road</small></button>
-    <button class="seal open" data-shop="1" style="left:17%;top:88%" aria-label="Market"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`;
+    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M36 112V30h20V18h14v12h14v82zM116 112V30h14V18h14v12h20v82z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/><path d="M84 40h32v14H84z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/></svg><b>The Discard</b><small>Back down the road</small></button>`;
 }
 function openRealmPop(c){
   closePop();const C=SL.COURTS[c],S2=SL.SUITS[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,k=SL.stepOf(save,c),ask=own?SL.recruitAt(save,3):C.asks,m=SL.COMPANIONS[ask],[x0,y0]=REALM[c],new2=SL.COMPANIONS[C.recruit];
   const why=open?'':save.cleared<20?'<p>Beat the Pale Deuce to pass the toll gate.</p>':`<p>Locked. Your own court comes first: beat the King of ${SL.SUITS[save.hero.suit].n}.</p>`;
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${C.name}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${C.name}</b><span class="kind">Court of ${S2.n}</span></div><p>${C.hook}</p>${open&&!beat&&save.recruits.includes(ask)?`<p class="says">${m.n}: ${says(c)}</p>`:''}${why}
-    ${open?`<p class="gr">${beat?'<b>The King is beaten.</b> Replay any stage for drops and better grades.':`<b>${n} of 20</b> stages cleared. ${save.recruits.includes(C.recruit)?'':'Someone here may join you. '}The King gives a skill point.`}</p>`:''}
+    ${open?`<p class="gr">${beat?'<b>The King is beaten.</b> Replay any stage for drops and better grades.':`<b>${n} of 20</b> stages cleared. ${save.recruits.includes(C.recruit)?'':'Someone here may join you. '}The King gives a skill point.`}</p>`:''}${save.dun.run&&save.dun.run.id[0]===c?`<p class="says">Your run in <b>${SL.DUNGEONS[save.dun.run.id].n}</b> is waiting.</p>`:''}
     ${open&&k&&!beat?`<p class="esk">You’ve beaten <b>${k} King${k>1?'s':''}</b>, and the courts are on their guard: everyone here is tougher.</p>`:''}${open?`<div class="acts"><button class="btn main" data-enter="${c}">${n?'Go in':'Enter'}</button></div>`:''}</div>`);
   const p=$('pop'),W=$('world').clientWidth,kx=W/MAPW,el=document.querySelector(`[data-court="${c}"]`),x=x0/100*W,y=y0/100*$('world').clientHeight,below=y0<45,left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),half=el.offsetHeight/2;
   p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?y+half+12:y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
@@ -356,13 +364,16 @@ function renderMap(){
     const g=s==='done'&&(save.best||{})[i];
     return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(spot(i)),spot(i))};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="${SL.stageName(i)}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${j+1}. ${st.n}</span></button>`}).join('');
   const markets=MARKETS.map((m,k)=>`<button class="seal ${marketOpen(k)?'open':'locked'}" data-market="${k}" style="${pct(m[0],m[1])}" aria-label="Market${marketOpen(k)?'':', locked'}"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`).join('');
+  // A court's own side places: its market and its two dungeons.
+  const sides=!C?'':[['m'+REG,'Market','art/map/seal-shop.webp'],...dunsHere().map(id=>['d'+id,SL.DUNGEONS[id].n,dunSeal(REG)])].map(([at,n,art])=>{const q=spotOf(at),on=sideOpen(at),id=at.slice(1),run=save.dun.run&&save.dun.run.id===id,won=at[0]==='d'&&save.dun.done[id];
+    return `<button class="seal ${on?'open':'locked'}${at[0]==='d'?' big dun':''}" data-side="${at}" style="${pct(q[0],q[1])}" aria-label="${n}${at[0]==='d'?', dungeon':''}${on?won?', won':'':', locked'}"><img src="${art}" alt="" draggable="false">${won?'<i class="ck">✓</i>':''}${run?'<i class="rn">!</i>':''}<span class="nm">${n}</span></button>`}).join('');
   const line=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
-  const side=MARKETS.map((m,k)=>`<path d="M${roadX(m[2]).toFixed(1)} ${m[2]}L${m[0]} ${m[1]}" stroke="#cdbf9c" stroke-width="4" stroke-dasharray="3 13" opacity="${marketOpen(k)?.75:.25}"/>`).join('');
+  const side=(C?['m'+REG,...dunsHere().map(id=>'d'+id)].map(spotOf):MARKETS).map((m,k)=>`<path d="M${roadX(m[2]).toFixed(1)} ${m[2]}L${m[0]} ${m[1]}" stroke="#cdbf9c" stroke-width="4" stroke-dasharray="3 13" opacity="${(C?sideOpen(k?`d${REG}${k}`:`m${REG}`):marketOpen(k))?.75:.25}"/>`).join('');
   const wide=`viewBox="0 0 ${MAPW} ${MAPH}" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"`;
   $('world').innerHTML=`<img class="paint" src="${C?paints[REG]??=courtPaint(REG):'art/map/discard.webp'}" width="768" height="${MAPH}" alt="${C?`The road through ${C.name}, up to the throne`:'A long road from a dark ditch, through fields, a bog and a burning forest, up to a ruined toll gate'}" draggable="false"><div class="fog" id="fog"></div>
     <svg class="trail" ${wide}>${side}</svg><svg class="trail" id="trail" ${wide}><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#000" stroke-opacity=".35" stroke-width="10" stroke-dasharray="1 22"/><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#e9c467" stroke-width="7" stroke-dasharray="1 22"/></svg>
     ${(C?C.legs:SL.LEGS).map((n,k)=>`<div class="leglbl${C&&(REG==='H'||REG==='C')?' right':''}" style="top:${(LEGNAME[k]/MAPH*100).toFixed(2)}%">${n}</div>`).join('')}${C?'':`<div class="leglbl gate">The Toll Gate${save.cleared>=20?'<br><button type="button" data-realm="1">On to the four courts</button>':'<small>Beyond it lie the four courts</small>'}</div>`}
-    ${seals}${markets}`
+    ${seals}${markets}${sides}`
     +[...save.party].reverse().map(id=>`<div class="walk pal"><img src="${SL.COMPANIONS[id].img||SL.placeholderArt(id)}" alt="" draggable="false"></div>`).join('')+`<div class="walk" id="heroTok"><img src="${SL.heroImg(save)}" alt="" draggable="false"></div>`;
   setLit(Math.min(lit(),done()));
   settle();
@@ -403,7 +414,7 @@ const trim=R=>{const end=R.at(-1)[2];return R.filter(q=>q[2]>end-300).map(q=>[q[
 function settleOn(R){putParty(R,R.at(-1)[2],0);findCheck()}
 function findCheck(){if(UI.view!=='map'||UI.realm||!crumbs.length)return;const y=heroY()-scrollY;$('findBtn').hidden=!!walking||(y>60&&y<innerHeight+10)}
 addEventListener('scroll',findCheck,{passive:true});
-addEventListener('resize',()=>{if(UI.view==='map'&&save){if(UI.realm){closePop();renderRealm();return}if(walking)walking.stop();settle();if(openAt!=null)openPop(openAt)}});
+addEventListener('resize',()=>{if(UI.view==='map'&&save){if(UI.realm){closePop();renderRealm();return}if(walking)walking.stop();settle();if(openAt!=null)typeof openAt==='string'?openDun(openAt.slice(1)):openPop(openAt)}});
 
 /* ---------- battle info beside a seal ---------- */
 let openAt=null;
@@ -421,20 +432,41 @@ function openPop(i){
   const note=s==='locked'?`<p>Locked. Clear stage ${done()+1}, ${SL.STAGES[base()+done()].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${SL.stageNo(i)}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
     ${s==='locked'?'':skillHTML(i)+gradeHTML(i)}${rewardHTML(st,i,s,rid,rec)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
-  // Below the seal, or above it near the bottom of the map. Then bring seal and info into view together.
-  const p=$('pop'),k=scale(),W=$('world').clientWidth,H=$('world').clientHeight,x=roadX(spot(i))*k,y=spot(i)*k,half=document.querySelector(`[data-stop="${i}"]`).offsetHeight/2,below=y+half+34+p.offsetHeight<H-90;
+  seatPop(roadX(spot(i)),spot(i),document.querySelector(`[data-stop="${i}"]`));
+}
+// Puts the info box below a seal at x, y (map pixels), or above it near the bottom of the map. Then brings seal and info into view together.
+function seatPop(mx,my,el){
+  const p=$('pop'),k=scale(),W=$('world').clientWidth,H=$('world').clientHeight,x=mx*k,y=my*k,half=el.offsetHeight/2,below=y+half+34+p.offsetHeight<H-90;
   const left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),top=below?y+half+32:y-half-18-p.offsetHeight;
   p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=top+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
   const w0=$('world').getBoundingClientRect().top+scrollY,a=w0+(below?y-half:top)-70,b=w0+(below?top+p.offsetHeight:y+half+30)+86;
   if(scrollY>a||scrollY+innerHeight<b)scrollTo({top:Math.max(0,Math.min(a,b-innerHeight)<a&&b-a>innerHeight?a:scrollY>a?a:b-innerHeight),behavior:calm()?'auto':'smooth'});
 }
+// A dungeon's info: whose story it is, the boss and its rule, what it pays, and the run if one is going.
+let giving='';
+function openDun(id){
+  closePop();openAt='d'+id;
+  const D=SL.DUNGEONS[id],open=SL.dunOpen(save,id),run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,i=SL.dunAt(id)+6,c=SL.CARDS[D.card],m=SL.COMPANIONS[D.who],nm=x=>x==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[x].n;
+  const boss=SL.STAGES[i].foes[0],rules=[...SL.skillsOfFoe(boss).map(x=>`<span><b>${x.name}</b>: ${x.x}</span>`),...SL.foeSkills(i,save).map(x=>`<span><b>${x.n}</b> +${x.lv}: ${x.x}</span>`)].join('');
+  const bad=['hero',...(mine?mine.party:save.party)].filter(x=>{const n=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return n<10||n>20});
+  const steady=!won&&(save.dun.lost[id]||0)>=SL.STEADY_AFTER;
+  const state=mine?`<p class="says"><b>Your run: fight ${mine.at+1} of 3${mine.offer?', and a boon to pick':''}.</b><br>${mine.party.length||mine.at?['hero',...mine.party].map(x=>`${nm(x)} ${mine.hp[x]?`${mine.hp[x].hp}/${mine.hp[x].max}`:'full'}`).join(' · '):'Full health'}</p>`
+    :other?`<p class="says">You have a run going in <b>${SL.DUNGEONS[other.id].n}</b>. Starting here gives it up.</p>`:'';
+  const start=other?'Give that up and start here':won?'Start a run':'Start the run';
+  const acts=!open?'':bad.length?'<a class="btn main" href="camp.html">Fix decks at camp</a>':mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`:`${steady?`<button class="btn" data-run="${id}" data-steady="1">Steady hand</button>`:''}<button class="btn main" data-run="${id}">${start}</button>`;
+  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${D.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${D.n}</b><span class="kind">Dungeon</span></div><p>${D.d}</p>
+    ${open?`<p class="gr">Three fights in a row, the last one always the same boss. Health carries over, and you pick a boon after each of the first two.</p><div class="esk foes sk"><span><b>Boss: ${D.boss.n}</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run, for the same reward.</p>`:''}
+    <div class="rwrow"><button type="button" class="rwcard${won?' got':''}" data-zoom="${D.card}" aria-label="View reward card ${c.n}">${SL.cardFace(D.card)}</button><div class="rw"><span class="rl">${won?`Won ${won} time${won>1?'s':''}`:'First win · tap the card to read it'}</span>${won?`<span>A card from this court</span><span>${SL.DUNPAY.shards} shards</span>${id[1]==='2'?'<span>Sometimes another copy of a Legendary you have</span>':''}<span class="rl">${c.n} already earned</span>`:`<span><b>${c.n}</b>, ${m.n}’s own Legendary</span><span>${SL.DUNPAY.shards} shards</span>`}</div></div>`
+    :`<p>Locked. ${save.recruits.includes(D.who)?'':`${m.n} joins first. `}It opens when you clear stage ${D.opens} of this court, ${SL.STAGES[SL.courtAt(D.court)+D.opens-1].n}.</p>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`);
+  const q=spotOf('d'+id);seatPop(q[0],q[1],document.querySelector(`[data-side="d${id}"]`));
+}
 function enterMap(){
-  closePop();UI.realm=false;region(typeof save.at==='number'?SL.courtOf(save.at):null);history.replaceState(null,'','#map');show('map');look(heroY());findCheck();
+  closePop();UI.realm=false;region(SL.roadOf(save.at));history.replaceState(null,'','#map');show('map');look(heroY());findCheck();
   const n=done(),justWon=lit()<n;
   // Just won a stage: light the road to the next seal.
   if(justWon){keepLit(n);
     setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
-    say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.`)}
+    say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.${REG&&n===7?' So is the court’s market, just up the road.':''}${dunsHere().filter(id=>SL.DUNGEONS[id].opens===n).map(id=>` A dungeon has opened too: ${SL.DUNGEONS[id].n}.`).join('')}`,REG?7000:5000)}
   else if(lit()!==n)keepLit(n);
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
@@ -475,7 +507,7 @@ function zoom(id){
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
     <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('stats'))$('stats').remove();else if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('stats'))$('stats').remove();else if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"],[data-side="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
 // Play stats: the player chooses when to share them, and where. Phones get the share sheet; computers save a file.
 function statsPanel(){
   const n=SL.playStats().fights.length;
@@ -521,20 +553,28 @@ document.addEventListener('click',e=>{
   if(t.closest('#titleBtn')){menu(false);closePop();history.replaceState(null,'','index.html');show('title');scrollTo(0,0);return}
   if(t.closest('#findBtn')){look(heroY(),true);return}
   if(t.closest('#popX')){closePop();return}
-  // The realm: courts, the Discard's gate and the market.
+  // The realm: courts and the Discard's gate.
   if(t.closest('#realmBtn')||t.closest('[data-realm]')){enterRealm();return}
   const en=t.closest('[data-enter]');if(en){enterCourt(en.dataset.enter);return}
+  // A dungeon's buttons. Giving up a run takes two taps.
+  const ru=t.closest('[data-run]');if(ru){SL.dunStart(save,ru.dataset.run,!!ru.dataset.steady);location.href='battle.html#dungeon';return}
+  const gu=t.closest('[data-giveup]');if(gu){if(giving!==gu.dataset.giveup){giving=gu.dataset.giveup;gu.textContent='Tap again to give up';setTimeout(()=>{giving='';if(gu.isConnected)gu.textContent='Give up'},4000)}else{giving='';const id=gu.dataset.giveup;SL.dunQuit(save);renderMap();openDun(id)}return}
   if(t.closest('.pop'))return;
   if(UI.realm){const c=t.closest('[data-court]');
     if(c){if(UI.rc===c.dataset.court&&$('pop'))closePop();else{UI.rc=c.dataset.court;openRealmPop(UI.rc)}return}
     if(t.closest('[data-discard]')){save.at=19;SL.store(save);enterMap();return}
-    if(t.closest('[data-shop]')){location.href='shop.html';return}
     if(t.closest('[data-tent]')){say(save.kings.length===4?'All four Kings have fallen. The Joker’s Stage opens in a later update.':'Closed, for now. The music inside stops when you come near.');return}
     if(t.closest('.world')){closePop();return}}
   const st=t.closest('[data-stop]');if(st){const i=+st.dataset.stop;
     if(walking&&save.at===i){walking.finish();return}
     if(openAt===i){closePop();return}
     if(stopState(i)==='locked'){if(walking)walking.stop();openPop(i)}else{warmFight(i);travel(i,()=>openPop(i))}return}
+  const sd=t.closest('[data-side]');if(sd){const at=sd.dataset.side,id=at.slice(1);
+    if(at[0]==='m'&&!sideOpen(at)){closePop();say(`Beat the Jack of ${SL.SUITS[REG].n}, stage 7, to open this market.`);return}
+    if(walking&&save.at===at){walking.finish();return}
+    if(openAt===at){closePop();return}
+    if(!sideOpen(at)){if(walking)walking.stop();openDun(id);return}
+    travel(at,()=>{if(at[0]==='m')location.href='shop.html#'+id;else openDun(id)});return}
   const mk=t.closest('[data-market]');if(mk){const k=+mk.dataset.market;
     if(!marketOpen(k)){closePop();const n=marketStage(k);say(`Beat stage ${n}, ${SL.STAGES[n-1].n}, to open this market.`);return}
     if(walking&&save.at==='m'+k){walking.finish();return}

@@ -137,6 +137,15 @@ const CARDS = {
  timber:{n:'Timber!',s:'C',t:'Attack',c:3,r:'Legendary',x:'Deal 16 earth. Every enemy gains Rooted.',grp:'Court of Clubs',court:'C',boss:'Jack',img:null},
  queensgarrison:{n:'Queen’s Garrison',s:'C',t:'Attack',c:3,r:'Legendary',x:'Deal 8 earth to every enemy, +2 for each set card and each ally with Barkskin.',grp:'Court of Clubs',court:'C',boss:'Queen',img:null},
  kingspeace:{n:'King’s Peace',s:'X',t:'Item',c:2,r:'Legendary',x:'The next 2 hits on the party deal no damage.',grp:'Court of Clubs',court:'C',boss:'King',img:null},
+ // The dungeons' Legendaries (dungeons.js): one for each companion, for the first win. dun: which dungeon; boss: keeps them out of drops, packs and markets.
+ cookscurse:{n:'The Cook’s Curse',s:'S',t:'Attack',c:2,r:'Legendary',x:'Deal 7 lightning. Move every harmful status from the party to the target. Apply Hexed.',grp:'Dungeons',court:'S',own:'morrow',dun:'S1',boss:'dungeon',img:null},
+ ninedays:{n:'Nine Days',s:'S',t:'Attack',c:2,r:'Legendary',x:'Deal 12 lightning, +6 for each round this has waited in your hand, up to 30.',grp:'Dungeons',court:'S',own:'vesper',dun:'S2',boss:'dungeon',img:null},
+ newsong:{n:'The New Song',s:'H',t:'Item',c:4,r:'Legendary',x:'Every ally becomes Inspired. Until your next turn, Inspired isn’t used up.',grp:'Dungeons',court:'H',own:'lark',dun:'H1',boss:'dungeon',img:null},
+ vigil:{n:'Vigil',s:'H',t:'Item',c:2,r:'Legendary',x:'At your next turn, every standing ally heals back the damage they took since.',grp:'Dungeons',court:'H',own:'maren',dun:'H2',boss:'dungeon',img:null},
+ contraption:{n:'The Contraption',s:'D',t:'Item',c:2,r:'Legendary',x:'Until your next turn, every card anyone plays fires 4 at a random enemy.',grp:'Dungeons',court:'D',own:'tamsin',dun:'D1',boss:'dungeon',img:null},
+ burnbooks:{n:'Burn the Books',s:'D',t:'Attack',c:3,r:'Legendary',x:'Discard the rest of your hand and deal 7 fire for each card. Apply Burning.',grp:'Dungeons',court:'D',own:'ash',dun:'D2',boss:'dungeon',img:null},
+ oldoak:{n:'The Old Oak',s:'C',t:'Item',c:2,r:'Legendary',x:'For the rest of the fight, each round ends with 15 earth to the enemy who dealt the most damage.',grp:'Dungeons',court:'C',own:'rowan',dun:'C1',boss:'dungeon',img:null},
+ watchholds:{n:'The Watch Holds',s:'C',t:'Item',c:2,r:'Legendary',x:'Until your next turn, your party’s set cards stay set when they trigger.',grp:'Dungeons',court:'C',own:'brannoc',dun:'C2',boss:'dungeon',img:null},
  // Court of Spades (no art yet).
  exposednerve:{n:'Exposed Nerve',s:'S',t:'Attack',c:1,r:'Rare',x:'Deal 2 lightning, +1 for each status on the target.',grp:'Court of Spades',court:'S',img:null},
  quickhands:{n:'Quick Hands',s:'S',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 2, +1 for each chain link, up to 5.',grp:'Court of Spades',court:'S',img:null},
@@ -437,26 +446,32 @@ const STAGES = [
 // these helpers turn it into "stage 7 of the Court of Spades" and say whether it's done, next or locked.
 // Progress: s.cleared counts Discard stages only; s.courts = {S:7, …} counts each court's, and is missing until the player first enters it.
 const DISCARD = 20, CT = window.COURTS || {ORDER:[], ENEMIES:{}, COURTS:{}, TUNE:{}, SKILLS:{}};
-Object.assign(ENEMIES, CT.ENEMIES);
+const DN = window.DUNGEONS || {LIST:[], ENEMIES:{}, D:{}, TUNE:{}, SKILLS:{}, BOONS:{}, PAY:{}};
+Object.assign(ENEMIES, CT.ENEMIES, DN.ENEMIES);
 for(const c of CT.ORDER) STAGES.push(...CT.COURTS[c].stages.map(st => ({...st, court:c})));
-const courtOf = i => i < DISCARD ? null : CT.ORDER[Math.floor((i - DISCARD)/20)];   // null: the Discard
+// After the courts come the dungeons (dungeons.js), 7 fights each: the six that can come first, then the boss.
+const DEEP = STAGES.length, dunAt = id => DEEP + 7*DN.LIST.indexOf(id), dunOf = i => i >= DEEP ? DN.LIST[Math.floor((i - DEEP)/7)] : null;
+for(const id of DN.LIST){ const d = DN.D[id]; for(const f of [...d.fights, {...d.boss, kind:'boss'}]) STAGES.push({...f, court:d.court, dun:id}); }
+const courtOf = i => i < DISCARD ? null : i >= DEEP ? DN.D[dunOf(i)].court : CT.ORDER[Math.floor((i - DISCARD)/20)];   // null: the Discard
 const courtAt = c => c ? DISCARD + 20*CT.ORDER.indexOf(c) : 0;                       // the index of a court's stage 1
-const posOf = i => i % 20;                                                        // 0-19 within its own road
+const posOf = i => i >= DEEP ? (i - DEEP) % 7 : i % 20;                             // 0-19 within its own road (a dungeon's fights: 0-5, boss 6)
 const doneIn = (s, c) => c ? s.courts[c] || 0 : s.cleared;
-const stopState = (s, i) => { const n = doneIn(s, courtOf(i)), p = posOf(i); return p < n ? 'done' : p === n && (!courtOf(i) || courtOpen(s, courtOf(i))) ? 'live' : 'locked'; };
+const stopState = (s, i) => { if(dunOf(i)) return 'live'; const n = doneIn(s, courtOf(i)), p = posOf(i); return p < n ? 'done' : p === n && (!courtOf(i) || courtOpen(s, courtOf(i))) ? 'live' : 'locked'; };
 const isDone = (s, i) => stopState(s, i) === 'done', isNext = (s, i) => stopState(s, i) === 'live';
 const progress = s => s.cleared + Object.values(s.courts || {}).reduce((a, n) => a + n, 0);   // every stage cleared anywhere
 const stageNo = i => posOf(i) + 1;
-const stageName = i => courtOf(i) ? `${CT.COURTS[courtOf(i)].name}, stage ${stageNo(i)}` : `Stage ${stageNo(i)}`;
+const stageName = i => dunOf(i) ? DN.D[dunOf(i)].n : courtOf(i) ? `${CT.COURTS[courtOf(i)].name}, stage ${stageNo(i)}` : `Stage ${stageNo(i)}`;
 // The fight the player is working towards on the road they're standing on (camp builds decks for it).
-const nextStage = s => { const c = typeof s.at === 'number' ? courtOf(s.at) : null; return courtAt(c) + Math.min(19, doneIn(s, c)); };
+// s.at is a stage index, 'm0'-'m3' (a market in the Discard), 'mS' (a court's market) or 'dS1' (a dungeon); roadOf says which map that's on.
+const roadOf = at => typeof at === 'number' ? courtOf(at) : /^[md][SHDC]/.test(at || '') ? at[1] : null;
+const nextStage = s => { const c = roadOf(s.at); return courtAt(c) + Math.min(19, doneIn(s, c)); };
 // Your own court comes first. Once its King has fallen, the others open, in any order.
 const courtOpen = (s, c) => s.cleared >= DISCARD && (c === s.hero.suit || s.kings.includes(s.hero.suit));
 // How many Kings had fallen before this one: 0-3. Courts get tougher with it (courts.js TUNE step and fierce).
 const stepOf = (s, c) => { const k = s.kings.indexOf(c); return Math.min(3, k < 0 ? s.kings.length : k); };
 // How sturdy the enemies are on stage i, and how much extra their hits deal.
-const toughAt = (s, i) => { const c = courtOf(i); return c ? CT.TUNE[c].hp[posOf(i)] * CT.TUNE[c].step[stepOf(s, c)] : TOUGH[i]; };
-const fierceAt = (s, i) => { const c = courtOf(i); return c ? CT.TUNE[c].bite[posOf(i)] + CT.TUNE[c].fierce[stepOf(s, c)] : FIERCE[i]; };
+const toughAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).hp[posOf(i)] * CT.TUNE[c].step[stepOf(s, c)] : TOUGH[i]; };
+const fierceAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).bite[posOf(i)] + CT.TUNE[c].fierce[stepOf(s, c)] : FIERCE[i]; };
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
 const TOUGH = [1, 1, 1, 1, 1.5, 1.5, 1.55, 0.9, 1.85, 1.1, 2.05, 1.7, 2.4, 1.3, 1.45, 2.6, 1.1, 1.1, 1.1, 2.0];
 // Extra damage on every enemy attack, per stage.
@@ -470,7 +485,7 @@ const FIERCE = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2];
 // and the stage info on the map. Fierce is on every enemy of the stage; court enemies also have their own (skillsOfFoe, from courts.js).
 // Each skill: k (key), n (name), lv (how much), x (what it does).
 const foeSkills = (i, s) => { const n = fierceAt(s, i); return n ? [{k:'fierce', n:'Fierce', lv:n, x:`Their attacks deal ${n} more damage on every hit.`}] : []; };
-const skillsOfFoe = id => (ENEMIES[id].sk || []).map(([k, n, o]) => ({k, name:n, x:CT.SKILLS[k](o), ...o}));   // o.n is the skill's number, so its name is `name`
+const skillsOfFoe = id => (ENEMIES[id].sk || []).map(([k, n, o]) => ({k, name:n, x:(DN.SKILLS[k] || CT.SKILLS[k])(o), ...o}));   // o.n is the skill's number, so its name is `name`
 // How strict the grade is, per stage. Grades start at 100: −25 per fallen ally, −6 for each round after `rounds`,
 // and −1 for every `dmg` damage the party takes. Smaller numbers make an S harder to earn.
 const GRADING = {
@@ -490,7 +505,7 @@ function canUse(charId, cardId, save){
 const KEY = 'suitless.save', VER = 1;
 let mem = null;
 function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {};   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart)
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
@@ -511,7 +526,7 @@ const LOG = 'suitless.log', NOW = 'suitless.fight', LOGMAX = 600;
 const peek = (k, none) => { try{ return JSON.parse(localStorage.getItem(k)) ?? none; }catch(e){ return none; } };
 function keep(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 // A short code for the current balance. It changes by itself when enemies, difficulty, grading or cards change, so old and new results aren't mixed up.
-function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, CT.TUNE, Object.values(CT.ENEMIES).map(e=>[e.hp, e.deck, e.sk]), Object.values(CARDS).map(c=>[c.c, c.x])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
+function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, CT.TUNE, DN.TUNE, Object.values(CT.ENEMIES).map(e=>[e.hp, e.deck, e.sk]), Object.values(CARDS).map(c=>[c.c, c.x])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
 // The log, with a made-up code for this device so files from the same player can be matched up.
 // Each fight gets a number (n) so the sheet can tell which ones it already has; `sent` is the last number it confirmed.
 function getLog(){ let L = peek(LOG, null); if(!L){ L = {player:Date.now().toString(36), fights:[], next:0, sent:0}; keep(LOG, L); }
@@ -525,6 +540,7 @@ function fileLeft(){ const f = peek(NOW, null); try{ localStorage.removeItem(NOW
 function fightStart(s, stage, guest, decks){
   fileLeft(); store(s);
   const f = {run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), t0:Date.now(), suit:s.hero.suit, stage:stage+1, replay:isDone(s, stage), party:[...s.party], guest, decks, used:{}, chain:0, breaks:0};
+  if(dunOf(stage)){ const r = s.dun.run; Object.assign(f, {dun:r.id, fight:r.at + 1, boons:[...r.boons], replay:!!s.dun.done[r.id]}); if(r.steady) f.steady = 1; }
   if(courtOf(stage)){ f.court = courtOf(stage); f.step = stepOf(s, f.court); }   // stage 21 and up: which court, and how many Kings had fallen before
   const sk = ['hero', ...s.party].filter(id => skillsOf(s, id).length); if(sk.length) f.skills = Object.fromEntries(sk.map(id => [id, skillsOf(s, id).map(k => k.id)]));   // only when someone has skills
   return f;
@@ -588,8 +604,8 @@ const PACK_PRICE = 50, PITY = 8, STOCK = 8;
 const roster = s => ['hero', ...s.recruits];
 // Everything a player can earn here: any non-enemy card someone on the roster can use.
 // Free (0-cost) cards only come in starter decks in the Discard (Adam, 14 December 2026): they were the strongest cards in the
-// game, worth about 25 points of win rate to a party. They never drop, come in packs or sit in the market. The court
-// markets may sell them, once they're tested with the full court card pool.
+// game, worth about 25 points of win rate to a party. They never drop, come in packs or sit in the Discard's markets. Each court's
+// market sells one of them, once (FREEBIE).
 const later = k => CARDS[k].c===0;
 // A court companion's class cards wait until that companion joins (B-039): no drops, packs or market, and camp doesn't list them.
 // After that, the hero of their suit can find and use them too.
@@ -665,10 +681,47 @@ function stock(s){
   return s.shop.stock;
 }
 function buy(s, k){ const p = PRICE[CARDS[k].r]; if(!p || s.shards<p || !s.shop.stock.includes(k)) return false; s.shards-=p; grant(s,k); s.shop.stock = s.shop.stock.filter(x=>x!==k); store(s); return true; }
+// ---------- the court markets ----------
+// One on each court's road, open once its Jack has fallen. It always has the court's nine Rares and Epics (a companion's own cards once they've
+// joined), and one free card that can be bought a single time: a chase card, so it costs FREECOST whatever its rarity (Adam, 16 December 2026).
+const FREEBIE = {S:'rally', H:'bandage', D:'tonic', C:'holdfast'}, FREECOST = 250;
+const courtMarketOpen = (s, c) => doneIn(s, c) >= 7;
+const courtStock = (s, c) => [...(waits(s, FREEBIE[c]) ? [] : [FREEBIE[c]]), ...courtSet(c).filter(k => !CARDS[k].boss && !waits(s, k)).sort((a, b) => RAR.indexOf(CARDS[a].r) - RAR.indexOf(CARDS[b].r) || CARDS[a].c - CARDS[b].c)];
+const courtPrice = k => Object.values(FREEBIE).includes(k) ? FREECOST : PRICE[CARDS[k].r];
+function buyCourt(s, c, k){ const p = courtPrice(k), free = k === FREEBIE[c]; if(!courtMarketOpen(s, c) || !courtStock(s, c).includes(k) || s.shards < p || free && s.once[k]) return false;
+  s.shards -= p; if(free) s.once[k] = 1; grant(s, k); store(s); return true; }
+// ---------- dungeon runs (dungeons.js) ----------
+// The run in progress lives in the save, so a player can stop between fights and come back. s.dun.run:
+// id, at (fights won: 0-2), path (which two of the six fights), party (who set out), hp ({id:{hp, max}} after the last fight; missing: full),
+// boons (kept so far), offer (two boons waiting to be picked from), steady (enemies at STEADY_HP), charmed (the Lucky Charm is used up).
+const dunOpen = (s, id) => doneIn(s, DN.D[id].court) >= DN.D[id].opens;
+const dunStage = s => { const r = s.dun.run; return r ? dunAt(r.id) + (r.at < 2 ? r.path[r.at] : 6) : null; };
+function dunStart(s, id, steady){ const a = Math.floor(Math.random()*6), b = (a + 1 + Math.floor(Math.random()*5)) % 6;
+  s.dun.run = {id, at:0, path:[a, b], party:[...s.party], hp:{}, boons:[], offer:null, steady:!!steady}; store(s); return s.dun.run; }
+function dunQuit(s){ s.dun.run = null; store(s); }
+// A fight in the run is won. team: {id:{hp, max}} as it ended. The fallen come back with a quarter of their health.
+function dunWin(s, team, charmed){
+  const r = s.dun.run, d = DN.D[r.id]; r.at++; if(charmed) r.charmed = true;
+  for(const id in team) r.hp[id] = {hp:team[id].hp || Math.ceil(team[id].max/4), max:team[id].max};
+  if(r.at < 3){ const hurt = Object.values(r.hp).reduce((a, u) => a + u.max - u.hp, 0), L = Object.keys(DN.BOONS).filter(k => !r.boons.includes(k) && !(DN.BOONS[k].now && hurt < 8) && !(k==='warmup' && !r.party.length));
+    const one = pick(L); r.offer = [one, pick(L.filter(k => k !== one))]; store(s); return {offer:r.offer}; }
+  const first = !s.dun.done[r.id], R = {id:r.id, first, card:null, extra:null, shards:DN.PAY.shards}, second = r.id[1] === '2';
+  s.dun.done[r.id] = (s.dun.done[r.id]||0) + 1; delete s.dun.lost[r.id]; s.dun.run = null;
+  if(first) R.card = d.card; else { R.card = courtCard(s, d.court); if(second && Math.random()*100 < DN.PAY.extra){ const L = courtSet(d.court).filter(k => CARDS[k].r==='Legendary' && s.owned[k] > 0 && s.owned[k] < 3); if(L.length) R.extra = pick(L); } }
+  grant(s, R.card); grant(s, R.extra); s.shards += R.shards; store(s); return R;
+}
+// The run is lost. Returns how many in a row, while the dungeon hasn't been won yet (for the steady hand).
+function dunLose(s){ const id = s.dun.run.id; s.dun.run = null; if(!s.dun.done[id]) s.dun.lost[id] = (s.dun.lost[id]||0) + 1; store(s); return s.dun.lost[id] || 0; }
+function takeBoon(s, k){ const r = s.dun.run; if(!r || !r.offer || !r.offer.includes(k)) return false; r.offer = null;
+  const team = Object.values(r.hp);
+  if(k==='breath') team.forEach(u => u.hp = Math.min(u.max, u.hp + 10));
+  else if(k==='dressing'){ const u = team.sort((a, b) => a.hp/a.max - b.hp/b.max)[0]; if(u) u.hp = u.max; }
+  r.boons.push(k); store(s); return true; }
 function buyPack(s){ if(s.shards<PACK_PRICE) return null; s.shards-=PACK_PRICE; const r = openPack(s); s.shards += r.reduce((a,d)=>a+d.bonus,0); store(s); return r; }
 // Where a card comes from, for the collection's unfound cards.
 function source(s, k){
   const c = CARDS[k], out = [];
+  if(c.dun) return `The first time you win ${DN.D[c.dun].n}, a dungeon in the Court of ${SUITS[c.court].n}`;
   if(c.court){ const w = `the Court of ${SUITS[c.court].n}`, n = STAGES.findIndex(st => st.rw===k);
     return c.boss ? `From the ${c.boss} of ${SUITS[c.court].n}` : `${n>=0 ? `First clear of stage ${stageNo(n)} in ${w}, and drops there` : `Drops in ${w}`}${s.kings.includes(c.court) ? ' · packs and the market' : ''}`; }
   if(c.hero && !heroSuits(s).includes(c.s)) return `Only for a ${SUITS[c.s].n} hero`;
@@ -676,7 +729,7 @@ function source(s, k){
   for(const [id,m] of Object.entries(COMPANIONS)) if(m.deck[k]) out.push(`Comes with ${m.n}`);
   STAGES.slice(0, DISCARD).forEach((st,i)=>{ if(rewardId(st.rw, s.hero.suit)===k) out.push(`First clear of stage ${i+1}, ${st.n}`); });
   const usable = roster(s).some(id=>canUse(id,k,s));
-  if(later(k)){ if(!out.length) out.push('Found later, in the courts'); }
+  if(later(k)){ const at = Object.keys(FREEBIE).find(x => FREEBIE[x]===k); if(at && !s.once[k]) out.push(`One for sale in ${CT.COURTS[at] ? CT.COURTS[at].name.replace(/^The/, 'the') : 'a court'}’s market`); else if(!out.length) out.push('Found later, in the courts'); }
   else if(usable) out.push(c.r==='Legendary' ? 'Rare drops and packs' : 'Random drops, packs and the market');
   else { const m = Object.values(COMPANIONS).find(m=>m.suit===c.s); out.push(m ? `Drops once ${m.n} joins` : 'Drops later'); }
   return out.join(' · ');
@@ -692,7 +745,15 @@ function courtBg(i){
   return enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[0]}"/><stop offset="1" stop-color="${C.sky[1]}"/></linearGradient><radialGradient id="m"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".55"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="url(#s)"/><circle cx="400" cy="${250-leg*20}" r="${230+leg*50}" fill="url(#m)"/><text x="400" y="${300-leg*10}" text-anchor="middle" font-family="Georgia,serif" font-size="${120+leg*30}" fill="${C.lamp}" opacity=".28">${g}</text><g fill="${C.wall}" opacity=".6">${far}</g><g fill="${C.lamp}">${lamps}</g><g fill="${C.wall}">${near}</g><rect y="520" width="800" height="80" fill="#0a0f0c" opacity=".75"/></svg>`);
 }
 // A stage's battle backdrop: in the Discard one per leg, the Deuce's arena for stage 20 (index 19).
-const stageBg = i => courtOf(i) ? courtBg(i) : `art/backgrounds/bg-${i===19 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(i/5)]}.webp`;
+// A dungeon's drawn backdrop: a vaulted cellar in the court's colours, darker for the second one, with a lit door at the end for the boss.
+function dunBg(i){
+  const C = CT.COURTS[courtOf(i)], end = posOf(i) === 6, deep = dunOf(i)[1] === '2';
+  const arch = (w, h, y, o) => `<path d="M${400-w} 600V${y+h}Q${400-w} ${y} 400 ${y}Q${400+w} ${y} ${400+w} ${y+h}V600z" fill="${C.sky[1]}" fill-opacity="${o}" stroke="#000" stroke-opacity=".5" stroke-width="14"/>`;
+  const stones = Array.from({length:70}, (_, k) => `<rect x="${(k*137)%800}" y="${(k*211)%600}" width="${40+(k*29)%50}" height="22" rx="3" opacity="${.05+(k%4)*.03}"/>`).join('');
+  const lamps = [130, 670].map(x => `<circle cx="${x}" cy="260" r="120" fill="url(#m)"/><path d="M${x-9} 262h18l-5 26h-8z" fill="#000" opacity=".6"/><path d="M${x} 236c9 12 9 20 0 26-9-6-9-14 0-26z" fill="${C.lamp}"/>`).join('');
+  return enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="m"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient></defs><rect width="800" height="600" fill="${C.wall}"/><g fill="#fff">${stones}</g>${arch(330, 260, 40, .35)}${arch(230, 210, 120, .45)}${arch(140, 160, 200, .6)}<path d="M330 600V380Q330 300 400 300Q470 300 470 380V600z" fill="${end ? C.lamp : '#05070a'}" opacity="${end ? .75 : .9}"/>${end ? '<circle cx="400" cy="420" r="260" fill="url(#m)"/>' : ''}${lamps}<rect width="800" height="600" fill="#000" opacity="${deep ? .32 : .12}"/></svg>`);
+}
+const stageBg = i => dunOf(i) ? dunBg(i) : courtOf(i) ? courtBg(i) : `art/backgrounds/bg-${i===19 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(i/5)]}.webp`;
 // Every picture a fight at stage i will show for this save: backdrop, figures, portraits and the party's small card art.
 // The map starts loading these when a seal is tapped, so the battle opens already painted.
 function stageArt(s, i){
@@ -824,5 +885,5 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) if(CARDS[k].img !== null) CARDS[k].img = `art/cards/${k}.webp`;   // img: null = no art yet (v0.9 court cards): drawn instead
-return {DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

@@ -3,7 +3,7 @@
 // Nothing here needs changing for a new version: offline.js (part 2) looks for changed files each time the map opens.
 // If a page or script is added to the game, add it to CODE below.
 const BOX = 'suitless-1';
-const CODE = ['index.html','battle.html','camp.html','shop.html','courts.js','data.js','story-courts.js','story.js','offline.js',
+const CODE = ['index.html','battle.html','camp.html','shop.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js',
   'logo.webp','fonts/fonts.css','fonts/cinzel-700.woff2','fonts/crimson-text-600.woff2','art/files.json'];
 const ROOT = new URL('./', self.location).pathname;
 

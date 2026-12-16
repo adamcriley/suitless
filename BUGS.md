@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-043**
+Next number: **B-044**
 
 ---
 
@@ -34,6 +34,12 @@ Next number: **B-043**
 ---
 
 ## Fixed
+
+### B-043 · Pale text on the gold buttons in the result panels
+- Where: Battle > victory and defeat panels, the gold button (Continue, Try again)
+- Type: UI | Priority: P3
+- Actual: cream text on gold, hard to read. A panel rule was overriding the button's own dark text.
+- Fixed 16 December 2026 with the dungeons (battle.html, `.panel .row2 .btn`)
 
 ### B-042 · "Or the chain breaks" shows while a Held Note protects it
 - Where: battle, the card panel after Lark's Held Note (`chainLine()` in battle.html)

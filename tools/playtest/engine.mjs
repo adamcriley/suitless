@@ -13,6 +13,7 @@ function hook(src, find, put, file){
   return src.replace(find, () => put);
 }
 const COURTS = new vm.Script(read('courts.js'), {filename:'courts.js'});
+const DUNG = new vm.Script(read('dungeons.js'), {filename:'dungeons.js'});
 const DATA = new vm.Script(read('data.js'), {filename:'data.js'});
 // startTurn runs in the background, so its crashes are caught and kept for the report.
 const BATTLE = new vm.Script(hook(hook(lastScript(read('battle.html')), 'async function startTurn(){', 'function startTurn(){return startTurn0().catch(e=>{window.CRASH??=e})} async function startTurn0(){', 'battle.html'), 'function render(){', 'function render(){if(window.NODRAW)return;', 'battle.html'), {filename:'battle.html', lineOffset:read('battle.html').slice(0, read('battle.html').lastIndexOf('<script>')).split('\n').length - 1});
@@ -37,15 +38,15 @@ function sandbox(rand, hash = '', store = {}){
   w.window = w; w.globalThis = w; w.els = els; w.store = store;
   vm.createContext(w);
   vm.runInContext('Math', w).random = rand;
-  COURTS.runInContext(w); DATA.runInContext(w);
+  COURTS.runInContext(w); DUNG.runInContext(w); DATA.runInContext(w);
   return w;
 }
 // Just the shared data and save logic (cards, stages, rewards, shop).
 export const gameData = (rand = Math.random) => sandbox(rand).SL;
 // A fight on stage n (1-20 the Discard, 21-100 the courts) from a save. draw=true also runs the screen-drawing code, to catch crashes there.
 export function openBattle(save, stage, rand, draw = false, steady = false){
-  const w = sandbox(rand, '#stage-' + stage + (steady ? '/steady' : ''), {'suitless.save':JSON.stringify(save)});
-  w.NODRAW = !draw; if(TUNED) for(const c in TUNED) Object.assign(w.COURTS.TUNE[c], TUNED[c]);
+  const w = sandbox(rand, stage==='dungeon' ? '#dungeon' : '#stage-' + stage + (steady ? '/steady' : ''), {'suitless.save':JSON.stringify(save)});
+  w.NODRAW = !draw; if(TUNED) for(const c in TUNED) Object.assign(w.COURTS.TUNE[c] || w.DUNGEONS.TUNE[c], TUNED[c]);
   BATTLE.runInContext(w);
   return w;
 }

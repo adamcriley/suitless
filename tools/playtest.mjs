@@ -11,6 +11,8 @@
 //   node tools/playtest.mjs --only power --cards redtide,encore        card power for just these cards
 //   node tools/playtest.mjs --with rowan --only stages --stages 6-20   a court companion (lark, rowan) in place of the newest companion from stage 6
 //   node tools/playtest.mjs --only parties --skills "vesper=3,0,3,1"    the same with skills: how far down each branch, then 1 for the capstone
+//   node tools/playtest.mjs --only dungeons [--ids S1,H2]               the dungeons (dungeons.js): whole runs on the day each opens; writes reports/dungeons.md
+//   node tools/playtest.mjs --only dungeontune [--ids S1]               finds the numbers in dungeons.js TUNE (about 10 minutes for all eight)
 //   node tools/playtest.mjs --only worth                               what each card adds to a late party, for camp's Recommended build in the courts:
 //                                                                      rewrites the WORTH list in camp.html (about 10 minutes; run after adding or changing cards)
 //   node tools/playtest.mjs --only courts                              the four courts (courts.js) with realistic saves: every stage as your own court, and the big
@@ -40,6 +42,9 @@ const LIMITS = {
 const AIM = [68,66,64,62,60,57, 50, 62,60,56,57,55,53, 45, 55,53,51,49,46, 38];
 const EASE = 9;   // tuning looks at the careful and the steady player together, so no court is far harsher than another on weaker players; their average aims this far below AIM
 const share = t => Math.round(t.wins/t.fights*100);
+// The dungeons (dungeons.js). How often a run should be won at the first try, averaged over the careful and the steady player, and how often each of
+// the six fights on the way should be won alone at full health, so the two that are drawn matter less than how you play them.
+const DUNAIM = {1:40, 2:33}, WAYAIM = 91;
 
 if(!isMainThread) parentPort.on('message', async job => parentPort.postMessage(await run(job)));
 else await main();
@@ -62,11 +67,14 @@ async function main(){
   const quick = has('quick'), only = arg('only'), want = k => !only || only===k;
   const suits = [...arg('suits', 'HDCS').toUpperCase()], [from, to = from] = arg('stages', '1-20').split('-').map(Number), seed = +arg('seed', 1);
   if(has('decks')) process.env.DECKS = arg('decks');   // --decks starter: the party sweep keeps starter decks instead of Recommended build
+  if(arg('extras')==='on') process.env.EXTRAS = '1';   // --extras on: court players arrive with every dungeon won and every free card bought in the courts before
   if(has('court')) process.env.COURT = arg('court');   // --court off: the party sweep leaves the court card sets out
   if(has('skills')) process.env.SKILLS = arg('skills');   // --skills "vesper=3,0,3,1": the party sweep gives these characters these skills
   if(only==='parties') return parties({quick, seed:+arg('seed', 1), fights:+arg('fights', quick ? 15 : 40)});
   if(only==='courts') return courts({suits, seed, players:+arg('fights', quick ? 60 : 240)});
   if(only==='tune') return tune({suits, seed, players:+arg('fights', quick ? 80 : 240)});
+  if(only==='dungeons') return dungeons({ids:arg('ids'), seed, players:+arg('fights', quick ? 60 : 200)});
+  if(only==='dungeontune') return dungeonTune({ids:arg('ids'), seed, players:+arg('fights', quick ? 60 : 160)});
   if(only==='worth') return worth({seed:+arg('seed', 1), fights:+arg('fights', quick ? 20 : 200)});
   if(only && !['stages','campaign','power','cards'].includes(only) || suits.some(s => !'HDCS'.includes(s)) || !(from >= 1 && to <= 20 && from <= to)){ console.log('Check the options: --only stages|campaign|power|cards, --suits from HDCS, --stages between 1-20.'); process.exitCode = 1; return; }
   const fights = +arg('fights', quick ? 40 : 200), runs = quick ? 4 : 20, powerFights = quick ? 25 : 100;
@@ -150,6 +158,46 @@ async function courts({suits, seed, players}){
   const probs = res.flatMap(r => r.problems), kinds = [...new Set(probs.map(p => p.what.replace(/\d+/g, '#')))];
   if(probs.length) md.push('## Problems', '', ...kinds.slice(0, 30).map(k => { const p = probs.find(p => p.what.replace(/\d+/g, '#')===k); return `- ${p.what} (${p.suit} hero, stage ${p.stage}, seed ${p.seed})`; }));
   mkdirSync(new URL('../reports/', import.meta.url), {recursive:true}); writeFileSync(new URL('../reports/courts.md', import.meta.url), md.join('\n'));
+  console.log(md.join('\n')); if(probs.length) process.exitCode = 1;
+}
+
+// The dungeons: dungeonTune finds the numbers in TUNE, dungeons reports.
+async function dungeonList(ids){ const SL = gameData(); return {SL, L:ids ? ids.split(',') : SL.DUNLIST}; }
+async function dungeonTune({ids, seed, players}){
+  const file = new URL('../dungeons.js', import.meta.url), {L} = await dungeonList(ids), m = {window:{}}; new Function('window', readFileSync(file, 'utf8')).call(null, m.window);
+  const T = JSON.parse(JSON.stringify(m.window.DUNGEONS.TUNE)), BOTH = ['careful','steady'], cut = v => Math.min(4.5, Math.max(.6, v)), mean = a => a.reduce((x, y) => x + y, 0)/a.length, tail = {};
+  // 1. The six fights on the way, each alone.
+  for(let go = 0; go < 7; go++){
+    const tune = JSON.parse(JSON.stringify(T)), res = await runAll(L.flatMap(id => [0, 1, 2, 3, 4, 5].flatMap(k => BOTH.map(bot => ({kind:'dungeon', id, step:0, bot, k, players:Math.ceil(players/2), seed:seed + go * 77, tune})))), `Fights on the way, pass ${go + 1} of 7`);
+    for(const id of L) for(let k = 0; k < 6; k++){ const q = res.filter(r => r.id===id && r.k===k), w = mean(q.map(r => r.wins/r.runs))*100, long = mean(q.map(r => r.rounds/r.runs));
+      T[id].hp[k] = cut(T[id].hp[k] * Math.exp((w - WAYAIM)/100 * (2.6 - go * .25)));
+      if(go < 4){ if((long > 4.6 || T[id].hp[k] > 3.2) && T[id].bite[k] < 3){ T[id].bite[k]++; T[id].hp[k] *= .82; } else if(long < 2.6 && T[id].bite[k]){ T[id].bite[k]--; T[id].hp[k] *= 1.2; } } else (tail[id + k] ??= []).push(T[id].hp[k]); }
+  }
+  for(const id of L) for(let k = 0; k < 6; k++) T[id].hp[k] = Math.round(mean(tail[id + k]) * 20)/20;
+  // 2. The boss, inside whole runs.
+  for(let go = 0; go < 8; go++){
+    const tune = JSON.parse(JSON.stringify(T)), res = await runAll(L.flatMap(id => BOTH.flatMap(bot => [0, 1].map(h => ({kind:'dungeon', id, step:0, bot, players, seed:seed + go * 91 + h * 13, tune})))), `Whole runs, pass ${go + 1} of 8`);
+    for(const id of L){ const q = res.filter(r => r.id===id), w = mean(q.map(r => r.wins/r.runs))*100; T[id].hp[6] = cut(T[id].hp[6] * Math.exp((w - DUNAIM[id[1]])/100 * (3 - go * .25))); if(go > 3) (tail[id + 6] ??= []).push(T[id].hp[6]);
+      console.log(id, Math.round(w) + '%', 'lost at', [0, 1, 2].map(i => q.reduce((a, r) => a + r.fell[i], 0)).join('/'), 'boss hp', T[id].hp[6].toFixed(2)); }
+  }
+  let src = readFileSync(file, 'utf8');
+  for(const id of L){ T[id].hp[6] = Math.round(mean(tail[id + 6]) * 20)/20; src = src.replace(new RegExp(` ${id}:\\{hp:.*`), ` ${id}:{hp:[${T[id].hp}], bite:[${T[id].bite}]},`); console.log(id, JSON.stringify(T[id])); }
+  writeFileSync(file, src);
+}
+async function dungeons({ids, seed, players}){
+  const {SL, L} = await dungeonList(ids), began = Date.now(), jobs = [];
+  for(const id of L){ for(const bot of ['careful','steady']){ jobs.push({kind:'dungeon', id, step:0, bot, players, seed}); for(let k = 0; k < 7; k++) jobs.push({kind:'dungeon', id, step:0, bot, k, players:Math.ceil(players/2), seed:seed + 500}); } for(const step of [1, 2, 3]) jobs.push({kind:'dungeon', id, step, bot:'careful', players, seed}); }
+  const res = await runAll(jobs, 'Dungeons'), at = (id, step, bot, k = null) => res.find(r => r.id===id && r.step===step && r.bot===bot && r.k===k), pc = r => Math.round(r.wins/r.runs*100);
+  const md = ['# The dungeons', '', `${new Date().toISOString().slice(0, 10)} · ${players} runs per box, each with their own save · ${Math.round((Date.now() - began)/1000)}s`, '', 'Share of whole runs won at the first try, %, on the day the dungeon opens. “Lost at” is which fight the careful player’s lost runs ended in.', '',
+    '| Dungeon | Boss | Careful | Steady | 2nd court | 3rd | 4th | Lost at 1 / 2 / 3 | Rounds a run |', '|---|---|---|---|---|---|---|---|---|',
+    ...L.map(id => { const a = at(id, 0, 'careful'); return `| ${SL.DUNGEONS[id].n} | ${SL.DUNGEONS[id].boss.n} | ${pc(a)} | ${pc(at(id, 0, 'steady'))} | ${[1, 2, 3].map(s => pc(at(id, s, 'careful'))).join(' | ')} | ${a.fell.join(' / ')} | ${(a.rounds/a.runs).toFixed(1)} |`; }), '',
+    '## Each fight alone, at full health (careful / steady)', '', '| Dungeon | 1 | 2 | 3 | 4 | 5 | 6 | Boss |', '|---|---|---|---|---|---|---|---|', ...L.map(id => `| ${SL.DUNGEONS[id].n} | ${[0, 1, 2, 3, 4, 5, 6].map(k => `${pc(at(id, 0, 'careful', k))} / ${pc(at(id, 0, 'steady', k))}`).join(' | ')} |`), '',
+    '## Boons', '', 'How often a run with each boon was won, %. Heals are picked when the party is hurt, so they look worse than they are.', ''];
+  const B = {}; for(const r of res.filter(r => r.k==null)) for(const [b, [n, w]] of Object.entries(r.boons)){ const x = B[b] ??= [0, 0]; x[0] += n; x[1] += w; }
+  md.push(...Object.entries(B).sort((a, b) => b[1][1]/b[1][0] - a[1][1]/a[1][0]).map(([b, [n, w]]) => `- ${SL.BOONS[b].n}: ${Math.round(w/n*100)} (${n} times)`), '');
+  const probs = res.flatMap(r => r.problems), kinds = [...new Set(probs.map(p => p.what.replace(/\d+/g, '#')))];
+  if(probs.length) md.push('## Problems', '', ...kinds.slice(0, 30).map(k => { const p = probs.find(p => p.what.replace(/\d+/g, '#')===k); return `- ${p.what} (${p.stage}, seed ${p.seed})`; }));
+  mkdirSync(new URL('../reports/', import.meta.url), {recursive:true}); writeFileSync(new URL('../reports/dungeons.md', import.meta.url), md.join('\n'));
   console.log(md.join('\n')); if(probs.length) process.exitCode = 1;
 }
 

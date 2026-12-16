@@ -17,7 +17,8 @@ function powers(c){
     'pays HP once':c.payOnce ? -c.payOnce : 0, 'rigs the hit':+!!r.plate, 'rigs the whole hit':+!!c.rigAll, 'energy each round':c.treasury||0,
     'heals if status':c.healIf?.[1]||0, 'barkskin for all':+!!c.barkAll, 'runs to other enemies':+!!c.fault, 'stays set':+!!r.stays, 'strikes back what it blocks':+!!r.mirror, 'draws attacks':+!!c.taunt, 'grows with HP lost':+!!c.perLost,
     'barkskin bites':c.thorns||0, 'counts barkskin':+!!c.countBark, 'per set card or barkskin':c.perGuard||0, 'stops hits':c.peace||0,
-    'more per status':c.perBad||0, 'blocks more per link':r.blockLink||0, 'curses everyone':c.curseAll?.length||0, 'spreads statuses':+!!c.contagion, 'strikes twice late':+!!c.twiceAt, 'sends to the back':+!!c.trip, 'steals the set card':+!!c.pinch, 'harvests hexes':+!!c.harvest, 'takes a turn':+!!c.silence, 'strikes again on a kill':+!!c.reap, 'plays their attack':+!!c.turncoat};
+    'more per status':c.perBad||0, 'blocks more per link':r.blockLink||0, 'curses everyone':c.curseAll?.length||0, 'spreads statuses':+!!c.contagion, 'strikes twice late':+!!c.twiceAt, 'sends to the back':+!!c.trip, 'steals the set card':+!!c.pinch, 'harvests hexes':+!!c.harvest, 'takes a turn':+!!c.silence, 'strikes again on a kill':+!!c.reap, 'plays their attack':+!!c.turncoat,
+    'passes statuses on':+!!c.passOn, 'grows in hand':c.wait||0, 'burns the hand':+!!c.burnHand, ['party effect ' + (c.mark||'')]:c.mark ? 1 : 0, 'strikes every round':c.oak||0};
 }
 export const shape = c => c.t + '|' + (c.el||'') + '|' + Object.entries(powers(c)).filter(([k, v]) => v && k.trim()).map(([k]) => k).sort().join('+');
 function compare(a, b){   // is b at least as good as a everywhere?

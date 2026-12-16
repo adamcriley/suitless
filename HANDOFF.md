@@ -2,10 +2,10 @@
 
 Game development moved from a claude.ai chat prototype into this repo. From here, this repo is the source of truth. The full design lives in the planning doc "Suitless — Starter Zone and Progression Plan" on claude.ai (export it here as Markdown if you want it versioned).
 
-## Where things stand (16 December 2026): all four courts built on `v0.9`, stand-in art
+## Where things stand (16 December 2026): courts, dungeons and court markets built on `v0.9`, stand-in art
 - **v0.8 is with friends for testing** (branch `main`). Nothing from v0.9 goes there until Adam says so. The label stays v0.8 until Adam says otherwise.
-- **v0.9 (branch `v0.9`) now has:** ultimates meter, eight companions, all court cards, every skill tree, the world map, **all four courts** (20 stages each, Jack/Queen/King, enemies with their own skills, the court companion, rewards, first-draft story) and **offline play**. How each part works is in CLAUDE.md.
-- **Next, in this order (Adam):** dungeons and court markets, then a big art session, then a last balance pass. 1.0 = the Joker finale plus polish.
+- **v0.9 (branch `v0.9`) now has:** ultimates meter, eight companions, all court cards, every skill tree, the world map, **all four courts** (20 stages each, Jack/Queen/King, enemies with their own skills, the court companion, rewards, first-draft story), **eight dungeons** with bosses and boons, **court markets**, and **offline play**. How each part works is in CLAUDE.md.
+- **Next, in this order (Adam):** a big art session, then a last balance pass. 1.0 = the Joker finale plus polish.
 - **Start a new session by reading** this file, `STORY.md` and `BUGS.md`.
 
 ### Courts: what was decided (Adam, 15 December 2026)
@@ -16,26 +16,34 @@ Game development moved from a claude.ai chat prototype into this repo. From here
 ### Courts: choices made while building, for Adam to react to
 - Names: the Night Court (Spades), the Tide Court (Hearts), the Gilded Court (Diamonds), the Briar Court (Clubs). Enemy, stage and skill names are first drafts, all in `courts.js`.
 - A court's cards drop only there, and reach packs and the market once its King falls. The Jack, Queen and King give their Legendary on first clear only. Stages with no new card to give pay 15 extra shards the first time.
-- The old market can be reached from the world map until the courts have their own.
 - The Joker's Stage is on the world map, closed.
 - Skip buttons for testing are in the map's ⋯ menu; "Skip to the next big fight" shows on localhost only. Skipping doesn't play story scenes.
 - The difficulty target is a careful player with a random party winning about 2 in 3 at the first stages, half against the Jack and Queen, and 4 in 10 against the King. Players with a planned party do better; the steady hand still helps after two losses.
 
-### Dungeons: decided so far (Adam, 16 December 2026; nothing built yet)
-- A dungeon is a run of three fights. Fights 1 and 2 are drawn from a list of enemy groups (about six per dungeon, never the same twice in a run); fight 3 is always the same boss.
-- Between fights you pick one of two boons. Proposed, and not objected to: health carries over, statuses clear, decks reshuffle, a fallen companion comes back at a quarter health, the hero falling ends the run, and a run can be left and picked up again.
-- Bosses grow out of the story already written. First dungeon (opens after stage 10, was after the Jack): the new companion's unfinished business, with a rule that rewards that companion. Night: the Wardkeeper (2 less damage per status on them). Tide: the Choirmaster (heals each round unless the chain reaches 5). Gilded: the Debt Collector (attacks twice a turn). Briar: the Master of Axes (every attack hits the whole party).
-- Second dungeon (opens after the Queen, repeatable): what the court hides, for its Discard companion. Night: the Unpardoned (another petitioner every second round). Tide: the Fever (Maren's patient, now the Joker's; damage climbs, Soaked cools it). Gilded: a fire demon under the Counting House that burns the court's records (burns a card from a hand each round; Quittance). Briar: the Lad on Watch (a heavy shield every third round).
-- The Fever and the Lad may end without a killing (Maren finishes her treatment; Brannoc relieves him of duty). The boss rules are untested sketches.
-- **Rewards:** the first win gives a Legendary locked to that dungeon's companion (Adam agreed all eight, 16 December 2026; numbers untested, to be measured). Each deck still holds at most 2 Legendaries. Repeat runs pay shards and a card from that court; the second dungeon also has a small chance of an extra Legendary.
-  - Morrow, The Cook's Curse (2): deal 4 lightning, move every harmful status on the party to the target, apply Hexed.
-  - Lark, The New Song (3): every ally becomes Inspired and stays Inspired until Lark's next turn. May need to cost 4.
-  - Tamsin, The Contraption (3): until Tamsin's next turn, every card anyone plays fires 3 at a random enemy. Watch: may be too strong.
-  - Rowan, The Old Oak (3): for the rest of the fight, each round ends with 10 earth to the enemy who dealt the most damage.
-  - Vesper, Nine Days (2): deal 6 lightning, +6 for each round it has waited in Vesper's hand, up to 24.
-  - Maren, Vigil (3): at Maren's next turn, each standing ally heals back the damage taken since.
-  - Ash, Burn the Books (3): discard the rest of the hand, deal 5 fire for each card, apply Burning.
-  - Brannoc, The Watch Holds (3): until Brannoc's next turn, the party's set cards stay set when they trigger. Overlaps with Unbroken; the least sure of the eight.
+### Dungeons and court markets: built (16 December 2026, stand-in art, uncommitted until Adam has looked)
+- **A run** is three fights. Fights 1 and 2 are drawn from six groups per dungeon, never the same twice; fight 3 is always the boss. Health carries over, statuses clear, decks reshuffle, a fallen companion comes back at a quarter health, and the hero falling ends the run. Two boons to choose from after fights 1 and 2 (ten in all). A run can be left between fights and picked up from the map. Leaving in the middle of a fight starts that fight again with the health the party came in with.
+- **When they open:** the first of each court after stage 10 (the new companion's story), the second after the Queen, stage 14 (the Discard companion's). Both can be repeated.
+- **Bosses and their rules:** in `dungeons.js`. The second dungeons end without a killing where the story allows it (the Fever, the Lad, the petitioners).
+- **Rewards:** the first win gives that companion's own Legendary (Adam agreed all eight; texts and numbers are in data.js). Repeats pay 25 shards and a card from that court. The second dungeon has a 12% chance of another copy of a Legendary you already have from that court.
+- **Court markets:** one per court, open after its Jack. The court's 9 Rares and Epics are always for sale (60 and 160 shards), never Legendaries, plus one free (0-cost) card that can be bought once ever, for 250 shards in every court (Adam: chase cards): Rally in the Night Court, Bandage in the Tide Court, Ember Tonic in the Gilded Court, Hold Fast in the Briar Court. The market on the world map is gone.
+- **Numbers** (`--only dungeons --fights 160`): whole runs won at the first try, on the day the dungeon opens, careful / steady player. Most lost runs end at the boss. Boons run from about 39 to 54% of runs won, none far ahead.
+
+| Dungeon | Boss | Won |
+|---|---|---|
+| The Cursed Wing | The Wardkeeper | 46 / 29 |
+| The Pardon Door | The Unpardoned | 44 / 30 |
+| The Practice Rooms | The Choirmaster | 53 / 14 |
+| The Night Ward | The Fever | 52 / 19 |
+| The Arrears Office | The Debt Collector | 38 / 33 |
+| The Book Cellar | Quittance | 47 / 23 |
+| The Felling Camp | The Master of Axes | 60 / 20 |
+| The Bricked-Up Door | The Lad on Watch | 46 / 9 |
+
+- **Changed from the drafts after testing:** the Debt Collector's second strike does half damage; the Wardkeeper's bonus is 5, not 6. Legendaries: The New Song costs 4 (at 3 it added about 10 points of win rate on its own); The Contraption 2 energy, 4 damage a card; The Old Oak 2 energy, 15 a round; Burn the Books 7 a card; Vigil and The Watch Holds cost 2; Nine Days 12, up to 30; The Cook's Curse deals 7.
+- **Later courts with every dungeon won and every free card bought** (`--only courts --extras on`): within about 3 points of without, so nothing there needed retuning.
+- **Watch:** the steady player struggles with the Lad, the Choirmaster and the court Queens and Kings (9 to 20%). The steady hand helps; look at it again in the last balance pass, along with Diamonds being the weakest start in the Discard.
+- Card worth was measured again (`--only worth`), but the old values made better Recommended decks against the Clubs Queen and King, so only the eight new cards' values were kept.
+- **Scenes:** one before each boss and one after the first win, with a journal entry. First drafts (STORY.md, `DUNS` in story-courts.js).
 
 ### Courts: numbers (16 December 2026, `--only courts --fights 120`)
 Chance to win at the first try, first court, careful player / steady player. Pretend players take two random companions and random skills, so someone with a plan does better.
@@ -51,7 +59,7 @@ Fights last 2.5 to 4.8 rounds. An S is about 1 win in 4. Visited second, third o
 Where the two players differ most (Hearts, Clubs), enemies guard and heal each other, so hitting the wrong one costs a lot.
 
 ### To do by hand
-- **Redeploy the Google Sheet script** before v0.9 goes out: it used to refuse any stage above 20, so court fights would be lost. The new `tools/sheet/fights-sheet.gs` accepts them (Apps Script: paste, then Deploy > Manage deployments > edit > New version).
+- **Redeploy the Google Sheet script** before v0.9 goes out: it used to refuse any stage above 20, so court and dungeon fights would be lost. The new `tools/sheet/fights-sheet.gs` accepts them (Apps Script: paste, then Deploy > Manage deployments > edit > New version).
 - `hearts.html` and `camp-beta.html` (v0.7 beta) have now been replaced by the Tide Court and can be deleted when Adam agrees.
 
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
@@ -75,7 +83,7 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - Grades and play stats (11 December 2026): grading tightens from stage 5 on, so S ranks become a chase. Adam cleared the whole Discard as Diamonds, found it too easy, and wants it harder; losing the chain to Spades enemies was the part that felt good. Real play data: each finished fight is sent automatically to a private Google Sheet Adam owns (no names, can be turned off in the map menu); `tools/stats.mjs` reads the sheet's CSV download from `playerdata/`. Sending starts once Adam sets up the sheet and its web-app address goes into `SEND_URL` in data.js.
 - Grade chase (11 December 2026): a playtester replayed stage 9 to turn a B into an A, so best grades now show on the map seals (S seals turn gold), the stage info says what an S needs, and the results screen shows "New best!" and how close the next grade was. Rewards for grades (shard bonus for a first S, badges for an all-S area) were discussed and left for later.
 - Battle screen (12 December 2026): reworked for older eyes and easier tapping (built). The party stands in the battle scene facing the enemies, with labels that carry turn numbers matching the turn order bar, HP and status icons. The picked card shows large with its cost and the Set / Play / Use and Discard buttons; the hand is one row of six; Battle log and End turn sit at the bottom, How to play is in the ☰ menu. Status icons are now bold symbols on coloured discs drawn in code (flame, droplet, bolt, roots, crosshair), with a set card shown in the label's corner; Adam may rework them after playing with them. Enemy cards play in the card panel, set cards that trigger get their own beat with a card burst, every HP change floats up in the scene, and the panel shows the sum behind each hit.
-- Courts: 20 stages + 2 dungeons each. Jack at stage 7, second companion at 10, Queen at 14, King at 20. First dungeon opens after the Jack (built around that court's second companion's cards); second after the Queen (repeatable farm with Legendary drops).
+- Courts: 20 stages + 2 dungeons each. Jack at stage 7, second companion at 10, Queen at 14, King at 20. First dungeon opens after stage 10 (built around that court's second companion's cards); second after the Queen (repeatable farm with Legendary drops).
 - Second companions: Lark (Hearts Bard), Tamsin (Diamonds Artificer), Rowan (Clubs Druid), Morrow (Spades Warlock). Names are placeholders.
 - Skills unlock after the Pale Deuce: 3 branches of 3 nodes + a capstone choosing the ultimate (the Suitless gets 3 ultimate options).
 - Ultimates (14 December 2026, v0.9, built on the `v0.9` branch, not committed yet; the meter shows on the ultimate card as a dark veil with "3/5" that shrinks as it fills, a gold glow and ★ when full, and in the chain pop-up. A full meter no longer limits a character to once per fight. First playtest: the steady bot breaks the chain 2–3 times a fight, far more than real players (under 1), so the careful bot is the better guide here: it fills the meter in about a quarter of pair fights and half to two-thirds of trio fights, first use in round 2–3. One fight stuck at round 31 in a Pale Deuce campaign: check whether repeated High Tides cause stalemates.): one shared party meter, filled by the chain, replaces the 8-energy cost. When it's full, whoever's turn it is can spend it on their own ultimate, which empties it for everyone. Every companion keeps their ultimate. Why: in real play data ultimates were used once in 115 fights. At 8 energy they can't be afforded before round 5, 77% of fights end by round 4, and spending the whole pool made the next allies pass and break the chain. A broken chain empties the meter (Adam's choice: keeps the focus on the meter). +1 per new chain link, full at 5 (kept at 5 on 14 December 2026; Adam is playing it to judge the feel); no meter in the solo stages 1–4, it appears when the first companion joins at stage 5. Earlier ultimates will make fights easier, so retune after building it: meter size first, then `TOUGH`/`FIERCE`, keeping the ultimates themselves big. An enemy cut drains the meter by the same amount as it shortens the chain (Adam's choice); a cut to zero is a break and empties it.
@@ -159,7 +167,7 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
   - **Small balance pass (15 December 2026, Adam: before he playtests on this branch; nothing goes to friends yet).** Aim: a finished branch adds about 3 to 8 points. Static Edge and Groundbreaker only worked with Backstab and Crushing Swing, which Recommended decks leave out: now Vesper's first attack each turn applies Shocked, Brannoc's applies Rooted. Vanish: when Vesper sets a card (was: when it triggers). Slippery: first hit on the party each round deals 1 less (was 3, Vesper only; 2 gave +7 alone). Heavy Hands +3 (was 2, also when borrowed). Aftershock: full damage (was half). Deep Breath: printed cost 4 or more (was 3). Barbed Wire 2 (was 3). Snapped Shut: Burning only (was Rooted too). Before and after, points over no skills: Vesper Shadows 0 to +4.2, Blades +1 to +6.1, Brannoc Arms +0.8 to +3.0, Ash Focus +10.1 to +7.7, Tamsin Traps +10.5 to +5.6. Left for the final pass: Rowan's Thorns and Growth strong; Maren's Wards, Ash's Wildfire, Tamsin's Demolition weak; Rowan and Tamsin behind without skills; Hearts heroes and Steel.
 - Skills and how they show (13 December 2026): Fierce (the +1/+2 enemy damage from `FIERCE`) is now shown as an enemy skill: a red chip in the hit sums, in the enemy pop-up and in the map's stage info (built). Still to do: per-enemy skills in the courts, and the party's skill-tree skills shown the same way in green.
 - Story question still open (STORY.md): is the ending one choice, or shaped by how much truth you found. For 1.0.
-- Dungeons, court markets, court art, the Joker finale.
+- Court and dungeon art, the Joker finale.
 
 ## Playtesting
 Adam is playtesting v0.8 and logging issues in `BUGS.md`. Fix in batches by priority.

@@ -84,6 +84,17 @@ Each court follows the same shape: the **Jack** (stage 7) guards the way in, the
 - **One court:** your bargain with the Joker (the unflattering part).
 - **One court:** why the courts cast you out (their own guilt).
 
+## The dungeons (v0.9): one companion each
+Two short scenes per dungeon, before the boss and after the first win. First drafts for Adam to edit, in `story-courts.js` (`DUNS`).
+- **The Cursed Wing (Morrow):** the Wardkeeper's list says what the cook had done: fed a child at the kitchen door. The child was Vesper.
+- **The Pardon Door (Vesper):** the people still waiting have run together into one thing. Vesper pardons them all, on no authority, and shows them the window.
+- **The Practice Rooms (Lark):** the Choirmaster had them sing louder so nobody would hear the gate. Lark's new song has its tune and needs the names. (The Joker says them every night. Something for the finale.)
+- **The Night Ward (Maren):** the fever patient who was moved. Someone in a patched coat sat with her. Maren gives her the last dose, late and exactly on time. Nobody dies.
+- **The Arrears Office (Tamsin):** behind the framed drawing is the order for the gate: "Not to be held open from outside. Maker not to be told."
+- **The Book Cellar (Ash):** Quittance burns records so nobody can owe. Ash keeps the names and burns the debts.
+- **The Felling Camp (Rowan):** nine oaks left. The oldest one keeps the axe, and gives Rowan an acorn.
+- **The Bricked-Up Door (Brannoc):** Jem, the lad on watch, has kept the door shut for ten winters waiting to be relieved. Brannoc relieves him. Nobody is killed.
+
 ## The finale (1.0)
 
 The Joker's stage. It offers your name back. The choice above, shaped by what you found.
