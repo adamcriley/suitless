@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-038**
+Next number: **B-043**
 
 ---
 
@@ -34,6 +34,43 @@ Next number: **B-038**
 ---
 
 ## Fixed
+
+### B-042 · "Or the chain breaks" shows while a Held Note protects it
+- Where: battle, the card panel after Lark's Held Note (`chainLine()` in battle.html)
+- Type: UI | Priority: P3
+- Actual: the panel warns in red that the chain will break if you pass, though the held note will save it (the chain pop-up says it right). Found 15 December 2026 while building Lark's skills.
+- Expected: "A held note protects the chain this turn."
+- Fixed: 15 December 2026, commit pending.
+
+### B-041 · A companion who burns to death comes back with "−1" Burning
+- Where: battle, after Phoenix Draught (`endTurn()` in battle.html)
+- Type: Gameplay | Priority: P3
+- Actual: a companion who falls to Burning at the end of their turn and is then revived shows a Burning icon with "−1" on it. Found 15 December 2026 while building Ash's skills.
+- Expected: they come back with no statuses.
+- Fixed: 15 December 2026, commit pending. Burning only counts down if its bearer is still standing.
+
+### B-040 · A fallen hero is healed by Devour or Soul Leech
+- Where: battle, only with Morrow's drain cards (`resolve()` in battle.html)
+- Type: Battle | Priority: P3
+- Actual: if the hero plays Devour or Soul Leech and falls to a set card's counter-hit (Parry), the drain still heals them, so they show HP while counted as fallen. Found 15 December 2026 by the playtester.
+- Expected: no heal once they've fallen.
+- Fixed: 15 December 2026, commit pending. The drain is skipped if the one who played the card has fallen.
+
+### B-039 · Court companions' class cards turn up in the Discard
+- Where: drops, packs and the market, from stage 1 (`pool()` in data.js)
+- Type: Balance | Priority: P2
+- Actual: a hero can find the class cards of their suit's court companion (Hearts Lark, Diamonds Tamsin, Clubs Rowan, Spades Morrow) before ever meeting them. They have no art yet. Found 14 December 2026 with Morrow's full playtest.
+- Expected: they turn up once that companion has joined (Adam agreed). The hero may still use them then (Adam's rule).
+- Fix: leave a court companion's `own` cards out of `pool()` until they're in `recruits`. Run the full playtest before and after, since Discard drops change.
+- Status: Fixed (commit pending): `unmet()` in data.js keeps them out of `pool()` until the companion joins, and camp doesn't list them before then. Campaigns before and after are within luck (Pale Deuce first try 29% to 34%).
+
+### B-038 · Recommended build makes weaker decks than the starter decks
+- Where: Camp > Cards > deck drawer > Recommended build (`autoBuild` in camp.html)
+- Type: Balance | Priority: P2 | Device: any
+- Steps: late in the game, with many cards found, press Recommended build for each party member
+- Expected: a deck at least as good as the starter deck
+- Actual: the playtester's party sweep (14 December 2026) shows parties with Recommended build decks winning stages 14–20 about 45% at best, against 70–75% with starter decks. It ranks cards mostly by rarity, so it fills decks with situational rares (two Phoenix Draughts and Wildcards in Maren's deck). The campaign bots press it too, so campaign numbers may run low.
+- Status: Fixed (commit pending): each character now keeps their starter deck's mix of attacks, reactions and items, and cards are scored mostly on cost (`BW` in camp.html), with revives left out. Party sweep average went from 23% to 80%; campaigns got much easier (see HANDOFF).
 
 ### B-033 · A companion's hand looks empty before their first turn
 - Where: Battle > round 1, when an enemy acts before a party member has had a turn

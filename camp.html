@@ -126,6 +126,18 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .lock{display:flex;flex-direction:column;gap:8px}
 .br{background:var(--felt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--dim)}
 .br b{color:var(--ink);font-size:14px;display:block}
+/* Skill tree: three columns joined by lines; gold edge = can be learned, filled = learned */
+.tree{display:flex;flex-direction:column;gap:10px}
+.pts{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}.pts span{flex:1}.pts b{color:var(--gold);font-size:20px}.pts .small{min-height:44px;margin:0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.col{display:flex;flex-direction:column;gap:14px;text-align:center}.cn{font-size:13px;color:var(--sc);margin-bottom:-6px}
+.nd{position:relative;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--dim);cursor:pointer;font-size:13px;line-height:1.2}
+.nd i{font-style:normal;font-size:12px}.col .nd+.nd::before{content:"";position:absolute;top:-15px;left:50%;width:2px;height:14px;margin-left:-1px;background:var(--line)}
+.nd.got{background:color-mix(in srgb,var(--sc) 22%,var(--felt));border-color:var(--sc);color:var(--ink);font-weight:650}.col .nd.got+.nd.got::before{background:var(--sc)}
+.nd.next{border-color:var(--gold);color:var(--ink)}.nd.shut{opacity:.7}.nd.on{outline:2px solid var(--ink);outline-offset:1px}.nd:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cap{display:flex;flex-direction:column;align-items:center;gap:4px}.cap .nd{width:min(100%,260px)}.capr{display:flex;gap:8px;width:100%;justify-content:center}
+.picks{display:flex;flex-direction:column;gap:6px}.picks button{min-height:44px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--sc);background:transparent;color:var(--ink);font:inherit;cursor:pointer}.picks button b{font-size:15px}.picks button i{font-style:normal;font-weight:400;font-size:12px;color:var(--sc)}.picks button span{font-size:13px;color:var(--dim)}.picks button[aria-pressed=true]{background:color-mix(in srgb,var(--sc) 18%,var(--felt));border-color:var(--sc)}.picks button:disabled{opacity:.65;cursor:default}.picks button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cap small{color:var(--dim);font-size:12px}
+.nfo{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:118px;display:flex;flex-direction:column;gap:6px}.nfo b{font-size:16px;display:block}.nfo small{color:var(--dim);font-size:12px}.nfo p{margin:0;font-size:15px}.nfo .why{color:var(--dim);font-size:13px}.nfo .btn{min-height:44px;margin-top:auto}
 .ults{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .empty{padding:24px;text-align:center;color:var(--dim)}
 
@@ -148,11 +160,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
 const save=SL.load();
 // Planned skill trees (from the plan doc). Trees unlock after stage 20; this is a preview only.
 const PLAN={
- hero:{br:[['Steel','Marked payoffs, heavier physical cards'],['Affinity','Deepens your starting suit, then opens a second suit'],['Borrowed','Copies one unlocked companion skill at the same tier']],ult:['Joker’s Gambit','Full House','Cut the Deck']},
- maren:{br:[['Tides','Soaked lasts longer, water hits harder'],['Mending','Bigger heals, group heal'],['Wards','Reactions that Soak attackers']],ult:['High Tide','Wellspring']},
+ hero:{br:[['Steel','Marked payoffs, heavier physical cards'],['Affinity','Deepens your starting suit, then opens a second suit'],['Borrowed','Copies one unlocked companion skill at the same tier']],ult:['Joker’s Gambit','Full House','New Deal']},
+ maren:{br:[['Tides','Soaked lasts longer, water hits harder'],['Mending','Bigger heals, group heal'],['Wards','Reactions that Soak attackers']],ult:['High Tide','Reckoning Tide']},
  ash:{br:[['Flame','Burning lasts longer, burns hotter'],['Wildfire','Bonuses against Rooted targets'],['Focus','Cheaper cards, energy items']],ult:['Inferno','Supernova']},
  brannoc:{br:[['Arms','Heavy earth attacks'],['Bulwark','Ally-guarding reactions'],['Grit','More HP, immune to Rooted']],ult:['Earthshatter','Last Stand']},
- vesper:{br:[['Shadows','Negating reactions'],['Blades','Shocked payoffs'],['Larceny','Steal energy, Unmask']],ult:['Thousand Cuts','Heist']},
+ vesper:{br:[['Shadows','Vanishing, and striking from hiding'],['Blades','Shocked payoffs'],['Larceny','Saving and stealing energy']],ult:['Thousand Cuts','Empty the Vault']},
+ morrow:{br:[['Curses','Hexed lasts an extra turn'],['Drain','Draining heals the whole party'],['Dread','Hexed enemies deal 1 less per hit']],ult:['Pall of Ruin','Black Requiem']},
+ tamsin:{br:[['Traps','Rigged enemies also lose energy'],['Clockwork','Set cards that work twice'],['Demolition','Bigger Detonator blasts']],ult:['Killbox','Chain Reaction']},
+ rowan:{br:[['Thorns','Rooted enemies take damage'],['Growth','Heals that land over 2 turns'],['Wild Shape','Attack form with bigger hits']],ult:['Overgrowth','Elder Grove']},
  lark:{br:[['Rhythm','Chain bonus starts at chain 2'],['Ballads','Songs that give allies energy'],['Dirges','Soaked enemies deal 2 less']],ult:['Crescendo','Lament']}
 };
 const MIN=10,MAX=20,COPIES=3,LEG=2;
@@ -202,7 +217,8 @@ function partyHTML(){
 // Test only (localhost): recruit a court companion before their court exists. Friends never see this.
 function devHTML(){
   const ids=Object.keys(SL.COMPANIONS).filter(id=>SL.COMPANIONS[id].court&&!save.recruits.includes(id));
-  return ids.length?`<p class="hint">Test (this computer only): ${ids.map(id=>`<button class="pchip" data-devrecruit="${id}">Recruit ${SL.COMPANIONS[id].n}</button>`).join(' ')}</p>`:'';
+  const sets=['H','D','C','S'].filter(c=>SL.courtSet(c).some(k=>!save.owned[k]));
+  return ids.length||sets.length?`<p class="hint">Test (this computer only): ${[...ids.map(id=>`<button class="pchip" data-devrecruit="${id}">Recruit ${SL.COMPANIONS[id].n}</button>`),...sets.map(c=>`<button class="pchip" data-devcourt="${c}">Get ${SL.SUITS[c].n} court cards</button>`)].join(' ')}</p>`:'';
 }
 function charsHTML(){
   return `<div class="chars" role="group" aria-label="Edit deck for">${lineup().map(id=>{const i=info(id),n=size(deckOf(id)),bad=n<MIN||n>MAX;
@@ -227,7 +243,7 @@ function combo(k,ap){
   return r.join('; ');
 }
 // Every card a player could ever hold this run (enemy cards and other suits' hero cards left out).
-const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&c.s!==save.hero.suit)});
+const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&!SL.heroSuits(save).includes(c.s))&&(save.owned[k]||!SL.unmet(save,k))});
 function stats(d){const t={Attack:0,Item:0,Reaction:0},cv=[0,0,0,0,0,0,0];let sum=0,n=0;for(const [k,v] of Object.entries(d)){const c=SL.CARDS[k];t[c.t]+=v;cv[Math.min(6,c.c)]+=v;sum+=c.c*v;n+=v}return {t,cv,n,avg:n?sum/n:0}}
 function drawerHTML(){
   const id=UI.who,d=deckOf(id),S=stats(d),lg=legCount(d),mx=Math.max(1,...S.cv),bad=S.n<MIN||S.n>MAX;
@@ -297,18 +313,77 @@ function detailHTML(){
   return detail;
 }
 function paintDetail(){const z=$('zoom');if(z)z.remove();const p=document.querySelector('.pane');if(p&&UI.tab==='deck')p.insertAdjacentHTML('beforeend',detailHTML())}
-// Recommended build (B-008): 12 cards, 7 attacks · 3 reactions · 2 items, tuned for the next stage.
-// Card roles come from the card text, which matches battle.html word for word.
+// Recommended build (B-008, reworked for B-038): 12 cards, tuned for the next stage.
+// The party shares one energy pool, so cheap cards matter more than rare ones: the old build ranked by rarity, filled
+// decks with 3- and 4-cost cards and won about half as often as the starter decks. Now each character keeps the shape of
+// their starter deck (how many attacks, reactions and items; a healer stays a healer), and a card is worth its rarity
+// and combos minus its cost. Card roles come from the card text, which matches battle.html word for word.
 const isAoe=c=>/to every enemy/.test(c.x);
 const isHeal=c=>c.t==='Item'&&/\bHeal\b|Revive/.test(c.x);
 const dmgOf=c=>{const m=c.x.match(/Deal (\d+)/);return m?+m[1]:0};
+const BW={rar:.5,combo:1.5,cost:2.5,starter:.8,revive:-2};   // how much each thing counts in a card's score
+// What one copy of each card adds to a late party, in points of win rate: [by itself, extra when the party sets it up]. Measured over
+// thousands of fights; written by "node tools/playtest.mjs --only worth", so don't edit it by hand. Used once the courts' cards turn up.
+const WORTH={arcstrike:[-0.1,-0.5],backdraft:[-1.1,1.8],backstab:[-1.5,0],badomen:[2.2,0],barkhide:[1.7,0],bedrock:[1.1,0],blaze:[0,0],blight:[-1,1.4],boobytrap:[1,0],brambleguard:[1.2,0],bramblewall:[0.1,0],breaker:[-0.9,-0.5],breakwater:[0.4,0],briarskin:[1.4,0],briarwall:[1.4,0],caltrops:[-0.8,-0.6],chainlight:[-1.8,0.8],challenge:[1.1,0],chord:[-0.9,-1.4],cinder:[-1.4,1.1],cleanse:[0.8,0],contagion:[-1.5,0.8],counterpoint:[0.5,0],coupdegrace:[2,1.4],crashwave:[-0.3,-1.2],crush:[-1.1,0],darkbargain:[3.3,0],darkharvest:[3.1,0],detonator:[-2.4,-0.2],devour:[-1.2,0.5],dirge:[-0.6,0],earthsplit:[-2.1,0.7],ember:[-1,0],emberguard:[-0.7,0],encore:[-0.3,0],evileye:[1.4,0],execute:[-0.7,0],expose:[-0.6,0],exposednerve:[-0.9,0.2],faultline:[-1.1,0.6],feint:[-0.3,0],firebolt:[-1.8,0],flameward:[-1.3,0],flarecut:[-0.2,-1.7],flashpoint:[-1.4,0.8],grasp:[0.6,0],graveward:[-0.5,0],grudge:[-1,0],hamstring:[-1.6,0],harmony:[-0.8,1.1],heathaze:[-0.5,0],heavy:[0.7,0],heist:[-0.5,0],heldnote:[-0.7,0],hexbolt:[-0.4,1.2],holdfast:[0.9,0],ironwood:[1,0],jolt:[-0.2,1.8],kingsblessing:[0.2,0],kingspeace:[1.8,0],kingssilence:[1.5,0],kingstreasury:[1.7,0],knife:[-2,1.3],lastlight:[0.5,0],lightfingers:[0.7,0],masterpiece:[1.2,0],mend:[-0.3,0],mirror:[0.3,0],moonpull:[-1,-0.2],nightfall:[-2.2,-0.2],overflow:[1.1,0],parry:[0,0],phoenix:[0.4,0],pressureplate:[0.7,0],pyre:[-0.9,0],queensgarrison:[-0.6,-0.4],queensransom:[-2.1,2.1],queensverdict:[0.2,0.8],queenswaltz:[2.4,0],quickhands:[0.1,0],quickstrike:[-0.5,-1.1],ration:[1.7,0],redtide:[1.2,0],riposte:[-0.6,0],riptide:[0.5,0],rootsnare:[0.4,0],sappingvine:[0,0.7],secondheart:[0.4,0],secondwind:[2,0],shanty:[0.5,0],shieldbash:[-0.4,0],shieldslam:[-1.1,1.3],shieldwall:[0.3,0],shortfuse:[-0.3,0.1],siphon:[0.9,0.8],snarekit:[1.5,0],soulleech:[-0.7,-0.4],sparkslash:[-0.8,0],splinter:[-2.6,-1.6],springblade:[-0.7,0.2],staticstep:[0.2,0],stillwater:[-1.2,0],stoke:[-1.9,1.7],stolenheart:[-0.8,0],stonebreaker:[-0.7,1.1],stoneskin:[1.1,0],storm:[-2,1.2],strike:[-0.4,0],sweep:[-1.8,0],thornfield:[0.5,-1.4],thornlash:[0.2,0],tidecut:[-0.2,0],timber:[2.5,0],tonic:[4.8,0],torch:[0.2,0],tripwire:[0.3,0],tshield:[1.3,0],turnblade:[1.4,0],undercurrent:[-0.6,-0.2],unmask:[0.1,0],veil:[-1.1,0],verse:[-0.5,0],wellspring:[3,0],wildcard:[1.1,0],wildwood:[-1.1,0]};
+// What sets a card up, read from its text: 'Barkskin', 'Rigged', 'set' (cards that like set cards)… GIVES is what a card hands out,
+// WANTS what it gets better with. setUp(): 0 to 1, how well the party's decks (a list of them) feed a card.
+const FOE=['Soaked','Burning','Rooted','Shocked','Marked','Rigged','Hexed','Hushed'],ALLST=[...FOE,'Barkskin','Inspired'];
+const GAIN=/\b(?:apply|gains?|becomes?)\b([^.:]*)/gi;
+const once=f=>{const m={};return k=>m[k]??=f(k)};   // each card's text is only read once
+const GIVES=once(k=>{const c=SL.CARDS[k],t=[...c.x.matchAll(GAIN)].map(m=>m[1]).join(' ');return [...ALLST.filter(s=>t.includes(s)),...(c.t==='Reaction'?['set']:[])]});
+const WANTS=once(k=>{const c=SL.CARDS[k],x=c.x,rest=x.replace(GAIN,'');return [...new Set([...ALLST.filter(s=>rest.includes(s)),
+  ...(/(each|per) status|target’s statuses/.test(x)?FOE:[]),...(/card your party has set|each set card/.test(x)?['set']:[]),...(/Deal \d+ lightning/.test(x)?['Soaked']:[])])]});
+function setUp(k,decks){
+  const w=WANTS(k);if(!w.length)return 0;let n=0;
+  for(const d of decks)for(const [q,v] of Object.entries(d))if(q!==k&&v&&GIVES(q).some(g=>w.includes(g)))n+=v;
+  return Math.min(1,n/6);
+}
 function nextFight(){
   const st=SL.STAGES[Math.min(save.cleared,SL.STAGES.length-1)],foes=st.foes.map(f=>SL.ENEMIES[f]);
   return {st,n:foes.length,boss:foes.some(f=>f.boss),elite:foes.some(f=>f.elite)};
 }
-function autoBuild(id){
-  const ap=applied(),fight=nextFight(),big=fight.boss||fight.elite,out={};let n=0,lg=0,c3=0,c4=0;
-  const score=c=>RV[c.r]+(combo(c.k,ap)?1.5:0)+(c.c<=2?.5:0)-(c.c>=4?.8:0)
+// The starter deck's shape: how many of the 12 cards are attacks, reactions and items.
+function shape(id){
+  const d=id==='hero'?SL.heroDeck(save.hero.suit):SL.COMPANIONS[id].deck,t={Attack:0,Reaction:0,Item:0};
+  for(const [k,v] of Object.entries(d))t[SL.CARDS[k].t]+=v;
+  const n=t.Attack+t.Reaction+t.Item,out={};let left=12;
+  for(const k of ['Reaction','Item']){out[k]=Math.round(t[k]*12/n);left-=out[k]}
+  out.Attack=left;return out;
+}
+function autoBuild(id){return inCourts()?courtBuild(id):discardBuild(id)}
+// Has this save moved on from the Discard? Until then the build stays as it was, since stages 1–20 are tuned around it.
+const inCourts=()=>save.recruits.some(r=>SL.COMPANIONS[r].court)||Object.keys(save.owned).some(k=>save.owned[k]&&SL.CARDS[k]?.court);
+// The courts' build: 12 cards in the character's usual shape, picked for how much they help the whole party (WORTH, setUp). It starts with
+// the cards worth most, then keeps trading one card for another of the same type while that helps, so a card that only sets up others
+// (Hex Bolt for Devour) earns its place too. OWN: a small lean towards the character's own cards, so they keep their style.
+const OWN=.7;
+function courtBuild(id){
+  const others=[...new Set(['hero',...save.party])].filter(x=>x!==id).map(deckOf),want=shape(id),fight=nextFight();
+  const start=id==='hero'?SL.heroDeck(save.hero.suit):SL.COMPANIONS[id].deck,own=k=>SL.CARDS[k].own===id||start[k]?OWN:0;
+  const w=k=>WORTH[k]||[-.4*SL.CARDS[k].c,0];   // a card that hasn't been measured yet: cheaper is better
+  const total=d=>{const all=[...others,d];let t=0;for(const x of all)for(const [k,v] of Object.entries(x))if(v)t+=v*(w(k)[0]+(w(k)[1]?w(k)[1]*setUp(k,all):0)+(x===d?own(k):0));return t};
+  const cand=universe().filter(k=>SL.canUse(id,k,save)&&avail(id,k)>0);
+  const count=(d,f)=>Object.entries(d).reduce((a,[k,v])=>a+(f(SL.CARDS[k])?v:0),0);
+  // At most 4 cards costing 3 or more, 2 of them costing 4 or more, and 2 Legendaries.
+  const fits=(d,k)=>{const c=SL.CARDS[k];return (d[k]||0)<Math.min(COPIES,avail(id,k))&&!(c.c>=3&&count(d,x=>x.c>=3)>=4)&&!(c.c>=4&&count(d,x=>x.c>=4)>=2)&&!(c.r==='Legendary'&&legCount(d)>=LEG)};
+  const d={},list=[...cand].sort((a,b)=>w(b)[0]+w(b)[1]/2+own(b)-w(a)[0]-w(a)[1]/2-own(a));
+  const take=(type,n)=>{for(const k of list)while(n>0&&size(d)<12&&(!type||SL.CARDS[k].t===type)&&fits(d,k)){d[k]=(d[k]||0)+1;n--}};
+  for(const t of ['Attack','Reaction','Item'])take(t,want[t]);
+  take('',12);
+  for(let go=0,now=total(d);go<40;go++){
+    let best=null;
+    for(const a of Object.keys(d)){const e={...d};if(!--e[a])delete e[a];
+      for(const b of cand)if(b!==a&&SL.CARDS[b].t===SL.CARDS[a].t&&fits(e,b)){e[b]=(e[b]||0)+1;const v=total(e);if(v>now+.05&&(!best||v>best.v))best={v,a,b};if(!--e[b])delete e[b]}}
+    if(!best)break;
+    if(!--d[best.a])delete d[best.a];d[best.b]=(d[best.b]||0)+1;now=best.v;
+  }
+  return {deck:d,why:`Built for ${fight.st.n}: the cards that help this party most.`};
+}
+function discardBuild(id){
+  const ap=applied(),fight=nextFight(),big=fight.boss||fight.elite,out={},want=shape(id);let n=0,lg=0,c3=0,c4=0;
+  const start=id==='hero'?SL.heroDeck(save.hero.suit):SL.COMPANIONS[id].deck;
+  const score=c=>BW.rar*(RV[c.r]-1)+(combo(c.k,ap)?BW.combo:0)-BW.cost*c.c+(start[c.k]?BW.starter:0)
+    +(/Revive/.test(c.x)?BW.revive:0)                    // companions almost never fall, so a revive is a dead card
     +(isAoe(c)&&!big?(fight.n>=3?2:fight.n===2?.5:0):0)  // many enemies: hit them all (not boss/elite fights, which end when the boss falls)
     +(big&&c.t==='Attack'&&!isAoe(c)&&dmgOf(c)>=6?1:0)   // boss or elite: big single hits
     +(big&&isHeal(c)?1:0);                               // and something to heal with
@@ -317,17 +392,70 @@ function autoBuild(id){
   const fits=c=>!(c.c>=3&&c3>=4)&&!(c.c>=4&&c4>=2)&&!(c.r==='Legendary'&&lg>=LEG);
   const take=(f,quota)=>{for(const o of cand){if(quota<=0||n>=12)break;if(!f(o))continue;while(quota>0&&n<12&&(out[o.k]||0)<Math.min(COPIES,avail(id,o.k))&&fits(o.c)){out[o.k]=(out[o.k]||0)+1;n++;quota--;if(o.c.r==='Legendary')lg++;if(o.c.c>=3)c3++;if(o.c.c>=4)c4++}}};
   if(big)take(o=>isHeal(o.c),1);
-  take(o=>o.c.t==='Attack',7);take(o=>o.c.t==='Reaction',3);take(o=>o.c.t==='Item',big?1:2);take(()=>true,12);
+  for(const t of ['Attack','Reaction','Item'])take(o=>o.c.t===t,want[t]-Object.entries(out).filter(([k])=>SL.CARDS[k].t===t).reduce((a,[,v])=>a+v,0));
+  take(()=>true,12);
   // One line on why, only naming what the deck actually got.
   const has=f=>Object.keys(out).some(k=>f(SL.CARDS[k]));
   const why=big&&has(isHeal)?`${fight.boss?'a boss':'an elite'} fight, so big hits and a heal favoured`
     :fight.n>=3&&has(isAoe)?`${fight.n} enemies, so area attacks favoured`
-    :'costs kept low for the early turns';
+    :'cheap cards favoured, since the party shares one energy pool';
   return {deck:out,why:`Built for ${fight.st.n}: ${why}.`};
 }
+// ---------- Skills tab ----------
+// Three columns of three skills and the capstone under them. Tapping a skill shows what it does below the tree, with a button to learn it
+// or take it back. Everything is free to change.
+function treePane(id){
+  const K=SL.SKILLS[id],t=SL.treeOf(save,id),have=SL.skillPoints(save),left=have-SL.treeCost(t);
+  const at=UI.node&&UI.node.who===id?UI.node:null,col=SL.SUITS[info(id).suit].col;
+  // state of a skill: got, next (can be learned now), poor (no points left) or shut (needs the one above)
+  const state=(b,r)=>r<t.b[b]?'got':r>t.b[b]?'shut':left>0?'next':'poor',full=t.b.includes(3),U=SL.ultsOf(id);
+  // i: which ultimate (the Suitless has two to choose from). swap: the other one is taken, so changing over is free.
+  const capSt=i=>t.cap===i+1?'got':!full?'shut':t.cap?'swap':left>0?'next':'poor',say={got:'learned',next:'can be learned',poor:'no points left',shut:'locked',swap:'can be chosen instead'};
+  const node=(b,r,k,st)=>`<button class="nd ${st}${at&&at.b===b&&at.r===r?' on':''}" data-node="${b},${r}" aria-label="${k.n}, ${say[st]}"><i aria-hidden="true">${st==='got'?'✓':st==='shut'?'🔒︎':r<0?'★':r+1}</i><span>${chosen(k,t)||k.n}</span></button>`;
+  let info2='<div class="nfo"><p>Tap a skill to see what it does.</p></div>';
+  if(at){const cap=at.b<0,k=cap?U[-at.r-1]:K.br[at.b].sk[at.r],st=cap?capSt(-at.r-1):state(at.b,at.r);
+    const why=st==='shut'?(cap?'Finish any branch first.':`Learn ${K.br[at.b].sk[at.r-1].n} first.`):st==='poor'?(have<SL.SKILLMAX?'No points left. The next one comes from beating a King.':'No points left. Take a skill back to free one.'):'';
+    info2=`<div class="nfo"><div><b>${k.n}</b><small>${cap?`Capstone · an ultimate, used instead of ${K.first}`:`${K.br[at.b].n} · skill ${at.r+1} of 3`}</small></div><p>${SL.kwText(k.x)}</p>${UI.note?`<p class="why" role="status">${UI.note}</p>`:''}${k.pick?choices(k,t,st):''}
+      ${why?`<p class="why">${why}</p>`:''}${st==='got'?`<button class="btn" data-unlearn>${!cap&&at.r<t.b[at.b]-1?'Take back this and the ones below':'Take it back'}</button>`:st==='next'?k.pick?'':'<button class="btn main" data-learn>Learn · 1 point</button>':st==='swap'?'<button class="btn main" data-learn>Use this one instead</button>':''}</div>`}
+  return `<div class="tree" style="--sc:${col}"><div class="pts"><span><b>${left}</b> of ${have} point${have===1?'':'s'} to spend</span>${SL.DEV&&have<SL.SKILLMAX?'<button class="small" data-testpts>Test: 7 points</button>':''}<button class="small" data-resettree ${SL.treeCost(t)?'':'disabled'}>Reset</button></div>
+    <div class="cols">${K.br.map((b,i)=>`<div class="col"><b class="cn">${b.n}</b>${b.sk.map((k,r)=>node(i,r,k,state(i,r))).join('')}</div>`).join('')}</div>
+    <div class="cap"><div class="capr">${U.map((k,i)=>node(-1,-i-1,k,capSt(i))).join('')}</div><small>Finish any branch to open the capstone${U.length>1?': one of these two':''}.</small></div>${info2}</div>`;
+}
+// Skills that ask for a choice (the Suitless): a companion's skill to borrow, or a second suit. chosen() is what the skill's button shows once picked.
+const chosen=(k,t)=>{if(k.pick==='suit')return t.b[1]===3&&t.suit2?`Second Suit: ${SL.SUITS[t.suit2].n}`:'';if(!k.pick)return '';const r=+k.id.at(-1),o=r<t.b[2]&&k.pick.find(o=>t.pick[r]===o.id);return o?SL.skillName(o):''};
+function choices(k,t,st){
+  const can=st==='next'||st==='got',suit=k.pick==='suit',r=suit?0:+k.id.at(-1);
+  const l=suit?Object.keys(SL.SUITS).filter(s=>'HDCS'.includes(s)&&s!==save.hero.suit).map(s=>({id:s,n:`${SL.SUITS[s].g} ${SL.SUITS[s].n}`,x:SL.SUITS[s].blurb,col:SL.SUITS[s].col,on:st==='got'&&t.suit2===s}))
+    :k.pick.filter(o=>save.recruits.includes(o.from)).map(o=>({id:o.id,n:SL.skillName(o),by:SL.COMPANIONS[o.from].n,x:o.x,col:SL.SUITS[SL.COMPANIONS[o.from].suit].col,on:st==='got'&&t.pick[r]===o.id}));
+  return `<div class="picks"><small>${st==='got'?'Tap another to change it, free.':can?'Tap one to learn it · 1 point':'The choices:'}</small>${l.map(o=>`<button data-pick="${o.id}" style="--sc:${o.col}" aria-pressed="${o.on}" ${can?'':'disabled'}><b>${o.on?'✓ ':''}${o.n}${o.by?` <i>${o.by}</i>`:''}</b><span>${o.x}</span></button>`).join('')}</div>`}
+// After the Suitless's tree changes: cards of a suit they can no longer use leave the deck, and the Recommended build fills a deck left too small.
+function tidyHero(){
+  const d=deckOf('hero');let out=0;for(const k of Object.keys(d))if(!SL.canUse('hero',k,save)){out+=d[k];delete d[k]}
+  if(!out)return;
+  let inn=0;const was=UI.who;UI.who='hero';
+  if(size(d)<12)for(const [k,n] of Object.entries(autoBuild('hero').deck))while(size(d)<12&&(d[k]||0)<n&&canAdd('hero',k)){d[k]=(d[k]||0)+1;inn++}
+  UI.who=was;UI.undo=null;
+  UI.note=`${out} card${out>1?'s':''} you can no longer use left your deck${inn?`, and ${inn} from the Recommended build took their place`:''}.`;
+}
+// Learns or takes back the skill being looked at. Taking one back also takes back the ones below it, and the capstone if no branch is finished.
+function setNode(learn,pick){
+  const n=UI.node,id=UI.who,t=SL.treeOf(save,id);if(!n||n.who!==id)return;
+  UI.note='';
+  if(n.b<0)t.cap=learn?-n.r:0;else{
+    const k=SL.SKILLS[id].br[n.b].sk[n.r];if(learn&&k.pick&&!pick)return;
+    if(pick){if(k.pick==='suit')t.suit2=pick;else t.pick[n.r]=pick}
+    t.b[n.b]=learn?n.r+1>t.b[n.b]?n.r+1:t.b[n.b]:n.r}
+  if(!t.b.includes(3))t.cap=0;
+  if(SL.treeCost(t)>SL.skillPoints(save))return;
+  save.skills[id]=t;
+  if(id==='hero'){const g=learn&&pick&&t.suit2===pick?SL.giftSuit(save,pick):0;tidyHero();if(g)UI.note=`${UI.note} ${g} ${SL.SUITS[pick].n} cards joined your collection.`.trim()}
+  SL.store(save);
+}
+const canLearn=()=>chars().some(id=>SL.SKILLS[id]&&SL.skillPoints(save)>SL.treeCost(SL.treeOf(save,id)));
 function skillPane(){
+  if(SL.skillPoints(save)&&SL.SKILLS[UI.who])return treePane(UI.who);
   const p=PLAN[UI.who],open=save.cleared>=20;
-  return `<div class="lock"><div class="box">${open?'<b>Skill trees open next build.</b> You’ve beaten the Pale Deuce; trees arrive with the courts.':'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(save.hero.name):info(UI.who).n}:</div>
+  return `<div class="lock"><div class="box">${open?`<b>${UI.who==='hero'?'Your':info(UI.who).n+'’s'} tree isn’t ready yet.</b> The points are saved for it.`:'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(save.hero.name):info(UI.who).n}:</div>
     ${p.br.map(([n,x])=>`<div class="br"><b>${n}</b>${x}</div>`).join('')}
     <div class="br"><b>Capstone: choose an ultimate</b>${p.ult.join(' · ')}</div></div>`;
 }
@@ -339,7 +467,7 @@ function render(){
   clearTimeout(UI.timer);
   const slid=document.querySelector('.chars')?.scrollLeft||0;   // how far the character row was scrolled
   $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>${partyHTML()}${charsHTML()}
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills${UI.tab!=='skills'&&canLearn()?'<i class="jnew" aria-label="Points to spend"></i>':''}</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>
     <section class="pane">${UI.tab==='deck'?deckPane():UI.tab==='journal'&&window.STORY?STORY.journalHTML(save):skillPane()}</section></div>`;
   // Keep the character row where it was, with the chosen character fully in view.
   const row=document.querySelector('.chars'),on=row?.querySelector('[aria-pressed=true]');
@@ -372,11 +500,12 @@ document.addEventListener('click',e=>{
   if(t.closest('#saveMode')){UI.saving=!UI.saving;render();return}
   const sl=t.closest('[data-slot]');if(sl){const i=+sl.dataset.slot,P=(save.presets[UI.who]??=[null,null,null]);
     if(UI.saving){P[i]={...deckOf(UI.who)};UI.saving=false;UI.toast=`Saved to slot ${i+1}.`}
-    else if(P[i]){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const nd={};let miss=0;for(const [k,v] of Object.entries(P[i])){const n=Math.min(v,avail(UI.who,k));if(n>0)nd[k]=n;miss+=v-Math.max(0,n)}save.decks[UI.who]=nd;UI.toast=`Loaded slot ${i+1}.${miss?` ${miss} card${miss>1?'s are':' is'} in other decks or gone.`:''}`}
+    else if(P[i]){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const nd={};let miss=0;for(const [k,v] of Object.entries(P[i])){const n=SL.canUse(UI.who,k,save)?Math.min(v,avail(UI.who,k)):0;if(n>0)nd[k]=n;miss+=v-Math.max(0,n)}save.decks[UI.who]=nd;UI.toast=`Loaded slot ${i+1}.${miss?` ${miss} card${miss>1?'s are':' is'} in other decks, gone or no longer usable.`:''}`}
     SL.store(save);render();return}
   if(t.closest('#autoBuild')){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const b=autoBuild(UI.who);save.decks[UI.who]=b.deck;UI.toast=b.why;SL.store(save);render();return}
   // Undo puts the old deck back, leaving out copies that have since gone to another deck or been destroyed.
-  if(t.closest('[data-undo]')){if(UI.undo){const {who,deck}=UI.undo,nd={};hold(t);for(const [k,v] of Object.entries(deck)){const n=Math.min(v,avail(who,k));if(n>0)nd[k]=n}save.decks[who]=nd;UI.undo=null;UI.toast='Undone.';SL.store(save)}render();return}
+  if(t.closest('[data-undo]')){if(UI.undo){const {who,deck}=UI.undo,nd={};hold(t);for(const [k,v] of Object.entries(deck)){const n=SL.canUse(who,k,save)?Math.min(v,avail(who,k)):0;if(n>0)nd[k]=n}save.decks[who]=nd;UI.undo=null;UI.toast='Undone.';SL.store(save)}render();return}
+  const dc=t.closest('[data-devcourt]');if(dc&&SL.DEV){SL.courtTest(save,dc.dataset.devcourt);UI.toast=`${SL.SUITS[dc.dataset.devcourt].n} court cards added (test).`;render();return}
   const dr=t.closest('[data-devrecruit]');if(dr&&SL.DEV){SL.recruitTest(save,dr.dataset.devrecruit);UI.toast=`${SL.COMPANIONS[dr.dataset.devrecruit].n} joined (test).`;render();return}
   const p=t.closest('[data-party]');if(p){const id=p.dataset.party,i=save.party.indexOf(id);
     if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
@@ -384,6 +513,12 @@ document.addEventListener('click',e=>{
   const w=t.closest('[data-who]');if(w){UI.who=w.dataset.who;UI.sel=null;UI.toast='';render();return}
   // Journal (story.js): watch a scene again, then come back to the journal.
   const sc=t.closest('[data-scene]');if(sc){STORY.replay(sc.dataset.scene,save,render);return}
+  const nd=t.closest('[data-node]');if(nd){const [b,r]=nd.dataset.node.split(',').map(Number);UI.node={who:UI.who,b,r};UI.note='';render();return}
+  const pk=t.closest('[data-pick]');if(pk){setNode(true,pk.dataset.pick);render();return}
+  if(t.closest('[data-learn]')){setNode(true);render();return}
+  if(t.closest('[data-unlearn]')){setNode(false);render();return}
+  if(t.closest('[data-resettree]')){delete save.skills[UI.who];UI.note='';if(UI.who==='hero')tidyHero();SL.store(save);render();return}
+  if(t.closest('[data-testpts]')&&SL.DEV){save.testPts=1;SL.store(save);render();return}
   const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';render();return}
   const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
   if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}

@@ -54,6 +54,11 @@ export function recommended(save, id){
   if(!camp){ camp = sandbox(Math.random, '', {'suitless.save':JSON.stringify(save)}); CAMP.runInContext(camp); }
   return {...camp.AUTO(save, id)};
 }
+// Camp's setUp(): how well a party's decks feed a card (for --only worth).
+export function setUps(save, decks){
+  if(!camp) recommended(save, 'hero');
+  const out = {}; for(const d of decks) for(const k in d) out[k] ??= camp.setUp(k, decks); return out;
+}
 // All battle mechanics (the C list in battle.html), for the card check.
 export function battleCards(){
   const SL = gameData(); return openBattle(SL.newGame('boy','Bot','H'), 1, seeded(1)).SLB.C;

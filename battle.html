@@ -93,7 +93,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .pv.trg{border-color:var(--gold);box-shadow:0 0 16px rgba(216,178,90,.35)}.pv.trg .big{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.7)}
 .rib{display:inline-block;width:max-content;font:700 13px Cinzel,Georgia,serif;letter-spacing:.06em;color:#1b160c;background:linear-gradient(#f6d77e,#c99a38);border-radius:5px;padding:2px 8px;transform:rotate(-3deg);animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}.rib.foe{background:linear-gradient(#ff8a80,#b8372e);color:#fff}
 .pv .cn.me{color:var(--gold)}.pv .wait1{color:var(--gold);font-weight:600;font-size:14px}.pv .res{color:#ffb4ab;font-weight:700;font-size:15px}.pv .gl{color:var(--gold);font-weight:700;font-size:14px}
-.mm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:15px}.mm .n{padding:1px 7px;border-radius:6px;background:#2a1412;color:#ffb4ab;border:1px solid #7a3a33}.mm .b{padding:1px 7px;border-radius:6px;background:#2a2512;color:var(--gold);border:1px solid var(--gold)}.mm .sk{padding:1px 7px;border-radius:6px;background:#2a1214;color:#ff9a8f;border:1px solid #a33b33}.mm .m{padding:1px 7px;border-radius:6px;background:#1f1a2a;color:#d8c8ff;border:1px solid #5d4c8a}.mm .on{font-size:13px;color:var(--dim);font-weight:600}.mm .r{padding:1px 8px;border-radius:6px;background:#ffb4ab;color:#2a1412}
+.mm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:15px}.mm .n{padding:1px 7px;border-radius:6px;background:#2a1412;color:#ffb4ab;border:1px solid #7a3a33}.mm .b{padding:1px 7px;border-radius:6px;background:#2a2512;color:var(--gold);border:1px solid var(--gold)}.mm .sk{padding:1px 7px;border-radius:6px;background:#2a1214;color:#ff9a8f;border:1px solid #a33b33}.mm .m{padding:1px 7px;border-radius:6px;background:#1f1a2a;color:#d8c8ff;border:1px solid #5d4c8a}.mm .gk{padding:1px 7px;border-radius:6px;background:#132a17;color:#9fd4a0;border:1px solid #3f7a46}.mm .on{font-size:13px;color:var(--dim);font-weight:600}.mm .r{padding:1px 8px;border-radius:6px;background:#ffb4ab;color:#2a1412}
 .minis{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.minis i{position:relative;flex:none;width:24px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;display:block;box-shadow:0 0 0 1px var(--blood)}.minis.gold{color:var(--gold)}.minis.gold i{box-shadow:0 0 0 1px var(--gold)}.minis i img{width:100%;height:100%;object-fit:cover;display:block}
 /* floating numbers and the set-card burst in the scene */
 .flt{position:absolute;z-index:25;transform:translateX(-50%);font:800 22px/1 system-ui,sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 2px 4px #000,0 0 3px #000;animation:fltup 1.5s ease-out forwards}
@@ -115,7 +115,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 #stpop{position:fixed;z-index:60;width:min(320px,calc(100vw - 16px));background:#0b100d;border:1px solid #d8b25a;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.75);font-size:14px;line-height:1.4}
 #stpop>b{font:700 15px Cinzel,Georgia,serif;color:var(--gold)}#stpop .hp{float:right;color:var(--dim);font-size:13px}
 #stpop ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}#stpop li p{margin:3px 0 0;color:#c0baa8;font-size:13px}#stpop .lf{color:var(--dim);font-size:13px}
-#stpop .sks{border-top:1px solid #2c3a30;padding-top:8px}.tag.skill{color:#ff9a8f;border-color:#a33b33}#stpop .none{margin:6px 0 0;color:var(--dim)}#stpop em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--dim)}
+#stpop .sks{border-top:1px solid #2c3a30;padding-top:8px}.tag.skill{color:#ff9a8f;border-color:#a33b33}.tag.skill.mine{color:#9fd4a0;border-color:#4d7a50}#stpop .none{margin:6px 0 0;color:var(--dim)}#stpop em{display:block;margin-top:8px;font-style:normal;font-size:11px;color:var(--dim)}
 #stpop .lk{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:3px}.tag.set{color:var(--gold);border-color:var(--gold)}
 img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
@@ -147,7 +147,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .pv .big img{width:100%;height:100%;object-fit:cover;display:block}
 .pv .tx{display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.35}
 .pv .hd{display:flex;align-items:center;gap:2px 6px;flex-wrap:wrap}.pv .hd b{color:var(--gold);font-size:16px}
-.pv .hint{color:var(--dim);font-size:13px}.pv .warn{color:#ffb4ab;font-size:13px}
+.pv .hint{color:var(--dim);font-size:13px}.pv .perk{color:#9fd4a0;font-size:13px}.pv .warn{color:#ffb4ab;font-size:13px}
 .pv .row{display:flex;gap:6px;margin-top:auto}
 .pv .row button{flex:1;min-height:46px;border-radius:10px;font:700 15px Cinzel,Georgia,serif;cursor:pointer}
 .pv .go{border:1px solid #fff3c4;background:linear-gradient(#f6d77e,#c99a38);color:#1b160c;box-shadow:0 3px 10px rgba(0,0,0,.5)}.pv .go:active{transform:scale(.97)}
@@ -254,7 +254,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
   <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
   <p><b>Ultimates:</b> the card at the end of each hand, once you have a companion. The party shares one ultimate meter: each new link in the chain adds 1, and at 5 it glows gold. Whoever acts then can use their own ultimate for no energy, which empties the meter. A broken chain empties it too, and an enemy cut drains it by as much as it shortens the chain.</p>
-  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Hushed takes 2 off the bearer's next hit. Cleansing removes only harmful statuses.</p>
+  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Rigged makes an enemy's next attack card backfire: each hit splits, half to its target and half back at it. Hexed deals 2 damage to an enemy at the start of its turn for each harmful status it has (Hexed included), for 2 turns. Barkskin takes 3 off every hit on the bearer for 2 turns; Barkskin and Burning cancel each other. Hushed takes 2 off the bearer's next hit. Encore makes the bearer's next attack card cost 1 less and play twice. Challenged means enemies must attack that character until their next turn. Enemies can’t aim at a Hidden character while someone else is standing. A shield takes damage before HP does. Last Stand sends every hit on the party to one character, who can’t fall below 1 HP. King’s Peace stops the next hits on the party. A Silenced enemy loses its next turn. Second Heart is shared by the party: the next hit that would defeat one of you leaves them at 1 HP, then heals 8. Cleansing removes only harmful statuses.</p>
   <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
   <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
   <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
@@ -273,18 +273,18 @@ const EL={phys:'physical',fire:'fire',water:'water',lightning:'lightning',earth:
 const C={
  strike:{n:'Strike',s:'X',t:'attack',c:1,dmg:4,el:'phys',tg:'enemy',x:'Deal 4 physical.'},
  expose:{n:'Expose',s:'X',t:'attack',c:1,dmg:2,el:'phys',ap:'marked',tg:'enemy',x:'Deal 2 physical. Apply Marked.'},
- heavy:{n:'Heavy Blow',s:'X',t:'attack',c:3,dmg:8,el:'phys',refund:3,tg:'enemy',x:'Deal 8 physical. If the target falls, gain 3 energy.'},
+ heavy:{n:'Heavy Blow',s:'X',t:'attack',c:3,dmg:15,el:'phys',refund:3,tg:'enemy',x:'Deal 15 physical. If the target falls, gain 3 energy.'},
  storm:{n:'Storm Edge',s:'S',t:'attack',c:2,dmg:3,el:'lightning',hits:2,tg:'enemy',x:'Deal 3 lightning twice.'},
- grasp:{n:'Grasping Earth',s:'C',t:'attack',c:2,dmg:1,el:'earth',ap:'rooted',aoe:true,tg:'none',x:'Deal 1 earth to every enemy. Apply Rooted.'},
+ grasp:{n:'Grasping Earth',s:'C',t:'attack',c:2,dmg:2,el:'earth',ap:'rooted',aoe:true,tg:'none',x:'Deal 2 earth to every enemy. Apply Rooted.'},
  parry:{n:'Parry',s:'X',t:'reaction',c:1,rx:{tr:'self',block:5,counter:2},x:'When attacked: block 5, deal 2 back.'},
  ration:{n:'Field Ration',s:'X',t:'item',c:1,heal:6,tg:'ally',x:'Heal an ally 6.'},
  ember:{n:'Ember Lash',s:'D',t:'attack',c:1,dmg:4,el:'fire',ap:'burning',pay:2,tg:'enemy',x:'Deal 4 fire. Apply Burning. Lose 2 HP.'},
- firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:7,el:'fire',pierce:true,tg:'enemy',x:'Deal 7 fire. Can’t be blocked.'},
- cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:8,el:'fire',burst:'burning',tg:'enemy',x:'Deal 8 fire. If Burning, other enemies take 8 too.'},
- flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:4,burnAll:true},x:'If enemy attacks: block 4, all enemies gain Burning.'},
+ firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:9,el:'fire',pierce:true,tg:'enemy',x:'Deal 9 fire. Can’t be blocked.'},
+ cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:14,el:'fire',burst:'burning',tg:'enemy',x:'Deal 14 fire. If Burning, other enemies take 14 too.'},
+ flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:6,burnAll:true},x:'If enemy attacks: block 6, all enemies gain Burning.'},
  tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy.'},
  riptide:{n:'Riptide',s:'H',t:'attack',c:1,dmg:1,el:'water',ap:'soaked',aoe:true,tg:'none',x:'Deal 1 water to every enemy. Apply Soaked.'},
- mend:{n:'Mending Tide',s:'H',t:'item',c:2,healAll:5,tg:'none',x:'Heal every ally 5.'},
+ mend:{n:'Mending Tide',s:'H',t:'item',c:2,healAll:6,tg:'none',x:'Heal every ally 6.'},
  tshield:{n:'Tidal Shield',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:5,mend:3},x:'If enemy attacks: block 5, then heal that ally 3.'},
  cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Remove an ally’s statuses. Heal 3.'},
  phoenix:{n:'Phoenix Draught',s:'H',t:'item',c:2,revive:.5,tg:'fallen',x:'Revive a fallen ally at half HP.'},
@@ -293,32 +293,32 @@ const C={
  tidemend:{n:'Brine Salve',s:'H',t:'item',c:2,heal:6,tg:'ally',x:'Heal an ally 6.'},
  mirror:{n:'Mirror Pool',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:3,counter:3},x:'If enemy attacks: block 3, deal 3 back.'},
  pike:{n:'Pike Thrust',s:'X',t:'attack',c:1,dmg:5,el:'phys',tg:'enemy',x:'Deal 5 physical.'},
- crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:9,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set card, then deal 9 physical.'},
+ crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:15,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set card, then deal 15 physical.'},
  shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'If enemy attacks: block 5.'},
- siphon:{n:'Siphon Cut',s:'S',t:'attack',c:1,dmg:2,el:'lightning',steal:1,tg:'enemy',x:'Deal 2 lightning. Steal 1 energy.'},
+ siphon:{n:'Siphon Cut',s:'S',t:'attack',c:1,dmg:1,el:'lightning',steal:1,tg:'enemy',x:'Deal 1 lightning. Steal 1 energy.'},
  unmask:{n:'Unmask',s:'S',t:'attack',c:1,dmg:2,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set reaction, then deal 2.'},
- knife:{n:'Static Knife',s:'S',t:'attack',c:2,dmg:5,el:'lightning',perLink:5,tg:'enemy',x:'Deal 5 lightning, +1 for each chain link, up to 5.'},
+ knife:{n:'Static Knife',s:'S',t:'attack',c:2,dmg:6,el:'lightning',perLink:5,tg:'enemy',x:'Deal 6 lightning, +1 for each chain link, up to 5.'},
  veil:{n:'Smoke Veil',s:'S',t:'reaction',c:2,rx:{tr:'self',block:99},x:'When attacked: negate the hit.'},
  // v0.8 starter-zone cards (text mirrors data.js)
  tidecut:{n:'Tide Cut',s:'H',t:'attack',c:1,dmg:2,el:'water',ap:'soaked',tg:'enemy',x:'Deal 2 water. Apply Soaked.'},
- breaker:{n:'Breaker',s:'H',t:'attack',c:2,dmg:5,el:'water',bonus:['soaked',4],tg:'enemy',x:'Deal 5 water, +4 if Soaked.'},
+ breaker:{n:'Breaker',s:'H',t:'attack',c:2,dmg:6,el:'water',bonus:['soaked',4],tg:'enemy',x:'Deal 6 water, +4 if Soaked.'},
  stillwater:{n:'Still Water',s:'H',t:'reaction',c:1,rx:{tr:'self',block:4,heal:2},x:'When attacked: block 4, heal 2.'},
  sparkslash:{n:'Spark Slash',s:'D',t:'attack',c:1,dmg:2,el:'fire',ap:'burning',tg:'enemy',x:'Deal 2 fire. Apply Burning.'},
- flarecut:{n:'Flare Cut',s:'D',t:'attack',c:2,dmg:5,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 5 fire, +4 if Burning.'},
+ flarecut:{n:'Flare Cut',s:'D',t:'attack',c:2,dmg:6,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 6 fire, +4 if Burning.'},
  emberguard:{n:'Ember Guard',s:'D',t:'reaction',c:1,rx:{tr:'self',block:3,burn:true},x:'When attacked: block 3, attacker gains Burning.'},
  rootsnare:{n:'Vine Trap',s:'C',t:'attack',c:1,dmg:2,el:'earth',ap:'rooted',tg:'enemy',x:'Deal 2 earth. Apply Rooted.'},
- stonebreaker:{n:'Stonebreaker',s:'C',t:'attack',c:2,dmg:5,el:'earth',bonus:['rooted',4],tg:'enemy',x:'Deal 5 earth, +4 if Rooted.'},
+ stonebreaker:{n:'Stonebreaker',s:'C',t:'attack',c:2,dmg:6,el:'earth',bonus:['rooted',4],tg:'enemy',x:'Deal 6 earth, +4 if Rooted.'},
  stoneskin:{n:'Stone Skin',s:'C',t:'reaction',c:1,rx:{tr:'self',block:6},x:'When attacked: block 6.'},
  jolt:{n:'Jolt',s:'S',t:'attack',c:1,dmg:2,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 2 lightning. Apply Shocked.'},
- arcstrike:{n:'Arc Strike',s:'S',t:'attack',c:2,dmg:5,el:'lightning',bonus:['shocked',4],tg:'enemy',x:'Deal 5 lightning, +4 if Shocked.'},
+ arcstrike:{n:'Arc Strike',s:'S',t:'attack',c:2,dmg:6,el:'lightning',bonus:['shocked',4],tg:'enemy',x:'Deal 6 lightning, +4 if Shocked.'},
  staticstep:{n:'Static Step',s:'S',t:'reaction',c:1,rx:{tr:'self',block:3,shock:true},x:'When attacked: block 3, attacker gains Shocked.'},
  bandage:{n:'Bandage',s:'X',t:'item',c:0,heal:3,tg:'ally',x:'Heal an ally 3.'},
  feint:{n:'Feint',s:'X',t:'reaction',c:1,rx:{tr:'self',block:3,mark:true},x:'When attacked: block 3, attacker gains Marked.'},
  sweep:{n:'Sweeping Blow',s:'X',t:'attack',c:2,dmg:3,el:'phys',ap:'marked',aoe:true,tg:'none',x:'Deal 3 physical to every enemy. Apply Marked.'},
- wildcard:{n:'Wildcard Strike',s:'X',t:'attack',c:4,dmg:7,el:'phys',apSuit:true,aoe:true,tg:'none',x:'Deal 7 to every enemy. Apply your suit’s status.'},
+ wildcard:{n:'Wildcard Strike',s:'X',t:'attack',c:4,dmg:12,el:'phys',apSuit:true,aoe:true,tg:'none',x:'Deal 12 to every enemy. Apply your suit’s status.'},
  shieldbash:{n:'Shield Bash',s:'C',t:'attack',c:1,dmg:3,el:'earth',apSet:'rooted',tg:'enemy',x:'Deal 3 earth. Apply Rooted if you have a card set.'},
- earthsplit:{n:'Rockfall',s:'C',t:'attack',c:3,dmg:8,el:'earth',perSet:3,tg:'enemy',x:'Deal 8 earth, +3 for each card your party has set.'},
- secondwind:{n:'Second Wind',s:'C',t:'item',c:1,healSelf:4,tg:'none',x:'Heal yourself 4, or 8 if below half HP.'},
+ earthsplit:{n:'Rockfall',s:'C',t:'attack',c:3,dmg:14,el:'earth',perSet:3,tg:'enemy',x:'Deal 14 earth, +3 for each card your party has set.'},
+ secondwind:{n:'Second Wind',s:'C',t:'item',c:1,healLow:4,tg:'ally',x:'Heal an ally 4, or 8 if below half HP.'},
  quickstrike:{n:'Quickstrike',s:'S',t:'attack',c:1,dmg:3,el:'lightning',freeAt:3,tg:'enemy',x:'Deal 3 lightning. Free at chain ×3 or more.'},
  backstab:{n:'Backstab',s:'S',t:'attack',c:2,dmg:6,el:'phys',ambush:4,tg:'enemy',x:'Deal 6 physical, +4 if you act before the target.'},
  clubswing:{n:'Club Swing',s:'X',t:'attack',c:1,dmg:3,el:'phys',tg:'enemy',x:'Deal 3 physical.'},
@@ -331,32 +331,130 @@ const C={
  cutdeck:{n:'Cut the Deck',s:'X',t:'reaction',c:1,rx:{tr:'self',block:4,cut:1},x:'When attacked: block 4, cut the chain by 1.'},
  toll:{n:'Toll',s:'X',t:'attack',c:2,dmg:3,el:'phys',steal:2,tg:'enemy',x:'Deal 3 physical. Steal 2 energy.'},
  gambit:{n:'Deuce’s Bluff',s:'X',t:'attack',c:3,dmg:3,el:'phys',aoe:true,cut:2,tg:'none',x:'Deal 3 physical to the party. Cut the chain by 2.'},
- crashwave:{n:'Crashing Wave',s:'H',t:'attack',c:3,dmg:5,el:'water',bonus:['soaked',3],aoe:true,tg:'none',x:'Deal 5 water to every enemy, +3 if Soaked.'},
- blaze:{n:'Blaze',s:'D',t:'attack',c:3,dmg:10,el:'fire',ap:'burning',spread:true,tg:'enemy',x:'Deal 10 fire. Every enemy gains Burning.'},
+ crashwave:{n:'Crashing Wave',s:'H',t:'attack',c:3,dmg:7,el:'water',bonus:['soaked',3],aoe:true,tg:'none',x:'Deal 7 water to every enemy, +3 if Soaked.'},
+ blaze:{n:'Blaze',s:'D',t:'attack',c:3,dmg:15,el:'fire',ap:'burning',spread:true,tg:'enemy',x:'Deal 15 fire. Every enemy gains Burning.'},
  bramblewall:{n:'Bramble Wall',s:'C',t:'reaction',c:2,rx:{tr:'ally',block:4,uses:3},x:'If enemy attacks: block 4. Works 3 times.'},
+ // v0.9 Court of Hearts set. gainIf: energy if the target had that status; spill: healing left over goes to the most hurt ally;
+ // healHurt: heals the most hurt ally; ward: every ally gets st.ward; the first hit that would defeat one leaves them at 1 HP and heals, and it's gone for all;
+ // healSoaked: every ally heals that much per Soaked enemy; hold: the next pass doesn't break the chain; encoreNext: the next
+ // ally's next attack card costs 1 less and plays twice; killHeal: heals everyone if the target falls; fill: fills the ultimate meter.
+ breakwater:{n:'Breakwater',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:5,soak:true},x:'If enemy attacks: block 5, and the attacker becomes Soaked.'},
+ undercurrent:{n:'Undercurrent',s:'H',t:'attack',c:2,dmg:6,el:'water',gainIf:['soaked',1],tg:'enemy',x:'Deal 6 water. If Soaked, gain 1 energy.'},
+ overflow:{n:'Overflow',s:'H',t:'item',c:2,heal:11,spill:true,tg:'ally',x:'Heal an ally 11. Any left over heals the most hurt ally.'},
+ redtide:{n:'Red Tide',s:'H',t:'attack',c:3,dmg:11,el:'water',healHurt:11,tg:'enemy',x:'Deal 11 water. Heal the most hurt ally 11.'},
+ secondheart:{n:'Second Heart',s:'H',t:'item',c:2,ward:8,tg:'none',x:'The next hit that would defeat an ally leaves them at 1 HP, then heals 8.'},
+ moonpull:{n:'Moonpull',s:'H',t:'attack',c:2,dmg:3,el:'water',aoe:true,healSoaked:1,tg:'none',x:'Deal 3 water to every enemy. Heal every ally 1 for each Soaked enemy.'},
+ wellspring:{n:'Wellspring',s:'H',t:'item',c:3,healFull:true,cleanse:true,tg:'ally',x:'Heal an ally to full and clear their statuses.'},
+ heldnote:{n:'Held Note',s:'H',t:'attack',c:1,dmg:2,el:'water',hold:true,tg:'enemy',x:'Deal 2 water. The next pass doesn’t break the chain.'},
+ encore:{n:'Encore',s:'H',t:'item',c:2,encoreNext:true,tg:'none',x:'The next ally’s next attack card costs 1 less and plays twice.'},
+ stolenheart:{n:'Stolen Heart',s:'H',t:'attack',c:4,dmg:24,el:'water',killHeal:8,tg:'enemy',x:'Deal 24 water. If the target falls, heal every ally 8.'},
+ queenswaltz:{n:'Queen’s Waltz',s:'H',t:'attack',c:3,dmg:4,el:'water',ap:'soaked',aoe:true,inspireAll:true,tg:'none',x:'Deal 4 water to every enemy. Apply Soaked. Every ally becomes Inspired.'},
+ kingsblessing:{n:'King’s Blessing',s:'X',t:'item',c:3,fill:true,tg:'none',x:'Fill the ultimate meter.'},
+ // v0.9 Court of Diamonds set. turncoat: plays the strongest attack in the target's hand (highest cost, then damage) against the enemies.
+ // plusIf: a bonus for each status the target has; counterIf: only strikes back if the attacker has that
+ // status; rigBurning: Burning enemies become Rigged; torch: if the target falls, the other enemies become Burning and Rigged; haze:
+ // the attacker catches fire and the hit strikes a Burning enemy instead; stoke: adds turns to Burning; payOnce: HP lost once per
+ // play; plate: the attacker catches fire and the card it's playing is rigged on the spot; rigAll: Burning and Rigged, but the whole hit comes back; treasury: more energy each round.
+ flashpoint:{n:'Flashpoint',s:'D',t:'attack',c:1,dmg:2,el:'fire',plusIf:[['burning',2],['rigged',2]],tg:'enemy',x:'Deal 2 fire, +2 if Burning, +2 if Rigged.'},
+ backdraft:{n:'Backdraft',s:'D',t:'reaction',c:1,rx:{tr:'ally',block:4,counter:4,counterIf:'burning'},x:'If enemy attacks: block 4. If the attacker is Burning, deal 4 back.'},
+ shortfuse:{n:'Short Fuse',s:'D',t:'item',c:1,rigBurning:true,tg:'none',x:'Every Burning enemy becomes Rigged.'},
+ torch:{n:'Pass the Torch',s:'D',t:'attack',c:3,dmg:14,el:'fire',torch:true,tg:'enemy',x:'Deal 14 fire. If the target falls, every other enemy becomes Burning and Rigged.'},
+ heathaze:{n:'Heat Haze',s:'D',t:'reaction',c:2,rx:{tr:'ally',haze:true},x:'If enemy attacks: the attacker becomes Burning, and the hit strikes a Burning enemy instead.'},
+ stoke:{n:'Stoke',s:'D',t:'attack',c:1,dmg:2,el:'fire',stoke:2,tg:'enemy',x:'Deal 2 fire. Burning on the target lasts 2 more turns.'},
+ pyre:{n:'Pyre',s:'D',t:'attack',c:2,dmg:6,el:'fire',aoe:true,payOnce:4,tg:'none',x:'Deal 6 fire to every enemy. Lose 4 HP.'},
+ pressureplate:{n:'Pressure Plate',s:'D',t:'reaction',c:1,rx:{tr:'ally',plate:true},x:'If enemy attacks: the attacker becomes Burning, and Rigged before the hit lands.'},
+ masterpiece:{n:'Masterpiece',s:'D',t:'item',c:2,rigAll:true,tg:'enemy',x:'An enemy becomes Burning and Rigged. Its next attack hits only itself.'},
+ heist:{n:'The Heist',s:'D',t:'attack',c:3,dmg:12,el:'fire',turncoat:true,tg:'enemy',x:'Deal 12 fire. Steal the target’s strongest attack card and play it for free.'},
+ queensransom:{n:'Queen’s Ransom',s:'D',t:'attack',c:3,dmg:7,el:'fire',aoe:true,plusIf:[['burning',5],['rigged',5]],tg:'none',x:'Deal 7 fire to every enemy, +5 if Burning, +5 if Rigged.'},
+ kingstreasury:{n:'King’s Treasury',s:'X',t:'item',c:1,treasury:1,tg:'none',x:'The party gains 1 extra energy every round.'},
+ // v0.9 Court of Clubs set. healIf: heals the most hurt ally if the target had that status; barkAll: Barkskin for everyone; fault: every
+ // other enemy with that status takes the same hit; stays: stays set while it blocks the whole hit; mirror: strikes back for what it
+ // blocked; taunt: enemies can only attack the user until their next turn; perLost: +1 per that many HP lost; thorns: attackers take
+ // that much while the Barkskin lasts; countBark: the user gains Barkskin, then dmg × allies who have it; perGuard: + per set card
+ // and per ally with Barkskin; peace: the next hits on the party deal nothing (shared).
+ sappingvine:{n:'Sapping Vine',s:'C',t:'attack',c:1,dmg:3,el:'earth',healIf:['rooted',3],tg:'enemy',x:'Deal 3 earth. If Rooted, heal the most hurt ally 3.'},
+ briarwall:{n:'Briar Wall',s:'C',t:'reaction',c:1,rx:{tr:'ally',block:5,root:true},x:'If enemy attacks: block 5, and the attacker becomes Rooted.'},
+ ironwood:{n:'Ironwood',s:'C',t:'item',c:2,barkAll:true,tg:'none',x:'Every ally gains Barkskin.'},
+ faultline:{n:'Faultline',s:'C',t:'attack',c:3,dmg:12,el:'earth',fault:'rooted',tg:'enemy',x:'Deal 12 earth. Every other Rooted enemy takes 12 too.'},
+ bedrock:{n:'Bedrock',s:'C',t:'reaction',c:2,rx:{tr:'ally',block:6,stays:true},x:'If enemy attacks: block 6. If nothing gets through, this stays set.'},
+ shieldslam:{n:'Shield Slam',s:'C',t:'attack',c:1,dmg:2,el:'earth',perSet:2,tg:'enemy',x:'Deal 2 earth, +2 for each card your party has set.'},
+ turnblade:{n:'Turn the Blade',s:'C',t:'reaction',c:1,rx:{tr:'ally',block:5,mirror:true},x:'If enemy attacks: block 5, and deal back what you blocked.'},
+ challenge:{n:'Challenge',s:'C',t:'item',c:2,taunt:true,barkSelf:true,tg:'none',x:'You gain Barkskin. Enemies must attack you until your next turn.'},
+ grudge:{n:'Grudge',s:'C',t:'attack',c:2,dmg:7,el:'earth',perLost:2,tg:'enemy',x:'Deal 7 earth, +1 for every 2 HP you’ve lost.'},
+ briarskin:{n:'Briarskin',s:'C',t:'item',c:2,bark:true,thorns:2,tg:'ally',x:'An ally gains Barkskin. While it lasts, attackers take 2.'},
+ wildwood:{n:'Wildwood',s:'C',t:'attack',c:2,dmg:3,el:'earth',countBark:true,aoe:true,tg:'none',x:'You gain Barkskin. Deal 3 earth to every enemy for each ally who has it.'},
+ timber:{n:'Timber!',s:'C',t:'attack',c:3,dmg:16,el:'earth',ap:'rooted',spread:true,tg:'enemy',x:'Deal 16 earth. Every enemy gains Rooted.'},
+ queensgarrison:{n:'Queen’s Garrison',s:'C',t:'attack',c:3,dmg:8,el:'earth',aoe:true,perGuard:2,tg:'none',x:'Deal 8 earth to every enemy, +2 for each set card and each ally with Barkskin.'},
+ kingspeace:{n:'King’s Peace',s:'X',t:'item',c:2,peace:2,tg:'none',x:'The next 2 hits on the party deal no damage.'},
+ // v0.9 Court of Spades set. perBad: +damage per harmful status on the target; rx.blockLink: blocks 1 more per chain link, up to that many;
+ // curseAll: every enemy gains each status listed; contagion: the other enemies gain the statuses the target had; twiceAt: strikes twice at
+ // that chain or more; reap: each time the target falls, the same hit strikes the weakest enemy left; trip: a target still to act this round goes to the end of the order; pinch: takes the target's set card (it's
+ // destroyed instead if the user already has one set, and never joins the deck); harvest: every enemy becomes Hexed, takes its Hexed damage now, and
+ // the Suitless heals by it; silence: every enemy loses its next turn (a mark, not a status: it can't be copied, counted or cleansed).
+ exposednerve:{n:'Exposed Nerve',s:'S',t:'attack',c:1,dmg:2,el:'lightning',perBad:1,tg:'enemy',x:'Deal 2 lightning, +1 for each status on the target.'},
+ quickhands:{n:'Quick Hands',s:'S',t:'reaction',c:1,rx:{tr:'ally',block:2,blockLink:5},x:'If enemy attacks: block 2, +1 for each chain link, up to 5.'},
+ badomen:{n:'Bad Omen',s:'S',t:'item',c:2,curseAll:['shocked','hushed'],tg:'none',x:'Every enemy becomes Shocked and Hushed.'},
+ contagion:{n:'Contagion',s:'S',t:'attack',c:2,dmg:6,el:'lightning',contagion:true,tg:'enemy',x:'Deal 6 lightning. Every other enemy gains the target’s statuses.'},
+ nightfall:{n:'Nightfall',s:'S',t:'attack',c:3,dmg:10,el:'lightning',twiceAt:5,tg:'enemy',x:'Deal 10 lightning. At chain ×5 or more, strike twice.'},
+ hamstring:{n:'Hamstring',s:'S',t:'attack',c:1,dmg:3,el:'phys',trip:true,tg:'enemy',x:'Deal 3 physical. If the target hasn’t acted this round, it acts last.'},
+ lightfingers:{n:'Light Fingers',s:'S',t:'attack',c:1,dmg:3,el:'phys',pinch:true,tg:'enemy',x:'Steal the target’s set card and set it as your own, then deal 3 physical.'},
+ darkbargain:{n:'Dark Bargain',s:'S',t:'item',c:1,energy:3,payOnce:5,tg:'none',x:'Lose 5 HP. The party gains 3 energy.'},
+ darkharvest:{n:'Dark Harvest',s:'S',t:'item',c:2,harvest:true,tg:'none',x:'Every enemy becomes Hexed and takes its Hexed damage now. Heal the Suitless that much.'},
+ coupdegrace:{n:'Coup de Grâce',s:'S',t:'attack',c:3,dmg:16,el:'lightning',reap:true,tg:'enemy',x:'Deal 16 lightning. If the target falls, strike the weakest enemy left, and so on.'},
+ queensverdict:{n:'Queen’s Verdict',s:'S',t:'attack',c:3,dmg:6,ap:'hexed',el:'lightning',aoe:true,perBad:2,perLink:5,tg:'none',x:'Deal 6 lightning to every enemy, +2 per status on it and +1 per chain link, up to 5. Apply Hexed.'},
+ kingssilence:{n:'King’s Silence',s:'X',t:'item',c:4,silence:true,tg:'none',x:'Every enemy loses its next turn.'},
  // v0.9 Lark (Hearts Bard). inspireNext: the next party member to act (not the user) becomes Inspired; inspireAll: every ally;
  // healInsp: heal-all amount for Inspired allies; perInsp: damage per Inspired ally; ap2: a second status to apply; rx.inspire: the guarded ally.
  shanty:{n:'Sea Shanty',s:'H',t:'attack',c:1,dmg:2,el:'water',inspireNext:true,tg:'enemy',x:'Deal 2 water. The next ally to act becomes Inspired.'},
  verse:{n:'Rallying Verse',s:'H',t:'item',c:2,inspireAll:true,tg:'none',x:'Every ally becomes Inspired.'},
  counterpoint:{n:'Counterpoint',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:3,inspire:true},x:'If enemy attacks: block 3, and that ally becomes Inspired.'},
  dirge:{n:'Dirge',s:'H',t:'attack',c:1,dmg:1,el:'water',ap:'soaked',ap2:'hushed',tg:'enemy',x:'Deal 1 water. Apply Soaked and Hushed.'},
- harmony:{n:'Harmony',s:'H',t:'item',c:2,healAll:3,healInsp:6,tg:'none',x:'Heal every ally 3, or 6 if they’re Inspired.'},
- chord:{n:'Resounding Chord',s:'H',t:'attack',c:3,dmg:4,el:'water',perInsp:2,aoe:true,tg:'none',x:'Deal 4 water to every enemy, +2 for each Inspired ally.'},
- chainlight:{n:'Chain Lightning',s:'S',t:'attack',c:3,dmg:3,el:'lightning',echo:'soaked',aoe:true,tg:'none',x:'Deal 3 lightning to every enemy, twice if Soaked.'},
+ harmony:{n:'Harmony',s:'H',t:'item',c:2,healAll:5,healInsp:8,tg:'none',x:'Heal every ally 5, or 8 if they’re Inspired.'},
+ chord:{n:'Resounding Chord',s:'H',t:'attack',c:3,dmg:7,el:'water',perInsp:2,aoe:true,tg:'none',x:'Deal 7 water to every enemy, +2 for each Inspired ally.'},
+ // v0.9 Morrow (Spades Warlock). Hexed (ap:'hexed'): at the start of the bearer's turn, HEXDMG per harmful status, itself included.
+ // curse: the target gains each status listed. perStatus: dmg × the harmful statuses on the target (none: the card fizzles);
+ // drain: the Suitless heals that much per status; devour: the target loses its harmful statuses first.
+ hexbolt:{n:'Hex Bolt',s:'S',t:'attack',c:1,dmg:2,el:'lightning',ap:'hexed',tg:'enemy',x:'Deal 2 lightning. Apply Hexed.'},
+ evileye:{n:'Evil Eye',s:'S',t:'item',c:1,curse:['hexed','hushed','marked'],tg:'enemy',x:'An enemy becomes Hexed, Hushed and Marked.'},
+ graveward:{n:'Grave Ward',s:'S',t:'reaction',c:1,rx:{tr:'ally',block:3,hex:true},x:'If enemy attacks: block 3, and the attacker becomes Hexed.'},
+ soulleech:{n:'Soul Leech',s:'S',t:'attack',c:2,dmg:3,el:'lightning',perStatus:true,drain:3,tg:'enemy',x:'Deal 3 lightning for each status on the target. Heal the Suitless that much.'},
+ blight:{n:'Blight',s:'S',t:'attack',c:2,dmg:2,el:'lightning',ap:'hexed',aoe:true,tg:'none',x:'Deal 2 lightning to every enemy and apply Hexed.'},
+ devour:{n:'Devour',s:'S',t:'attack',c:3,dmg:7,el:'lightning',perStatus:true,devour:true,drain:2,tg:'enemy',x:'Devour the target’s statuses: for each, deal 7 lightning and heal the Suitless 2.'},
+ // v0.9 Tamsin (Diamonds Artificer). Rigged (ap:'rigged'): the enemy's next attack card splits every hit, half back at itself.
+ // rigBurn: the target becomes Rigged and Burning; burnRigged: Rigged targets also gain Burning; detonate: every Rigged enemy
+ // loses it and takes dmg (no Rigged enemy: the card fizzles).
+ tripwire:{n:'Tripwire',s:'D',t:'attack',c:1,dmg:2,el:'fire',ap:'rigged',tg:'enemy',x:'Deal 2 fire. Apply Rigged.'},
+ snarekit:{n:'Snare Kit',s:'D',t:'item',c:1,rigBurn:true,tg:'enemy',x:'An enemy becomes Rigged and Burning.'},
+ boobytrap:{n:'Booby Trap',s:'D',t:'reaction',c:1,rx:{tr:'ally',block:3,rig:true},x:'If enemy attacks: block 3, and the attacker becomes Rigged.'},
+ springblade:{n:'Spring Blade',s:'D',t:'attack',c:2,dmg:6,el:'fire',bonus:['rigged',4],tg:'enemy',x:'Deal 6 fire, +4 if Rigged.'},
+ caltrops:{n:'Caltrops',s:'D',t:'attack',c:2,dmg:3,el:'fire',burnRigged:true,aoe:true,tg:'none',x:'Deal 3 fire to every enemy. Rigged ones gain Burning.'},
+ detonator:{n:'Detonator',s:'D',t:'attack',c:3,dmg:8,el:'fire',detonate:true,tg:'none',x:'Every enemy loses Rigged. Deal 8 fire to each one that had it.'},
+ // v0.9 Rowan (Clubs Druid). barkSelf: the user gains Barkskin; bark: the target gains it; barkMore: adds turns (tg 'barked' = an ally who has it);
+ // perBark: strips every ally's Barkskin, then deals dmg × the number stripped to every enemy.
+ thornlash:{n:'Thornlash',s:'C',t:'attack',c:1,dmg:3,el:'earth',barkSelf:true,tg:'enemy',x:'Deal 3 earth. You gain Barkskin.'},
+ barkhide:{n:'Barkhide',s:'C',t:'item',c:1,bark:true,tg:'ally',x:'An ally gains Barkskin.'},
+ brambleguard:{n:'Bramble Guard',s:'C',t:'reaction',c:1,rx:{tr:'ally',block:3,bark:true},x:'If enemy attacks: block 3, and that ally gains Barkskin.'},
+ holdfast:{n:'Hold Fast',s:'C',t:'item',c:0,barkMore:2,tg:'barked',x:'An ally with Barkskin keeps it 2 more turns.'},
+ thornfield:{n:'Thorn Field',s:'C',t:'attack',c:2,dmg:2,el:'earth',bonus:['rooted',3],aoe:true,tg:'none',x:'Deal 2 earth to every enemy, +3 to Rooted ones.'},
+ splinter:{n:'Splinter Storm',s:'C',t:'attack',c:3,dmg:6,el:'earth',perBark:true,aoe:true,tg:'none',x:'Every ally loses Barkskin. Deal 6 earth to every enemy for each one lost.'},
+ chainlight:{n:'Chain Lightning',s:'S',t:'attack',c:3,dmg:5,el:'lightning',echo:'soaked',aoe:true,tg:'none',x:'Deal 5 lightning to every enemy, twice if Soaked.'},
  rally:{n:'Rally',s:'X',t:'item',c:0,energyChain:4,tg:'none',x:'At chain ×4 or more, gain 2 energy.'},
- riposte:{n:'Riposte',s:'X',t:'reaction',c:2,rx:{tr:'self',first:8},x:'When attacked: deal 8 first. If they fall, no damage.'},
- lastlight:{n:'Last Light',s:'X',t:'item',c:4,healAll:8,cleanse:true,tg:'none',x:'Heal every ally 8 and clear their statuses.'},
- execute:{n:'Executioner’s Cut',s:'X',t:'attack',c:3,dmg:10,el:'phys',finish:true,tg:'enemy',x:'Deal 10 physical. Double if the target is below half HP.'},
+ riposte:{n:'Riposte',s:'X',t:'reaction',c:2,rx:{tr:'self',first:10},x:'When attacked: deal 10 first. If they fall, no damage.'},
+ lastlight:{n:'Last Light',s:'X',t:'item',c:4,healAll:14,cleanse:true,tg:'none',x:'Heal every ally 14 and clear their statuses.'},
+ execute:{n:'Executioner’s Cut',s:'X',t:'attack',c:3,dmg:14,el:'phys',finish:true,tg:'enemy',x:'Deal 14 physical. Double if the target is below half HP.'},
  reshuffle:{n:'Reshuffle',s:'X',t:'item',c:2,heal:6,cleanse:true,tg:'ally',x:'Clear an ally’s statuses. Heal 6.'}
 };
 const SUITST={H:'soaked',D:'burning',C:'rooted',S:'shocked',X:'marked'};
 const RND=[['fire','burning'],['water','soaked'],['lightning','shocked'],['earth','rooted']];
 const ULT={
  hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy and Mark them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
- maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{clearBad(a);const h=Math.min(10,a.max-a.hp);a.hp+=h});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
+ maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{clearBad(a);pour(a,10)});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
  ash:{n:'Inferno',x:'Every enemy: deal 6 fire, +6 if Burning. Apply Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}},
  brannoc:{n:'Earthshatter',x:'Deal 6 earth to every enemy and Root them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Earthshatter',dmg:6,el:'earth',ap:'rooted'}))}},
  lark:{n:'Crescendo',x:'Every ally becomes Inspired. The chain grows by 2.',run(u){alive('P').forEach(a=>applyStatus(a,'inspired'));growChain(u,2);log('Crescendo: the whole party takes up the song.','good')}},
+ morrow:{n:'Pall of Ruin',x:'Every enemy becomes Hexed, Shocked and Marked.',run(u){alive('E').forEach(t=>{applyStatus(t,'hexed');applyStatus(t,'shocked');applyStatus(t,'marked')});log('Pall of Ruin: every enemy is Hexed, Shocked and Marked.','good')}},
+ tamsin:{n:'Killbox',x:'Every enemy becomes Rigged and Burning.',run(u){alive('E').forEach(t=>{applyStatus(t,'rigged');applyStatus(t,'burning')});log('Killbox: every enemy is Rigged and Burning.','good')}},
+ rowan:{n:'Overgrowth',x:'Every ally gains Barkskin. Root every enemy.',run(u){alive('P').forEach(a=>applyStatus(a,'barkskin'));alive('E').forEach(t=>applyStatus(t,'rooted'));log('Overgrowth: bark for the party, roots for the enemy.','good')}},
  vesper:{n:'Thousand Cuts',x:'Deal 3 lightning to a random enemy, 6 times.',run(u){for(let i=0;i<6;i++){const a=alive('E');if(!a.length)break;attack(u,a[Math.floor(Math.random()*a.length)],{n:'Thousand Cuts',dmg:3,el:'lightning'})}}}
 };
 // The ultimate meter (v0.9): one meter for the whole party. Each new link in the chain adds 1; when it holds METER,
@@ -397,15 +495,75 @@ const ROSTER=(ENC?stageRoster():ROSTER0.map(u=>({...u,sk:u.id,art:`art/sprites/$
   .map(u=>({...u,portrait:u.side==='P'&&(ENC||['hero','maren','ash'].includes(u.id))?(ENC?SL.portraitOf(SAVE,u.id):`art/portraits/${u.id}.webp`):null}));
 // Battle backdrop: one per leg of the Discard, the Deuce's arena for stage 20.
 const BG=ENC?SL.stageBg(STAGE):null;
+// The party's skills from camp (data.js SKILLS). knows(u,'id') asks whether a character has one; guests and enemies have none.
+const KNOWS=SAVE&&SL.skillsOf?Object.fromEntries(['hero',...SAVE.party].map(id=>[id,SL.skillsOf(SAVE,id)])):{};
+const skillsFor=u=>u.side==='P'&&!u.guest&&KNOWS[u.id]||[];
+const knows=(u,k)=>skillsFor(u).some(x=>x.id===k);
+// Second ultimates, opened by the capstone. Their names and texts come from data.js.
+const ULT2={
+ // The Suitless. Hearts goes before Spades, so the lightning is Conducted.
+ fullhouse:{now:()=>{const l=fullSuits();return `Right now: ${l.map(s=>SL.SUITS[s].n).join(', ')}, ${l.length} hit${l.length>1?'s':''} of 4`},run(u){for(const s of fullSuits())alive('E').forEach(t=>attack(u,t,{n:'Full House',dmg:4,el:SL.SUITS[s].el.toLowerCase(),ap:SUITST[s]}))}},
+ newdeal:{run(u){u.discard.push(...u.hand);u.hand=[];draw(u);u.deal=2;S.view=null;log(`${u.name} draws a new hand. The next 2 cards this turn cost nothing.`,'good')}},
+ // Morrow is the one acting, so at most one other companion can be down.
+ requiem:{now:()=>{const l=alive('E').filter(nBad);return l.length?`Right now: ${l.map(x=>`${x.name} ${5*nBad(x)}`).join(', ')}`:'No enemy has a status: this would do nothing.'},run(u){
+  const l=alive('E').filter(nBad).map(x=>[x,5*nBad(x)]);if(!l.length){log('No enemy has a status: the requiem goes unheard.');return}
+  l.forEach(([x,n])=>attack(u,x,{n:'Black Requiem',dmg:n,el:'lightning'}));
+  const down=S.units.find(a=>a.side==='P'&&a.fallen&&!a.leader);if(down&&l.some(([x])=>x.fallen))revive(u,down,.5)}},
+ // elder: this Barkskin doesn't count down; losing it (fire, Splinter Storm) ends it
+ eldergrove:{now:()=>{const n=alive('P').filter(a=>a.st.barkskin).length;return n?`Right now: ${n} all${n>1?'ies have':'y has'} Barkskin`:'Nobody has Barkskin: this would do nothing.'},run(u){const l=alive('P').filter(a=>a.st.barkskin);l.forEach(a=>a.st.elder=true);log(l.length?`Elder Grove: ${l.map(a=>a.name).join(', ')} will keep Barkskin for the rest of the fight.`:'Nobody has Barkskin: the grove stays asleep.',l.length?'good':'')}},
+ // Each Rigged enemy's strongest attack card, against itself (it can't be blocked); the card goes to its discard pile.
+ chainreaction:{now:()=>{const n=alive('E').filter(x=>x.st.rigged).length;return n?`Right now: ${n} enem${n>1?'ies are':'y is'} Rigged`:'No enemy is Rigged: this would do nothing.'},run(u){
+  const l=alive('E').filter(x=>x.st.rigged);if(!l.length){log('No enemy is Rigged: there’s nothing to set off.');return}
+  l.forEach(x=>x.st.rigged=false);
+  l.forEach(x=>{const k=strongest(x);if(!k){log(`${x.name} has no attack card: the trap fizzles.`);return}x.hand.splice(k.i,1);x.discard.push(k.k);log(`${x.name} hits itself with ${k.c.n}!`,'good');for(let i=0;i<(k.c.hits||1);i++)attack(u,x,{n:k.c.n,dmg:k.c.dmg,el:k.c.el,ap:k.c.ap,pierce:true})})}},
+ lament:{run(u){alive('E').forEach(t=>{applyStatus(t,'soaked');t.st.lament=true});S.lament=u;log('Lament: every enemy deals half damage.','good')}},
+ laststand:{run(u){u.st.stand=true;log(`${u.name} makes a last stand: every hit on the party must go through ${u.name}.`,'good')}},
+ // now: a line for the card panel saying what it would do at this moment
+ supernova:{now:()=>{const l=alive('E').filter(x=>x.st.burning);return l.length?`Right now: ${l.map(x=>`${x.name} ${nova(x)}`).join(', ')}`:'No enemy is Burning: this would do nothing.'},run(u){const l=alive('E').filter(x=>x.st.burning).map(x=>[x,nova(x)]);if(!l.length){log('No enemy is Burning: the Supernova has nothing to feed on.');return}l.forEach(([x])=>x.st.burning=0);l.forEach(([x,n])=>attack(u,x,{n:'Supernova',dmg:n,el:'fire'}))}},
+ reckoning:{now:()=>`Right now: ${owed()} damage to every enemy`,run(u){const n=owed();if(!n){log('The party isn’t missing any HP: the tide has nothing to answer for.');return}alive('E').forEach(t=>attack(u,t,{n:'Reckoning Tide',dmg:n,el:'water'}))}},
+ vault:{run(u){const n=S.pool.E.cur;S.pool.E.cur=0;S.pool.P.cur=Math.min(10,S.pool.P.cur+n);cred(S.src,'energy',n);log(n?`${u.name} empties the vault: ${n} energy stolen.`:'The vault is already empty: there was no energy to steal.',n?'good':'')}}
+};
+// The suits in the party, counting the Suitless's second one.
+const HSUITS=SAVE&&SL.heroSuits?SL.heroSuits(SAVE):[];
+const fullSuits=()=>['H','S','D','C'].filter(s=>alive('P').some(a=>a.id==='hero'?HSUITS.includes(s):a.suit===s));
+const nova=x=>Math.min(24,8*x.st.burning);   // Supernova: 8 for each turn of fire left
+// Reckoning Tide: the HP the party is missing (the fallen are missing all of theirs), up to 16.
+const owed=()=>Math.min(16,S.units.filter(a=>a.side==='P').reduce((n,a)=>n+a.max-a.hp,0));
+const ultOf=u=>{const k=skillsFor(u).find(x=>ULT2[x.id]);return k?{...k,...ULT2[k.id],second:true}:ULT[u.id]};
 // This stage's enemy skills (data.js foeSkills), applied in attack() and listed in the enemy pop-up.
 const FOESK=ENC&&SL.foeSkills?SL.foeSkills(STAGE):[];
 const $=id=>document.getElementById(id);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sleep=ms=>new Promise(r=>setTimeout(r,window.SLFAST?0:ms));
 const d10=()=>1+Math.floor(Math.random()*10);
-const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false,inspired:false,hushed:false});
+const blank=()=>({burning:0,soaked:0,rooted:0,shocked:false,marked:false,inspired:false,hushed:false,barkskin:0,rigged:false,hexed:0,encore:false,ward:false,thorns:0,taunt:false,peace:0,silenced:false,hidden:false,shield:0,stand:false,lament:false,elder:false});
+// Harmful statuses, for Hexed and Morrow's cards that count them.
+const BADST=['burning','soaked','rooted','shocked','marked','hushed','rigged','hexed'];
+const nBad=u=>BADST.filter(k=>u.st[k]).length;
+const HEXDMG=2;   // Hexed: damage per harmful status at the start of the bearer's turn
+const hexFor=u=>u.side==='E'&&partyKnows('deepening')?3:HEXDMG;   // Morrow's Deepening Hex
+// One bite of a hex; returns the HP it took. Morrow's Festering then Marks an enemy that's still standing, and Thirst heals the Suitless.
+function hexBite(u){const n=nBad(u)*hexFor(u),h0=u.hp;log(`The hex bites ${u.name} for ${n}.`,u.side==='E'?'good':'bad');hurt(u,n);
+  if(u.side==='E'&&!u.fallen&&!u.st.marked&&partyKnows('festering')){const was=S.src;S.src=u.by?.hexed;applyStatus(u,'marked');S.src=was;log(`Festering: ${u.name} is Marked.`,'good')}
+  const m=u.side==='E'&&h0>u.hp&&alive('P').find(a=>knows(a,'thirst'));if(m)drainTo(m,1,u.by?.hexed);   // Morrow's Thirst
+  return h0-u.hp}
+// Morrow's Nightmare: the first time an enemy has 4 statuses it's Silenced (loses its next turn), once per enemy.
+function nightmare(u){if(u.side!=='E'||u.fallen||u.haunted||nBad(u)<4||!partyKnows('nightmare'))return;u.haunted=true;u.st.silenced=true;log(`Nightmare: ${u.name} will lose its next turn.`,'r')}
+// Morrow's Paralysing Fear: a Hexed enemy can't steal energy or cut the chain. S.feared is shown on the enemy card panel.
+const afraid=u=>u.side==='E'&&!!u.st.hexed&&partyKnows('paralysing');
+const cower=(u,what)=>{S.feared=`${u.name} is too afraid to ${what}`;log(`Paralysing Fear: ${S.feared}.`,'good')};
 // Cleanse, High Tide and the like remove harmful statuses only; helpful ones (Inspired) stay.
-const clearBad=u=>{const ins=u.st.inspired;u.st=blank();u.st.inspired=ins};
+const clearBad=u=>{const {inspired,barkskin,encore,ward,thorns,taunt,peace,silenced,hidden,shield,stand,lament,elder}=u.st;u.st=blank();Object.assign(u.st,{inspired,barkskin,encore,ward,thorns,taunt,peace,silenced,hidden,shield,stand,lament,elder})};
+// The ally with the smallest share of their health left (not: leave one out).
+const mostHurt=(side,not)=>alive(side).filter(a=>a!==not&&a.hp<a.max).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+// Every heal from a card goes through pour(): it heals, and with Maren's Brimming what's left over becomes a shield (SHIELD at most).
+// S.doer is whoever played the card, or owns the set card that's firing; gentle() is Maren's Gentle Hands (cards only, not ultimates).
+const SHIELD=6,doerKnows=k=>!!S.doer&&knows(S.doer,k);
+const gentle=()=>doerKnows('gentlehands')&&!/^ult-/.test(S.src||'')?2:0;
+function pour(a,n){const h=Math.min(n,a.max-a.hp),was=a.st.shield;a.hp+=h;
+  if(n>h&&doerKnows('brimming')){a.st.shield=Math.min(SHIELD,was+n-h);if(a.st.shield>was)log(`Brimming: ${a.name}’s shield is ${a.st.shield}.`,'good')}
+  return h}
+function healUp(a,n){const h=pour(a,n+gentle());if(h)log(`${a.name} heals ${h}.`,a.side==='P'?'good':'');return h}
 let S;
 let F=null;   // notes on this fight for the play stats (data.js); only kept for Discard stages
 const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=(x[k]||0)+1;F.chain=Math.max(F.chain,S.chain.n)};
@@ -413,8 +571,8 @@ const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=
 function init(){
   if(ENC)$('mapLink').href='index.html#map';
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
-  S={units:ROSTER.map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
-     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},reveals:[],hits:[],recap:[],newRecap:false};
+  S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
   $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
   if(ENC){log(`Stage ${STAGE+1}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health. Your grade can't go above B.`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
   if(ENC){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}
@@ -430,8 +588,13 @@ const U=id=>S.units.find(u=>u.id===id);
 const side=s=>S.units.filter(u=>u.side===s);
 const alive=s=>side(s).filter(u=>!u.fallen);
 const active=()=>S.order[S.ti];
-const cost=(u,c)=>Math.max(0,(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)+(u.st.shocked?1:0)-(u.st.inspired?1:0));
-const chainBonus=()=>S.chain.n>=5?4:S.chain.n>=4?3:S.chain.n>=3?2:0;
+// Deep Breath (Ash): 1 off the first big card each turn.
+const breathes=(u,c)=>u.side==='P'&&c.c>=4&&!(u.did||{}).breath&&knows(u,'deepbreath');
+const cost=(u,c)=>u.deal>0?0:Math.max(0,(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)-(breathes(u,c)?1:0)+(u.st.shocked?1:0)-(u.st.inspired?1:0)-(u.st.encore&&c.t==='attack'?1:0));
+// The chain's bonus to attacks: +2 at 3 links, +3 at 4, +4 from 5. Lark's Upbeat adds +1 at 2; High Note goes on to +8 at 9.
+const bonusAt=n=>n>=3?Math.min(n-1,partyKnows('highnote')?8:4):n===2&&partyKnows('upbeat')?1:0;
+const chainBonus=()=>bonusAt(S.chain.n);
+const beat=()=>S.chain.n>0&&!S.chain.held&&!S.beatUsed&&partyKnows('keepbeat');   // Keep the Beat is still there to save the chain
 // The log as the player reads it: card names open the card, gold words (statuses, chain…) open their meaning.
 const LOGRX=new RegExp(`\\b(${Object.values(SL.CARDS).map(c=>c.n).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})\\b`);
 const LOGID=Object.fromEntries(Object.entries(SL.CARDS).map(([k,c])=>[c.n,k]));
@@ -440,11 +603,14 @@ function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,90)
 
 function newRound(){
   S.round++;
+  const thrifty=alive('P').find(u=>knows(u,'deeppockets')),saved=thrifty&&S.round>1?Math.min(2,S.pool.P.cur):0;   // Deep Pockets
   for(const k of ['P','E']){S.pool[k].max=Math.min(10,3+S.round);S.pool[k].cur=S.pool[k].max}
+  if(saved){const n=Math.min(10,S.pool.P.cur+saved)-S.pool.P.cur;S.pool.P.cur+=n;if(n)log(`Deep Pockets: ${n} energy carries over.`,'good')}
   const live=S.units.filter(u=>!u.fallen);
   live.forEach(u=>{u.init=u.spd+d10()+Math.random()*.1-(u.st.rooted?20:0)});
   S.order=live.sort((a,b)=>b.init-a.init);S.ti=0;
   S.units.forEach(u=>u.mark=null);
+  if(S.treasury){const p=S.pool.P,n=Math.min(10,p.max+S.treasury)-p.max;p.max+=n;p.cur+=n;cred('kingstreasury','energy',n)}   // King's Treasury
   log(`Round ${S.round}. Pools refill to ${S.pool.P.max}.`,'r');
   startTurn();
 }
@@ -458,7 +624,20 @@ async function startTurn(){
   if(S.over)return;
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
-  const u=active();S.sel=null;S.ult=false;S.view=null;u.played=0;draw(u);S.busy=u.side==='E';
+  const u=active();
+  u.did={};   // which once-a-turn skills are used up
+  if(S.lament&&(S.lament===u||S.lament.fallen)){S.lament=null;S.units.forEach(x=>x.st.lament=false);log('The lament fades.')}
+  if(u.st.stand){u.st.stand=false;log(`${u.name}’s last stand ends.`)}
+  if(u.st.taunt){u.st.taunt=false;log(`${u.name}’s challenge ends.`)}
+  // Hexed (Morrow): at the start of the bearer's turn, HEXDMG for each harmful status, Hexed included (counted before it plays, so Shocked counts).
+  if(u.st.hexed>0){const by=u.by?.hexed,n=hexBite(u);if(!u.fallen)u.st.hexed--;if(u.side==='E')cred(by,'dmg',n)
+    if(checkEnd())return;   // Blood Tithe can fell someone else
+    if(u.fallen){render();S.ti++;return startTurn()}}
+  // King's Silence: no cards this turn, but the turn still counts for Burning and the like (endTurn).
+  if(u.st.silenced){u.st.silenced=false;log(`${u.name} is Silenced and loses this turn.`,u.side==='E'?'good':'bad');S.sel=null;S.ult=false;S.view=null;S.busy=true;render();await sleep(900);S.busy=false;endTurn();return}
+  if(u.side==='P'&&u.st.barkskin&&partyKnows('heartwood')){const h=Math.min(3,u.max-u.hp);u.hp+=h;if(h)log(`Heartwood: ${u.name} heals ${h}.`,'good')}
+  S.sel=null;S.ult=false;S.view=null;u.played=0;draw(u);S.busy=u.side==='E';
+  if(S.encoreNext&&u.side==='P'&&u.id!==S.encoreNext){applyStatus(u,'encore');log(`Encore: ${u.name}’s next attack card costs 1 less and plays twice.`,'good');S.encoreNext=null}
   if(S.inspireNext&&u.side==='P'&&u.id!==S.inspireNext){if(u.st.inspired)log(`${u.name} is already Inspired: the song fizzles.`);else{applyStatus(u,'inspired');log(`${u.name} is Inspired.`,'good')}S.inspireNext=null}
   render();
   if(u.side==='E'){await sleep(300);   // the last enemy card stays up until the next one replaces it
@@ -467,94 +646,219 @@ async function startTurn(){
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
-    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};emptyMeter()}}
-    if(u.st.burning>0){const w=u.st.rooted?4:2;log(`${u.name} burns for ${w}${w>2?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);u.st.burning--}
+    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&S.chain.n>0&&S.chain.held){S.chain.held=false;log(`${u.name} passes. The held note keeps the chain at ×${S.chain.n}.`,'good')}else if(!u.played&&beat()){S.beatUsed=true;log(`${u.name} passes. Keep the Beat: the chain holds at ×${S.chain.n}.`,'good')}else if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};emptyMeter()}}
+    if(u.st.burning>0){burnTick(u);if(!u.fallen)u.st.burning--}
+    if(knows(u,'draggedunder'))alive('E').filter(x=>x.st.soaked).forEach(x=>{const h0=x.hp;log(`${x.name} is dragged under for 3.`,'good');hurt(x,3);cred(x.by?.soaked,'dmg',h0-x.hp)});
+    if(knows(u,'strangle'))alive('E').filter(x=>x.st.rooted).forEach(x=>{const h0=x.hp;log(`The roots strangle ${x.name} for 3.`,'good');hurt(x,3);cred(x.by?.rooted,'dmg',h0-x.hp)});
+    u.deal=0;
+    if(u.st.hidden===2)u.st.hidden=true;else if(u.st.hidden){u.st.hidden=false;log(`${u.name} steps out of hiding.`)}
     if(u.st.soaked>0)u.st.soaked--;
     if(u.st.rooted>0)u.st.rooted--;
+    if(u.st.barkskin>0&&!u.st.elder)u.st.barkskin--;
   }
   if(checkEnd())return;
   if(F&&u&&u.side==='P'){F.rounds=S.round;F.dmg=S.stats.dmg;F.falls=S.stats.falls;SL.fightSave(F)}
   S.ti++;startTurn();
 }
+// Burning: how much it deals, and one burn (at the end of the bearer's turn, or at once with Ash's Flare-Up). Ash's skills: White Heat, Firestorm.
+const partyKnows=k=>alive('P').some(a=>knows(a,k));
+const burnFor=u=>(u.st.rooted?4:2)+(u.side==='E'&&partyKnows('whiteheat')?1:0);
+function burnTick(u){const w=burnFor(u),wild=u.st.rooted,h0=u.hp,id=u.by?.burning;log(`${u.name} burns for ${w}${wild?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);if(u.side!=='E')return;
+  cred(id,'dmg',h0-u.hp);
+  if(wild&&partyKnows('firestorm'))alive('E').filter(x=>x!==u).forEach(x=>{const h=x.hp;log(`The firestorm reaches ${x.name} for 3.`,'good');hurt(x,3);cred(id,'dmg',h-x.hp)})}
+const hushFor=u=>u.side==='E'&&partyKnows('lownotes')?4:2;   // what Hushed takes off the next hit
 function applyStatus(u,s){
-  const st=u.st;
-  if(s==='burning'){if(st.soaked){st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}st.burning=2}
-  else if(s==='soaked'){if(st.burning){st.burning=0;log(`${u.name}’s flames are extinguished.`)}st.soaked=2}
+  const st=u.st;(u.by??={})[s]=S.src;
+  if(s==='burning'){const more=st.burning;if(st.soaked){st.soaked=0;log(`${u.name} is soaked: the flames are doused.`);return}if(st.barkskin){st.barkskin=0;log(`The fire eats ${u.name}’s Barkskin: both are gone.`);return}st.burning=Math.max(2,more)}   // never shortens a stoked fire
+  else if(s==='soaked'){if(st.burning){st.burning=0;log(`${u.name}’s flames are extinguished.`)}st.soaked=Math.max(st.soaked,2+doerKnows('deepwater'))}
   else if(s==='shocked'){if(st.inspired){st.inspired=false;log(`${u.name}’s inspiration is lost to the shock.`);return}if(st.rooted){st.rooted=0;log(`${u.name} is grounded: the shock and the roots both fade.`);return}st.shocked=true}
   else if(s==='rooted'){if(st.shocked){st.shocked=false;log(`The roots ground ${u.name}’s shock.`)}st.rooted=2}
   else if(s==='marked')st.marked=true;
   else if(s==='inspired'){if(st.shocked){st.shocked=false;log(`${u.name} is inspired: the shock fades, and so does the lift.`);return}st.inspired=true}
   else if(s==='hushed')st.hushed=true;
+  else if(s==='rigged')st.rigged||=true;   // 'all': Masterpiece, the whole hit comes back
+  else if(s==='hexed')st.hexed=Math.max(st.hexed,2+doerKnows('longhex'));
+  else if(s==='encore')st.encore=true;
+  else if(s==='ward')st.ward=true;
+  else if(s==='barkskin'){if(st.burning){st.burning=0;log(`${u.name}’s Barkskin smothers the fire: both are gone.`);return}if(!st.barkskin){st.thorns=0;st.elder=false}st.barkskin=2+doerKnows('deepbark');if(doerKnows('greenshoots')){const h=pour(u,2);if(h)log(`Green Shoots: ${u.name} heals ${h}.`,'good')}}
+  nightmare(u);
 }
 function hurt(u,n){
   if(u.fallen)return;
+  if(u.st.shield&&n>0){const m=Math.min(u.st.shield,n);u.st.shield-=m;n-=m;log(`${u.name}’s shield takes ${m}.`)}   // attack() takes it off first, so this is for Burning and the like
+  if(u.st.stand)n=Math.min(n,u.hp-1);
   u.hp=Math.max(0,u.hp-n);
   if(u.side==='P')S.stats.dmg+=n;
-  if(u.hp===0){u.fallen=true;u.st=blank();log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++}
+  if(u.hp===0){const lit=u.side==='E'&&u.st.burning>0,trap=u.side==='E'&&u.st.rigged;u.fallen=true;u.st=blank();log(`${u.name} falls!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++;
+    if(trap&&partyKnows('partinggift')){const x=alive('E').filter(a=>!a.st.rigged).sort((a,b)=>b.hp-a.hp)[0];if(x){applyStatus(x,'rigged');log(`Parting Gift: ${x.name} is Rigged.`,'good')}}
+    if(lit&&partyKnows('catchingfire')){const o=alive('E');o.forEach(x=>applyStatus(x,'burning'));if(o.length)log('Catching Fire: the flames leap to every other enemy.','good')}}
 }
-function findReaction(t){
-  const mates=alive(t.side).filter(a=>a.reaction);
+// A set card leaves play: to its owner's discard pile, or gone for good if it was stolen (Light Fingers).
+function toss(u){if(!u.stolen)u.discard.push(u.reaction);u.reaction=null;u.stolen=false}
+function findReaction(t,src){
+  const mates=alive(t.side).filter(a=>{const rx=a.reaction&&C[a.reaction].rx;return rx&&!(rx.plate&&S.rigging===src)});   // Pressure Plate waits if this card is already rigged
   return mates.find(a=>a===t)||mates.find(a=>C[a.reaction].rx.tr==='ally');
 }
+// Credit for the playtester's card numbers: what a party card did after it was played (blocks, Barkskin, Hushed, burn ticks,
+// a reaction's damage and heals, energy saved by Inspired). S.src is the card being played or the reaction firing; applyStatus
+// notes it on the unit (u.by), so a status's later effect is credited to the card that gave it. Nothing on screen reads it.
+function cred(id,k,n){if(!id||!(n>0))return;const c=S.credit[id]??={dmg:0,heal:0,saved:0,energy:0};c[k]+=n}
 function attack(src,t,card){
   if(!t||t.fallen)return;
   if(card.rnd){const [el,st]=RND[Math.floor(Math.random()*RND.length)];card={...card,el,ap:st}}
   if(card.apSuit)card={...card,ap:SUITST[(ENC&&SAVE.hero.suit)||'X']};
-  let d=card.dmg;const notes=[],plus=(n,why)=>{d+=n;notes.push(`+${n} ${why}`)};
-  const hit={by:src.name,on:t.name,base:card.dmg,el:card.el,notes,sk:[],blocked:0,dealt:0};(S.hits||=[]).push(hit);
+  // Last Stand (Brannoc): every hit on the party lands on the one making it.
+  if(src.side==='E'&&t.side==='P'&&!t.st.stand){const b=alive('P').find(a=>a.st.stand);
+    if(b){log(`${b.name} steps in front of ${t.name}.`,'good');S.stepIn=b.name;t=b}}
+  let d=card.dmg;const lit=t.st.burning>0,split=S.quake===src&&t.st.rooted>0,notes=[],plus=(n,why)=>{d+=n;notes.push(`+${n} ${why}`)};
+  const hit={by:src.name,on:t.name,base:card.dmg,el:card.el,notes,sk:[],ps:[],gd:[],blocked:0,dealt:0};(S.hits||=[]).push(hit);
   if(src.side==='E')for(const k of FOESK)if(k.k==='fierce'){d+=k.lv;hit.sk.push(`+${k.lv} ${k.n}`)}   // enemy skills
   if(card.finish&&t.hp<t.max/2){d*=2;notes.push('below half: doubled')}
   if(card.perLink&&src.side==='P'&&S.chain.n)plus(Math.min(card.perLink,S.chain.n),'from the chain');
+  if(card.perBad){const n=nBad(t);if(n)plus(n*card.perBad,n>1?`from ${n} statuses`:'from 1 status')}
   if(card.perSet){const n=alive(src.side).filter(a=>a.reaction).length;if(n)plus(n*card.perSet,'from set cards')}
   if(card.ambush&&S.order.indexOf(t)>S.ti)plus(card.ambush,'ambush');
+  if(card.perLost){const n=Math.floor((src.max-src.hp)/card.perLost);if(n)plus(n,'from HP lost')}
+  if(card.perGuard){const n=alive(src.side).reduce((a,x)=>a+!!x.reaction+!!x.st.barkskin,0);if(n)plus(n*card.perGuard,'from set cards and Barkskin')}
   if(card.perInsp){const n=alive(src.side).filter(a=>a.st.inspired).length;if(n)plus(n*card.perInsp,'from Inspired allies')}
-  if(src.st.hushed){const m=Math.min(2,d);d-=m;src.st.hushed=false;notes.push(`−${m} Hushed`)}
+  if(src.st.hushed){const m=Math.min(hushFor(src),d);d-=m;src.st.hushed=false;notes.push(`−${m} Hushed`);if(src.side==='E')cred(src.by?.hushed,'saved',m)}
+  if(src.side==='E'&&d>0&&src.st.soaked&&partyKnows('deepsorrow')){const m=Math.min(2,d);d-=m;hit.gd.push(`−${m} Deep Sorrow`)}
+  if(src.side==='E'&&d>0&&src.st.hexed&&partyKnows('dread')){d--;hit.gd.push('−1 Creeping Dread');cred(src.by?.hexed,'saved',1)}
+  if(src.side==='E'&&d>0&&S.slip!==S.round&&partyKnows('slippery')){S.slip=S.round;const m=1;d-=m;hit.gd.push(`−${m} Slippery`)}
+  if(t.side==='P'&&d>0&&alive('P').some(a=>a.reaction&&knows(a,'holdtheline'))){d--;hit.gd.push('−1 Hold the Line')}
+  if(t.st.barkskin&&d>0){const m=Math.min(3,d);d-=m;hit.gd.push(`−${m} Barkskin`);cred(t.by?.barkskin,'saved',m)}   // a helpful status on the target: green chip
   if(card.apSet&&src.reaction)card={...card,ap:card.apSet};
   const was=card.burst&&t.st[card.burst];
-  if(card.unmask&&t.reaction){t.discard.push(t.reaction);log(`${src.name} unmasks ${t.name}’s ${C[t.reaction].n} and destroys it.`,t.side==='P'?'bad':'good');t.reaction=null}
+  if(card.unmask&&t.reaction&&!(S.rigging===src&&S.rigFull)){const was=t.reaction;toss(t);log(`${src.name} unmasks ${t.name}’s ${C[was].n} and destroys it.`,t.side==='P'?'bad':'good')}
   if(card.bonus&&t.st[card.bonus[0]]){d+=card.bonus[1];notes.push(`+${card.bonus[1]} vs ${card.bonus[0][0].toUpperCase()+card.bonus[0].slice(1)}`)}
+  for(const [s,n] of card.plusIf||[])if(t.st[s]){d+=n;notes.push(`+${n} vs ${STN[s]}`)}
+  // The attacker's skills, as green chips (hit.ps).
+  if(src.side==='P'){const up=(n,k)=>{d+=n;hit.ps.push(`+${n} ${k}`)};
+    if(t.st.shocked&&knows(src,'livewire'))up(2,'Live Wire');
+    if(card.n==='Siphon Cut'&&knows(src,'lighttouch'))up(2,'Light Touch');
+    if(card.el==='water'&&t.st.soaked&&knows(src,'swell'))up(2,'Swell');
+    if(t.st.rooted&&knows(src,'tinder'))up(3,'Tinder');
+    if(card.c>=3&&knows(src,'overchannel'))up(4,'Overchannel');
+    if(card.n==='Firebolt'&&knows(src,'scorched'))card={...card,ap:'rooted'};
+    if(src.reaction&&knows(src,'heavyhands'))up(3,'Heavy Hands');
+    if(scars(src))up(scars(src),'Old Scars');
+    if(S.wound>0)up(S.wound,'Wound Spring');
+    if(src.st.barkskin&&knows(src,'claws'))up(2,'Claws');
+    if(t.st.rooted&&knows(src,'ripandtear'))up(2,'Rip and Tear');
+    if((card.detonate||t.st.rigged)&&knows(src,'biggercharge'))up(3,'Bigger Charge');
+    if(t.st.burning&&knows(src,'accelerant'))up(3,'Accelerant');
+    if(card.s&&HSUITS.includes(card.s)){
+      if(knows(src,'truecolours'))up(1,'True Colours');
+      if(kindred(t)&&knows(src,'kinship'))up(2,'Kinship')}
+    if(S.stir>0)up(S.stir,'Stirring Words');
+    if(S.choir>0)up(S.choir,'Harmonise');
+    if(card.n==='Sea Shanty'&&knows(src,'funeral'))card={...card,ap2:'hushed'};
+    if(S.surge>0)up(S.surge,'Strong Current');
+    if(S.payday>0)up(S.payday,'Payday');
+    if(S.dark===src){S.dark=null;d*=2;hit.ps.push('×2 From the Dark')}}
   if(src.side==='P'&&chainBonus()){d+=chainBonus();notes.push(`chain +${chainBonus()}`)}
-  if(card.el==='phys'&&t.st.marked){d+=3;t.st.marked=false;notes.push('Marked +3')}
+  if(card.el==='phys'&&t.st.marked){d+=3;notes.push('Marked +3');if(knows(src,'killingedge')){d+=3;hit.ps.push('+3 Killing Edge')}if(!knows(src,'oldwounds'))t.st.marked=false}
   let conducted=false;
   if(card.el==='lightning'&&t.st.soaked){d=Math.ceil(d*1.5);conducted=true;notes.push('Conducted ×1.5')}
-  const r=card.pierce?null:findReaction(t);let mend=0;
+  if(src.st.lament&&d>0){const m=Math.ceil(d/2);d-=m;hit.gd.push(`−${m} Lament`)}   // Lament (Lark): half, rounded in your favour
+  // Rigged (Tamsin): the whole card backfires. Each hit splits: the target takes half (rounded down), the attacker the rest.
+  const spring=()=>{const back=S.rigFull?d:Math.ceil(d/2);d-=back;hit.gd.push(S.rigFull?'All Rigged':'½ Rigged');log(`The trap springs: ${src.name} takes ${back} back.`,src.side==='E'?'good':'bad');const h0=src.hp;hurt(src,back);
+    // Tamsin's Barbed Wire and Snapped Shut: once for each card that backfires, however many hits it has.
+    if(src.side==='E'&&!S.sprung){S.sprung=true;
+      if(partyKnows('barbedwire')&&!src.fallen){log(`Barbed Wire: ${src.name} takes 2 more.`,'good');hurt(src,2)}
+      if(partyKnows('snappedshut')&&!src.fallen){applyStatus(src,'burning');if(src.st.burning)log(`Snapped Shut: the trap sets ${src.name} alight.`,'good')}}
+    if(src.side==='E'){cred(src.by?.rigged,'dmg',h0-src.hp);cred(src.by?.rigged,'saved',back)}return src.fallen||S.rigFull};
+  if(S.rigging===src&&d>0&&spring())return;
+  // King's Peace: the hit does nothing, and set cards are kept for the next one.
+  const calm=t.st.peace>0&&d>0;if(calm){const m=d;d=0;S.units.forEach(x=>{if(x.side===t.side&&x.st.peace)x.st.peace--});hit.gd.push(`−${m} King’s Peace`);log(`King’s Peace: ${src.name}’s hit does nothing.`,'good');if(t.side==='P')cred('kingspeace','saved',m)}
+  const r=card.pierce||calm?null:findReaction(t,src),doer=S.doer;let mend=0,mender=null;
   if(r){
-    const rcId=r.reaction,rc=C[rcId];r.left=(r.left??rc.rx.uses??1)-1;   // Bramble Wall holds for several hits
-    if(r.left<=0){r.discard.push(r.reaction);r.reaction=null;r.left=null}
+    const rcId=r.reaction,crId=r.stolen?'lightfingers':rcId,rc=C[rcId],was0=S.src,mine=r.side==='P',srcHp=src.hp,rHp=r.hp;S.src=crId;S.doer=r;
+    const firm=r.kept!==S.round&&knows(r,'unbroken');   // Unbroken (Brannoc): the first trigger each round doesn't use the card up
+    if(firm)r.kept=S.round;else r.left=(r.left??(rc.rx.uses??1)*(knows(r,'twicewound')?2:1))-1;   // Bramble Wall holds for several hits
+    if(!firm&&r.left<=0&&!rc.rx.stays){toss(r);r.left=null}
     // rv: what the set card did, for the "Triggered!" panel: the hit coming in, how much it blocked, what it struck back with.
     const rv={id:rcId,side:r.side,who:r.name,uid:r.id,on:t.name,by:src.name,inc:d,el:card.el,blocked:0,hit};hit.rx=rcId;
     log(`${r.name} reveals ${rc.n}!`,'r');S.reveals.push(rv);
-    if(rc.rx.cut&&r.side==='E')cutChain(rc.rx.cut,r);
-    if(rc.rx.block){rv.blocked=hit.blocked=Math.min(d,rc.rx.block);d=Math.max(0,d-rc.rx.block)}
-    if(rc.rx.counter)rv.back=rc.rx.counter;
-    if(rc.rx.first){rv.first=rc.rx.first;log(`${r.name} strikes first for ${rc.rx.first}.`);hurt(src,rc.rx.first);if(src.fallen)return}
+    if(rc.rx.cut&&r.side==='E'){if(afraid(r))cower(r,'cut the chain');else cutChain(rc.rx.cut,r)}
+    const sk=rv.sk=[];if(firm){sk.push('Unbroken: stays set');log(`Unbroken: ${rc.n} stays set.`,'good')}
+    // Tamsin's Clockwork. Shrapnel can fell the attacker before the hit lands, and then it never does.
+    if(knows(r,'woundspring')){r.wound=true;sk.push('Wound Spring')}
+    if(r.left>0&&knows(r,'twicewound'))sk.push('Twice Wound: still set');
+    if(knows(r,'shrapnel')){sk.push('Shrapnel');log('Shrapnel hits every enemy for 2.','good');alive('E').forEach(x=>{const h=x.hp;hurt(x,2);cred(rcId,'dmg',h-x.hp)});if(src.fallen){S.src=was0;S.doer=doer;return}}
+    if(rc.rx.block){const wall=knows(r,'seawall')?3:knows(r,'braced')?2:0;if(wall)sk.push(wall===3?'Sea Wall':'Braced');const b=rc.rx.block+wall+(mine&&rc.rx.blockLink?Math.min(rc.rx.blockLink,S.chain.n):0);rv.blocked=hit.blocked=Math.min(d,b);d=Math.max(0,d-b)}
+    if(rc.rx.stays&&!firm){r.left=null;if(d>0)toss(r);else log(`${rc.n} holds firm and stays set.`,mine?'good':'')}   // Bedrock
+    let strike=rc.rx.counter&&(!rc.rx.counterIf||src.st[rc.rx.counterIf])?rc.rx.counter:rc.rx.mirror?rv.blocked:0;
+    if(rv.blocked&&knows(r,'turningtide')){strike+=rv.blocked;sk.push('Turning Tide')}
+    if(strike)rv.back=strike;
+    // Heat Haze: the attacker catches fire, then the hit strikes a Burning enemy (another one if there is one, or the attacker)
+    // and nothing reaches the target.
+    if(rc.rx.haze){applyStatus(src,'burning');const v=alive(src.side).filter(x=>x.st.burning).sort((a,b)=>(a===src)-(b===src)||a.hp-b.hp)[0]||src,h0=v.hp;rv.blocked=hit.blocked=d;log(`${t.name} was never there: the hit strikes ${v.name} for ${d}.`,mine?'good':'bad');hurt(v,d);if(mine){cred(rcId,'saved',d);cred(rcId,'dmg',h0-v.hp)}S.src=was0;S.doer=doer;return}
+    // Pressure Plate: the card that's hitting right now is rigged, this hit and any that follow.
+    if(rc.rx.plate){applyStatus(src,'burning');(src.by??={}).rigged=rcId;S.rigging=src;S.rigFull=S.sprung=false;log(`${src.name} steps on the plate.`,'r');if(d>0&&spring()){S.src=was0;S.doer=doer;return}}
+    if(rc.rx.first){rv.first=rc.rx.first;log(`${r.name} strikes first for ${rc.rx.first}.`);hurt(src,rc.rx.first);if(src.fallen){if(mine)cred(rcId,'dmg',srcHp-src.hp);S.src=was0;S.doer=doer;return}}
     if(rc.rx.burnAll)alive(src.side).forEach(a=>applyStatus(a,'burning'));
-    if(rc.rx.mend)mend=rc.rx.mend;
-    if(rc.rx.counter){log(`${src.name} takes ${rc.rx.counter} back.`);hurt(src,rc.rx.counter)}
+    if(rc.rx.mend){mend=rc.rx.mend;mender=r}
+    if(strike){log(`${src.name} takes ${strike} back.`);hurt(src,strike)}
     if(rc.rx.burn&&!src.fallen){applyStatus(src,'burning');log(`${src.name} catches fire.`)}
     if(rc.rx.shock&&!src.fallen){applyStatus(src,'shocked');log(`${src.name} is Shocked.`)}
     if(rc.rx.root&&!src.fallen){applyStatus(src,'rooted');log(`${src.name} is Rooted.`)}
     if(rc.rx.mark&&!src.fallen){applyStatus(src,'marked');log(`${src.name} is Marked.`)}
     if(rc.rx.heal){const h=Math.min(rc.rx.heal,r.max-r.hp);r.hp+=h;if(h)log(`${r.name} heals ${h}.`)}
     if(rc.rx.inspire&&!t.fallen){applyStatus(t,'inspired');log(`${t.name} is Inspired.`,'good')}
+    if(rc.rx.bark&&!t.fallen){applyStatus(t,'barkskin');if(t.st.barkskin)log(`${t.name} gains Barkskin.`,'good')}
+    if(rc.rx.soak&&!src.fallen){applyStatus(src,'soaked');if(src.st.soaked)log(`${src.name} is Soaked.`,'good')}
+    if(knows(r,'saltspray')&&!src.fallen&&!rc.rx.soak){applyStatus(src,'soaked');if(src.st.soaked){sk.push('Salt Spray');log(`${src.name} is Soaked by the spray.`,'good')}}
+    if(rc.rx.hex&&!src.fallen){applyStatus(src,'hexed');log(`${src.name} is Hexed.`,'good')}
+    if(rc.rx.rig&&!src.fallen){applyStatus(src,'rigged');log(`${src.name} is Rigged.`,'good')}
+    if(mine){cred(crId,'saved',hit.blocked);cred(crId,'dmg',srcHp-src.hp);cred(crId,'heal',r.hp-rHp);if(mend)S.mendBy=crId}
+    S.src=was0;S.doer=doer;
   }
-  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length?' ('+[...hit.sk,...notes].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
-  hit.dealt=d;hurt(t,d);if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
-  if(mend&&!t.fallen){const h=Math.min(mend,t.max-t.hp);t.hp+=h;if(h)log(`${t.name} heals ${h}.`)}
-  if(t.fallen&&card.refund){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.refund);log(`${src.name} gains ${card.refund} energy.`)}
-  if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
+  // A shield (Maren's Brimming) takes the damage before HP does.
+  if(t.st.shield&&d>0){const m=Math.min(t.st.shield,d);t.st.shield-=m;d-=m;hit.gd.push(`−${m} Shield`);if(t.side==='P')cred('mend','saved',m)}
+  // Step In (Brannoc): once per fight, a hit that would defeat the hero, and whatever comes with it, goes to Brannoc.
+  if(src.side==='E'&&t.leader&&d>=t.hp){const b=alive('P').find(a=>a!==t&&!a.stepped&&knows(a,'stepin'));
+    if(b){b.stepped=true;log(`${b.name} steps in front of ${t.name} and takes the blow!`,'r');S.stepIn=hit.on=b.name;t=b}}
+  if(t.st.stand&&d>=t.hp){const m=d-(t.hp-1);d-=m;hit.gd.push(`−${m} Last Stand`)}
+  // Second Heart: the next hit that would defeat an ally leaves them at 1 HP, then they heal. It's used up for the whole party.
+  if(t.st.ward&&d>=t.hp){const k=S.ward.id,by=S.units.find(x=>x.id===S.ward.by),cut=d-(t.hp-1);S.units.forEach(x=>{if(x.side===t.side)x.st.ward=false});
+    S.reveals.push({id:k,side:t.side,who:by.name,uid:by.id,on:t.name,by:src.name,inc:d,el:card.el,blocked:cut,hit});hit.rx=k;hit.blocked+=cut;d=t.hp-1;mender=by;
+    log(`${C[k].n}: ${t.name} refuses to fall.`,'r');mend+=C[k].ward;if(t.side==='P'){cred(k,'saved',cut);S.mendBy=k}}
+  const wet=card.gainIf&&t.st[card.gainIf[0]],sap=card.healIf&&t.st[card.healIf[0]];
+  log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length+hit.ps.length+hit.gd.length?' ('+[...hit.sk,...notes,...hit.ps,...hit.gd].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
+  hit.dealt=d;hurt(t,d);
+  // Aftershock (Brannoc): it runs on to every other enemy.
+  if(split){S.quake=null;const n=d;if(n)alive(t.side).filter(x=>x!==t).forEach(x=>{log(`The aftershock hits ${x.name} for ${n}.`,'good');hurt(x,n)})}
+  if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
+  if(mend&&!t.fallen){S.doer=mender;const h=pour(t,mend+gentle());S.doer=doer;if(h)log(`${t.name} heals ${h}.`);if(t.side==='P')cred(S.mendBy,'heal',h)}
+  if(wet){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.gainIf[1]);if(src.side==='P')cred(S.src,'energy',card.gainIf[1]);log(`${src.name} gains ${card.gainIf[1]} energy from the undercurrent.`)}
+  if(t.fallen&&card.killHeal)alive(src.side).forEach(a=>healUp(a,card.killHeal));
+  if(sap){const m=mostHurt(src.side);if(m)healUp(m,card.healIf[1])}
+  if(t.st.barkskin&&t.st.thorns&&!src.fallen){const h0=src.hp;log(`The briars bite ${src.name} for ${t.st.thorns}.`,src.side==='E'?'good':'bad');hurt(src,t.st.thorns);if(src.side==='E')cred(t.by?.thorns,'dmg',h0-src.hp)}
+  // Rowan's Thorns: hitting Barkskin hurts, and the first to do it each round is Rooted.
+  if(src.side==='E'&&t.st.barkskin&&!src.fallen){
+    if(partyKnows('bristling')){const h0=src.hp;log(`Bristling: ${src.name} takes 2.`,'good');hurt(src,2);cred(t.by?.barkskin,'dmg',h0-src.hp)}
+    if(!src.fallen&&S.vine!==S.round&&partyKnows('creeping')){S.vine=S.round;applyStatus(src,'rooted');log(`Creeping Vines: ${src.name} is Rooted.`,'good')}}
+  if(t.fallen&&card.torch){const o=alive(t.side);o.forEach(x=>{applyStatus(x,'burning');applyStatus(x,'rigged')});if(o.length)log('The torch passes: every other enemy is Burning and Rigged.','good')}
+  if(!t.fallen&&card.stoke&&t.st.burning){t.st.burning+=card.stoke;(t.by??={}).burning=S.src;log(`${t.name} will burn for ${t.st.burning} more turns.`,'good')}
+  if(t.fallen&&card.refund){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.refund);if(src.side==='P')cred(S.src,'energy',card.refund);log(`${src.name} gains ${card.refund} energy.`)}
+  if(card.steal&&d>0&&afraid(src))cower(src,'steal energy');
+  else if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(src.side==='P')cred(S.src,'energy',got);if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
+  if(!t.fallen&&card.burnRigged&&t.st.rigged)applyStatus(t,'burning');
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
   if(!t.fallen&&card.ap2)applyStatus(t,card.ap2);
+  if(!t.fallen&&S.edge&&S.edge.u===src)applyStatus(t,S.edge.s);   // Static Edge, Groundbreaker
   if(card.spread)alive(t.side).filter(o=>o!==t).forEach(o=>applyStatus(o,card.ap));
-  if(was)alive(t.side).filter(o=>o!==t).forEach(o=>attack(src,o,{n:card.n,dmg:card.dmg,el:card.el}));
-  if(card.pay&&!src.fallen)src.hp=Math.max(1,src.hp-card.pay);   // never defeats its own user
+  if(was)alive(t.side).filter(o=>o!==t).forEach(o=>attack(src,o,{n:card.n,c:card.c,dmg:card.dmg,el:card.el}));
+  if(lit&&!t.fallen&&t.st.burning&&knows(src,'flareup'))burnTick(t);
+  if(card.pay&&!src.fallen&&!knows(src,'fireproof'))src.hp=Math.max(1,src.hp-card.pay);   // never defeats its own user
   if(card.selfheal&&!src.fallen){const h=Math.min(card.selfheal,src.max-src.hp);src.hp+=h;if(h)log(`${src.name} drains ${h} HP.`)}
   if(conducted){const jump=alive(t.side).find(o=>o!==t&&o.st.soaked&&!o.st.shocked);if(jump){applyStatus(jump,'shocked');log(`The current jumps to ${jump.name}: Shocked.`)}}
 }
 function chainUp(u){
   if(u.side!=='P')return;
   u.played++;
-  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(S.chain.n>=3)log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r');fillMeter()}
+  if(S.chain.last!==u.id){S.chain.n++;S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(chainBonus())log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r');fillMeter()}
 }
 // Enemy cards that cut the party's chain shorter.
 function cutChain(n,by){const c=S.chain;if(!c.n)return;const was=c.n;c.n=Math.max(0,c.n-n);c.links.length=c.n;if(!c.n){c.last=null;c.brokeBy=by.name}log(`${by.name} cuts the chain${c.n?` to ×${c.n}`:''}.`,'bad');
@@ -566,32 +870,131 @@ function emptyMeter(){if(!S.hasMeter||!S.meter)return;S.meter=0;log('The ultimat
 // A set card stays until it triggers or is destroyed, so a character who has one can't set another.
 const slotFull=(u,card)=>card.t==='reaction'&&!!u.reaction;
 function play(u,i,t){
-  const id=u.hand[i],card=C[id],k=cost(u,card);
+  const id=u.hand[i],k=cost(u,C[id]),card=C[id];
   if(slotFull(u,card))return;
   S.hits=[];   // the sums of this card's hits, for the preview panel
   S.pool[u.side].cur-=k;u.hand.splice(i,1);
-  if(u.st.shocked){u.st.shocked=false}
-  if(u.st.inspired){u.st.inspired=false}
-  chainUp(u);noteUse(u,id);
+  const dealt=u.deal>0;if(dealt)u.deal--;   // New Deal: this one is free, and leaves Shocked and Inspired for the next card
+  if(u.st.shocked&&!dealt){u.st.shocked=false}
+  const sung=u.side==='P'&&u.st.inspired&&!dealt?others(u):-1;   // for Lark's Ballads: how many others were Inspired, or -1 if the player wasn't
+  if(u.st.inspired&&!dealt){u.st.inspired=false;if(u.side==='P'&&card.c>k)cred(u.by?.inspired,'energy',card.c-k)}
+  S.src=u.side==='P'?id:null;S.doer=u;chainUp(u);noteUse(u,id);
+  if(sung>=0&&partyKnows('soothing')){const h=Math.min(2,u.max-u.hp);u.hp+=h;if(h)log(`Soothing Song: ${u.name} heals ${h}.`,'good')}
   if(card.t==='reaction'){
     u.reaction=id;u.left=null;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
+    if(knows(u,'vanish')){u.st.hidden=2;log(`${u.name} vanishes: Hidden.`,'good')}   // 2: stays through the end of this turn
     checkEnd();return;
   }
   u.discard.push(id);
-  if(card.t==='attack'&&card.aoe)alive(u.side==='P'?'E':'P').forEach(x=>{if(u.fallen)return;const twice=card.echo&&x.st[card.echo];attack(u,x,card);if(twice&&!u.fallen)attack(u,x,card)});
-  else if(card.t==='attack')for(let k=0;k<(card.hits||1)&&!u.fallen;k++)attack(u,t,card);
-  else if(card.revive){t.fallen=false;t.hp=Math.round(t.max*card.revive);log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
-    if(!S.order.includes(t))S.order.push(t)}
-  else if(card.healAll){alive(u.side).forEach(a=>{if(card.cleanse)clearBad(a);const h=Math.min(card.healInsp&&a.st.inspired?card.healInsp:card.healAll,a.max-a.hp);a.hp+=h});log(`${u.name}’s ${card.n} heals every ally for up to ${card.healInsp?`${card.healAll} (${card.healInsp} if Inspired)`:card.healAll}.`,'good')}
-  else if(card.inspireAll){alive(u.side).forEach(a=>applyStatus(a,'inspired'));log(`${u.name}’s ${card.n}: every ally is Inspired.`,'good')}
-  else if(card.healSelf){const h=Math.min(card.healSelf*(u.hp<u.max/2?2:1),u.max-u.hp);u.hp+=h;log(`${u.name} heals ${h}.`)}
-  else if(card.energyChain){const n=S.chain.n>=card.energyChain?2:0;S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+n);log(`${u.name} gains ${n} energy.`)}
-  else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);log(`${u.name} gains ${card.energy} energy.`)}
-  else if(card.heal){if(card.cleanse)clearBad(t);const h=Math.min(card.heal,t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`)}
-  if(card.inspireNext&&u.side==='P')inspireNext(u);
-  if(card.cut&&u.side==='E')cutChain(card.cut,u);
-  checkEnd();
+  if(breathes(u,card))(u.did??={}).breath=true;
+  const twice=card.t==='attack'&&u.st.encore;if(twice)u.st.encore=false;
+  // Strong Current (Maren): while someone who knows it stands, a shield adds 3 to its bearer's first attack card each turn.
+  if(card.t==='attack'&&beasts(u)){(u.did??={}).beast=true;S.beast=u}
+  if(card.t==='attack'&&u.wound){u.wound=false;S.wound=4}
+  if(card.t==='attack'&&sung>=0){S.stir=partyKnows('stirring')?2:0;S.choir=partyKnows('harmonise')?2*sung:0}
+  if(card.t==='attack'&&shakes(u)&&(card.tg==='enemy'?t.st.rooted:alive('E').some(x=>x.st.rooted))){(u.did??={}).quake=true;S.quake=u}
+  if(card.t==='attack'&&surges(u)){(u.did??={}).surge=true;S.surge=3}
+  // Once-a-turn attack skills (Vesper): they go to the first attack card that can use them, not to an Encore of it.
+  if(card.t==='attack'&&u.side==='P'&&skillsFor(u).length){const did=u.did??={};
+    if(knows(u,'payday')&&!did.pay){did.pay=true;S.payday=Math.min(8,S.pool.P.cur)}
+    if(knows(u,'fromdark')&&u.st.hidden&&!did.dark){did.dark=true;S.dark=u}
+    if(knows(u,'overload')&&!did.over&&(card.tg==='enemy'?t.st.shocked:alive('E').some(x=>x.st.shocked))){did.over=true;S.again=u}}
+  if(card.t==='attack'&&edges(u)){S.edge={u,s:edges(u)};u.did.edge=true}
+  // Opening (the Suitless): the first attack each turn Marks whoever it's aimed at, once, before it hits.
+  if(card.t==='attack'&&opens(u)){u.did.opening=true;(card.tg==='enemy'?[t]:alive('E')).forEach(x=>applyStatus(x,'marked'));log(card.tg==='enemy'?`Opening: ${t.name} is Marked.`:'Opening: every enemy is Marked.','good')}
+  resolve(u,id,card,t);
+  S.edge=null;S.payday=0;S.beast=null;S.wound=0;S.stir=0;S.choir=0;S.surge=0;S.quake=null;S.dark=null;S.again=null;
+  // Encore (Lark): the same attack card again, on the same target if it's still standing.
+  if(twice&&!S.over&&!u.fallen){if(card.tg==='enemy'&&t.fallen)log(`${t.name} has already fallen: there’s nobody left for the encore.`);else{log(`Encore! ${u.name} plays ${card.n} again.`,'r');resolve(u,id,card,t)}}
 }
+// Vesper's Static Edge and Brannoc's Groundbreaker: the status their first attack each turn adds ('' if none or used up).
+const edges=u=>(u.did??={}).edge?'':knows(u,'staticedge')?'shocked':knows(u,'groundbreaker')?'rooted':'';
+const opens=u=>!(u.did??={}).opening&&knows(u,'opening');
+const kindred=t=>HSUITS.some(s=>t.st[SUITST[s]]);   // Kinship: has the status of one of the Suitless's suits
+const beasts=u=>!!u.st.barkskin&&!(u.did||{}).beast&&knows(u,'beastform');
+const others=u=>alive('P').filter(a=>a!==u&&a.st.inspired).length;   // other Inspired allies
+const shakes=u=>u.side==='P'&&!(u.did||{}).quake&&knows(u,'aftershock');
+const scars=u=>knows(u,'oldscars')?Math.min(6,Math.floor((u.max-u.hp)/4)):0;
+const surges=u=>u.side==='P'&&u.st.shield>0&&!(u.did||{}).surge&&alive('P').some(a=>knows(a,'strongcurrent'));
+function revive(u,t,share){t.fallen=false;t.hp=Math.round(t.max*share);t.st.ward=alive(u.side).some(m=>m.st.ward);t.st.peace=Math.max(0,...alive(u.side).map(m=>m.st.peace));log(`${u.name} revives ${t.name} at ${t.hp} HP!`,'good');
+  if(!S.order.includes(t))S.order.push(t)}
+// HP drained by Morrow's cards and hexes goes to the Suitless. Skills: Shared Blood and Blood Tithe.
+function drainTo(u,n,id){const r=alive(u.side).find(a=>a.leader)||u,h=Math.min(n,r.max-r.hp);r.hp+=h;if(h)log(`${r.name} drains ${h} HP.`,'good');if(u.side==='P')cred(id,'heal',h);
+  if(knows(u,'sharedblood'))alive(u.side).filter(a=>a!==r).forEach(a=>{const g=Math.min(Math.ceil(n/2),a.max-a.hp);a.hp+=g;if(g)log(`Shared Blood: ${a.name} heals ${g}.`,'good')});
+  if(n>h&&knows(u,'bloodtithe')){const x=alive('E').sort((a,b)=>a.hp-b.hp)[0];if(x){const h0=x.hp;log(`Blood Tithe: ${n-h} strikes ${x.name}.`,'good');hurt(x,n-h);cred(id,'dmg',h0-x.hp)}}}
+// What a card does once it's paid for (everything but setting a reaction).
+function resolve(u,id,card,t){
+  if(card.t==='attack'&&u.st.rigged){S.rigFull=u.st.rigged==='all';u.st.rigged=false;S.rigging=u;S.sprung=false}   // this whole attack card backfires (attack() splits each hit)
+  if(card.detonate){const had=alive(u.side==='P'?'E':'P').filter(x=>x.st.rigged);if(!knows(u,'remote'))had.forEach(x=>x.st.rigged=false);
+    if(!had.length)log(`${u.name} has no traps to set off: the Detonator fizzles.`);else{log(`${u.name} sets off ${had.length} trap${had.length>1?'s':''}!`,'r');had.forEach(x=>{if(!u.fallen)attack(u,x,card)})}
+    S.rigging=null;checkEnd();return}
+  let drained=0;
+  if(card.perStatus){const n=nBad(t);if(!n){log(`${t.name} has no statuses: ${card.n} fizzles.`);checkEnd();return}
+    if(card.devour){clearBad(t);log(`${u.name} devours ${n} status${n>1?'es':''} from ${t.name}.`,'r')}drained=n*card.drain;card={...card,dmg:card.dmg*n}}
+  if(card.perBark){const n=alive(u.side).filter(a=>a.st.barkskin).length;alive(u.side).forEach(a=>a.st.barkskin=0);if(!n){log(`${u.name} has no Barkskin to splinter: the storm fizzles.`);checkEnd();return}log(`${u.name} splinters ${n} Barkskin${n===1?'':'s'}.`);card={...card,dmg:card.dmg*n}}
+  if(card.countBark){applyStatus(u,'barkskin');const n=alive(u.side).filter(a=>a.st.barkskin).length;if(!n){log(`${u.name} has no Barkskin to call on: ${card.n} fizzles.`);checkEnd();return}log(`The wood answers: ${n} ${n>1?'allies have':'ally has'} Barkskin.`,'r');card={...card,dmg:card.dmg*n}}
+  const faults=card.fault?alive(t.side).filter(x=>x!==t&&x.st[card.fault]):[];
+  if(card.pinch&&t.reaction){const k=t.reaction;t.reaction=null;t.left=null;if(u.reaction){t.discard.push(k);log(`${u.name} takes ${t.name}’s ${C[k].n}, but already has a card set: it’s thrown away.`,'good')}else{u.reaction=k;u.left=null;u.stolen=true;t.robbed=(t.robbed||0)+1;log(`${u.name} steals ${t.name}’s ${C[k].n} and sets it.`,'good')}}
+  const caught=card.contagion?BADST.filter(k=>t.st[k]):[];   // Contagion: what the target had before the hit
+  const wetFoes=card.healSoaked?alive(u.side==='P'?'E':'P').filter(x=>x.st.soaked).length:0;   // Moonpull: counted before it hits
+  if(card.t==='attack'&&card.aoe)alive(u.side==='P'?'E':'P').forEach(x=>{if(u.fallen)return;const twice=card.echo&&x.st[card.echo],over=S.again===u&&x.st.shocked;attack(u,x,card);if(twice&&!u.fallen)attack(u,x,card);if(over&&!u.fallen)overload(u,x,card);if(S.beast===u&&!u.fallen&&!x.fallen){log(`Beast Form: ${card.n} strikes again.`,'good');attack(u,x,card)}});
+  else if(card.t==='attack')for(let k=0;k<(card.twiceAt&&S.chain.n>=card.twiceAt?2:card.hits||1)&&!u.fallen;k++)attack(u,t,card);
+  if(card.t==='attack'&&!card.aoe&&S.beast===u&&!u.fallen&&!t.fallen){log(`Beast Form: ${card.n} strikes again.`,'good');attack(u,t,card)}
+  if(card.t==='attack'&&!card.aoe&&S.again===u&&!u.fallen&&!t.fallen)overload(u,t,card);
+  else if(card.revive)revive(u,t,card.revive);
+  else if(card.healAll){alive(u.side).forEach(a=>{if(card.cleanse)clearBad(a);pour(a,(card.healInsp&&a.st.inspired?card.healInsp:card.healAll)+gentle())});log(`${u.name}’s ${card.n} heals every ally for up to ${card.healInsp?`${card.healAll} (${card.healInsp} if Inspired)`:card.healAll+gentle()}.`,'good')}
+  else if(card.curse){card.curse.forEach(s=>applyStatus(t,s));log(`${t.name} is ${card.curse.map(s=>STN[s]).join(', ').replace(/, (?=[^,]*$)/,' and ')}.`,'good')}
+  else if(card.curseAll){alive(u.side==='P'?'E':'P').forEach(x=>card.curseAll.forEach(s=>applyStatus(x,s)));log(`${u.name}’s ${card.n}: every enemy becomes ${card.curseAll.map(s=>STN[s]).join(' and ')}.`,'good')}
+  else if(card.silence){alive(u.side==='P'?'E':'P').forEach(x=>x.st.silenced=true);log('Every enemy is Silenced and will lose its next turn.','good')}
+  else if(card.harvest){const on=alive(u.side==='P'?'E':'P');on.forEach(x=>applyStatus(x,'hexed'));let sum=0;on.forEach(x=>sum+=hexBite(x));if(sum)drained=sum}
+  else if(card.rigBurn){applyStatus(t,'rigged');applyStatus(t,'burning');log(`${t.name} is Rigged${t.st.burning?' and Burning':''}.`,'good')}
+  else if(card.barkAll){alive(u.side).forEach(a=>applyStatus(a,'barkskin'));log(`${u.name}’s ${card.n}: Barkskin for the party.`,'good')}
+  else if(card.taunt){u.st.taunt=true;log(`${u.name} challenges the enemy: their attacks must come to ${u.name}.`,'good')}
+  else if(card.peace){alive(u.side).forEach(a=>a.st.peace+=card.peace);log(`King’s Peace: the next ${card.peace} hits on the party do nothing.`,'good')}
+  else if(card.bark){applyStatus(t,'barkskin');if(card.thorns&&t.st.barkskin){t.st.thorns=card.thorns;(t.by??={}).thorns=S.src}if(t.st.barkskin)log(`${t.name} gains Barkskin.`,'good')}
+  else if(card.barkMore){t.st.barkskin+=card.barkMore;log(`${t.name}’s Barkskin holds ${card.barkMore} more turns.`,'good')}
+  else if(card.rigBurning){const on=alive(u.side==='P'?'E':'P').filter(x=>x.st.burning);on.forEach(x=>applyStatus(x,'rigged'));log(on.length?`The fuse is lit: ${on.map(x=>x.name).join(', ')} ${on.length>1?'are':'is'} Rigged.`:'Nobody is Burning: the fuse fizzles.',on.length?'good':'')}
+  else if(card.rigAll){applyStatus(t,'burning');applyStatus(t,'rigged');t.st.rigged='all';(t.by??={}).rigged=S.src;log(`${t.name} is Rigged: its whole next attack will come back.`,'good')}
+  else if(card.treasury){S.treasury=(S.treasury||0)+card.treasury;log(`The party will gain ${S.treasury} extra energy every round.`,'good')}
+  else if(card.fill){if(!S.hasMeter)log('There is no ultimate meter in this fight.');else{S.meter=METER;log('The ultimate meter is full: whoever acts next can use their ultimate.','r')}}
+  else if(card.encoreNext){const nx=nextAlly(u);if(nx&&nx.st.encore||!nx&&S.encoreNext)log('An encore is already waiting: this one fizzles.');else if(nx){applyStatus(nx,'encore');log(`Encore: ${nx.name}’s next attack card costs 1 less and plays twice.`,'good')}else{S.encoreNext=u.id;log('The next ally to act gets the encore: their next attack card costs 1 less and plays twice.','good')}}
+  else if(card.ward){S.ward={id,by:u.id};alive(u.side).forEach(a=>applyStatus(a,'ward'));log(`${u.name}’s ${card.n} watches over the party.`,'good')}
+  else if(card.healFull){clearBad(t);healUp(t,t.max-t.hp)}
+  else if(card.healLow){const h=Math.min(card.healLow*(t.hp<t.max/2?2:1),t.max-t.hp);t.hp+=h;log(`${u.name}’s ${card.n} heals ${t.name} for ${h}.`,'good')}
+  else if(card.healSelf){const h=Math.min(card.healSelf*(u.hp<u.max/2?2:1),u.max-u.hp);u.hp+=h;log(`${u.name} heals ${h}.`)}
+  else if(card.energyChain){const n=S.chain.n>=card.energyChain?2:0;S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+n);if(u.side==='P')cred(id,'energy',n);log(`${u.name} gains ${n} energy.`)}
+  else if(card.energy){S.pool[u.side].cur=Math.min(10,S.pool[u.side].cur+card.energy);if(u.side==='P')cred(id,'energy',card.energy);log(`${u.name} gains ${card.energy} energy.`)}
+  else if(card.heal){if(card.cleanse)clearBad(t);const n=card.heal+gentle(),over=n-(t.max-t.hp),m=card.spill&&over>0&&mostHurt(u.side,t),h=pour(t,m?n-over:n);log(`${u.name}’s ${card.n} heals ${t.name} for ${h}${card.cleanse?' and clears statuses':''}.`);if(m){const g=pour(m,over);log(`${m.name} heals ${g}.`,'good')}}
+  // Extras that come on top of an attack or an item.
+  if(card.reap){let x=t;while(x.fallen&&!u.fallen){x=alive(t.side).sort((a,b)=>a.hp-b.hp)[0];if(!x)break;log(`${u.name} moves on to ${x.name}.`,'good');attack(u,x,card)}}   // Coup de Grâce
+  if(caught.length){const o=alive(t.side).filter(x=>x!==t);o.forEach(x=>caught.forEach(s=>applyStatus(x,s)));if(o.length)log(`The contagion spreads: ${caught.map(s=>STN[s]).join(', ').replace(/, (?=[^,]*$)/,' and ')}.`,'good')}
+  if(card.trip&&!t.fallen){const i=S.order.indexOf(t);if(i>S.ti&&i<S.order.length-1){S.order.splice(i,1);S.order.push(t);log(`${t.name} stumbles and will act last this round.`,'good')}}
+  faults.forEach(x=>{if(!u.fallen)attack(u,x,{n:card.n,dmg:card.dmg,el:card.el})});   // Faultline runs on to the other Rooted enemies
+  if(card.payOnce&&!u.fallen&&!knows(u,'fireproof')){const h=Math.min(card.payOnce,u.hp-1);u.hp-=h;if(h)log(`${u.name} loses ${h} HP.`)}   // never defeats its own user
+  if(card.inspireAll){alive(u.side).forEach(a=>applyStatus(a,'inspired'));log(`${u.name}’s ${card.n}: every ally is Inspired.`,'good')}
+  if(wetFoes)alive(u.side).forEach(a=>healUp(a,card.healSoaked*wetFoes));
+  if(card.healHurt){const m=mostHurt(u.side);if(m)healUp(m,card.healHurt)}
+  if(card.hold&&S.chain.n&&!S.chain.held){S.chain.held=true;log('The note holds: the next pass won’t break the chain.','good')}
+  if(drained&&!u.fallen)drainTo(u,drained,id);
+  if(card.inspireNext&&u.side==='P')inspireNext(u);
+  if(card.barkSelf&&!u.fallen){applyStatus(u,'barkskin');if(u.st.barkskin)log(`${u.name} gains Barkskin.`,'good')}
+  if(card.cut&&u.side==='E'){if(afraid(u))cower(u,'cut the chain');else cutChain(card.cut,u)}
+  S.rigging=null;
+  if(checkEnd())return;
+  if(card.turncoat&&!u.fallen)turncoat(u,id,t);
+}
+// The Heist: the strongest attack in t's hand is played by u, at t, or at the weakest enemy left if t has fallen. The card goes to t's discard pile.
+const strongest=t=>t.hand.map((k,i)=>({k,i,c:C[k]})).filter(o=>o.c.t==='attack').sort((a,b)=>b.c.c-a.c.c||b.c.dmg-a.c.dmg)[0];
+function turncoat(u,id,t){
+  const best=strongest(t);
+  if(!best){log(`${t.name} has no attack card to steal.`);return}
+  t.hand.splice(best.i,1);t.discard.push(best.k);
+  const on=t.fallen?alive(t.side).sort((a,b)=>a.hp-b.hp)[0]:t,from=S.hits.length,was=new Map(alive(t.side).map(x=>[x,x.hp]));
+  log(`${u.name} steals ${t.name}’s ${best.c.n} and plays it.`,'good');
+  resolve(u,id,best.c,on);
+  S.loot={id:best.k,who:u.name,from:t.name,hits:S.hits.slice(from),did:[...was].filter(([x,h])=>x.hp<h).map(([x,h])=>`${x.name} ${x.fallen?'falls':'−'+(h-x.hp)}`).join(' · ')};   // shown by showReveals()
+}
+const overload=(u,t,card)=>{if(t.fallen)return;log(`Overload: ${card.n} strikes again.`,'good');attack(u,t,card)};
 // The next party member to act after u (not u) becomes Inspired. If nobody else acts this round, the first to act next round does.
 // Inspired doesn't stack (Adam, 14 December 2026): one already there, or one already waiting, means the new one fizzles.
 const nextAlly=u=>S.order.slice(S.ti+1).find(x=>x.side==='P'&&!x.fallen&&x!==u);
@@ -602,21 +1005,78 @@ function inspireNext(u){const nx=nextAlly(u);
 // Before a card is played: would its Inspired be wasted? Shown as a warning in the card panel ('' if not).
 function wasted(u,c){
   if(c.inspireNext){const nx=nextAlly(u);if(nx)return nx.st.inspired?`${shortName(nx)} is already Inspired: this one would fizzle.`:'';return S.inspireNext?'An Inspired is already waiting for the next ally: this one would fizzle.':''}
+  if(c.perBark&&!alive('P').some(a=>a.st.barkskin))return 'No ally has Barkskin: this would deal no damage.';
+  if(c.fill)return !S.hasMeter?'This fight has no ultimate meter: this would do nothing.':S.meter>=METER?'The meter is already full: this would be wasted.':'';
+  if(c.rigBurning&&!alive('E').some(a=>a.st.burning&&!a.st.rigged))return 'No Burning enemy is left to rig: this would do nothing.';
+  if(c.barkAll&&alive('P').every(a=>a.st.barkskin>=2))return 'Everyone already has fresh Barkskin: this would do nothing.';
+  if(c.ward&&alive('P').every(a=>a.st.ward))return 'A Second Heart is already watching over the party: this one would be wasted.';
+  if(c.hold&&S.chain.held)return 'The chain is already held: a second note adds nothing.';
+  if(c.encoreNext){const nx=nextAlly(u);return nx?nx.st.encore?`${shortName(nx)} already has an Encore: this one would fizzle.`:'':S.encoreNext?'An Encore is already waiting: this one would fizzle.':''}
+  if(c.silence&&alive('E').every(a=>a.st.silenced))return 'Every enemy is already Silenced: this would be wasted.';
+  if(c.pinch&&u.reaction&&alive('E').some(a=>a.reaction))return `${shortName(u)} already has a card set: a stolen one would be thrown away.`;
+  if(c.healSoaked&&!alive('E').some(a=>a.st.soaked))return 'No enemy is Soaked: this won’t heal anyone.';
+  if(c.perStatus&&!alive('E').some(a=>nBad(a)))return 'No enemy has a status: this would fizzle.';
+  if(c.detonate&&!alive('E').some(a=>a.st.rigged))return 'No enemy is Rigged: this would deal no damage.';
+  if(c.barkSelf&&u.st.burning)return `${shortName(u)} is Burning: the Barkskin will put the fire out, and both go.`;
   if(c.inspireAll){const on=alive('P').filter(a=>a.st.inspired&&a!==u);if(!on.length)return '';return on.length===alive('P').length-1&&!u.st.inspired?`Everyone else is already Inspired: only ${shortName(u)} gains it.`:`${on.map(shortName).join(' and ')} ${on.length>1?'are':'is'} already Inspired: theirs would fizzle.`}
   return '';
+}
+// What the character's skills would add to this card right now, for the card panel ('' if nothing).
+function perks(u,c){
+  const did=u.did||{},p=[],foe=alive('E').some(x=>x.st.shocked);
+  if(u.st.inspired&&partyKnows('soothing')&&u.hp<u.max)p.push('Soothing Song: heals you 2');
+  if(c.heal||c.healAll||c.healSoaked||c.healHurt||c.healFull){if(knows(u,'gentlehands'))p.push('Gentle Hands: heals 2 more');if(knows(u,'brimming'))p.push('Brimming: extra healing becomes a shield')}
+  if(c.bark||c.barkSelf||c.barkAll||c.countBark||c.rx&&c.rx.bark){if(knows(u,'greenshoots'))p.push('Green Shoots: heals 2');if(knows(u,'deepbark'))p.push('Deep Bark: Barkskin for 3 turns')}
+  if((c.ap==='hexed'||c.curse?.includes('hexed')||c.harvest||c.rx?.hex)&&knows(u,'longhex'))p.push('Long Hex: Hexed for 3 turns');
+  if(c.drain||c.harvest){if(knows(u,'sharedblood'))p.push('Shared Blood: heals the others too');if(knows(u,'bloodtithe'))p.push('Blood Tithe: spills over as damage')}
+  if(c.t==='reaction'){if(knows(u,'vanish'))p.push('Vanish: you become Hidden');if(knows(u,'woundspring'))p.push('Wound Spring: +4 on your next attack');if(knows(u,'shrapnel'))p.push('Shrapnel: 2 to every enemy');if(knows(u,'twicewound'))p.push('Twice Wound: triggers twice');if(knows(u,'holdtheline'))p.push('Hold the Line: hits on the party deal 1 less');if(knows(u,'unbroken'))p.push('Unbroken: stays set after its first trigger each round');if(knows(u,'braced')&&c.rx.block)p.push('Braced: blocks 2 more');if(knows(u,'seawall')&&c.rx.block)p.push('Sea Wall: blocks 3 more');if(knows(u,'turningtide')&&c.rx.block)p.push('Turning Tide: what it blocks hits back');if(knows(u,'saltspray'))p.push('Salt Spray: soaks the attacker')}
+  if((c.pay||c.payOnce)&&knows(u,'fireproof'))p.push('Fireproof: costs no HP');
+  if(c.t!=='attack')return p.join(' · ');
+  if(opens(u))p.push(c.tg==='enemy'?'Opening: Marks the target first':'Opening: Marks every enemy first');
+  if(c.el==='phys'&&knows(u,'killingedge'))p.push('Killing Edge: Marked adds 6');
+  if(HSUITS.includes(c.s)){if(knows(u,'truecolours'))p.push('True Colours: +1');if(knows(u,'kinship')&&alive('E').some(kindred))p.push(`Kinship: +2 to ${HSUITS.map(s=>STN[SUITST[s]]).join(' or ')}`)}
+  if(c.n==='Firebolt'&&knows(u,'scorched'))p.push('Scorched Earth: applies Rooted');
+  if(knows(u,'tinder')&&alive('E').some(x=>x.st.rooted))p.push('Tinder: +3 to Rooted');
+  if(c.c>=3&&knows(u,'overchannel'))p.push('Overchannel: +4');
+  if(knows(u,'flareup')&&alive('E').some(x=>x.st.burning))p.push('Flare-Up: sets off its fire');
+  if(c.el==='water'&&knows(u,'swell')&&alive('E').some(x=>x.st.soaked))p.push('Swell: +2 to Soaked');
+  if(c.ap==='soaked'&&knows(u,'deepwater'))p.push('Deep Water: Soaked for 3 turns');
+  if(u.st.inspired&&partyKnows('stirring'))p.push('Stirring Words: +2');
+  if(u.st.inspired&&others(u)&&partyKnows('harmonise'))p.push(`Harmonise: +${2*others(u)}`);
+  if(c.n==='Sea Shanty'&&knows(u,'funeral'))p.push('Funeral March: applies Hushed');
+  if(u.wound)p.push('Wound Spring: +4');
+  if(u.st.barkskin&&!c.perBark&&knows(u,'claws'))p.push('Claws: +2');
+  if(knows(u,'ripandtear')&&alive('E').some(x=>x.st.rooted))p.push('Rip and Tear: +2 to Rooted');
+  if(beasts(u))p.push('Beast Form: strikes twice');
+  if(knows(u,'biggercharge')&&alive('E').some(x=>x.st.rigged))p.push('Bigger Charge: +3 to Rigged');
+  if(knows(u,'accelerant')&&alive('E').some(x=>x.st.burning))p.push('Accelerant: +3 to Burning');
+  if(c.detonate&&knows(u,'remote'))p.push('Remote Trigger: they stay Rigged');
+  if(u.reaction&&knows(u,'heavyhands'))p.push('Heavy Hands: +3');
+  if(scars(u))p.push(`Old Scars: +${scars(u)}`);
+  if(edges(u)==='rooted')p.push('Groundbreaker: applies Rooted');
+  if(shakes(u)&&alive('E').length>1&&alive('E').some(x=>x.st.rooted))p.push('Aftershock: on a Rooted enemy, it hits the others too');
+  if(surges(u))p.push('Strong Current: +3');
+  if(c.n==='Siphon Cut'&&knows(u,'lighttouch'))p.push('Light Touch: +2');
+  if(edges(u)==='shocked')p.push('Static Edge: applies Shocked');
+  if(foe&&knows(u,'livewire'))p.push('Live Wire: +2 to Shocked');
+  if(!did.pay&&knows(u,'payday'))p.push(`Payday: +${Math.min(8,Math.max(0,S.pool.P.cur-cost(u,c)))}`);
+  if(foe&&!did.over&&knows(u,'overload'))p.push('Overload: strikes a Shocked enemy again');
+  if(u.st.hidden&&!did.dark&&knows(u,'fromdark'))p.push('From the Dark: double damage');
+  return p.join(' · ');
 }
 // Crescendo: the chain grows by n links at once; each fills the ultimate meter like any other link.
 function growChain(u,n){for(let i=0;i<n;i++){S.chain.n++;S.chain.links.push(u.id);fillMeter()}S.chain.last=u.id;S.chain.brokeBy=null;log(`The chain grows to ×${S.chain.n}.`,'r')}
 function ultimate(u){
   const k=ultCost(u);
-  S.pool.P.cur-=k;u.st.shocked=false;chainUp(u);S.meter=0;noteUse(u,'ultimate');
-  log(`${u.name} unleashes ${ULT[u.id].n}!`,'r');
-  ULT[u.id].run(u);checkEnd();
+  S.pool.P.cur-=k;u.st.shocked=false;S.src='ult-'+u.id;S.doer=u;chainUp(u);S.meter=0;noteUse(u,'ultimate');
+  log(`${u.name} unleashes ${ultOf(u).n}!`,'r');
+  ultOf(u).run(u);checkEnd();
 }
 function targets(card,sd){
   const foe=sd==='P'?'E':'P';
   if(card.tg==='enemy')return alive(foe);
   if(card.tg==='ally')return alive(sd);
+  if(card.tg==='barked')return alive(sd).filter(a=>a.st.barkskin);   // Hold Fast: allies who have Barkskin
   if(card.tg==='fallen')return S.units.filter(u=>u.side===sd&&u.fallen&&!u.leader);
   return [];
 }
@@ -629,23 +1089,26 @@ function foeWorth(u,o,p,ps){
   if(ENC&&STAGE+1>=SL.WILY){
     const next=S.order.slice(S.ti+1).filter(q=>q.side==='P'&&!q.fallen);
     if(c.ap==='shocked'&&!c.aoe&&next.includes(p)&&!p.st.shocked)wily+=1.5+(p===next[0]?1+S.chain.n*.7:0);
-    if(c.steal&&next.length)wily+=Math.min(c.steal,S.pool.P.cur)*1.2;
-    if(c.cut)wily+=Math.min(c.cut,S.chain.n)*1.5;
+    if(c.steal&&next.length&&!afraid(u))wily+=Math.min(c.steal,S.pool.P.cur)*1.2;
+    if(c.cut&&!afraid(u))wily+=Math.min(c.cut,S.chain.n)*1.5;
   }
-  return (c.aoe?ps.reduce((a,q)=>a+one(q),0)*.9:one(p))+wily+(c.steal||0)-(c.pay||0)*.5+Math.random()*4-o.k*.5;
+  return (c.aoe?ps.reduce((a,q)=>a+one(q),0)*.9:one(p))+wily+(afraid(u)?0:c.steal||0)-(c.pay||0)*.5+Math.random()*4-o.k*.5;
 }
 // ---------- showing enemy cards ----------
 let hurry=null,hideT=0;   // hurry: call it to skip the current wait (the player tapped)
 const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms);function done(){clearTimeout(t);hurry=null;r()}hurry=done});
-const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed'};
+const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed',barkskin:'Barkskin',rigged:'Rigged',hexed:'Hexed',encore:'Encore',ward:'Second Heart',taunt:'Challenged',peace:'King’s Peace',silenced:'Silenced',hidden:'Hidden',shield:'Shield',stand:'Last Stand',lament:'Lament'};
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});
 // What changed since a snapshot, in a few words: "Wren −6, Shocked · you lose 2 energy".
 function changes(b){
   const used=S.reveals.map(r=>r.id),out=b.u.map(({u,hp,st,rx})=>{const p=[];
     if(u.hp!==hp)p.push(u.fallen?'falls':u.hp<hp?`−${hp-u.hp}`:`+${u.hp-hp}`);
     if(!u.fallen)for(const k in STN)if(u.st[k]&&!st[k])p.push(STN[k]);
+    if(!u.fallen&&st.shield>u.st.shield)p.push(`shield −${st.shield-u.st.shield}`);
     if(rx&&!u.reaction&&!used.includes(rx)&&u.side==='P')p.push(`${C[rx].n} destroyed`);
     return p.length?`${u.name} ${p.join(', ')}`:''}).filter(Boolean);
+  if(S.stepIn){out.unshift(`${S.stepIn} steps in`);S.stepIn=null}
+  if(S.feared){out.push(S.feared);S.feared=null}
   if(S.pool.P.cur<b.e)out.push(`you lose ${b.e-S.pool.P.cur} energy`);
   if(S.chain.n<b.ch)out.push(S.chain.n?`chain cut to ×${S.chain.n}`:'chain broken');
   if(S.meter<b.mt)out.push(S.meter?`meter drained to ${S.meter}/${METER}`:'meter emptied');
@@ -662,7 +1125,8 @@ function showPlay(list,text,ms,extra){
 function hidePlay(){clearTimeout(hideT);if(!foeShow)return;foeShow=null;paintPv()}
 // Enemy reactions your own attacks set off. Shown for a moment without stopping you.
 function showReveals(){
-  const r=S.reveals.filter(x=>x.side==='E');S.reveals=[];if(!r.length)return;
+  const r=S.reveals.filter(x=>x.side==='E'),loot=S.loot;S.reveals=[];S.loot=null;
+  if(!r.length){if(loot)showPlay([loot],loot.did,S.over?1:3000,{loot});return}
   r.forEach(x=>noteRecap({...x,to:'',did:`reveals ${C[x.id].n}`}));
   r.forEach(popCard);
   showPlay(r,'',S.over?1:3000,{rx:r});
@@ -674,18 +1138,19 @@ async function runAI(u){
     const left=Math.min(budget-spent,S.pool.E.cur);
     const opts=u.hand.map((id,i)=>({i,c:C[id],k:cost(u,C[id])})).filter(o=>o.k<=left);
     if(!opts.length)break;
-    let pick=null,t=null;const ps=alive('P');
+    // Who they can aim at: a challenger if there is one, and nobody Hidden unless that leaves no one.
+    let pick=null,t=null;const ps=alive('P'),tt=ps.find(p=>p.st.taunt),seen=ps.filter(p=>!p.st.hidden),aim=tt?[tt]:seen.length?seen:ps;
     const rx=opts.find(o=>o.c.t==='reaction');
     if(!u.reaction&&rx&&Math.random()<.6)pick=rx;
     if(!pick){const h=opts.find(o=>o.c.heal);const low=alive('E').filter(a=>a.hp/a.max<.5).sort((a,b)=>a.hp-b.hp)[0];if(h&&low){pick=h;t=low}}
-    if(!pick){const um=opts.find(o=>o.c.unmask);const masked=ps.filter(p=>p.reaction);if(um&&masked.length){pick=um;t=masked[0]}}
-    if(!pick){let best=-1;for(const o of opts.filter(o=>o.c.t==='attack'))for(const p of ps){const v=foeWorth(u,o,p,ps);if(v>best){best=v;pick=o;t=p}}}
+    if(!pick){const um=opts.find(o=>o.c.unmask);const masked=ps.filter(p=>p.reaction&&aim.includes(p));if(um&&masked.length){pick=um;t=masked[0]}}
+    if(!pick){let best=-1;for(const o of opts.filter(o=>o.c.t==='attack'))for(const p of o.c.aoe?ps:aim){const v=foeWorth(u,o,p,ps);if(v>best){best=v;pick=o;t=p}}}
     if(!pick)break;
     spent+=pick.k;
     // Show the card, then what it did. A reaction is set face-down, so only its back is shown.
     const hid=pick.c.t==='reaction',to=hid?null:t||null,before=snap(),shown={id:hid?null:u.hand[pick.i],who:u.name,to:hid?'':pick.c.aoe?'the party':to&&to!==u?to.name:''};
     showPlay([shown],hid?'sets a card face-down':'');await pause(600);
-    S.reveals=[];play(u,pick.i,t);const did=hid?'sets a card face-down':changes(before),mine=S.reveals.filter(r=>r.side==='P');S.reveals=[];
+    S.reveals=[];S.stepIn=S.feared=null;play(u,pick.i,t);const did=hid?'sets a card face-down':changes(before),mine=S.reveals.filter(r=>r.side==='P');S.reveals=[];
     noteRecap({...shown,did});
     if(mine.length){   // one of your set cards fired: beat 1, the attack comes in; beat 2, your card answers
       showPlay([shown],'',0,{inc:mine});await pause(900);
@@ -707,15 +1172,17 @@ function grade(win){
 function chainHTML(){
   const ch=S.chain,cb=chainBonus(),a=active();
   const head=ch.n?`Chain \u00d7${ch.n}`:ch.brokeBy?'Chain broken':'No chain';
-  const sub=cb?`Attacks +${cb}`:ch.n?`${3-ch.n} more link${3-ch.n>1?'s':''} for +2`:'Play cards with different party members to start one';
+  const sub=cb?`Attacks +${cb}`:ch.n?(up=>`${up-ch.n} more link${up-ch.n>1?'s':''} for +${bonusAt(up)}`)(bonusAt(2)?2:3):'Play cards with different party members to start one';
   const L=ch.links.map((id,i)=>`<span class="lk${i===0?' st':''}">${i===0?'Started by ':''}${U(id).name}</span>`);
   const shown=L.length>6?[L[0],`<span class="ar">\u2026 ${L.length-5} links \u2026</span>`,...L.slice(-4)]:L;
   const links=L.length?`<div class="links">${shown.join('<span class="ar">\u2192</span>')}</div>`:'';
-  const ladder=`<div class="ladder">${[3,4,5].map(n=>`<span class="${ch.n>=n?'on':''}">\u00d7${n}${n===5?'+':''} +${n-1}</span>`).join('')}</div>`;
+  const ladder=`<div class="ladder">${[...(bonusAt(2)?[2]:[]),3,4,5,...(bonusAt(9)>4?[9]:[])].map((n,i,l)=>`<span class="${ch.n>=n?'on':''}">\u00d7${n}${i===l.length-1?'+':''} +${bonusAt(n)}</span>`).join('')}</div>`;
   let line='',warn=false;
   if(!S.over){
     if(a&&a.side==='P'){
-      if(a.played)line=`${a.name} has played: the chain is safe this turn.`;
+      if(ch.held&&ch.n&&!a.played)line='A held note protects the chain: the next pass won\u2019t break it.';
+      else if(beat()&&!a.played)line='Keep the Beat protects the chain: the next pass won\u2019t break it. Once per fight.';
+      else if(a.played)line=`${a.name} has played: the chain is safe this turn.`;
       else if(!ch.n)line=`${a.name}\u2019s next card starts a new chain.`;
       else if(ch.last===a.id)line=`${a.name} was the last link: a card keeps the chain but won\u2019t grow it. End without one and it breaks.`,warn=true;
       else line=`${a.name} must play a card this turn or the chain breaks.`,warn=true;
@@ -798,23 +1265,35 @@ const img=(u,cls='')=>u.art?`<img class="${cls}" style="height:${Math.round(100*
 const avatar=u=>u.portrait?`<img src="${u.portrait}" alt="${u.name}" style="object-position:50% 20%">`:u.art?`<img src="${u.art}" alt="${u.name}" style="object-position:50% ${HEADY[u.sk]??6}%">`:`<span class="pha" style="color:${SCOL[u.suit]}" title="${u.name}">${u.name[0]}</span>`;
 const cardFace=id=>SL&&SL.CARDS[id]?SL.cardFace(id):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
 // An ultimate with no art yet (a court companion): drawn like the cards, with the meter in the cost spot.
-const ultDrawn=u=>{const r=ultReady(),su=SL.SUITS[u.suit];return `<span class="drawn r-legendary" style="--sc:${su.card}" role="img" aria-label="${ULT[u.id].n}, ultimate, ${r?'ready':`meter ${S.meter} of ${METER}`}: ${ULT[u.id].x}"><i class="da" style="color:${su.col}">★</i><i class="dc">${r?'★':S.meter}</i><b class="dn">${ULT[u.id].n}</b><span class="dx">${ULT[u.id].x}</span><i class="dt">Ultimate</i></span>${r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`}`};
+const ultDrawn=u=>{const r=ultReady(),su=SL.SUITS[u.suit];return `<span class="drawn r-legendary" style="--sc:${su.card}" role="img" aria-label="${ultOf(u).n}, ultimate, ${r?'ready':`meter ${S.meter} of ${METER}`}: ${ultOf(u).x}"><i class="da" style="color:${su.col}">★</i><i class="dc">${r?'★':S.meter}</i><b class="dn">${ultOf(u).n}</b><span class="dx${ultOf(u).x.length>75?' long':''}">${ultOf(u).x}</span><i class="dt">Ultimate</i></span>${r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`}`};
 // An ultimate card: the cost spot shows the meter (3/5) or a star when it's full. While it charges, a dark veil
 // covers the part of the card the meter hasn't filled yet, so the card "fills up" from the bottom.
-const ultFace=u=>{if(SL.COMPANIONS[u.id]&&!SL.COMPANIONS[u.id].img)return ultDrawn(u);const r=ultReady(),veil=r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`;
-  return SL.faceHTML({img:`art/cards/ult-${u.id}.webp`,n:ULT[u.id].n,c:0,ch:r?'★':'—',ca:r?'ready':`meter ${S.meter} of ${METER}`,t:'Ultimate',x:ULT[u.id].x})+veil};
+const ultFace=u=>{if(ultOf(u).second||SL.COMPANIONS[u.id]&&!SL.COMPANIONS[u.id].img)return ultDrawn(u);const r=ultReady(),veil=r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`;
+  return SL.faceHTML({img:`art/cards/ult-${u.id}.webp`,n:ultOf(u).n,c:0,ch:r?'★':'—',ca:r?'ready':`meter ${S.meter} of ${METER}`,t:'Ultimate',x:ultOf(u).x})+veil};
 // Every status a character can carry. The icons on the labels in the scene and the status pop-up both read this list.
 // To add one (the courts will bring helpful ones): add a line here with good:true, its effect in the battle code,
 // its icon (col: the disc colour, g: the symbol drawn on a 24×24 grid; without g it shows the first letter),
 // a KEYWORDS entry in data.js for its meaning, and a .tag.<key> colour for the pop-up.
 // v is the value in u.st: a number of turns left, or true for one-shot statuses.
 const STATUS=[
-  {k:'burning',n:'Burning',col:'#e0703a',g:'<path d="M12 3.2c.9 3.4 5.3 5.6 5.3 10.3a5.3 5.3 0 0 1-10.6 0c0-2.6 1.5-4.3 2.7-5.3.1 1.9.9 3 2.1 3.4C10.6 9.3 10.9 6.2 12 3.2z"/>',left:(v,u)=>`${v} more turn${v>1?'s':''}, ${u.st.rooted?'4 a turn (Wildfire: also Rooted)':'2 a turn'}`},
+  {k:'burning',n:'Burning',col:'#e0703a',g:'<path d="M12 3.2c.9 3.4 5.3 5.6 5.3 10.3a5.3 5.3 0 0 1-10.6 0c0-2.6 1.5-4.3 2.7-5.3.1 1.9.9 3 2.1 3.4C10.6 9.3 10.9 6.2 12 3.2z"/>',left:(v,u)=>`${v} more turn${v>1?'s':''}, ${burnFor(u)} a turn${u.st.rooted?' (Wildfire: also Rooted)':''}`},
   {k:'soaked',n:'Soaked',col:'#3aa0c8',g:'<path d="M12 3.4c3.1 4.1 6 7.3 6 10.7a6 6 0 0 1-12 0c0-3.4 2.9-6.6 6-10.7z"/>',left:v=>`${v} turn${v>1?'s':''} left`},
   {k:'shocked',n:'Shocked',col:'#a68af0',g:'<path d="M13.8 2.6 5.8 13.6h5.1l-1.6 7.8 8.9-11.6h-5.3z"/>',left:()=>'Until their next card'},
   {k:'rooted',n:'Rooted',col:'#7fae58',g:'<path d="M12 4v9.5M12 13.5 6.8 19.5M12 13.5l5.2 6M12 13.5v7M12 8.6 8.6 5.8M12 10.2l3.4-2.8" fill="none" stroke-width="2.4" stroke-linecap="round"/>',left:v=>`${v} turn${v>1?'s':''} left`},
   {k:'inspired',n:'Inspired',good:true,col:'#e8c868',g:'<path d="M9.5 17.5V6.2l9-2v11" fill="none" stroke-width="2.2" stroke-linejoin="round"/><circle cx="7.3" cy="17.6" r="2.6"/><circle cx="16.3" cy="15.3" r="2.6"/>',left:()=>'Until their next card: it costs 1 less'},
-  {k:'hushed',n:'Hushed',col:'#9aa6b0',g:'<path d="M4.5 9.5h3.6l4.4-3.8v12.6l-4.4-3.8H4.5z"/><path d="M15.5 9.2l5 5.6M20.5 9.2l-5 5.6" fill="none" stroke-width="2.2" stroke-linecap="round"/>',left:()=>'Until their next hit: 2 less'},
+  {k:'rigged',n:'Rigged',col:'#d9883a',g:'<path d="M12 3.5l2.2 2.6 3.3-.6.6 3.3 2.6 2.2-2.6 2.2-.6 3.3-3.3-.6L12 20.5l-2.2-2.6-3.3.6-.6-3.3L3.3 13l2.6-2.2.6-3.3 3.3.6z"/><circle cx="12" cy="12" r="3" fill="#d9883a"/>',left:v=>v==='all'?'Their next attack backfires: all of it comes back':'Their next attack backfires: half comes back'},
+  {k:'hidden',n:'Hidden',good:true,col:'#9b8fd0',g:'<path d="M3 12c2.500-4.200 5.600-6.200 9-6.200s6.500 2 9 6.200c-2.500 4.200-5.600 6.200-9 6.200S5.500 16.200 3 12z" fill="none" stroke-width="2"/><path d="M5.500 19 18.500 5" stroke-width="2.400" stroke-linecap="round"/>',left:()=>'Until their next turn ends: enemies can’t aim at them'},
+  {k:'lament',n:'Lament',col:'#6f93c8',g:'<path d="M4.500 8c2.500 2 5 2 7.500 0s5-2 7.500 0M4.500 12.500c2.500 2 5 2 7.500 0s5-2 7.500 0M4.500 17c2.500 2 5 2 7.500 0s5-2 7.500 0" fill="none" stroke-width="2.200" stroke-linecap="round"/>',left:()=>'Until Lark’s next turn: half damage'},
+  {k:'stand',n:'Last Stand',good:true,col:'#d8925a',g:'<path d="M12 3.500v11M8 11.500h8M12 14.500v5" fill="none" stroke-width="2.600" stroke-linecap="round"/><path d="M5.500 20.200h13" fill="none" stroke-width="2.200" stroke-linecap="round"/>',left:()=>'Until their next turn: every hit lands on them'},
+  {k:'shield',n:'Shield',good:true,col:'#7cc4dc',g:'<path d="M12 3.400 19 6v5.600c0 4.400-3 7.400-7 9-4-1.600-7-4.600-7-9V6z" fill="none" stroke-width="2.200" stroke-linejoin="round"/><path d="M12 7.600c1.700 2.200 3.100 3.900 3.100 5.600a3.100 3.100 0 0 1-6.200 0c0-1.700 1.400-3.400 3.100-5.600z"/>',left:v=>`${v} left`},
+  {k:'silenced',n:'Silenced',col:'#b9c2cc',g:'<circle cx="12" cy="12" r="6.500" fill="none" stroke-width="2.400"/><path d="M7.600 16.400 16.400 7.600" stroke-width="2.400" stroke-linecap="round"/>',left:()=>'Loses its next turn'},
+  {k:'taunt',n:'Challenged',good:true,col:'#d8b46a',g:'<path d="M12 3.400 19 6v5.600c0 4.400-3 7.400-7 9-4-1.600-7-4.600-7-9V6z"/><path d="M12 7.500v5.500M12 15.800v.4" fill="none" stroke="#d8b46a" stroke-width="2.200" stroke-linecap="round"/>',left:()=>'Until their next turn: enemies must attack them'},
+  {k:'peace',n:'King’s Peace',good:true,col:'#e8e2d0',g:'<path d="M4 17.500 5.200 8l4 3.600L12 5.500l2.800 6.100 4-3.600L20 17.500z"/>',left:v=>`Shared: the next ${v>1?v+' hits':'hit'} on the party deal${v>1?'':'s'} no damage`},
+  {k:'ward',n:'Second Heart',good:true,col:'#e06a7a',g:'<path d="M12 20.2C6.500 16 3.800 12.900 3.800 9.300a4.300 4.300 0 0 1 8.200-1.800 4.300 4.300 0 0 1 8.200 1.800c0 3.600-2.700 6.700-8.200 10.900z"/>',left:()=>'Shared by the party: the next hit that would defeat one of you leaves them at 1 HP, then heals 8'},
+  {k:'encore',n:'Encore',good:true,col:'#e8c868',g:'<path d="M5.5 10.5a7 7 0 0 1 12-3.2M18.5 13.5a7 7 0 0 1-12 3.2" fill="none" stroke-width="2.4" stroke-linecap="round"/><path d="M18.8 3.6v5h-5zM5.2 20.4v-5h5z"/>',left:()=>'Their next attack card costs 1 less and plays twice'},
+  {k:'hexed',n:'Hexed',col:'#8e5ab8',g:'<path d="M12 3.2 14.1 9.4h6.5l-5.3 3.8 2 6.2L12 15.6l-5.3 3.8 2-6.2L3.4 9.4h6.5z"/>',left:(v,u)=>`${v} turn${v>1?'s':''} left: ${hexFor(u)} damage per harmful status`},
+  {k:'barkskin',n:'Barkskin',good:true,col:'#b0885a',g:'<path d="M12 3.2c4.6 2.6 7 6.3 7 10.3 0 4-3 7.3-7 7.3s-7-3.3-7-7.3c0-4 2.4-7.7 7-10.3z"/><path d="M12 6.5v12.5M12 11l-3-2.2M12 14.5l3.2-2.4" fill="none" stroke="#b0885a" stroke-width="1.6" stroke-linecap="round"/>',left:(v,u)=>`${u&&u.st.elder?'For the rest of the fight':`${v} turn${v>1?'s':''} left`}: hits deal 3 less${u&&u.st.thorns?`, attackers take ${u.st.thorns}`:''}`},
+  {k:'hushed',n:'Hushed',col:'#9aa6b0',g:'<path d="M4.5 9.5h3.6l4.4-3.8v12.6l-4.4-3.8H4.5z"/><path d="M15.5 9.2l5 5.6M20.5 9.2l-5 5.6" fill="none" stroke-width="2.2" stroke-linecap="round"/>',left:(v,u)=>`Until their next hit: ${hushFor(u)} less`},
   {k:'marked',n:'Marked',col:'#e8e2d0',g:'<circle cx="12" cy="12" r="5.6" fill="none" stroke-width="2.2"/><path d="M12 3.6v4.6M12 15.8v4.6M3.6 12h4.6M15.8 12h4.6" fill="none" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.7"/>',left:()=>'Until the next physical hit'},
 ];
 const onNow=u=>STATUS.filter(x=>u.st[x.k]);
@@ -826,8 +1305,8 @@ function statusHTML(u){
   const list=onNow(u).map(x=>`<li class="${x.good?'good':'bad'}">${stIcon(x)}<b class="tag ${x.k}${x.good?' good':''}">${x.n}</b> <span class="lf">${x.left(u.st[x.k],u)}</span><p>${mean(x.n)}</p></li>`).join('');
   // An enemy's set card stays secret until it triggers.
   const rx=u.reaction&&u.side==='E'?`<li class="set"><b class="tag set">Set</b> <span class="lf">A face-down card</span><p>It is revealed when it triggers.</p></li>`:u.reaction?`<li class="set"><b class="tag set">Set</b> <button type="button" class="lk" data-zoom="${u.reaction}">${C[u.reaction].n}</button><p>${SL.esc(C[u.reaction].x)}</p></li>`:'';
-  // Skills: always on. Enemies have this stage's (FOESK); the party's will come from the skill trees.
-  const sk=(u.side==='E'?FOESK:[]).map(k=>`<li class="skill"><b class="tag skill">Skill</b> <b>${k.n}</b> <span class="lf">+${k.lv}</span><p>${k.x}</p></li>`).join('');
+  // Skills: always on. Enemies have this stage's (FOESK); the party's come from the skill trees in camp.
+  const sk=(u.side==='E'?FOESK:skillsFor(u).filter(k=>!ULT2[k.id])).map(k=>`<li class="skill"><b class="tag skill${u.side==='P'?' mine':''}">Skill</b> <b>${k.n}</b>${k.lv?` <span class="lf">+${k.lv}</span>`:''}<p>${k.x}</p></li>`).join('');
   return `<b>${SL.esc(u.name)}</b><span class="hp">${u.fallen?'Fallen':`${u.hp} / ${u.max} HP`}</span>${list||rx?`<ul>${list}${rx}</ul>`:'<p class="none">No statuses.</p>'}${sk?`<ul class="sks">${sk}</ul>`:''}<em>Tap anywhere to close</em>`;
 }
 function stClose(){const p=$('stpop');if(p){p.remove();return true}return false}
@@ -854,7 +1333,7 @@ const SLOTS={1:[[25,1]],2:[[33,1],[13,0]],3:[[24,1],[11,0],[37,0]]};
 function unitHTML(u,x,front,ts){
   const i=S.order.indexOf(u),on=u===active()&&!S.over,tg=ts.includes(u),ally=u.side==='P';
   const cls=`${front?'front':'back'} ${ally?'ally':'foe'}${on?' on':''}${i>=0&&i<S.ti?' done':''}${tg?' tgt':''}${u.fallen?' fallen':''}`;
-  const ic=onNow(u).map(s=>`<span title="${s.n}" role="img" aria-label="${s.n}${typeof u.st[s.k]==='number'?`, ${u.st[s.k]} turns`:''}">${stIcon(s)}${typeof u.st[s.k]==='number'?`<em>${u.st[s.k]}</em>`:''}</span>`).join('');
+  const ic=onNow(u).map(s=>`<span title="${s.n}" role="img" aria-label="${s.n}${typeof u.st[s.k]==='number'?`, ${u.st[s.k]} ${s.k==='shield'?'left':'turns'}`:''}">${stIcon(s)}${typeof u.st[s.k]==='number'?`<em>${s.k==='barkskin'&&u.st.elder?'∞':u.st[s.k]}</em>`:''}</span>`).join('');
   const setc=u.reaction&&!u.fallen?`<i class="setc" title="${ally?C[u.reaction].n+' set':'A face-down card'}"><img src="${ally&&SL&&SL.CARDS[u.reaction]&&SL.CARDS[u.reaction].img||'art/frame/card-back.webp'}" alt="Set card"></i>`:'';
   const tab=tg?'':' tabindex="-1"',at=`style="--x:${x}%" data-unit="${u.id}"${tab}`;
   return `<button class="fig ${cls}" ${at} aria-hidden="true">${img(u)}</button>`
@@ -871,6 +1350,8 @@ function chainLine(){
   if(a&&a.side==='P'){
     if(a.played)return{t:`${shortName(a)} has played: the chain is safe this turn.`,w:false};
     if(!ch.n)return{t:`${shortName(a)}’s next card starts a chain.`,w:false};
+    if(ch.held)return{t:'A held note protects the chain this turn.',w:false};
+    if(beat())return{t:'Keep the Beat will save the chain once.',w:false};
     if(ch.last===a.id)return{t:`${shortName(a)} was the last link: a card keeps the chain but won’t grow it.`,w:true};
     return{t:`${shortName(a)} must play a card or the chain breaks.`,w:true};
   }
@@ -880,7 +1361,7 @@ function chainLine(){
 // Energy dots: filled for what's left this round.
 const pp=(p,red)=>`<span class="pp${red?' red':''}${p.max>6?' many':''}" aria-hidden="true">${Array.from({length:Math.max(p.max,p.cur)},(_,i)=>`<i class="${i<p.cur?'f':''}"></i>`).join('')}</span>`;
 // The cost badge: the real cost this turn, with what changed it (Shocked +1, chain discount).
-const pc=(k,base,u)=>{const m=k>base?'Shocked +1':k<base?(u&&u.st.inspired?'Inspired −1':'chain discount'):'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
+const pc=(k,base,u)=>{const m=k>base?'Shocked +1':k<base?(u&&u.deal>0?'New Deal':u&&u.st.inspired?'Inspired −1':u&&u.st.encore?'Encore −1':u&&knows(u,'deepbreath')&&base>=4?'Deep Breath −1':'chain discount'):'';return `<span class="costpill${k>base?' up':k<base?' dn':''}${m?'':' only'}" title="${k} energy" aria-label="${k} energy${m?', '+m:''}"><i>${k}</i>${m}</span>`};
 const ultCost=u=>u.st.shocked?1:0;   // the meter pays for it; Shocked still adds 1 energy
 const ultReady=()=>S.hasMeter&&S.meter>=METER;
 // The picked card is S.view: a place in the hand, or 'ult'. It can be shown even when it can't be played;
@@ -910,14 +1391,14 @@ function previewHTML(a,mine,lead){
   if(!mine)return{cls:'pv wait',html:S.over?'':`<div class="tx">${a&&a.side==='E'?`<span><b>${a.name}</b> is acting. Tap to hurry.</span>`:''}<span>${shortName(lead)} is up next. ${ch.t}</span></div>`};
   const v=S.view,isU=v==='ult',id=isU?null:a.hand[v];
   if(v==null)return{cls:'pv wait',html:`<div class="tx"><span>No cards left in hand.</span>${ch.w?`<span class="warn">${ch.t}</span>`:''}</div>`};
-  const c=isU?{n:ULT[a.id].n,x:ULT[a.id].x,c:0}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
+  const c=isU?{n:ultOf(a).n,x:ultOf(a).x,c:0}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
   const solo=isU||c.t==='reaction'||c.tg==='none',go=isU?'Use':c.t==='reaction'?'Set':'Play';
   const waste=!why&&!isU?wasted(a,c):'';
   const hint=why?`<span class="warn">${why}</span>`
     :`<span class="hint">${isU?'The meter is full. Tap Use: it empties the meter.':c.t==='reaction'?'Tap Set: it waits face-down until it triggers.':solo?'No target needed. Tap Play.':`Tap ${c.tg==='enemy'?'an enemy':c.tg==='fallen'?'a fallen ally':'an ally'} to play it.`}</span>`;
-  const zoomable=!isU&&SL&&SL.CARDS[id];
+  const zoomable=!isU&&SL&&SL.CARDS[id],pk=isU?(ultOf(a).now?ultOf(a).now():''):why?'':perks(a,c);
   return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a):cardFace(id)}</button>
-    <div class="tx"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${hint}${waste?`<span class="warn">${waste}</span>`:''}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
+    <div class="tx"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${pk?`<span class="perk">${pk}</span>`:''}${hint}${waste?`<span class="warn">${waste}</span>`:''}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}
     <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
 }
 // The preview panel while an enemy card is shown: the card large, who played it on whom, its text, what it did in red,
@@ -926,22 +1407,30 @@ function previewHTML(a,mine,lead){
 // Gold for yours, red for an enemy's. rx comes from attack() (inc, blocked, back, first).
 // The sum of one hit as chips: "4 fire" "+1 Fierce" (skills: red for enemies) "+4 vs Burning" (purple) "−5 Parry" (gold) "= 5". Empty when nothing changed the card's number.
 function mathRow(h,who){
-  if(!h||(!h.notes.length&&!h.sk.length&&!h.blocked))return '';
-  return `<div class="mm">${who?`<span class="on">${SL.esc(h.on)}</span>`:''}<span class="n">${h.base} ${EL[h.el]||''}</span>${h.sk.map(n=>`<span class="sk">${n}</span>`).join('')}${h.notes.map(n=>`<span class="m">${n}</span>`).join('')}${h.blocked?`<span class="b">−${h.blocked} ${C[h.rx].n}</span>`:''}<span>=</span><span class="r">${h.dealt}</span></div>`;
+  if(!h||(!h.notes.length&&!h.sk.length&&!(h.ps||[]).length&&!(h.gd||[]).length&&!h.blocked))return '';
+  return `<div class="mm">${who?`<span class="on">${SL.esc(h.on)}</span>`:''}<span class="n">${h.base} ${EL[h.el]||''}</span>${h.sk.map(n=>`<span class="sk">${n}</span>`).join('')}${h.notes.map(n=>`<span class="m">${n}</span>`).join('')}${[...(h.ps||[]),...(h.gd||[])].map(n=>`<span class="gk">${n}</span>`).join('')}${h.blocked?`<span class="b">−${h.blocked} ${C[h.rx].n}</span>`:''}<span>=</span><span class="r">${h.dealt}</span></div>`;
 }
-const miniFace=x=>x.id?`<img src="${SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img||`art/cards/${x.id}.webp`}" alt="">`:playFace(x);
+const miniFace=x=>x.id&&!(SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img===null)?`<img src="${SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img||`art/cards/${x.id}.webp`}" alt="">`:playFace(x);
 function trigPvHTML(mine){
   const rs=foeShow.rx,r=rs[0],c=C[r.id],yours=r.side==='P',att=yours?foeShow.list[0]:null,zoomable=SL&&SL.CARDS[r.id];
   const sum=r.hit?mathRow(r.hit):'';
-  const hits=[r.first?`Strikes first: ${SL.esc(r.by)} −${r.first}`:'',r.back?`Strikes back: ${SL.esc(r.by)} −${r.back}`:''].filter(Boolean).map(t=>`<div class="${yours?'gl':'res'}">${t}</div>`).join('');
+  const hits=[r.first?`Strikes first: ${SL.esc(r.by)} −${r.first}`:'',r.back&&!(r.sk||[]).length?`Strikes back: ${SL.esc(r.by)} −${r.back}`:''].filter(Boolean).map(t=>`<div class="${yours?'gl':'res'}">${t}</div>`).join('');
   const also=rs.slice(1).map(o=>`<div class="minis gold"><i>${miniFace(o)}</i>Also: ${SL.esc(o.who)}’s ${C[o.id].n}${o.blocked?`, blocked ${o.blocked}`:''}</div>`).join('');
-  const vs=att&&att.id?`<div class="minis"><i>${miniFace(att)}</i>against ${SL.esc(att.who)}’s ${C[att.id].n}</div>`:'';
+  const vs=att&&att.id&&!(r.sk||[]).length&&!(r.hit&&r.hit.gd.length)?`<div class="minis"><i>${miniFace(att)}</i>against ${SL.esc(att.who)}’s ${C[att.id].n}</div>`:'';
   return{cls:`pv ${yours?'trg':'foe'}`,html:`<button class="big"${zoomable?` data-zoom="${r.id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${playFace(r)}</button>
     <div class="tx"><span class="rib${yours?'':' foe'}">${yours?'Triggered!':'Their set card!'}</span><div><span class="cn${yours?' me':''}">${SL.esc(r.who)}’s ${c.n}</span>${r.on!==r.who?` <span class="hint">guards ${SL.esc(r.on)}</span>`:''}<br>${SL.kwText(c.x)}</div>
-    ${sum}${hits}${foeShow.text?`<div class="res">${foeShow.text}</div>`:''}${also}${vs}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+    ${sum}${(r.sk||[]).length?`<span class="perk">${r.sk.join(' · ')}</span>`:''}${hits}${foeShow.text?`<div class="res">${foeShow.text}</div>`:''}${also}${vs}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+}
+// The Heist: the enemy's card you stole and played, in gold like your own set cards.
+function lootPvHTML(mine){
+  const l=foeShow.loot,c=C[l.id],zoomable=SL&&SL.CARDS[l.id];
+  return{cls:'pv trg',html:`<button class="big"${zoomable?` data-zoom="${l.id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${playFace(l)}</button>
+    <div class="tx"><span class="rib">Stolen!</span><div><span class="cn me">${SL.esc(l.from)}’s ${c.n}</span> <span class="hint">played by ${SL.esc(l.who)}</span><br>${SL.kwText(c.x)}</div>
+    ${l.hits.slice(0,3).map(h=>mathRow(h,l.hits.length>1)).join('')}${l.did?`<div class="gl">${l.did}</div>`:''}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
 }
 function foePvHTML(mine){
   if(foeShow.rx)return trigPvHTML(mine);
+  if(foeShow.loot)return lootPvHTML(mine);
   const [x,...rest]=foeShow.list,c=x.id?C[x.id]:null,zoomable=x.id&&SL&&SL.CARDS[x.id];
   const trig=rest.length?`<div class="trig">${rest.map(r=>`<span><i>${playFace(r)}</i>${r.side==='P'?'Your ':''}${C[r.id].n}${r.side==='P'?' triggers':''}</span>`).join('')}</div>`:'';
   return{cls:'pv foe',html:`<button class="big"${zoomable?` data-zoom="${x.id}"`:''} aria-label="${c?(zoomable?'Show '+c.n+' full size':c.n):'A face-down card'}">${playFace(x)}</button>
@@ -1030,7 +1519,7 @@ function render(){
     +`<span class="foe${ea?' live':''}" aria-label="Enemy energy ${S.pool.E.cur} of ${S.pool.E.max}">${ea?`<b>${a.name}</b>`:''}<span class="n">${S.pool.E.cur}/${S.pool.E.max}</span>${pp(S.pool.E,true)}</span>`;
   const who=mine?a:lead;
   const cards=who.hand.map((id,i)=>({html:cardFace(id),key:'card',val:i,title:`${C[id].n}: ${C[id].x}`,cls:`${mine&&S.view===i?' sel':''}${mine&&blocker(who,i)?' poor':''}`}));
-  if(S.hasMeter)cards.push({html:ultFace(who),key:'ult',val:1,title:`${ULT[who.id].n}: ${ULT[who.id].x} (meter ${S.meter}/${METER})`,cls:` ult${ultReady()?' ready':''}${mine&&S.view==='ult'?' sel':''}${mine&&ultReady()&&blocker(who,'ult')?' poor':''}`});
+  if(S.hasMeter)cards.push({html:ultFace(who),key:'ult',val:1,title:`${ultOf(who).n}: ${ultOf(who).x} (meter ${S.meter}/${METER})`,cls:` ult${ultReady()?' ready':''}${mine&&S.view==='ult'?' sel':''}${mine&&ultReady()&&blocker(who,'ult')?' poor':''}`});
   $('hand').className='hand'+(mine?'':' idle');
   drawHand(cards,mine);
   paintPv();
@@ -1095,7 +1584,7 @@ function zoom(id){
     <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
-window.SLB={get S(){return S},play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER};
+window.SLB={get S(){return S},knows,ultOf,edges,opens,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER};
 init();
 }
 </script>
