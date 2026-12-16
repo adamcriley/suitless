@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.8: character creation, the Discard starter zone (20 stages) and the start of the story, four companions, card rewards, a shop and a camp deck builder with a journal.
+**Current build:** v0.8: character creation, the Discard starter zone, the four Suit Courts (20 stages each), eight dungeons, eight companions, skill trees, markets, a camp deck builder, and the story up to the Joker's door.
 
 ## Play
 
@@ -12,8 +12,11 @@ Open the GitHub Pages link for this repo. It works on phones and desktops, and y
 
 1. **New game:** pick boy or girl, a name and a starting suit.
 2. **The map:** clear the 20 stages of the Discard, in four legs of five.
-3. **Camp:** choose who travels with you, and build each character's deck. Camp is always one tap away on the map.
-4. **Market:** walk to a market on the road to spend Card Shards on cards and packs.
+3. **The courts:** beat the Pale Deuce and the gate opens. Your own court comes first, then the other three in any order.
+4. **Camp:** choose who travels with you, and build each character's deck. Camp is always one tap away on the map.
+5. **Markets:** walk to a market on the road to spend Card Shards on cards and packs.
+
+**Playing without a signal:** open the ⋯ menu on the map and tap **Save for offline play** while you're online. After that the whole game works offline.
 
 ## The world
 
@@ -22,9 +25,9 @@ The Shuffled Realm is a rough, dark high-fantasy world. Long ago, four Suit Cour
 | Suit | Element | Status | Classes |
 | --- | --- | --- | --- |
 | ♥ Hearts | Water | Soaked | Cleric, Bard |
-| ♦ Diamonds | Fire | Burning | Artificer, Sorcerer |
-| ♣ Clubs | Earth | Rooted | Druid, Fighter |
-| ♠ Spades | Lightning | Shocked | Warlock, Rogue |
+| ♦ Diamonds | Fire | Burning | Sorcerer, Artificer |
+| ♣ Clubs | Earth | Rooted | Fighter, Druid |
+| ♠ Spades | Lightning | Shocked | Rogue, Warlock |
 | ○ Suitless | Physical | Marked | The protagonist |
 
 You are the Suitless, cast out by all four courts, and the Joker's cult is reshuffling the realm. Your starting suit is an affinity: it sets 5 of your 12 starting cards and the order in which companions join you.
@@ -36,13 +39,26 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Companions** join at stages 5, 10, 15 and 20: Maren (♥ Cleric), Ash (♦ Sorcerer), Brannoc (♣ Fighter) and Vesper (♠ Rogue). Your starting suit decides the order. On their recruit stage they fight beside you as a guest. Each has a 12-card starter deck and an ultimate.
 - **The Crossroads Warden** (stage 10) is an elite fight; **the Pale Deuce** (stage 20) is the boss. Those fights end when the boss falls.
 
+## The courts
+
+Four courts, 20 stages each: **the Night Court** (♠), **the Tide Court** (♥), **the Gilded Court** (♦) and **the Briar Court** (♣).
+
+- **The road:** the Jack holds the way in (stage 7), the Queen knows your past (stage 14) and the King judged you (stage 20). Each court's enemies have skills of their own, shown in the stage info before you fight. Every King you beat makes the next court tougher.
+- **Second companions:** one joins at stage 10 of each court: Morrow (♠ Warlock), Lark (♥ Bard), Tamsin (♦ Artificer) and Rowan (♣ Druid).
+- **Court cards:** each court has its own set of cards that only drop there, with a Legendary each from the Jack, the Queen and the King.
+- **Court markets** open once the Jack has fallen. They sell the court's Rares and Epics, and one free card, once.
+
+## Dungeons
+
+Two in each court, one for each companion: three fights in a row with no healing in between, except what you choose. After each of the first two fights you pick a boon. The fights on the way change each time; the boss at the end is always the same. The first win gives that companion a Legendary card and a piece of their story.
+
 ## Cards and camp
 
-- **Rewards:** each stage gives a card the first time you clear it, plus a random drop (better grades mean rarer drops) and Card Shards. The Warden and the Deuce also give a card pack on the first clear.
-- **Deck rules:** 10 to 20 cards, at most 3 copies of a card and 2 Legendaries. The hero uses Suitless cards and their own suit; companions use their suit and Suitless cards. Copies are shared between decks.
+- **Rewards:** each stage gives a card the first time you clear it, plus a random drop (better grades mean rarer drops) and Card Shards. Elites and bosses also give a card pack on the first clear.
+- **Deck rules:** 10 to 20 cards, at most 3 copies of a card and 2 Legendaries. The hero uses Suitless cards and their own suit; companions use their suit and Suitless cards. Some cards belong to one companion. Copies are shared between decks.
 - **Camp, Cards tab:** each character's deck, the spare cards you can add (with a quick swap when you add one), the cards you haven't found and where to get them, combo hints, a recommended build, and 3 saved decks per character.
 - **Markets:** one on each leg of the road, opening when you beat the stage before it. Each sells 8 cards (one for each companion who has joined, the rest for the hero) that restock after each new stage, and packs for 50 shards. You can destroy spare copies for shards in camp.
-- **Camp, Skills tab:** a preview of the skill trees, which unlock after the Pale Deuce.
+- **Camp, Skills tab:** three branches of three skills for everyone, and a second ultimate at the end. You get 3 points for beating the Pale Deuce and 1 for each King. Points can be moved around freely.
 
 ## How battles work
 
@@ -52,9 +68,11 @@ The starter zone has 20 stages in four legs: **Ditchwater Road**, **Mirefen**, *
 - **Hands:** on their turn, each character draws back up to 5 cards. Discarding a card costs 1 energy. When a deck runs out, the discard pile is shuffled back in.
 - **Cards:** Attacks, Items and Reactions. Reactions are set face-down, one slot per character, and trigger automatically on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once); it can't be replaced.
 - **Chain:** each time a different party member plays a card, the chain grows. At chain 3, attacks deal +2, rising to +4 at chain 5. A member who ends their turn without playing a card breaks it.
-- **Ultimates:** one per character, once per fight, for 8 energy.
-- **Statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs +1), Rooted (acts last next round) and Marked (+3 to the next physical hit).
-- **Offsets and amplifiers:** Soaked/Burning and Rooted/Shocked cancel each other. Lightning against a Soaked target is Conducted (+50%, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
+- **Ultimates:** the party shares one meter. Each chain link fills it by 1, and at 5 whoever is acting can use their ultimate for free. Breaking the chain empties it. (The first four stages are fought alone, with no meter.)
+- **Harmful statuses:** Burning (2 damage at the end of the bearer's turn), Soaked, Shocked (next card costs 1 more), Rooted (acts last next round), Marked (+3 to the next physical hit), Hushed (next hit deals 2 less), Hexed (2 damage for each harmful status, for 2 turns) and Rigged (the next attack backfires: half of every hit goes back at the attacker).
+- **Helpful statuses:** Inspired (next card costs 1 less) and Barkskin (hits deal 3 less, for 2 turns).
+- **Offsets and amplifiers:** Soaked/Burning, Rooted/Shocked, Inspired/Shocked and Barkskin/Burning cancel each other. Lightning against a Soaked target is Conducted (+50%, and the shock jumps). Burning on a Rooted target is Wildfire (burns for 4).
+- **Steady hand:** lose the same stage twice in a row and you're offered a retry against weaker enemies, with the grade capped at B.
 - **Grade:** wins are scored from 100: you lose points for damage taken, slow wins and fallen allies. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter. Better grades give better drops and more shards. Your best grade on each stage shows on its seal on the map (S seals turn gold), the stage info says what an S asks for, and after a win the game shows how close you were to the next grade.
 
 ## Play stats
@@ -63,35 +81,37 @@ After each fight the game sends how it went (suit, party, decks, result, grade, 
 
 ## Coming later
 
-- Skill trees: 3 branches and a capstone that chooses each character's ultimate
-- The Court of Hearts as a full zone
-- Dungeons, a second companion for each court, the other three courts, and the Joker
+- The finale: the Joker, and what you decide to do about him
 
 ## Project structure
 
 ```
-index.html        title screen, character creation, the Discard map
+index.html        title screen, character creation, the maps
 battle.html       the battle screen (battle.html#stage-N plays stage N)
-camp.html         party, deck builder, skills preview
-shop.html         the market: cards and packs
+camp.html         party, deck builder, skill trees, journal
+shop.html         the markets: cards and packs
 data.js           shared data and logic: cards, companions, enemies, stages, rewards, save
-hearts.html       v0.7 Court of Hearts beta map (hidden; to be replaced)
-camp-beta.html    v0.7 camp wireframe (to be replaced)
+courts.js         the four courts: enemies and their skills, stages, difficulty
+dungeons.js       the eight dungeons: bosses, boons, rewards, difficulty
+story.js          the story: scenes, the scene player, the journal
+story-courts.js   the story scenes of the courts and dungeons
+sw.js, offline.js offline play
 logo.webp         title logo
 fonts/            card fonts (Cinzel, Crimson Text; SIL Open Font License)
 art/
   cards/          framed card illustrations with no text, named by card id; the game prints the text
-  ultimates/      the three older full-card ultimates
-  sprites/        battle sprites
+  sprites/        battle figures
   portraits/      party portraits
-  backgrounds/    one battle backdrop per leg, plus the Deuce
-  map/            the painted road and stage seals
-  icons/          suit emblems and status icons
+  backgrounds/    battle backdrops
+  map/            the painted roads and stage seals
+  icons/          suit emblems
   frame/          card back
 tools/playtest.mjs  headless playtester: plays thousands of fights and reports problems
+tools/stats.mjs   turns real players' fight results into a report
 tools/sim.mjs     older balance bot that plays in a real browser
 BUGS.md           bug log
 HANDOFF.md        where the project stands and what's decided
+STORY.md          the story outline (spoilers)
 ```
 
 It's plain HTML, CSS and JavaScript with no build step. To run it locally, start a server in the repo folder (for example `npx serve -l 8765 .`) and open http://localhost:8765.

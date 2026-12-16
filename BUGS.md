@@ -17,11 +17,30 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-044**
+Next number: **B-046**
 
 ---
 
 ## Open
+
+Nothing open.
+
+---
+
+## Fixed
+
+### B-045 · Wide enemies were squashed sideways on phones
+- Where: Battle, phone width: root hounds, storm crows and ravens
+- Type: UI | Priority: P2
+- Actual: the picture was squeezed to the width of its slot, so hounds looked thin and tall
+- Status: Fixed (battle.html, `.fig img`)
+
+### B-044 · Long boss names are cut off on their label
+- Where: Battle, phone width: the Debt Collector, the Lad on Watch, the Master of Axes
+- Type: UI | Priority: P3
+- Actual: the label under the figure reads "Debt Collec…", "Lad on Wat…", "Master of …"
+- Fix: give these three a short name for the label, like "The King" has
+- Status: Fixed. Long names have a short one for the label (`tag` in the enemy data, `foeTag()` in battle.html), for the whole game now: The Lad, Collector, Axe Master, Warden, The Deuce, Crow A. Names that are still long get smaller letters, and a long hero name with a space shows its first word.
 
 ### B-003 · Spades Epic frame sits higher than the other frames
 - Where: Any Spades Epic card
@@ -29,11 +48,7 @@ Next number: **B-044**
 - Actual: its name band and text box sit about 26px (2%) higher, so the printed name and text sit slightly low
 - Fix: regenerate the frame to match the others, or give Spades Epic its own text offsets in `CARD_CSS` (data.js)
 - Note: no card uses the Spades Epic frame yet (Vesper's ultimate is Spades Legendary), so nothing shows this today. Fix it when the first Spades Epic card is added.
-- Status: Open (waiting for a Spades Epic card)
-
----
-
-## Fixed
+- Status: Fixed. Spades Epic cards get their own text position (`.cf.up` in `CARD_CSS`, data.js), now that they have painted art.
 
 ### B-043 · Pale text on the gold buttons in the result panels
 - Where: Battle > victory and defeat panels, the gold button (Continue, Try again)

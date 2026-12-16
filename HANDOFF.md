@@ -2,10 +2,11 @@
 
 Game development moved from a claude.ai chat prototype into this repo. From here, this repo is the source of truth. The full design lives in the planning doc "Suitless — Starter Zone and Progression Plan" on claude.ai (export it here as Markdown if you want it versioned).
 
-## Where things stand (16 December 2026): courts, dungeons and court markets built on `v0.9`, stand-in art
+## Where things stand (16 December 2026): courts, dungeons, court markets and all their art are in, on `v0.9`
 - **v0.8 is with friends for testing** (branch `main`). Nothing from v0.9 goes there until Adam says so. The label stays v0.8 until Adam says otherwise.
 - **v0.9 (branch `v0.9`) now has:** ultimates meter, eight companions, all court cards, every skill tree, the world map, **all four courts** (20 stages each, Jack/Queen/King, enemies with their own skills, the court companion, rewards, first-draft story), **eight dungeons** with bosses and boons, **court markets**, and **offline play**. How each part works is in CLAUDE.md.
-- **Next, in this order (Adam):** a big art session, then a last balance pass. 1.0 = the Joker finale plus polish.
+- **Art pass done (16 December 2026):** 175 pieces (43 figures, 6 portraits, 96 cards and ultimates, 24 backdrops, 4 court roads, the world map). Adam reviews them in a private gallery page (slug `6cb5bed0-1d7c-457c-a38b-55cf30678b44`; rebuild with `node build/gallery.mjs` in the art folder). To redo one: change its prompt in `manifest.csv`, move its file out of `assets/raw/`, bump `VERSION` in `make_jobs.mjs`, run its phase (8 figures, 9 cards, 10 backdrops, 11 portraits, 12 maps), then `compose.mjs`.
+- **Next, in this order (Adam):** his own long playtest from a fresh save with notes on the story and issues, work through those, then a last balance pass. 1.0 = the Joker finale plus polish.
 - **Start a new session by reading** this file, `STORY.md` and `BUGS.md`.
 
 ### Courts: what was decided (Adam, 15 December 2026)
@@ -20,7 +21,7 @@ Game development moved from a claude.ai chat prototype into this repo. From here
 - Skip buttons for testing are in the map's ⋯ menu; "Skip to the next big fight" shows on localhost only. Skipping doesn't play story scenes.
 - The difficulty target is a careful player with a random party winning about 2 in 3 at the first stages, half against the Jack and Queen, and 4 in 10 against the King. Players with a planned party do better; the steady hand still helps after two losses.
 
-### Dungeons and court markets: built (16 December 2026, stand-in art, uncommitted until Adam has looked)
+### Dungeons and court markets: built (16 December 2026)
 - **A run** is three fights. Fights 1 and 2 are drawn from six groups per dungeon, never the same twice; fight 3 is always the boss. Health carries over, statuses clear, decks reshuffle, a fallen companion comes back at a quarter health, and the hero falling ends the run. Two boons to choose from after fights 1 and 2 (ten in all). A run can be left between fights and picked up from the map. Leaving in the middle of a fight starts that fight again with the health the party came in with.
 - **When they open:** the first of each court after stage 10 (the new companion's story), the second after the Queen, stage 14 (the Discard companion's). Both can be repeated.
 - **Bosses and their rules:** in `dungeons.js`. The second dungeons end without a killing where the story allows it (the Fever, the Lad, the petitioners).
@@ -60,7 +61,6 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 
 ### To do by hand
 - **Redeploy the Google Sheet script** before v0.9 goes out: it used to refuse any stage above 20, so court and dungeon fights would be lost. The new `tools/sheet/fights-sheet.gs` accepts them (Apps Script: paste, then Deploy > Manage deployments > edit > New version).
-- `hearts.html` and `camp-beta.html` (v0.7 beta) have now been replaced by the Tide Court and can be deleted when Adam agrees.
 
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
 

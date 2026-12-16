@@ -19,14 +19,14 @@ const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\
 // A speaker: a companion id, 'hero', 'first' (the first companion to join), 'own' (your own suit's companion),
 // an enemy id from data.js ENEMIES, 'pilgrim', or '' for narration.
 const NPC = {pilgrim:{n:'Masked pilgrim', img:'art/sprites/shuffler.webp'},
-  sibling:{n:'Your sibling', suit:'X'}, joker:{n:'The Joker', suit:'X'}};   // no art yet: drawn stand-ins
+  sibling:{n:'Your sibling', img:'art/portraits/sibling.webp', por:1}, joker:{n:'The Joker', img:'art/portraits/joker.webp', por:1}};   // por: a portrait, not a battle figure
 function speaker(w, c){
   if(w === 'first') w = c.first; else if(w === 'own') w = c.own;
   if(!w) return null;
   if(w === 'hero') return {id:'hero', n:c.name, img:SL.portraitOf(c.s, 'hero')};
   if(SL.COMPANIONS[w]) return {id:w, n:SL.COMPANIONS[w].n, img:SL.portraitOf(c.s, w)};
   const e = SL.ENEMIES[w] || NPC[w];
-  return e ? {id:w, n:e.n, img:e.img || SL.standIn(e, e.boss || e.elite), sprite:true, kind:w === 'sibling' || w === 'joker'} : null;
+  return e ? {id:w, n:e.n, img:e.img || SL.standIn(e, e.boss || e.elite), sprite:!e.por, kind:w === 'sibling' || w === 'joker'} : null;
 }
 
 // ---------- the scripts ----------

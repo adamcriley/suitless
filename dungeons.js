@@ -24,15 +24,15 @@ const SKILLS = {
 // ---------- bosses ----------
 // end: what the battle says when they're beaten, if it isn't "falls". The fight ends with them.
 const ENEMIES = {
- wardkeeper:{img:null,n:'The Wardkeeper',suit:'S',hp:50,spd:2,boss:1,deck:{crush:1,arcstrike:3,jolt:3,evileye:1,galepeck:3,graveward:1},sk:[['yoke','A Firm Hand',{n:5,per:2}]]},
- unpardoned:{img:null,n:'The Unpardoned',suit:'S',hp:44,spd:1,boss:1,deck:{hexbolt:3,exposednerve:3,blight:1,badomen:1,arcstrike:3,graveward:1},sk:[['queue','The Queue Moves Up',{}]]},
- petitioner:{img:null,n:'Petitioner',suit:'S',hp:13,spd:2,deck:{hexbolt:3,jolt:3,arcstrike:3,pike:2}},
- choirmaster:{img:null,n:'The Choirmaster',suit:'H',hp:48,spd:2,boss:1,deck:{dirge:3,breaker:3,crashwave:2,undertow:3,counterpoint:1},sk:[['chorus','Once More, With Feeling',{n:8,at:5}]]},
- fever:{img:null,n:'The Fever',suit:'H',hp:52,spd:3,boss:1,end:'lies still at last',deck:{flarecut:3,breaker:3,undertow:2,pike:3,ember:2},sk:[['fever','Burning Up',{n:2}]]},
- debtcollector:{img:null,n:'The Debt Collector',suit:'D',hp:48,spd:2,boss:1,deck:{toll:1,pike:1,flarecut:3,sparkslash:4,boobytrap:2},sk:[['twice','Paid Twice Over',{}]]},
- quittance:{img:null,n:'Quittance',suit:'D',hp:54,spd:2,boss:1,end:'burns itself out',deck:{flarecut:3,ember:3,blaze:2,firebolt:2,pyre:1,backdraft:1},sk:[['burnhand','Nothing Owed, Nothing Kept',{}]]},
- axemaster:{img:null,n:'The Master of Axes',suit:'C',hp:52,spd:1,boss:1,deck:{coil:3,stonebreaker:3,thornlash:2,shieldbash:3,shieldwall:1},sk:[['cleave','Clear the Ground',{}]]},
- ladonwatch:{img:null,n:'The Lad on Watch',suit:'C',hp:46,spd:1,boss:1,end:'stands down',deck:{pike:4,shieldbash:3,rootsnare:2,briarwall:1,turnblade:1,crush:1},sk:[['relief','Nobody’s Relieved Me',{n:14}]]},
+ wardkeeper:{img:'art/sprites/wardkeeper.webp',n:'The Wardkeeper',suit:'S',hp:50,spd:2,boss:1,deck:{crush:1,arcstrike:3,jolt:3,evileye:1,galepeck:3,graveward:1},sk:[['yoke','A Firm Hand',{n:5,per:2}]]},
+ unpardoned:{img:'art/sprites/unpardoned.webp',n:'The Unpardoned',suit:'S',hp:44,spd:1,boss:1,deck:{hexbolt:3,exposednerve:3,blight:1,badomen:1,arcstrike:3,graveward:1},sk:[['queue','The Queue Moves Up',{}]]},
+ petitioner:{img:'art/sprites/petitioner.webp',n:'Petitioner',suit:'S',hp:13,spd:2,deck:{hexbolt:3,jolt:3,arcstrike:3,pike:2}},
+ choirmaster:{img:'art/sprites/choirmaster.webp',n:'The Choirmaster',suit:'H',hp:48,spd:2,boss:1,deck:{dirge:3,breaker:3,crashwave:2,undertow:3,counterpoint:1},sk:[['chorus','Once More, With Feeling',{n:8,at:5}]]},
+ fever:{img:'art/sprites/fever.webp',n:'The Fever',suit:'H',hp:52,spd:3,boss:1,end:'lies still at last',deck:{flarecut:3,breaker:3,undertow:2,pike:3,ember:2},sk:[['fever','Burning Up',{n:2}]]},
+ debtcollector:{img:'art/sprites/debtcollector.webp',n:'The Debt Collector',tag:'Collector',suit:'D',hp:48,spd:2,boss:1,deck:{toll:1,pike:1,flarecut:3,sparkslash:4,boobytrap:2},sk:[['twice','Paid Twice Over',{}]]},
+ quittance:{img:'art/sprites/quittance.webp',n:'Quittance',suit:'D',hp:54,spd:2,boss:1,end:'burns itself out',deck:{flarecut:3,ember:3,blaze:2,firebolt:2,pyre:1,backdraft:1},sk:[['burnhand','Nothing Owed, Nothing Kept',{}]]},
+ axemaster:{img:'art/sprites/axemaster.webp',n:'The Master of Axes',tag:'Axe Master',suit:'C',hp:52,spd:1,boss:1,deck:{coil:3,stonebreaker:3,thornlash:2,shieldbash:3,shieldwall:1},sk:[['cleave','Clear the Ground',{}]]},
+ ladonwatch:{img:'art/sprites/ladonwatch.webp',n:'The Lad on Watch',tag:'The Lad',suit:'C',hp:46,spd:1,boss:1,end:'stands down',deck:{pike:4,shieldbash:3,rootsnare:2,briarwall:1,turnblade:1,crush:1},sk:[['relief','Nobody’s Relieved Me',{n:14}]]},
 };
 
 // ---------- the dungeons ----------

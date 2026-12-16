@@ -125,11 +125,11 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .walk::before{content:"";position:absolute;left:-15px;top:-4px;width:30px;height:9px;border-radius:50%;background:rgba(0,0,0,.45)}
 /* the realm: four courts round the Joker's stage, with the Discard's gate below (drawn stand-in until it's painted) */
 .place{position:absolute;width:30cqw;max-width:230px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;z-index:3;color:#f1e9d6;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
-.place svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8));transition:transform .15s}
-.place:hover svg{transform:scale(1.04)}.place:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+.place .keep{position:relative;width:100%;height:auto;display:block;transition:transform .15s}
+.place:hover .keep{transform:scale(1.04)}.place:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
 .place b{font:700 clamp(14px,3.9cqw,20px)/1.2 Cinzel,Georgia,serif;text-shadow:0 1px 3px #000,0 0 10px #000;white-space:nowrap}
 .place small{font-size:12px;line-height:1.35;color:#cfc6ae;text-shadow:0 1px 2px #000,0 0 8px #000;white-space:nowrap}
-.place.shut svg{filter:grayscale(.85) brightness(.5)}.place.shut b,.place.shut small{color:#a39d8c}
+.place.shut .keep{filter:grayscale(.85) brightness(.5)}.place.shut b,.place.shut small{color:#a39d8c}
 .place.beaten b{color:#ffd98a}
 .place.call::before{content:"";position:absolute;left:8%;right:8%;top:-4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,206,104,.42),rgba(216,178,90,.16) 55%,transparent 70%);animation:glow 2.4s ease-in-out infinite;pointer-events:none}
 .place .asks{position:absolute;right:2%;top:0;width:44px;height:44px}.place .asks .av{width:38px;height:38px}
@@ -184,8 +184,6 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
     <div class="stack">
       <button class="btn main" id="contBtn" disabled>Continue</button>
       <button class="btn" id="newBtn">New game</button>
-      <!-- Court of Hearts beta hidden for v0.8 (hearts.html still exists). Restore this line to show it again:
-      <a class="btn" href="hearts.html">Court of Hearts (beta)</a> -->
     </div>
     </div>
     <footer class="foot"><span>Progress is saved on this device.</span><span>v0.8</span></footer>
@@ -300,39 +298,24 @@ function standAt(at){const gap=46/scale();
 const joinY=at=>typeof at==='string'?spotOf(at)[2]:spot(at);
 function roadBetween(y0,y1){const out=[],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/14));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;out.push([roadX(y),y])}return out}
 
-// The drawn stand-in for a court's map: a night town in the court's colours, walls between its four parts and the throne at the top.
-function courtPaint(c){
-  const C=SL.COURTS[c],H=MAPH,rnd=(k=>()=>(k=(k*16807)%2147483647)/2147483647)(c.charCodeAt(0)*7919),pts=[];
-  for(let y=H;y>=BENDS.at(-1)[1];y-=20)pts.push(`${roadX(y).toFixed(0)} ${y}`);
-  let houses='';
-  for(let y=H-40;y>520;y-=58)for(const sd of [-1,1])for(let k=0;k<2;k++){const r=roadX(y),w=54+rnd()*46,h=44+rnd()*62,x=r+sd*(130+k*112+rnd()*34)-w/2;if(x<-60||x>MAPW+10||rnd()<.2)continue;
-    const top=y-h,lamp=rnd()<.55;houses+=`<g opacity="${(.95-k*.25).toFixed(2)}"><path d="M${x.toFixed(0)} ${y}V${top.toFixed(0)}l${(w/2).toFixed(0)} ${(-18-rnd()*26).toFixed(0)} ${(w/2).toFixed(0)} 0z" fill="${C.wall}"/><path d="M${x.toFixed(0)} ${y}V${top.toFixed(0)}h${w.toFixed(0)}V${y}z" fill="${C.wall}" stroke="#000" stroke-opacity=".35"/>${lamp?`<rect x="${(x+w*.28).toFixed(0)}" y="${(top+14).toFixed(0)}" width="8" height="13" rx="3" fill="${C.lamp}" opacity=".8"/>`:''}${lamp&&rnd()<.5?`<rect x="${(x+w*.6).toFixed(0)}" y="${(top+14).toFixed(0)}" width="8" height="13" rx="3" fill="${C.lamp}" opacity=".5"/>`:''}</g>`}
-  // a wall with an open gate between the parts of the town
-  const walls=[3160,2230,1300].map(y=>{const g=roadX(y),bit=(x0,x1)=>{let d=`M${x0} ${y+46}V${y}`;for(let x=x0;x<x1;x+=32)d+=`h14v-14h14v14h4`;return d+`V${y+46}z`};
-    return `<path d="${bit(-10,g-74)}" fill="#0d0f10"/><path d="${bit(g+74,MAPW+10)}" fill="#0d0f10"/>${[-74,44].map(o=>`<path d="M${g+o} ${y+54}v-104h6v-12h6v12h6v-12h6v12h6v104z" fill="#0a0c0d" stroke="${C.lamp}" stroke-opacity=".45"/>`).join('')}`}).join('');
-  const t=`<g fill="#0b0d0e" stroke="${C.lamp}" stroke-opacity=".5"><path d="M180 420V190h26v-22h26v22h26V420z"/><path d="M510 420V190h26v-22h26v22h26V420z"/><path d="M262 420V140l122-96 122 96V420z"/></g><text x="384" y="260" text-anchor="middle" font-family="Georgia,serif" font-size="130" fill="${C.lamp}">${SL.SUITS[c].g}</text>`;
-  return SL.enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAPW} ${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[1]}"/><stop offset=".35" stop-color="${C.sky[0]}"/><stop offset="1" stop-color="#090c0b"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="${C.lamp}" stop-opacity=".5"/><stop offset="1" stop-color="${C.lamp}" stop-opacity="0"/></radialGradient></defs><rect width="${MAPW}" height="${H}" fill="url(#g)"/><circle cx="384" cy="260" r="430" fill="url(#r)"/>${t}${houses}<path d="M${pts.join('L')}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="64" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="${C.sky[1]}" stroke-width="50" stroke-linejoin="round"/><path d="M${pts.join('L')}" fill="none" stroke="#e6dcc4" stroke-opacity=".13" stroke-width="42" stroke-linejoin="round"/>${walls}</svg>`);
-}
-// The stand-in seal for a dungeon: an archway and a stair going down, in the court's colours.
-const dunSeal=c=>{const C=SL.COURTS[c],col=SL.SUITS[c].col;return SL.enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="${C.wall}" stroke="#1a140c" stroke-width="4"/><circle cx="60" cy="60" r="50" fill="none" stroke="${col}" stroke-width="4"/><path d="M34 92V56a26 26 0 0 1 52 0v36z" fill="#050607" stroke="${col}" stroke-width="3"/><path d="M40 90h40M44 82h32M48 74h24M52 66h16" stroke="${C.lamp}" stroke-width="4" stroke-linecap="round" opacity=".85"/><circle cx="60" cy="52" r="5" fill="${C.lamp}"/></svg>`)};
-const paints={};
+// Each court's painted road (art/map/court-s.webp…) was painted over a sketch of COURTROAD, so moving its BENDS means painting again.
+const roadArt=c=>c?`art/map/court-${c.toLowerCase()}.webp`:'art/map/discard.webp';
 /* ---------- the realm: where you choose a court ---------- */
 const REALM={H:[19.5,60],S:[29,25],D:[71,25],C:[80.5,60]};   // the middle of each court, as % across and % down
 const realmH=()=>Math.round(Math.max(940,Math.min(1800,768*(innerHeight-50)/Math.min(innerWidth,760))));   // the drawing is as tall as the screen
-function castle(c){const C=SL.COURTS[c],col=SL.SUITS[c].col,w=C.wall;
-  return `<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="150" rx="94" ry="17" fill="#000" opacity=".45"/><g fill="${w}" stroke="${col}" stroke-width="2" stroke-linejoin="round"><path d="M22 150V84h10v-9h9v9h9v-9h9v9h9v66z"/><path d="M132 150V84h9v-9h9v9h9v-9h9v9h10v66z"/><path d="M56 150V62l44-40 44 40v88z"/></g><path d="M100 22V4l20 7-20 7" fill="${col}"/><path d="M86 150v-22a14 14 0 0 1 28 0v22z" fill="${C.lamp}" opacity=".8"/><text x="100" y="104" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="${col}">${SL.SUITS[c].g}</text></svg>`}
+const castle=c=>`<img class="keep" src="art/map/realm-${c.toLowerCase()}.webp" alt="" draggable="false">`;
 const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.say};
 function renderRealm(){
   $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
-  const H=realmH(),roads=Object.values(REALM).map(([a,b])=>{const x=a*7.68,y=b/100*H+150,g=H*.9;return `<path d="M384 ${g}Q${(384+x)/2+(x<384?-20:20)} ${(g+y)/2+50} ${x} ${y}"/>`}).join(''),trees=Array.from({length:60},(_,k)=>{const x=(k*197+k*k*31+23)%768,y=(k*347+60)%(H-40)+30;return `<path d="M${x} ${y}l9 -20 9 20z"/>`}).join('');
-  const all=save.kings.length===4,tent=`<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="150" rx="80" ry="14" fill="#000" opacity=".5"/><path d="M30 150Q60 92 100 30Q140 92 170 150z" fill="#2a1420" stroke="#c2453b" stroke-width="2"/><path d="M66 150Q84 96 100 30Q116 96 134 150z" fill="#d6cfbe" opacity=".5"/><path d="M92 150q8-40 16 0z" fill="#0b0710"/><path d="M100 30V10l18 6-18 6" fill="#c2453b"/></svg>`;
+  const H=realmH(),roads=Object.values(REALM).map(([a,b])=>{const x=a*7.68,y=b/100*H+150,g=H*.9;return `<path d="M384 ${g}Q${(384+x)/2+(x<384?-20:20)} ${(g+y)/2+50} ${x} ${y}"/>`}).join('');
+  const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">';
   const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
     const line=beat?'King beaten':!open?'Locked':n?`${n} of 20`:own?'Your court':'Open';
     return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small></button>`}).join('');
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
-  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><defs><radialGradient id="rg" cx="50%" cy="46%" r="75%"><stop offset="0" stop-color="#2a3528"/><stop offset=".6" stop-color="#18211b"/><stop offset="1" stop-color="#0a0f0c"/></radialGradient></defs><rect width="768" height="${H}" fill="url(#rg)"/><path d="M0 ${H*.5}Q90 ${H*.54} 50 ${H*.68}T110 ${H}H0z" fill="#12303c"/><g fill="#0f1812" opacity=".9">${trees}</g><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 17">${roads}</g></svg>${courts}
+  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20">${roads}</g></svg>${courts}
     <button class="place shut" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, closed">${tent}<b>The Joker’s Stage</b><small>${all?'Opens in a later update':'Closed'}</small></button>
-    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><svg viewBox="0 0 200 120" aria-hidden="true"><path d="M36 112V30h20V18h14v12h14v82zM116 112V30h14V18h14v12h20v82z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/><path d="M84 40h32v14H84z" fill="#191d18" stroke="#8f7c52" stroke-width="2"/></svg><b>The Discard</b><small>Back down the road</small></button>`;
+    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small></button>`;
 }
 function openRealmPop(c){
   closePop();const C=SL.COURTS[c],S2=SL.SUITS[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,k=SL.stepOf(save,c),ask=own?SL.recruitAt(save,3):C.asks,m=SL.COMPANIONS[ask],[x0,y0]=REALM[c],new2=SL.COMPANIONS[C.recruit];
@@ -365,12 +348,12 @@ function renderMap(){
     return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(spot(i)),spot(i))};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="${SL.stageName(i)}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${j+1}. ${st.n}</span></button>`}).join('');
   const markets=MARKETS.map((m,k)=>`<button class="seal ${marketOpen(k)?'open':'locked'}" data-market="${k}" style="${pct(m[0],m[1])}" aria-label="Market${marketOpen(k)?'':', locked'}"><img src="art/map/seal-shop.webp" alt="" draggable="false"><span class="nm">Market</span></button>`).join('');
   // A court's own side places: its market and its two dungeons.
-  const sides=!C?'':[['m'+REG,'Market','art/map/seal-shop.webp'],...dunsHere().map(id=>['d'+id,SL.DUNGEONS[id].n,dunSeal(REG)])].map(([at,n,art])=>{const q=spotOf(at),on=sideOpen(at),id=at.slice(1),run=save.dun.run&&save.dun.run.id===id,won=at[0]==='d'&&save.dun.done[id];
+  const sides=!C?'':[['m'+REG,'Market','art/map/seal-shop.webp'],...dunsHere().map(id=>['d'+id,SL.DUNGEONS[id].n,'art/map/seal-dungeon.webp'])].map(([at,n,art])=>{const q=spotOf(at),on=sideOpen(at),id=at.slice(1),run=save.dun.run&&save.dun.run.id===id,won=at[0]==='d'&&save.dun.done[id];
     return `<button class="seal ${on?'open':'locked'}${at[0]==='d'?' big dun':''}" data-side="${at}" style="${pct(q[0],q[1])}" aria-label="${n}${at[0]==='d'?', dungeon':''}${on?won?', won':'':', locked'}"><img src="${art}" alt="" draggable="false">${won?'<i class="ck">✓</i>':''}${run?'<i class="rn">!</i>':''}<span class="nm">${n}</span></button>`}).join('');
   const line=p=>'M'+p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L');
   const side=(C?['m'+REG,...dunsHere().map(id=>'d'+id)].map(spotOf):MARKETS).map((m,k)=>`<path d="M${roadX(m[2]).toFixed(1)} ${m[2]}L${m[0]} ${m[1]}" stroke="#cdbf9c" stroke-width="4" stroke-dasharray="3 13" opacity="${(C?sideOpen(k?`d${REG}${k}`:`m${REG}`):marketOpen(k))?.75:.25}"/>`).join('');
   const wide=`viewBox="0 0 ${MAPW} ${MAPH}" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true"`;
-  $('world').innerHTML=`<img class="paint" src="${C?paints[REG]??=courtPaint(REG):'art/map/discard.webp'}" width="768" height="${MAPH}" alt="${C?`The road through ${C.name}, up to the throne`:'A long road from a dark ditch, through fields, a bog and a burning forest, up to a ruined toll gate'}" draggable="false"><div class="fog" id="fog"></div>
+  $('world').innerHTML=`<img class="paint" src="${roadArt(REG)}" width="768" height="${MAPH}" alt="${C?`The road through ${C.name}, up to the throne`:'A long road from a dark ditch, through fields, a bog and a burning forest, up to a ruined toll gate'}" draggable="false"><div class="fog" id="fog"></div>
     <svg class="trail" ${wide}>${side}</svg><svg class="trail" id="trail" ${wide}><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#000" stroke-opacity=".35" stroke-width="10" stroke-dasharray="1 22"/><path d="${line(roadBetween(MAPH-4,SPOTS[19]))}" stroke="#e9c467" stroke-width="7" stroke-dasharray="1 22"/></svg>
     ${(C?C.legs:SL.LEGS).map((n,k)=>`<div class="leglbl${C&&(REG==='H'||REG==='C')?' right':''}" style="top:${(LEGNAME[k]/MAPH*100).toFixed(2)}%">${n}</div>`).join('')}${C?'':`<div class="leglbl gate">The Toll Gate${save.cleared>=20?'<br><button type="button" data-realm="1">On to the four courts</button>':'<small>Beyond it lie the four courts</small>'}</div>`}
     ${seals}${markets}${sides}`
