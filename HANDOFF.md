@@ -3,7 +3,7 @@
 Game development moved from a claude.ai chat prototype into this repo. From here, this repo is the source of truth. The full design lives in the planning doc "Suitless — Starter Zone and Progression Plan" on claude.ai (export it here as Markdown if you want it versioned).
 
 ## Where things stand (16 December 2026): courts, dungeons, court markets and all their art are in, on `v0.9`
-- **v0.8 is with friends for testing** (branch `main`). Nothing from v0.9 goes there until Adam says so. The label stays v0.8 until Adam says otherwise.
+- **v0.9 is on `main`, labelled "v0.9 beta"** (16 December 2026, Adam). Friends still see the "update coming" page at the plain address; Adam plays at `suitless.html`. The label changes only when Adam says.
 - **v0.9 (branch `v0.9`) now has:** ultimates meter, eight companions, all court cards, every skill tree, the world map, **all four courts** (20 stages each, Jack/Queen/King, enemies with their own skills, the court companion, rewards, first-draft story), **eight dungeons** with bosses and boons, **court markets**, and **offline play**. How each part works is in CLAUDE.md.
 - **Art pass done (16 December 2026):** 175 pieces (43 figures, 6 portraits, 96 cards and ultimates, 24 backdrops, 4 court roads, the world map). Adam reviews them in a private gallery page (slug `6cb5bed0-1d7c-457c-a38b-55cf30678b44`; rebuild with `node build/gallery.mjs` in the art folder). To redo one: change its prompt in `manifest.csv`, move its file out of `assets/raw/`, bump `VERSION` in `make_jobs.mjs`, run its phase (8 figures, 9 cards, 10 backdrops, 11 portraits, 12 maps), then `compose.mjs`.
 - **The game's page is now `suitless.html`** (16 December 2026, Adam). `index.html` is an "update coming" page with the new art, so v0.9 can go to `main` for phone playtesting while friends wait. It doesn't name the game's page. **At release:** replace index.html with a small redirect to suitless.html, and update the notes on it in CLAUDE.md, README.md and sw.js.
@@ -70,7 +70,7 @@ Fights last 2.5 to 4.8 rounds. An S is about 1 win in 4. Visited second, third o
 Where the two players differ most (Hearts, Clubs), enemies guard and heal each other, so hitting the wrong one costs a lot.
 
 ### To do by hand
-- **Redeploy the Google Sheet script** before v0.9 goes out: it used to refuse any stage above 20, so court and dungeon fights would be lost. The new `tools/sheet/fights-sheet.gs` accepts them (Apps Script: paste, then Deploy > Manage deployments > edit > New version).
+- **The Google Sheet script is up to date** (Adam deployed the new `tools/sheet/fights-sheet.gs`, confirmed 16 December 2026), so it accepts court, dungeon and finale fights. If that file changes: Apps Script, paste, then Deploy > Manage deployments > edit > New version.
 
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
 
@@ -179,4 +179,4 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - Story question (STORY.md, decision 7): the draft gives two endings to everyone and a third for all eight dungeons. Adam to confirm.
 
 ## Playtesting
-Adam is playtesting v0.8 and logging issues in `BUGS.md`. Fix in batches by priority.
+Adam is playtesting v0.9 beta and logging issues in `BUGS.md`. Fix in batches by priority.

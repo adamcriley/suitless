@@ -22,7 +22,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .hl{display:flex;align-items:center;gap:8px}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
 .panel .row2{display:flex;gap:8px}.panel .row2 .btn{flex:1;display:grid;place-items:center;text-decoration:none}.panel .row2 .btn:not(.main){color:var(--ink)}
 .corner{display:flex;align-items:center;gap:8px;position:relative}
-.ver{font-size:13px;color:var(--dim)}
+.ver{font-size:13px;color:var(--dim);white-space:nowrap}.ver i{font-style:normal}@media(max-width:380px){.ver i{display:none}}
 .gbtn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);background:var(--felt2);font-size:14px;cursor:pointer}
 .gbtn b{color:var(--gold);font-size:17px;margin-left:2px}
 .pop{position:absolute;top:calc(100% + 6px);right:0;width:min(330px,calc(100vw - 20px));z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.6)}
@@ -230,7 +230,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
     <div class="hl"><a class="mapl" id="mapLink" href="suitless.html#map">← Map</a><h1>Suitless</h1></div>
     <div class="corner">
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
-      <span class="ver">v0.8</span>
+      <span class="ver">v0.9<i> beta</i></span>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
       <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button></div></div>

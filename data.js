@@ -1,4 +1,4 @@
-// Suitless shared game data (v0.8). Edit numbers here; every page reads it.
+// Suitless shared game data. Edit numbers here; every page reads it.
 // Card fields: n name, s suit (H/D/C/S/X), t type, c cost, r rarity, x rules text,
 // img art path (null = no art yet, the game draws the card), enemy = enemy-only card, grp = group for the plan doc.
 window.SL = (() => {

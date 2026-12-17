@@ -5,7 +5,7 @@ A single-player, story-driven deck-building card RPG for the browser, made by Ad
 Adam is new to coding and learning as the build goes: explain changes in plain words, keep code readable, and make design decisions with him rather than for him. He prefers one question at a time, with options and a recommendation.
 
 ## Version
-The game is **v0.8** and stays labelled v0.8 until Adam says to change it. He'll push it to friends as one big update. Don't bump version labels on your own.
+The game is **v0.9 beta** (16 December 2026, Adam) and stays labelled that until Adam says to change it. Beta: everything is in and being tested; 1.0 is the finished release. Players see the label on the title screen (suitless.html) and in the battle header (battle.html); README.md says it too. Don't bump version labels on your own.
 
 ## Files
 Game files sit at the repo root next to the docs (GitHub Pages serves them at `<user>.github.io/<repo>/`).
