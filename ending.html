@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<title>Suitless: the last card</title>
+<!-- The choice after the Joker falls, and the three endings. battle.html comes here after the finale (#won-200: the shards just won), and the
+     tent on the world map opens it again later. The words are ENDS in story-courts.js; the third ending needs all eight dungeons. -->
+<style>
+:root{color-scheme:dark;--ink:#ece4d2;--dim:#c3bba4;--gold:#d8b25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(rgba(11,16,13,.45),rgba(11,16,13,.92) 62%),#0b100d center 30%/cover no-repeat fixed;font:18px/1.45 "Crimson Text",Georgia,serif}
+main{min-height:100dvh;max-width:640px;margin:0 auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:12px}
+h1{margin:0;font:700 clamp(28px,8vw,44px)/1.1 Cinzel,Georgia,serif;color:var(--gold);text-align:center;text-wrap:balance}
+p{margin:0;text-align:center;text-wrap:pretty}.dim{color:var(--dim);font-size:16px}
+.who{align-self:center;width:112px;height:112px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;object-position:50% 12%;background:#0b100d}
+.pick{display:block;width:100%;min-height:64px;padding:12px 16px;text-align:left;border:1px solid #6d5c34;border-radius:12px;background:rgba(22,33,27,.94);color:inherit;font:inherit;cursor:pointer}
+.pick b{display:block;font:700 18px Cinzel,Georgia,serif;color:var(--gold)}.pick:hover:not(:disabled){border-color:var(--gold);background:#22301f}
+.pick i{float:right;font-style:normal;font-size:15px;color:var(--dim)}
+.pick:disabled{cursor:default;border-style:dashed;border-color:#3a4a40;color:var(--dim)}.pick:disabled b{color:#a39d8c}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:var(--ink);font:650 15px system-ui,sans-serif;display:inline-grid;place-items:center;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--gold);border-color:var(--gold);color:#1b160c}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.logo{align-self:center;width:min(60vw,260px);height:auto;margin-bottom:10px}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script src="courts.js"></script>
+<script src="dungeons.js"></script>
+<script src="data.js"></script>
+<script src="story-courts.js"></script>
+<script src="story.js"></script>
+<script>
+{
+const SL=window.SL,save=SL.load(),$=id=>document.getElementById(id),ENDS=STORY.ENDS,won=+(location.hash.match(/^#won-(\d+)$/)||[])[1]||0;
+// Only for players who have beaten the Joker.
+if(!save||!save.dun.done[SL.FINALE])location.replace('suitless.html');
+else{
+  document.body.style.backgroundImage=`linear-gradient(rgba(11,16,13,.45),rgba(11,16,13,.92) 62%),url(${SL.stageBg(SL.dunAt(SL.FINALE)+6)})`;
+  const DUNS=SL.DUNLIST.filter(id=>id!==SL.FINALE),found=DUNS.filter(id=>save.dun.done[id]).length;
+  const choose=()=>{
+    document.title='Suitless: the last card';
+    $('main').innerHTML=`<img class="who" src="art/portraits/joker.webp" alt="The Joker"><h1>The last card</h1><p>He holds it out to you, face down, and waits.</p>
+      ${Object.entries(ENDS).map(([k,e])=>{const shut=k==='song'&&found<DUNS.length;
+        return `<button class="pick" data-end="${k}"${shut?' disabled':''}>${save.ends.includes(k)?'<i>Seen</i>':''}<b>${shut?'Something else…':e.pick}</b>${shut?`There’s something you could ask him, if you knew what. Your companions might. (${found} of ${DUNS.length} dungeons won)`:e.sub}</button>`}).join('')}
+      <p class="dim">You can come back to the tent and choose again.</p><div class="row"><a class="btn" href="suitless.html#world">Not yet</a></div>`;
+  };
+  const theEnd=k=>{
+    const e=ENDS[k],left=3-save.ends.length;document.title='Suitless: '+e.n;
+    $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p>
+      <p class="dim">${left?`${save.ends.length} of 3 endings seen.`:'You’ve seen all three endings.'}${won?` The Joker’s Stage paid ${won} shards.`:''}</p>
+      <div class="row">${left?'<button class="btn" id="again">Choose again</button>':''}<a class="btn" href="camp.html">Camp</a><a class="btn main" href="suitless.html#world">Back to the realm</a></div>`;
+    scrollTo(0,0);
+  };
+  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-end]');if(b){const k=b.dataset.end;$('main').innerHTML='';
+      // replay: the scene plays every time it's chosen; the journal entry needs it noted as seen.
+      STORY.play([{id:'end-'+k}],save,()=>{if(!save.ends.includes(k))save.ends.push(k);SL.store(save);theEnd(k)});return}
+    if(ev.target.closest('#again')){choose();scrollTo(0,0)}});
+  choose();
+}
+}
+</script>
+</body>
+</html>

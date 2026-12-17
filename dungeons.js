@@ -6,7 +6,7 @@
 // The first dungeon of a court opens after stage 10, the second after the Queen (stage 14).
 window.DUNGEONS = (() => {
 // Inside the game every dungeon fight has a number after the courts' stages: 7 per dungeon, in this order. Never change the order.
-const LIST = ['S1', 'S2', 'H1', 'H2', 'D1', 'D2', 'C1', 'C2'];
+const LIST = ['S1', 'S2', 'H1', 'H2', 'D1', 'D2', 'C1', 'C2', 'J1'];   // J1: the finale, the Joker's Stage
 
 // ---------- bosses' rules ----------
 // The same idea as SKILLS in courts.js: battle.html does the work (look for fk( there); these are the words the player reads.
@@ -19,6 +19,9 @@ const SKILLS = {
   fever:  o => `Deals ${o.n} more damage with each round that passes. Becoming Soaked cools it right down.`,
   burnhand:o => `At the start of each round, it burns the dearest card in someone’s hand. That card is gone for the rest of the fight${o.heal ? `, and Quittance heals ${o.heal}` : ''}.`,
   relief: o => `Starts with a shield of ${o.n}, and gets it back at the start of every third round.`,
+  // The finale.
+  reshuffle:o => `At the start of every ${o.every === 2 ? 'other' : 'third'} round, your party’s hands are shuffled together and dealt out again. Anyone can play what they’re dealt.`,
+  unname: () => 'Once, at the start of a round when he’s below half health, everything is forgotten: the chain, the ultimate meter and every status on both sides.',
 };
 
 // ---------- bosses ----------
@@ -32,6 +35,9 @@ const ENEMIES = {
  debtcollector:{img:'art/sprites/debtcollector.webp',n:'The Debt Collector',tag:'Collector',suit:'D',hp:48,spd:2,boss:1,deck:{toll:1,pike:1,flarecut:3,sparkslash:4,boobytrap:2},sk:[['twice','Paid Twice Over',{}]]},
  quittance:{img:'art/sprites/quittance.webp',n:'Quittance',suit:'D',hp:54,spd:2,boss:1,end:'burns itself out',deck:{flarecut:3,ember:3,blaze:2,firebolt:2,pyre:1,backdraft:1},sk:[['burnhand','Nothing Owed, Nothing Kept',{}]]},
  axemaster:{img:'art/sprites/axemaster.webp',n:'The Master of Axes',tag:'Axe Master',suit:'C',hp:52,spd:1,boss:1,deck:{coil:3,stonebreaker:3,thornlash:2,shieldbash:3,shieldwall:1},sk:[['cleave','Clear the Ground',{}]]},
+ // The finale. Their ids aren't 'joker' and 'sibling' because the story uses those for the portraits.
+ thesibling:{img:'art/sprites/sibling.webp',n:'Your Sibling',tag:'Sibling',suit:'X',hp:46,spd:3,elite:1,end:'lowers their guard',deck:{quickstrike:3,pike:3,arcstrike:2,sparkslash:2,breaker:2,feint:1,riposte:1},sk:[['evade','You Taught Them That',{n:4}]]},
+ thejoker:{img:'art/sprites/joker.webp',n:'The Joker',suit:'X',hp:60,spd:2,boss:1,end:'puts down the cards',deck:{wilddeal:3,gambit:2,cutdeck:2,arcstrike:2,flarecut:2,breaker:2,stonebreaker:2},sk:[['reshuffle','The Reshuffle',{every:2}],['unname','The Unnaming',{}]]},
  ladonwatch:{img:'art/sprites/ladonwatch.webp',n:'The Lad on Watch',tag:'The Lad',suit:'C',hp:46,spd:1,boss:1,end:'stands down',deck:{pike:4,shieldbash:3,rootsnare:2,briarwall:1,turnblade:1,crush:1},sk:[['relief','Nobody’s Relieved Me',{n:14}]]},
 };
 
@@ -111,6 +117,17 @@ const D = {
    {n:'The Dog Door',foes:['hound','briarknight'],d:'The hounds come as far as this, and sit, and wait for him.'},
    {n:'Standing Orders',foes:['siegehand','conscript'],d:'Painted on the wall in letters a foot high: THE GATE STAYS SHUT.'},
    {n:'Changing of the Guard',foes:['speaker','conscript','hound'],d:'They go round this stretch of wall. They won’t say why.'}]},
+ // The finale. It opens with the fourth King, from the tent on the world map. Fight 1 is one of the first five, fight 2 is always the sixth.
+ // No card: what you win is the choice of ending (ending.html).
+ J1:{court:'J', n:'The Joker’s Stage', opens:0, who:null, card:null, d:'A patched tent in the middle of the realm. The lamps are lit, and everyone he ever took in is inside.',
+  boss:{n:'The Joker',foes:['thejoker','shuffler','shuffler'],d:'One shuffle, and nobody has a suit, or a list, or a name. Defeat the Joker and it ends here.'},
+  fights:[
+   {n:'The Front Row',foes:['shuffler','shuffler','petitioner'],d:'They gave you the best seats. They’re standing in front of them.'},
+   {n:'Turned Coats',foes:['briarknight','shuffler'],d:'A knight of the Briar Court, with the badge cut off. He opened a gate once too.'},
+   {n:'The Tumblers',foes:['courtthief','nightblade','shuffler'],d:'They learned to fall in the Night Court. He taught them to land.'},
+   {n:'The Fire Eaters',foes:['furnaceimp','forgehand','shuffler'],d:'The Gilded Court let them go when their hands got too burned to count.'},
+   {n:'The Back of the Choir',foes:['singer','almoner','shuffler'],d:'The ones who couldn’t keep smiling. They sing better here.'},
+   {n:'The Smallest Mask',foes:['thesibling','shuffler'],d:'They asked you not to follow.'}]},
 };
 
 // ---------- boons ----------
@@ -132,7 +149,8 @@ const BOONS = {
 // ---------- rewards ----------
 // Every win pays `shards`, and from the second win on a card from the court's own set. extra: after the first win, how often (%) a
 // second dungeon also gives another copy of a Legendary of that court the player already has.
-const PAY = {shards:25, extra:12};
+// finale: for beating the Joker the first time, finaleAgain: after that.
+const PAY = {shards:25, extra:12, finale:200, finaleAgain:50};
 
 // ---------- how hard it is ----------
 // hp and bite (extra damage on every enemy hit, shown as Fierce): the six fights in the order above, then the boss.
@@ -147,6 +165,7 @@ const TUNE = {
  D2:{hp:[0.6,0.85,0.9,1.15,1.55,2.4,1.6], bite:[0,0,0,0,0,0,0]},
  C1:{hp:[1.45,1.45,1.75,1.45,1.45,1.3,2.25], bite:[1,1,2,1,1,1,0]},
  C2:{hp:[1.35,1.75,2.1,1.35,1.4,1.3,1.85], bite:[1,1,1,1,1,1,1]},
+ J1:{hp:[1.7,2.7,0.95,1.7,2.9,1.4,4.15], bite:[2,2,0,0,2,2,2]},
 };
 return {LIST, SKILLS, ENEMIES, D, BOONS, PAY, TUNE};
 })();

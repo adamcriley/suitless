@@ -4,7 +4,7 @@ A single-player, story-driven deck-building card RPG for the browser. You lead a
 
 Built for fun and shared with friends. Not a commercial project.
 
-**Current build:** v0.8: character creation, the Discard starter zone, the four Suit Courts (20 stages each), eight dungeons, eight companions, skill trees, markets, a camp deck builder, and the story up to the Joker's door.
+**Current build:** v0.8: character creation, the Discard starter zone, the four Suit Courts (20 stages each), eight dungeons, the Joker's Stage, eight companions, skill trees, markets, a camp deck builder, and the whole story with three endings.
 
 ## Play
 
@@ -77,11 +77,7 @@ Two in each court, one for each companion: three fights in a row with no healing
 
 ## Play stats
 
-After each fight the game sends how it went (suit, party, decks, result, grade, cards played) to Adam's spreadsheet to help balance the game. Your name isn't included. To stop it, open the ⋯ menu on the map and turn off **Send fight results**; the results then stay on your device, and **Share play stats** in the same menu sends them by hand.
-
-## Coming later
-
-- The finale: the Joker, and what you decide to do about him
+After each fight the game sends how it went (suits, party, decks, skills, result, grade, cards played) to Adam's spreadsheet to help balance the game. Your name isn't included. To stop it, open the ⋯ menu on the map and turn off **Send fight results**; the results then stay on your device, and **Share play stats** in the same menu sends them by hand.
 
 ## Project structure
 
@@ -91,6 +87,7 @@ suitless.html     title screen, character creation, the maps
 battle.html       the battle screen (battle.html#stage-N plays stage N)
 camp.html         party, deck builder, skill trees, journal
 shop.html         the markets: cards and packs
+ending.html       the last choice, and the endings
 data.js           shared data and logic: cards, companions, enemies, stages, rewards, save
 courts.js         the four courts: enemies and their skills, stages, difficulty
 dungeons.js       the eight dungeons: bosses, boons, rewards, difficulty

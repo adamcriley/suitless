@@ -254,21 +254,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
     <button id="endBtn">End turn</button>
   </div>
 </div>
-<div id="helpPane" hidden>
-  <p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p>
-  <p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. The number on each character in the battle matches their place in that order. On a party member's turn they draw up to 5.</p>
-  <p><b>Playing cards:</b> the first card you can play is picked for you and shown large above the hand. Tap another card to pick it instead. For an attack or a card that needs a target, tap the target. Reactions, cards with no target and ultimates: tap Set, Play or Use. Discard throws away the picked card for 1 energy. Tap the large card to read it full size.</p>
-  <p><b>Energy:</b> each side shares one pool, shown under the battle: yours on the left, the enemies' on the right. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
-  <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
-  <p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
-  <p><b>Ultimates:</b> the card at the end of each hand, once you have a companion. The party shares one ultimate meter: each new link in the chain adds 1, and at 5 it glows gold. Whoever acts then can use their own ultimate for no energy, which empties the meter. A broken chain empties it too, and an enemy cut drains it by as much as it shortens the chain.</p>
-  <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Rigged makes an enemy's next attack card backfire: each hit splits, half to its target and half back at it. Hexed deals 2 damage to an enemy at the start of its turn for each harmful status it has (Hexed included), for 2 turns. Barkskin takes 3 off every hit on the bearer for 2 turns; Barkskin and Burning cancel each other. Hushed takes 2 off the bearer's next hit. Encore makes the bearer's next attack card cost 1 less and play twice. Challenged means enemies must attack that character until their next turn. Enemies can’t aim at a Hidden character while someone else is standing. A shield takes damage before HP does. Last Stand sends every hit on the party to one character, who can’t fall below 1 HP. King’s Peace stops the next hits on the party. A Silenced enemy loses its next turn. Second Heart is shared by the party: the next hit that would defeat one of you leaves them at 1 HP, then heals 8. Cleansing removes only harmful statuses.</p>
-  <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
-  <p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
-  <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
-  <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
-  <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>
-</div>
+<div id="helpPane" hidden><p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p></div>
 <div id="overlay"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
@@ -483,6 +469,7 @@ const ULT={
 const METER=5;
 const rep=(id,n)=>Array(n).fill(id);
 // #stage-N plays that stage with the party and decks in the save. Without a stage or a save there's nothing to fight: back to the title.
+if(SL)document.getElementById('helpPane').insertAdjacentHTML('beforeend',SL.HELP);
 // #dungeon: the next fight of the dungeon run in the save (data.js dunStart); RUN is that run, or null.
 const STAGE=(()=>{if(location.hash==='#dungeon'){const s=SL.load();return s?SL.dunStage(s):null}const m=location.hash.match(/^#stage-(\d+)(\/steady)?$/);return m?+m[1]-1:null})();
 // Steady hand (#stage-N/steady): offered after losses in a row (data.js STEADY_AFTER). Enemies have less health; the grade is capped at B.
@@ -491,6 +478,8 @@ const RUN=location.hash==='#dungeon'&&SAVE?SAVE.dun.run:null,FIGHTNO=RUN?RUN.at+
 if(location.hash==='#dungeon'&&!RUN)location.replace('suitless.html#map');
 if(RUN)SAVE.party=[...RUN.party];   // the party that set out
 const STEADY=RUN?RUN.steady:STAGE!=null&&/\/steady$/.test(location.hash);
+const BACK=RUN&&RUN.id===SL.FINALE?'suitless.html#world':'suitless.html#map';   // the finale is on the world map
+if(RUN)document.getElementById('mapLink').href=BACK;
 const boon=k=>!!RUN&&RUN.boons.includes(k);   // dungeons.js BOONS
 const ENC=SAVE&&SL.STAGES[STAGE]?SL.STAGES[STAGE]:null;
 const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,unpardoned:.95,quittance:1.1};
@@ -610,6 +599,12 @@ function bossRound(u){
   if(f){if(u.st.soaked)u.st.heat=0;else if(S.round>1)u.st.heat+=f.n}
   if(b){const L=alive('P').filter(a=>a.hand.length),a=L[Math.floor(Math.random()*L.length)];
     if(a){const i=a.hand.map((k,i)=>[C[k].c,i]).sort((x,y)=>y[0]-x[0])[0][1],k=a.hand.splice(i,1)[0];a.robbed=(a.robbed||0)+1;const h=b.heal?mend(b.heal):0;tell(b,`${a.name}’s ${C[k].n} goes up in flames${h?`, and ${u.name} heals ${h}`:''}. It’s gone for the rest of the fight.`)}}
+  // The Joker: every hand goes into one pile and is dealt out again, as many cards each as before. Cards then belong to whoever holds them.
+  const rs=fk(u,'reshuffle'),un=fk(u,'unname');
+  if(rs&&S.round%rs.every===0){const L=alive('P').filter(a=>a.hand.length);
+    if(L.length>1){const n=L.map(a=>a.hand.length),all=shuffle(L.flatMap(a=>a.hand));L.forEach((a,i)=>{a.hand=all.splice(0,n[i]);if(!a.hand.includes('ninedays'))a.nine=0});S.view=null;tell(rs,'Your party’s hands are shuffled together and dealt out again.')}}
+  if(un&&!u.unnamed&&u.hp<=u.max/2){u.unnamed=true;S.units.filter(x=>!x.fallen).forEach(x=>{const keep=x.st.shield;x.st=blank();x.st.shield=keep});
+    Object.assign(S.chain,{n:0,last:null,links:[],held:false,brokeBy:u.name});emptyMeter();tell(un,'Everything is forgotten: the chain, the ultimate meter and every status.')}
   if(r&&S.round%3===0&&u.st.shield<r.n){u.st.shield=r.n;tell(r,`${u.name} raises the shield again: it takes the next ${r.n} damage.`)}
 }
 const $=id=>document.getElementById(id);
@@ -856,7 +851,6 @@ function attack(src,t,card){
     if(card.el==='water'&&t.st.soaked&&knows(src,'swell'))up(3,'Swell');
     if(t.st.rooted&&knows(src,'tinder'))up(5,'Tinder');
     if(card.c>=3&&knows(src,'overchannel'))up(4,'Overchannel');
-    if(card.n==='Firebolt'&&knows(src,'scorched'))card={...card,ap:'rooted'};
     if(src.reaction&&knows(src,'heavyhands'))up(3,'Heavy Hands');
     if(scars(src))up(scars(src),'Old Scars');
     if(S.wound>0)up(S.wound,'Wound Spring');
@@ -971,6 +965,8 @@ function attack(src,t,card){
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
   if(!t.fallen&&card.ap2)applyStatus(t,card.ap2);
   if(!t.fallen&&S.edge&&S.edge.u===src)applyStatus(t,S.edge.s);   // Static Edge, Groundbreaker
+  if(!t.fallen&&S.scorch===src&&t.st.burning)applyStatus(t,'rooted');   // Scorched Earth (Ash): after the card's own status, so Ember Lash sets it up by itself
+  if(!t.fallen&&S.kin&&S.kin.u===src)applyStatus(t,S.kin.s);   // Kinship (the Suitless)
   if(card.spread)alive(t.side).filter(o=>o!==t).forEach(o=>applyStatus(o,card.ap));
   if(was)alive(t.side).filter(o=>o!==t).forEach(o=>attack(src,o,{n:card.n,c:card.c,dmg:card.dmg,el:card.el}));
   if(lit&&!t.fallen&&t.st.burning&&knows(src,'flareup'))burnTick(t);
@@ -1023,11 +1019,16 @@ function play(u,i,t){
     if(knows(u,'fromdark')&&u.st.hidden&&!did.dark){did.dark=true;S.dark=u}
     if(knows(u,'overload')&&!did.over&&(card.tg==='enemy'?t.st.shocked:alive('E').some(x=>x.st.shocked))){did.over=true;S.again=u}}
   if(card.t==='attack'&&edges(u)){S.edge={u,s:edges(u)};u.did.edge=true}
+  if(card.t==='attack'&&scorches(u)){u.did.scorch=true;S.scorch=u}
+  if(card.t==='attack'&&kinOf(u,card)){S.kin={u,s:kinOf(u,card)};u.did.kin=true}
+  // Remote Trigger (Tamsin): asked before the hit, set off after it.
+  const remote=card.t==='attack'&&remotes(u,card,t);if(remote)u.did.remote=true;
   // Opening (the Suitless): the first attack each turn Marks whoever it's aimed at, once, before it hits.
   if(card.t==='attack'&&opens(u)){u.did.opening=true;(card.tg==='enemy'?[t]:alive('E')).forEach(x=>applyStatus(x,'marked'));log(card.tg==='enemy'?`Opening: ${t.name} is Marked.`:'Opening: every enemy is Marked.','good')}
   resolve(u,id,card,t);
   if(id==='ninedays'&&!u.hand.includes(id))u.nine=0;
-  S.edge=null;S.payday=0;S.beast=null;S.wound=0;S.stir=0;S.choir=0;S.surge=0;S.quake=null;S.dark=null;S.again=null;
+  if(remote&&!S.over){const L=alive('E').filter(x=>x!==t);if(L.length){log(`Remote Trigger: every other enemy takes ${REMOTE}.`,'good');L.forEach(x=>{const h=x.hp;hurt(x,REMOTE);cred(id,'dmg',h-x.hp)});checkEnd()}}
+  S.edge=null;S.scorch=null;S.kin=null;S.payday=0;S.beast=null;S.wound=0;S.stir=0;S.choir=0;S.surge=0;S.quake=null;S.dark=null;S.again=null;
   // Encore (Lark): the same attack card again, on the same target if it's still standing.
   if(twice&&!S.over&&!u.fallen){if(card.tg==='enemy'&&t.fallen)log(`${t.name} has already fallen: there’s nobody left for the encore.`);else{log(`Encore! ${u.name} plays ${card.n} again.`,'r');resolve(u,id,card,t)}}
   contraption(id);
@@ -1041,6 +1042,9 @@ function contraption(id){
 // Vesper's Static Edge and Brannoc's Groundbreaker: the status their first attack each turn adds ('' if none or used up).
 const edges=u=>(u.did??={}).edge?'':knows(u,'staticedge')?'shocked':knows(u,'groundbreaker')?'rooted':'';
 const opens=u=>!(u.did??={}).opening&&knows(u,'opening');
+const scorches=u=>!(u.did??={}).scorch&&knows(u,'scorched');   // Scorched Earth is still there this turn
+const kinOf=(u,c)=>!(u.did??={}).kin&&HSUITS.includes(c.s)&&knows(u,'kinship')?SUITST[c.s]:'';   // Kinship: the status this card would add
+const REMOTE=8,remotes=(u,c,t)=>!(u.did??={}).remote&&c.tg==='enemy'&&!!t&&!!t.st.rigged&&knows(u,'remote');   // Remote Trigger
 const kindred=t=>HSUITS.some(s=>t.st[SUITST[s]]);   // Kinship: has the status of one of the Suitless's suits
 const beasts=u=>!!u.st.barkskin&&!(u.did||{}).beast&&knows(u,'beastform');
 const others=u=>alive('P').filter(a=>a!==u&&a.st.inspired).length;   // other Inspired allies
@@ -1056,7 +1060,7 @@ function drainTo(u,n,id){const r=alive(u.side).find(a=>a.leader)||u,h=Math.min(n
 // What a card does once it's paid for (everything but setting a reaction).
 function resolve(u,id,card,t){
   if(card.t==='attack'&&u.st.rigged){S.rigFull=u.st.rigged==='all';u.st.rigged=false;S.rigging=u;S.sprung=false}   // this whole attack card backfires (attack() splits each hit)
-  if(card.detonate){const had=alive(u.side==='P'?'E':'P').filter(x=>x.st.rigged);if(!knows(u,'remote'))had.forEach(x=>x.st.rigged=false);
+  if(card.detonate){const had=alive(u.side==='P'?'E':'P').filter(x=>x.st.rigged);had.forEach(x=>x.st.rigged=false);
     if(!had.length)log(`${u.name} has no traps to set off: the Detonator fizzles.`);else{log(`${u.name} sets off ${had.length} trap${had.length>1?'s':''}!`,'r');had.forEach(x=>{if(!u.fallen)attack(u,x,card)})}
     S.rigging=null;checkEnd();return}
   if(card.t==='attack'&&fk(u,'cleave'))card={...card,aoe:true};   // the Master of Axes hits everyone
@@ -1182,8 +1186,8 @@ function perks(u,c){
   if(c.t!=='attack')return p.join(' · ');
   if(opens(u))p.push(c.tg==='enemy'?'Opening: Marks the target first':'Opening: Marks every enemy first');
   if(c.el==='phys'&&knows(u,'killingedge'))p.push('Killing Edge: Marked adds 6');
-  if(HSUITS.includes(c.s)){if(knows(u,'truecolours'))p.push('True Colours: +2');if(knows(u,'kinship')&&alive('E').some(kindred))p.push(`Kinship: +3 to ${HSUITS.map(s=>STN[SUITST[s]]).join(' or ')}`)}
-  if(c.n==='Firebolt'&&knows(u,'scorched'))p.push('Scorched Earth: applies Rooted');
+  if(HSUITS.includes(c.s)){if(knows(u,'truecolours'))p.push('True Colours: +2');if(c.t==='attack'&&kinOf(u,c))p.push(`Kinship: applies ${STN[kinOf(u,c)]}`);if(knows(u,'kinship')&&alive('E').some(kindred))p.push(`Kinship: +3 to ${HSUITS.map(s=>STN[SUITST[s]]).join(' or ')}`)}
+  if(c.t==='attack'&&scorches(u)&&(c.ap==='burning'||alive('E').some(x=>x.st.burning)))p.push('Scorched Earth: Roots Burning enemies');
   if(knows(u,'tinder')&&alive('E').some(x=>x.st.rooted))p.push('Tinder: +5 to Rooted');
   if(c.c>=3&&knows(u,'overchannel'))p.push('Overchannel: +4');
   if(knows(u,'flareup')&&alive('E').some(x=>x.st.burning))p.push('Flare-Up: sets off its fire');
@@ -1198,7 +1202,7 @@ function perks(u,c){
   if(beasts(u))p.push('Beast Form: strikes twice');
   if(knows(u,'biggercharge')&&alive('E').some(x=>x.st.rigged))p.push('Bigger Charge: +5 to Rigged');
   if(knows(u,'accelerant')&&alive('E').some(x=>x.st.burning))p.push('Accelerant: +5 to Burning');
-  if(c.detonate&&knows(u,'remote'))p.push('Remote Trigger: they stay Rigged');
+  if(c.t==='attack'&&c.tg==='enemy'&&knows(u,'remote')&&!(u.did??={}).remote&&alive('E').some(x=>x.st.rigged))p.push(`Remote Trigger: ${REMOTE} to the others if they’re Rigged`);
   if(u.reaction&&knows(u,'heavyhands'))p.push('Heavy Hands: +3');
   if(scars(u))p.push(`Old Scars: +${scars(u)}`);
   if(edges(u)==='rooted')p.push('Groundbreaker: applies Rooted');
@@ -1427,9 +1431,9 @@ const teamHTML=()=>`<div class="team">${side('P').map(u=>{const h=RUN.hp[u.id]||
 const boonsHTML=()=>{const L=RUN.boons.filter(k=>!SL.BOONS[k].now);return L.length?`<div class="held"><b>Your boons</b>${L.map(k=>`<span><b>${SL.BOONS[k].n}</b> ${SL.BOONS[k].x}${k==='charm'&&(RUN.charmed||S.charmed)?' (used up)':''}</span>`).join('')}</div>`:''};
 // Between fights: pick a boon, then go on or rest. took: what was just picked.
 function boonPanel(took){
-  const D=SL.DUNGEONS[RUN.id],last=RUN.at===2;
+  const D=SL.DUNGEONS[RUN.id],last=RUN.at===2,end=RUN.id===SL.FINALE;
   $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${D.n}</h2><div class="sub">Fight ${RUN.at} of 3 won.${took?'':' The party catches its breath.'}</div>${teamHTML()}
-    ${took?`<div class="near"><b>${SL.BOONS[took].n}</b>: ${SL.BOONS[took].x}</div>${boonsHTML()}<div class="near">Next: ${last?`<b>${D.boss.n}</b>. ${D.boss.d}`:'another fight, then the boss.'}</div><div class="row2"><a class="btn" href="suitless.html#map">Rest on the map</a><button class="btn main" id="dunNext">${last?'Face the boss':'Next fight'}</button></div>`
+    ${took?`<div class="near"><b>${SL.BOONS[took].n}</b>: ${SL.BOONS[took].x}</div>${boonsHTML()}<div class="near">Next: ${last?`<b>${D.boss.n}</b>. ${D.boss.d}`:end?`<b>${D.fights[5].n}</b>. ${D.fights[5].d}`:'another fight, then the boss.'}</div><div class="row2"><a class="btn" href="${BACK}">Rest on the map</a><button class="btn main" id="dunNext">${last?end?'Face the Joker':'Face the boss':'Next fight'}</button></div>`
     :`<div class="near"><b>Pick one boon.</b> It lasts until the run ends, unless it works right away.</div><div class="boons">${RUN.offer.map(k=>`<button class="boon" data-boon="${k}"><b>${SL.BOONS[k].n}</b><span>${SL.BOONS[k].x}</span>${SL.BOONS[k].now?'<em>Right away</em>':''}</button>`).join('')}</div>`}</div></div>`;
 }
 function dungeonEnd(win,boss){
@@ -1438,18 +1442,20 @@ function dungeonEnd(win,boss){
   if(!win){
     const lost=SL.dunLose(SAVE),offer=!STEADY&&lost>=SL.STEADY_AFTER;
     $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Defeat</h2><div class="sub">${SL.esc(h.name)} has fallen in fight ${RUN.at+1} of 3. The run ends here.</div>
-      ${offer?`<div class="near">That’s ${lost} runs in a row. <b>Steady hand</b> starts a run with the enemies at ${Math.round(SL.STEADY_HP*100)}% health. The reward is the same.</div>`:'<div class="near">A new run draws new fights and new boons. The boss stays the same.</div>'}
-      <div class="row2"><a class="btn" href="suitless.html#map">Back to map</a><button class="btn${offer?'':' main'}" data-rerun="0">Start again</button>${offer?'<button class="btn main" data-rerun="1">Steady hand</button>':''}</div></div></div>`;
+      ${offer?`<div class="near">That’s ${lost} runs in a row. <b>Steady hand</b> starts a run with the enemies at ${Math.round(SL.STEADY_HP*100)}% health. The reward is the same.</div>`:`<div class="near">${id===SL.FINALE?'The lamps are still lit. A new run brings a new crowd and new boons.':'A new run draws new fights and new boons. The boss stays the same.'}</div>`}
+      <div class="row2"><a class="btn" href="${BACK}">Back to map</a><button class="btn${offer?'':' main'}" data-rerun="0">Start again</button>${offer?'<button class="btn main" data-rerun="1">Steady hand</button>':''}</div></div></div>`;
     return;
   }
   const R=SL.dunWin(SAVE,Object.fromEntries(side('P').map(u=>[u.id,{hp:u.fallen?0:u.hp,max:u.max}])),S.charmed);
-  if(R.offer){boonPanel();return}
+  // The scenes that follow this win, if any: between the finale's fights, or after a boss.
+  const told=window.STORY?STORY.after(STAGE,SAVE):[],then=f=>{if(told.length)STORY.play(told,SAVE,f);else f()};
+  if(R.offer){then(()=>boonPanel());return}
+  if(id===SL.FINALE){then(()=>{location.href='ending.html#won-'+R.shards});return}
   const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Victory</h2><div class="sub">${boss.name} ${SL.ENEMIES[boss.sk].end||'falls'}. ${D.n}: cleared.</div>
     <div class="rws"><div class="rwl">${R.first?`<b>${SL.COMPANIONS[D.who].n}’s own Legendary</b>, for the first win`:'<b>Rewards</b>'} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${rewardFace(R.card,R.first?'First win':'')}${rewardFace(R.extra,'Lucky find')}</div></div>
     ${R.first?'<div class="near">You can come back for shards and cards from this court. The fights on the way down change every time.</div>':''}
     <div class="row2"><a class="btn" href="camp.html">Camp</a><a class="btn main" href="suitless.html#map">Continue</a></div></div></div>`};
-  const post=window.STORY?STORY.after(STAGE,SAVE):[];
-  if(post.length)STORY.play(post,SAVE,show);else show();
+  then(show);
 }
 // The Grade button's pop-up, in a run: where you are and what you've picked up.
 const runHTML=()=>`<div class="pool gradebox"><div class="ph"><b>${SL.DUNGEONS[RUN.id].n}</b></div><div class="cl">Fight ${FIGHTNO} of 3: ${ENC.n}. Health carries over to the next fight${FIGHTNO<3?', and the boss is last':''}.</div>${boonsHTML()||'<div class="cl">No lasting boons yet.</div>'}<div class="fine">If ${SL.esc(U('hero').name)} falls, the run ends. Runs aren’t graded.</div></div>`;
@@ -1793,7 +1799,7 @@ function zoom(id){
     <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
-window.SLB={get S(){return S},knows,ultOf,edges,opens,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
+window.SLB={get S(){return S},knows,ultOf,edges,opens,scorches,kinOf,remotes,REMOTE,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
 if(ENC)init();
 }
 </script>

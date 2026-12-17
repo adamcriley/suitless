@@ -23,7 +23,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .ver{font-size:13px;color:var(--dim)}
 .view[hidden],.wrap[hidden]{display:none}
 .btn{min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font-weight:650;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none;white-space:nowrap}
-.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}
+.btn.main{background:var(--gold);color:#1b160c;border-color:var(--gold)}.btn[hidden]{display:none}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:default;pointer-events:none}
 .btn.main:disabled{opacity:1;background:var(--felt2);border-color:var(--line);color:#6f6c61}
 .btn:focus-visible,.opt:focus-visible,.rwcard:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -124,6 +124,9 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .walk.pal{z-index:3}.walk.pal img{height:clamp(50px,13.5cqw,88px)}
 .walk::before{content:"";position:absolute;left:-15px;top:-4px;width:30px;height:9px;border-radius:50%;background:rgba(0,0,0,.45)}
 /* the realm: four courts round the Joker's stage, with the Discard's gate below (drawn stand-in until it's painted) */
+.help{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 48px);margin:auto;padding:0 16px 16px;border:1px solid var(--gold);border-radius:14px;background:var(--felt);color:inherit;overflow-y:auto;font-size:15px;line-height:1.5}.help::backdrop{background:rgba(0,0,0,.7)}
+.help .hh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--felt);padding:8px 0;border-bottom:1px solid var(--line);font:700 18px Cinzel,Georgia,serif;color:var(--gold)}.help .x{width:44px;height:44px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
+.help p{margin:12px 0 0;text-align:left}.help p b{color:var(--gold)}
 .place{position:absolute;width:30cqw;max-width:230px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;z-index:3;color:#f1e9d6;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 .place .keep{position:relative;width:100%;height:auto;display:block;transition:transform .15s}
 .place:hover .keep{transform:scale(1.04)}.place:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
@@ -151,6 +154,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .fabs>*{pointer-events:auto}
 .campfab{position:relative;margin-left:auto;width:70px;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);font-size:13px;font-weight:700;line-height:1;text-shadow:0 1px 3px #000,0 0 8px #000}
 .campfab img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.9))}
+body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scroll far enough to get an info box out from under it */
 .campfab:focus-visible{outline:3px solid var(--gold);border-radius:12px}
 .campfab .new{position:absolute;right:0;top:0;background:var(--gold);color:#1b160c;border-radius:999px;font-size:12px;padding:3px 7px;text-shadow:none}
 .findme{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(13,19,16,.94);cursor:pointer;font-size:14px}.findme[hidden]{display:none}
@@ -184,6 +188,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
     <div class="stack">
       <button class="btn main" id="contBtn" disabled>Continue</button>
       <button class="btn" id="newBtn">New game</button>
+      <button class="btn" id="helpBtn" hidden>How to play</button>
     </div>
     </div>
     <footer class="foot"><span>Progress is saved on this device.</span><span>v0.8</span></footer>
@@ -206,10 +211,11 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="clearBtn">Skip this stage (playtest)</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete save and start over</button></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete save and start over</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
+<dialog class="help" id="helpBox" aria-labelledby="helpT"><div class="hh"><b id="helpT">How to play</b><button class="x" id="helpX" aria-label="Close">✕</button></div><div id="helpB"></div></dialog>
 <div class="toast" id="toast" hidden aria-live="polite"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
@@ -228,7 +234,7 @@ function show(v){UI.view=v;say('');for(const [k,id] of Object.entries(views))$(i
 const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[i]]=`<img src="art/icons/emblem-${n}.webp" alt="">`);
 /* ---------- title ---------- */
 function renderTitle(){
-  $('contBtn').disabled=!save;
+  $('contBtn').disabled=!save;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
   $('contBtn').textContent=save?`Continue · ${save.hero.name}, ${SL.stageName(SL.nextStage(save)).replace(/^Stage/,'stage')}`:'Continue';
 }
 
@@ -308,13 +314,13 @@ const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.s
 function renderRealm(){
   $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
   const H=realmH(),roads=Object.values(REALM).map(([a,b])=>{const x=a*7.68,y=b/100*H+150,g=H*.9;return `<path d="M384 ${g}Q${(384+x)/2+(x<384?-20:20)} ${(g+y)/2+50} ${x} ${y}"/>`}).join('');
-  const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">';
+  const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">',ended=save.dun.done[SL.FINALE];
   const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
     const line=beat?'King beaten':!open?'Locked':n?`${n} of 20`:own?'Your court':'Open';
     return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small></button>`}).join('');
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
   $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20">${roads}</g></svg>${courts}
-    <button class="place shut" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, closed">${tent}<b>The Joker’s Stage</b><small>${all?'Opens in a later update':'Closed'}</small></button>
+    <button class="place${all?ended?' beaten':' call':' shut'}" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, ${all?'open':'closed'}">${tent}<b>The Joker’s Stage</b><small>${ended?`${save.ends.length} of 3 endings`:all?'He’s waiting':'Closed'}</small></button>
     <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small></button>`;
 }
 function openRealmPop(c){
@@ -323,9 +329,26 @@ function openRealmPop(c){
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${C.name}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${C.name}</b><span class="kind">Court of ${S2.n}</span></div><p>${C.hook}</p>${open&&!beat&&save.recruits.includes(ask)?`<p class="says">${m.n}: ${says(c)}</p>`:''}${why}
     ${open?`<p class="gr">${beat?'<b>The King is beaten.</b> Replay any stage for drops and better grades.':`<b>${n} of 20</b> stages cleared. ${save.recruits.includes(C.recruit)?'':'Someone here may join you. '}The King gives a skill point.`}</p>`:''}${save.dun.run&&save.dun.run.id[0]===c?`<p class="says">Your run in <b>${SL.DUNGEONS[save.dun.run.id].n}</b> is waiting.</p>`:''}
     ${open&&k&&!beat?`<p class="esk">You’ve beaten <b>${k} King${k>1?'s':''}</b>, and the courts are on their guard: everyone here is tougher.</p>`:''}${open?`<div class="acts"><button class="btn main" data-enter="${c}">${n?'Go in':'Enter'}</button></div>`:''}</div>`);
-  const p=$('pop'),W=$('world').clientWidth,kx=W/MAPW,el=document.querySelector(`[data-court="${c}"]`),x=x0/100*W,y=y0/100*$('world').clientHeight,below=y0<45,left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2)),half=el.offsetHeight/2;
-  p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?y+half+12:y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
+  seatRealm(x0,y0,document.querySelector(`[data-court="${c}"]`));
+}
+// Puts the info box above or below a place on the world map. Below when there's no room above, so it never hides behind the header. x0, y0: where the place is, in %.
+function seatRealm(x0,y0,el){
+  const p=$('pop'),W=$('world').clientWidth,kx=W/MAPW,x=x0/100*W,y=y0/100*$('world').clientHeight,half=el.offsetHeight/2,below=y0<45||y-half-12-p.offsetHeight<60,left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2));
+  p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?Math.min(y+half+12,$('world').clientHeight-p.offsetHeight-16):y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
   const r=p.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-20)scrollBy({top:r.top<64?r.top-70:r.bottom-innerHeight+90,behavior:calm()?'auto':'smooth'});
+}
+// The Joker's tent: the finale, a run of three fights like a dungeon (dungeons.js J1). Afterwards the choice of ending can be made again.
+function openTent(){
+  closePop();const id=SL.FINALE,D=SL.DUNGEONS[id],run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,nm=x=>x==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[x].n;
+  const rules=SL.skillsOfFoe('thejoker').map(x=>`<span><b>${x.name}</b>: ${x.x}</span>`).join(''),steady=!won&&(save.dun.lost[id]||0)>=SL.STEADY_AFTER;
+  const bad=['hero',...(mine?mine.party:save.party)].some(x=>{const n=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return n<10||n>20});
+  const state=mine?`<p class="says"><b>Your run: fight ${mine.at+1} of 3${mine.offer?', and a boon to pick':''}.</b><br>${['hero',...mine.party].map(x=>`${nm(x)} ${mine.hp[x]?`${mine.hp[x].hp}/${mine.hp[x].max}`:'full'}`).join(' · ')}</p>`
+    :other?`<p class="says">You have a run going in <b>${SL.DUNGEONS[other.id].n}</b>. Going in here gives it up.</p>`:'';
+  const acts=bad?'<a class="btn main" href="camp.html">Fix decks at camp</a>':mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`
+    :`${won?'<a class="btn" href="ending.html">Choose another ending</a>':''}${steady?`<button class="btn" data-run="${id}" data-steady="1">Steady hand</button>`:''}<button class="btn main" data-run="${id}">${won?'Face him again':'Go in'}</button>`;
+  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${D.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${D.n}</b><span class="kind">The finale</span></div><p>${D.d}</p>
+    <p class="gr">Three fights in a row. Health carries over, and you pick a boon after each of the first two.</p><div class="esk foes sk"><span><b>The Joker</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
+  seatRealm(50,45,document.querySelector('[data-tent]'));
 }
 function enterRealm(note){closePop();if(walking)walking.stop();UI.realm=true;history.replaceState(null,'','#world');show('map');scrollTo(0,0);
   const b=document.querySelector('.place.call');if(b&&innerHeight<700)b.scrollIntoView({block:'center'});if(note)say(note,7000)}
@@ -449,7 +472,7 @@ function enterMap(){
   // Just won a stage: light the road to the next seal.
   if(justWon){keepLit(n);
     setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
-    say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.${REG&&n===7?' So is the court’s market, just up the road.':''}${dunsHere().filter(id=>SL.DUNGEONS[id].opens===n).map(id=>` A dungeon has opened too: ${SL.DUNGEONS[id].n}.`).join('')}`,REG?7000:5000)}
+    say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen. The lamps are lit in the Joker’s tent: tap World.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.${REG&&n===7?' So is the court’s market, just up the road.':''}${dunsHere().filter(id=>SL.DUNGEONS[id].opens===n).map(id=>` A dungeon has opened too: ${SL.DUNGEONS[id].n}.`).join('')}`,REG?7000:5000)}
   else if(lit()!==n)keepLit(n);
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
@@ -496,7 +519,7 @@ function statsPanel(){
   const n=SL.playStats().fights.length;
   document.body.insertAdjacentHTML('beforeend',`<div class="stats" id="stats" role="dialog" aria-label="Share play stats"><div><b>Share play stats</b>
     <p>${n?`This device has notes on ${n} fight${n>1?'s':''}. Send them to Adam to help balance the game.`:'No fights noted yet, but you can still send your current decks to help balance the game.'}</p>
-    <p class="dimmed">Inside: your suit, party, decks and cards, and how each fight went (win or loss, grade, rounds, damage, cards played, when and how long). Not your name.${SL.sendOn()?' These are already sent to Adam after each fight; this file is a backup.':''}</p>
+    <p class="dimmed">Inside: your suit, party, decks, skills and cards, and how each fight went (win or loss, grade, rounds, damage, cards played, when and how long). Not your name.${SL.sendOn()?' These are already sent to Adam after each fight; this file is a backup.':''}</p>
     <button class="btn main" id="sendStats">Send or save the file</button><button class="btn" id="copyStats">Copy as text</button><button class="btn" id="closeStats">Close</button><p id="statsMsg" role="status"></p></div></div>`);
 }
 async function sendStats(){
@@ -531,6 +554,8 @@ document.addEventListener('click',e=>{
     save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);enterMap();
     say(`Welcome, ${SL.esc(save.hero.name)}. Tap the glowing seal to begin.`);return}
   // Map: the menu, then the road. Tapping an open seal walks there and shows its battle; tapping anywhere while walking skips ahead.
+  if(t.closest('#helpBtn')){$('helpB').innerHTML='<p><b>Goal:</b> defeat every enemy before your hero falls. Companions can fall and you can still win.</p>'+SL.HELP;$('helpBox').showModal();$('helpBox').scrollTop=0;return}
+  if(t.closest('#helpX')||t.id==='helpBox'){$('helpBox').close();return}
   if(t.closest('#moreBtn')){menu($('menu').hidden);return}
   if(!t.closest('#menu'))menu(false);
   if(t.closest('#titleBtn')){menu(false);closePop();history.replaceState(null,'','suitless.html');show('title');scrollTo(0,0);return}
@@ -541,12 +566,12 @@ document.addEventListener('click',e=>{
   const en=t.closest('[data-enter]');if(en){enterCourt(en.dataset.enter);return}
   // A dungeon's buttons. Giving up a run takes two taps.
   const ru=t.closest('[data-run]');if(ru){SL.dunStart(save,ru.dataset.run,!!ru.dataset.steady);location.href='battle.html#dungeon';return}
-  const gu=t.closest('[data-giveup]');if(gu){if(giving!==gu.dataset.giveup){giving=gu.dataset.giveup;gu.textContent='Tap again to give up';setTimeout(()=>{giving='';if(gu.isConnected)gu.textContent='Give up'},4000)}else{giving='';const id=gu.dataset.giveup;SL.dunQuit(save);renderMap();openDun(id)}return}
+  const gu=t.closest('[data-giveup]');if(gu){if(giving!==gu.dataset.giveup){giving=gu.dataset.giveup;gu.textContent='Tap again to give up';setTimeout(()=>{giving='';if(gu.isConnected)gu.textContent='Give up'},4000)}else{giving='';const id=gu.dataset.giveup;SL.dunQuit(save);if(id===SL.FINALE){renderRealm();openTent()}else{renderMap();openDun(id)}}return}
   if(t.closest('.pop'))return;
   if(UI.realm){const c=t.closest('[data-court]');
     if(c){if(UI.rc===c.dataset.court&&$('pop'))closePop();else{UI.rc=c.dataset.court;openRealmPop(UI.rc)}return}
     if(t.closest('[data-discard]')){save.at=19;SL.store(save);enterMap();return}
-    if(t.closest('[data-tent]')){say(save.kings.length===4?'All four Kings have fallen. The Joker’s Stage opens in a later update.':'Closed, for now. The music inside stops when you come near.');return}
+    if(t.closest('[data-tent]')){if(!SL.finaleOpen(save)){closePop();say('Closed, for now. The music inside stops when you come near.')}else if(UI.rc==='J'&&$('pop'))closePop();else{UI.rc='J';openTent()}return}
     if(t.closest('.world')){closePop();return}}
   const st=t.closest('[data-stop]');if(st){const i=+st.dataset.stop;
     if(walking&&save.at===i){walking.finish();return}
@@ -567,10 +592,6 @@ document.addEventListener('click',e=>{
   if(t.closest('#sendBtn')){SL.setSend(!SL.sendOn());menu(true);say(SL.sendOn()?'Fight results will be sent to Adam. Thank you!':'Fight results stay on this device. You can still share them by hand.');return}
   if(t.closest('#saveBtn')){saveGame();return}
   if(t.closest('#statsBtn')){menu(false);statsPanel();return}
-  if(t.closest('#clearBtn')){
-    const i=base()+done();if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
-    SL.logSkip(save,i);const R=SL.winRewards(save,i,'B'),got=[...R.first,`${SL.CARDS[R.drop.id].n} (drop)`,...(R.pack?R.pack.map(d=>`${SL.CARDS[d.id].n} (pack)`):[]),`+${R.shards} shards`];
-    save.at=i;SL.store(save);menu(false);enterMap();say(`Stage ${SL.stageNo(i)} skipped at grade B: ${got.join(', ')}.`,8000);return}
   if(t.closest('#bossBtn')){   // this computer only: win everything up to the next Jack, Queen, King, Warden or Deuce at grade B
     if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
     const last=()=>SL.STAGES[base()+done()];do{SL.winRewards(save,base()+done(),'B')}while(done()<20&&!last().kind);

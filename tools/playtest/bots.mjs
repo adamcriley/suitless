@@ -92,7 +92,9 @@ function hitWorth(B, u, t, c){
   if(opens && !t.st.marked && !kills && (c.el!=='phys' || B.knows(u, 'oldwounds'))) v += statusWorth(B, u, t, 'marked');
   const edge = u.did && B.edges?.(u); if(edge && !kills) v += statusWorth(B, u, t, edge);
   if(t.st.rooted && B.shakes?.(u)) v += B.alive('E').filter(f => f !== t).reduce((a, f) => a + Math.min(d, f.hp) + (d >= f.hp ? 5 : 0), 0);
-  if(c.n==='Firebolt' && !kills && B.knows?.(u, 'scorched')) v += statusWorth(B, u, t, 'rooted');
+  if(u.did && B.scorches?.(u) && !kills && (t.st.burning || c.ap==='burning')) v += statusWorth(B, u, t, 'rooted');
+  if(u.did && c.s && !kills && B.kinOf?.(u, c)) v += statusWorth(B, u, t, B.kinOf(u, c));
+  if(u.did && B.remotes?.(u, c, t)) v += B.alive('E').filter(f => f !== t).reduce((a, f) => a + Math.min(B.REMOTE, f.hp) + (B.REMOTE >= f.hp ? 5 : 0), 0);
   if(t.st.burning && !kills && B.knows?.(u, 'flareup')) v += Math.min(B.burnFor(t), t.hp - real) + (t.st.rooted && B.knows(u, 'firestorm') ? 5 * (B.alive('E').length - 1) : 0);
   if(c.ap && !kills) v += statusWorth(B, u, t, c.ap);
   if((c.ap2==='hushed' || c.n==='Sea Shanty' && B.knows?.(u, 'funeral')) && !kills && !t.st.hushed) v += statusWorth(B, u, t, 'hushed');
@@ -164,7 +166,7 @@ function careful(B, u, rand){
       else add(nx ? Math.max(0, ...nx.hand.map(id => B.C[id]).filter(x => x.t==='attack' && x.c - 1 <= pool - o.k).flatMap(x => x.aoe ? [foes.reduce((a, t) => a + hitWorth(B, nx, t, x), 0)] : foes.filter(t => x.dmg < t.hp).map(t => hitWorth(B, nx, t, x)))) : 5); }
     else if(c.revive) B.targets(c, 'P').forEach(t => add(16, t));
     else if(c.healAll) add(mates.reduce((a, m) => a + healWorth(m, c.healInsp && m.st.inspired ? c.healInsp : c.healAll) + (c.cleanse ? bad(m) : 0), 0));
-    else if(c.detonate){ const had = foes.filter(f => f.st.rigged); add(had.length ? had.reduce((a, t) => a + hitWorth(B, u, t, c) - (has('remote') ? 0 : 3), 0) : -5); }
+    else if(c.detonate){ const had = foes.filter(f => f.st.rigged); add(had.length ? had.reduce((a, t) => a + hitWorth(B, u, t, c) - 3, 0) : -5); }
     else if(c.perStatus) foes.forEach(t => { const n = BAD.filter(k => t.st[k]).length, hero = mates.find(m => m.leader) || u;
       const per = c.dmg, got = c.drain * n;
       add(n ? hitWorth(B, u, t, {...c, dmg:per * n, ap:null}) + drainWorth(hero, got, per * n >= t.hp ? t : null) - (c.devour ? n * (t.st.hexed ? 2.5 : 1.2) : 0) : -5, t); });

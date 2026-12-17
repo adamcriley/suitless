@@ -44,7 +44,7 @@ const EASE = 9;   // tuning looks at the careful and the steady player together,
 const share = t => Math.round(t.wins/t.fights*100);
 // The dungeons (dungeons.js). How often a run should be won at the first try, averaged over the careful and the steady player, and how often each of
 // the six fights on the way should be won alone at full health, so the two that are drawn matter less than how you play them.
-const DUNAIM = {1:40, 2:33}, WAYAIM = 91;
+const DUNAIM = {1:40, 2:33, J:35}, aimOf = id => DUNAIM[id[0]==='J' ? 'J' : id[1]], WAYAIM = 91;   // J: the finale
 
 if(!isMainThread) parentPort.on('message', async job => parentPort.postMessage(await run(job)));
 else await main();
@@ -177,7 +177,7 @@ async function dungeonTune({ids, seed, players}){
   // 2. The boss, inside whole runs.
   for(let go = 0; go < 8; go++){
     const tune = JSON.parse(JSON.stringify(T)), res = await runAll(L.flatMap(id => BOTH.flatMap(bot => [0, 1].map(h => ({kind:'dungeon', id, step:0, bot, players, seed:seed + go * 91 + h * 13, tune})))), `Whole runs, pass ${go + 1} of 8`);
-    for(const id of L){ const q = res.filter(r => r.id===id), w = mean(q.map(r => r.wins/r.runs))*100; T[id].hp[6] = cut(T[id].hp[6] * Math.exp((w - DUNAIM[id[1]])/100 * (3 - go * .25))); if(go > 3) (tail[id + 6] ??= []).push(T[id].hp[6]);
+    for(const id of L){ const q = res.filter(r => r.id===id), w = mean(q.map(r => r.wins/r.runs))*100; T[id].hp[6] = cut(T[id].hp[6] * Math.exp((w - aimOf(id))/100 * (3 - go * .25))); if(go > 3) (tail[id + 6] ??= []).push(T[id].hp[6]);
       console.log(id, Math.round(w) + '%', 'lost at', [0, 1, 2].map(i => q.reduce((a, r) => a + r.fell[i], 0)).join('/'), 'boss hp', T[id].hp[6].toFixed(2)); }
   }
   let src = readFileSync(file, 'utf8');

@@ -205,7 +205,7 @@ const SKILLS = {
    {id:'killingedge', n:'Killing Edge',   x:'Marked adds 6 to your physical hits instead of 3.'}]},
   {n:'Affinity', sk:[
    {id:'truecolours', n:'True Colours',   x:'Attack cards of your suit deal 2 more.'},
-   {id:'kinship',     n:'Kinship',        x:'Attack cards of your suit deal 3 more to enemies with your suit’s status.'},
+   {id:'kinship',     n:'Kinship',        x:'Your first attack card of your suit each turn applies its status. Cards of your suit deal 3 more to enemies who have it.'},
    {id:'secondsuit',  n:'Second Suit',    x:'Choose a second suit. You can use its cards, except the ones that belong to a companion, and True Colours and Kinship count it too.', pick:'suit'}]},
   {n:'Borrowed', sk:[
    {id:'borrow0', n:'Borrowed Trick',  x:'Copy one skill from a companion you’ve met. If they’re in the party too, effects on the whole fight don’t add up.', pick:[
@@ -258,7 +258,7 @@ const SKILLS = {
    {id:'catchingfire',n:'Catching Fire',  x:'When a Burning enemy falls, every other enemy becomes Burning.'},
    {id:'flareup',     n:'Flare-Up',       x:'When Ash hits a Burning enemy, its fire also burns it at once. This doesn’t use up a turn of Burning.'}]},
   {n:'Wildfire', sk:[
-   {id:'scorched',    n:'Scorched Earth', x:'Firebolt also applies Rooted.'},
+   {id:'scorched',    n:'Scorched Earth', x:'Ash’s first attack card each turn also applies Rooted to Burning enemies.'},
    {id:'tinder',      n:'Tinder',         x:'Ash’s attacks deal 5 more to Rooted enemies.'},
    {id:'firestorm',   n:'Firestorm',      x:'When Wildfire burns an enemy, every other enemy takes 5.'}]},
   {n:'Focus', sk:[
@@ -306,7 +306,7 @@ const SKILLS = {
   {n:'Demolition', sk:[
    {id:'biggercharge',n:'Bigger Charge',  x:'Tamsin’s attacks deal 5 more to Rigged enemies.'},
    {id:'accelerant',  n:'Accelerant',     x:'Tamsin’s attacks deal 5 more to Burning enemies.'},
-   {id:'remote',      n:'Remote Trigger', x:'Detonator leaves enemies Rigged.'}]}],
+   {id:'remote',      n:'Remote Trigger', x:'The first attack Tamsin aims at a Rigged enemy each turn also deals 8 to every other enemy.'}]}],
   first:'Killbox', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
  rowan:{br:[
   {n:'Thorns', sk:[
@@ -468,10 +468,13 @@ const nextStage = s => { const c = roadOf(s.at); return courtAt(c) + Math.min(19
 // Your own court comes first. Once its King has fallen, the others open, in any order.
 const courtOpen = (s, c) => s.cleared >= DISCARD && (c === s.hero.suit || s.kings.includes(s.hero.suit));
 // How many Kings had fallen before this one: 0-3. Courts get tougher with it (courts.js TUNE step and fierce).
+// The finale (dungeons.js J1) is run like a dungeon, but it opens with the fourth King and belongs to no court.
+const FINALE = 'J1', finaleOpen = s => (s.kings || []).length >= 4;
+const growth = c => CT.TUNE[c] || {step:[1, 1, 1, 1], fierce:[0, 0, 0, 0]};
 const stepOf = (s, c) => { const k = s.kings.indexOf(c); return Math.min(3, k < 0 ? s.kings.length : k); };
 // How sturdy the enemies are on stage i, and how much extra their hits deal.
-const toughAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).hp[posOf(i)] * CT.TUNE[c].step[stepOf(s, c)] : TOUGH[i]; };
-const fierceAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).bite[posOf(i)] + CT.TUNE[c].fierce[stepOf(s, c)] : FIERCE[i]; };
+const toughAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).hp[posOf(i)] * growth(c).step[stepOf(s, c)] : TOUGH[i]; };
+const fierceAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).bite[posOf(i)] + growth(c).fierce[stepOf(s, c)] : FIERCE[i]; };
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
 const TOUGH = [1, 1, 1, 1, 1.5, 1.5, 1.55, 0.9, 1.85, 1.1, 2.05, 1.7, 2.4, 1.3, 1.45, 2.6, 1.1, 1.1, 1.1, 2.0];
 // Extra damage on every enemy attack, per stage.
@@ -493,7 +496,7 @@ const GRADING = {
   dmg:   [6, 6, 6, 6, 5, 4, 4, 3.5, 3.5, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 4]
 };
 // The same two numbers for any stage, the courts' included.
-const gradingAt = i => { const c = courtOf(i), p = posOf(i), G = c ? CT.TUNE[c] : GRADING; return {rounds:G.rounds[p], dmg:G.dmg[p]}; };
+const gradingAt = i => { const c = courtOf(i), p = posOf(i), G = c && CT.TUNE[c] || GRADING; return {rounds:G.rounds[p], dmg:G.dmg[p]}; };
 const rewardId = (rw, suit) => rw==='open'?SUITS[suit].open:rw==='pay'?SUITS[suit].pay:rw==='rx'?SUITS[suit].rx:rw;
 // Who may put a card in their deck: the hero takes Suitless + their suit; companions take their suit + Suitless.
 function canUse(charId, cardId, save){
@@ -505,7 +508,7 @@ function canUse(charId, cardId, save){
 const KEY = 'suitless.save', VER = 1;
 let mem = null;
 function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart)
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= [];   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html)
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
@@ -526,7 +529,7 @@ const LOG = 'suitless.log', NOW = 'suitless.fight', LOGMAX = 600;
 const peek = (k, none) => { try{ return JSON.parse(localStorage.getItem(k)) ?? none; }catch(e){ return none; } };
 function keep(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 // A short code for the current balance. It changes by itself when enemies, difficulty, grading or cards change, so old and new results aren't mixed up.
-function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, CT.TUNE, DN.TUNE, Object.values(CT.ENEMIES).map(e=>[e.hp, e.deck, e.sk]), Object.values(CARDS).map(c=>[c.c, c.x])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
+function balance(){ let h = 7; for(const ch of JSON.stringify([ENEMIES, STAGES.map(s=>s.foes), TOUGH, FIERCE, GRADING, CT.TUNE, DN.TUNE, Object.values(CT.ENEMIES).map(e=>[e.hp, e.deck, e.sk]), Object.values(CARDS).map(c=>[c.c, c.x]), SKILLS, Object.values(COMPANIONS).map(c=>[c.hp, c.spd])])) h = (h*31 + ch.charCodeAt(0)) | 0; return (h>>>0).toString(36); }
 // The log, with a made-up code for this device so files from the same player can be matched up.
 // Each fight gets a number (n) so the sheet can tell which ones it already has; `sent` is the last number it confirmed.
 function getLog(){ let L = peek(LOG, null); if(!L){ L = {player:Date.now().toString(36), fights:[], next:0, sent:0}; keep(LOG, L); }
@@ -542,7 +545,8 @@ function fightStart(s, stage, guest, decks){
   const f = {run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), t0:Date.now(), suit:s.hero.suit, stage:stage+1, replay:isDone(s, stage), party:[...s.party], guest, decks, used:{}, chain:0, breaks:0};
   if(dunOf(stage)){ const r = s.dun.run; Object.assign(f, {dun:r.id, fight:r.at + 1, boons:[...r.boons], replay:!!s.dun.done[r.id]}); if(r.steady) f.steady = 1; }
   if(courtOf(stage)){ f.court = courtOf(stage); f.step = stepOf(s, f.court); }   // stage 21 and up: which court, and how many Kings had fallen before
-  const sk = ['hero', ...s.party].filter(id => skillsOf(s, id).length); if(sk.length) f.skills = Object.fromEntries(sk.map(id => [id, skillsOf(s, id).map(k => k.id)]));   // only when someone has skills
+  const sk = ['hero', ...s.party].filter(id => skillsOf(s, id).length); if(sk.length) f.skills = Object.fromEntries(sk.map(id => [id, skillsOf(s, id).map(k => k.id)]));   // only when someone has skills (borrowed ones and the second ultimate included)
+  const two = heroSuits(s)[1]; if(two) f.suit2 = two;   // the Suitless's second suit
   return f;
 }
 const fightSave = f => keep(NOW, f);
@@ -694,9 +698,10 @@ function buyCourt(s, c, k){ const p = courtPrice(k), free = k === FREEBIE[c]; if
 // The run in progress lives in the save, so a player can stop between fights and come back. s.dun.run:
 // id, at (fights won: 0-2), path (which two of the six fights), party (who set out), hp ({id:{hp, max}} after the last fight; missing: full),
 // boons (kept so far), offer (two boons waiting to be picked from), steady (enemies at STEADY_HP), charmed (the Lucky Charm is used up).
-const dunOpen = (s, id) => doneIn(s, DN.D[id].court) >= DN.D[id].opens;
+const dunOpen = (s, id) => id === FINALE ? finaleOpen(s) : doneIn(s, DN.D[id].court) >= DN.D[id].opens;
 const dunStage = s => { const r = s.dun.run; return r ? dunAt(r.id) + (r.at < 2 ? r.path[r.at] : 6) : null; };
-function dunStart(s, id, steady){ const a = Math.floor(Math.random()*6), b = (a + 1 + Math.floor(Math.random()*5)) % 6;
+function dunStart(s, id, steady){ let a = Math.floor(Math.random()*6), b = (a + 1 + Math.floor(Math.random()*5)) % 6;
+  if(id === FINALE){ a = Math.floor(Math.random()*5); b = 5; }   // the finale's second fight is always the same one
   s.dun.run = {id, at:0, path:[a, b], party:[...s.party], hp:{}, boons:[], offer:null, steady:!!steady}; store(s); return s.dun.run; }
 function dunQuit(s){ s.dun.run = null; store(s); }
 // A fight in the run is won. team: {id:{hp, max}} as it ended. The fallen come back with a quarter of their health.
@@ -705,9 +710,9 @@ function dunWin(s, team, charmed){
   for(const id in team) r.hp[id] = {hp:team[id].hp || Math.ceil(team[id].max/4), max:team[id].max};
   if(r.at < 3){ const hurt = Object.values(r.hp).reduce((a, u) => a + u.max - u.hp, 0), L = Object.keys(DN.BOONS).filter(k => !r.boons.includes(k) && !(DN.BOONS[k].now && hurt < 8) && !(k==='warmup' && !r.party.length));
     const one = pick(L); r.offer = [one, pick(L.filter(k => k !== one))]; store(s); return {offer:r.offer}; }
-  const first = !s.dun.done[r.id], R = {id:r.id, first, card:null, extra:null, shards:DN.PAY.shards}, second = r.id[1] === '2';
+  const first = !s.dun.done[r.id], R = {id:r.id, first, card:null, extra:null, shards:r.id === FINALE ? DN.PAY[s.dun.done[r.id] ? 'finaleAgain' : 'finale'] : DN.PAY.shards}, second = r.id[1] === '2';
   s.dun.done[r.id] = (s.dun.done[r.id]||0) + 1; delete s.dun.lost[r.id]; s.dun.run = null;
-  if(first) R.card = d.card; else { R.card = courtCard(s, d.court); if(second && Math.random()*100 < DN.PAY.extra){ const L = courtSet(d.court).filter(k => CARDS[k].r==='Legendary' && s.owned[k] > 0 && s.owned[k] < 3); if(L.length) R.extra = pick(L); } }
+  if(r.id === FINALE) R.card = null; else if(first) R.card = d.card; else { R.card = courtCard(s, d.court); if(second && Math.random()*100 < DN.PAY.extra){ const L = courtSet(d.court).filter(k => CARDS[k].r==='Legendary' && s.owned[k] > 0 && s.owned[k] < 3); if(L.length) R.extra = pick(L); } }
   grant(s, R.card); grant(s, R.extra); s.shards += R.shards; store(s); return R;
 }
 // The run is lost. Returns how many in a row, while the dungeon hasn't been won yet (for the steady hand).
@@ -739,7 +744,7 @@ function source(s, k){
 const enc = s => 'data:image/svg+xml,' + encodeURIComponent(s).replace(/[()']/g, ch => '%' + ch.charCodeAt(0).toString(16));
 // A court has one per leg (bg-court-s1 to s4), a dungeon one for the whole run (bg-dun-s1).
 const courtBg = i => `art/backgrounds/bg-court-${courtOf(i).toLowerCase()}${Math.floor(posOf(i)/5) + 1}.webp`;
-const dunBg = i => `art/backgrounds/bg-dun-${dunOf(i).toLowerCase()}.webp`;
+const dunBg = i => DN.D[dunOf(i)].bg || `art/backgrounds/bg-dun-${dunOf(i).toLowerCase()}.webp`;
 const stageBg = i => dunOf(i) ? dunBg(i) : courtOf(i) ? courtBg(i) : `art/backgrounds/bg-${i===19 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(i/5)]}.webp`;
 // The ultimate card someone shows: their first, or the second one from their skill tree.
 const ultArt = (s, id) => { const t = SKILLS[id] && treeOf(s, id); return 'ult-' + (t && t.cap ? ultsOf(id)[t.cap-1].id : id); };
@@ -875,5 +880,18 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 #kwpop em{display:block;margin-top:6px;font-style:normal;font-size:11px;color:#a29f91}`;
 // v0.8 art: every card has a framed illustration; the game prints name, cost, type and text on it.
 for (const k of Object.keys(CARDS)) if(CARDS[k].img !== null) CARDS[k].img = `art/cards/${k}.webp`;   // img: null = no art yet (v0.9 court cards): drawn instead
-return {DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+// The rules as players read them: How to play on the title screen and in the battle's ☰ menu.
+const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (speed + d10), rerolled each round. The number on each character in the battle matches their place in that order. On a party member's turn they draw up to 5.</p>
+<p><b>Playing cards:</b> the first card you can play is picked for you and shown large above the hand. Tap another card to pick it instead. For an attack or a card that needs a target, tap the target. Reactions, cards with no target and ultimates: tap Set, Play or Use. Discard throws away the picked card for 1 energy. Tap the large card to read it full size.</p>
+<p><b>Energy:</b> each side shares one pool, shown under the battle: yours on the left, the enemies' on the right. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
+<p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
+<p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
+<p><b>Ultimates:</b> the card at the end of each hand, once you have a companion. The party shares one ultimate meter: each new link in the chain adds 1, and at 5 it glows gold. Whoever acts then can use their own ultimate for no energy, which empties the meter. A broken chain empties it too, and an enemy cut drains it by as much as it shortens the chain.</p>
+<p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Rigged makes an enemy's next attack card backfire: each hit splits, half to its target and half back at it. Hexed deals 2 damage to an enemy at the start of its turn for each harmful status it has (Hexed included), for 2 turns. Barkskin takes 3 off every hit on the bearer for 2 turns; Barkskin and Burning cancel each other. Hushed takes 2 off the bearer's next hit. Encore makes the bearer's next attack card cost 1 less and play twice. Challenged means enemies must attack that character until their next turn. Enemies can’t aim at a Hidden character while someone else is standing. A shield takes damage before HP does. Last Stand sends every hit on the party to one character, who can’t fall below 1 HP. King’s Peace stops the next hits on the party. A Silenced enemy loses its next turn. Second Heart is shared by the party: the next hit that would defeat one of you leaves them at 1 HP, then heals 8. Cleansing removes only harmful statuses.</p>
+<p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
+<p><b>Offsets and amplifiers:</b> Soaked and Burning cancel each other, as do Rooted and Shocked. Lightning against a Soaked target is Conducted (+50%, and the shock jumps to another Soaked foe). Burning on a Rooted target is Wildfire (burns for 4).</p>
+<p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
+<p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
+<p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>`;
+return {HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

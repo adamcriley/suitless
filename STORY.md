@@ -95,9 +95,19 @@ Two short scenes per dungeon, before the boss and after the first win. First dra
 - **The Felling Camp (Rowan):** nine oaks left. The oldest one keeps the axe, and gives Rowan an acorn.
 - **The Bricked-Up Door (Brannoc):** Jem, the lad on watch, has kept the door shut for ten winters waiting to be relieved. Brannoc relieves him. Nobody is killed.
 
-## The finale (1.0)
+## The finale (first draft, 16 December 2026, for Adam to keep, change or cut)
 
-The Joker's stage. It offers your name back. The choice above, shaped by what you found.
+The tent in the middle of the world map opens when the fourth King falls. Three fights in a row:
+1. **His people.** The ones he fed and took in. They aren't sure about the reshuffle, but they owe him.
+2. **Your sibling**, behind the smallest mask. They want to forget the corridor and the list. After the fight the mask comes off.
+3. **The Joker.** He shuffles everyone's cards together, and halfway down he unnames the whole fight.
+
+When he's beaten he holds out the last card, face down: your name. **Three endings:**
+- **Take your name back** (The Ace): you're known again, and you go back to the wall and the long table to change the lists from inside. It nearly works, every year.
+- **Burn the card** (The Suitless): you stay who you've been since the ditch, and a town grows in the Discard with no wall.
+- **Ask him for the other names** (The New Song): only if all eight dungeons are won. He says the names of everyone who died at the gates, Lark sings them, your companions add theirs, and yours goes last.
+
+Nobody dies. The choice can be made again from the tent, and each ending goes in the journal. The lines are in `story-courts.js` (`DUNS.J1` and `ENDS`).
 
 ## Decisions for Adam
 
@@ -107,7 +117,7 @@ The Joker's stage. It offers your name back. The choice above, shaped by what yo
 4. ~~When do you first meet the sibling?~~ Decided (13 December 2026): a masked shadow in the Discard (Cult Road, and taking the Deuce's card), unmasked in your own court in v0.9, the Joker's right hand before the finale.
 5. ~~Is the Joker a villain, or right about the courts but wrong in its methods?~~ Decided (16 December 2026): a sympathetic villain. Right about the courts, wrong in his method, and he must be stopped. See "The Joker" above.
 6. ~~How do the companions sound?~~ Decided (13 December 2026): as written in the scene scripts. Maren warm and blunt, Ash curious, Brannoc few words, Vesper dry jokes.
-7. Should the ending be one choice, or depend on how much of the truth you found?
+7. Should the ending be one choice, or depend on how much of the truth you found? **Drafted as both** (16 December 2026): two endings for everyone, a third for players who won all eight dungeons. Adam to say if that's right.
 8. ~~Tone of the companions' scenes?~~ Decided (13 December 2026): grim, with sparks of warmth.
 
 ## Scene scripts (v0.8, first draft)

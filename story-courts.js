@@ -507,6 +507,99 @@ const DUNS = {
     ['ladonwatch', 'That’s good. That’s all right, then.'],
     ['', 'He holds out the lantern. By the time Brannoc’s fingers close on the handle, there’s nobody on the other side of it.'],
     ['', 'Brannoc lights it, hangs it in the doorway, and leaves the door open.']]}},
+ // ==================== the finale: the Joker's Stage ====================
+ // enter: before the first fight. sibBefore / sibAfter: around the second. before / after: around the Joker. Then ENDS, below.
+ J1:{
+  enter:{n:'The tent', lines:[
+    ['', 'The tent is sewn from four kinds of cloth. Up close, you can see they were flags.'],
+    ['', 'Inside it’s warm. There are long tables, and lamps, and a great many people eating soup. One by one they stop.'],
+    ['shuffler', 'He said you’d come. He said we were to let you through.'],
+    ['shuffler', 'We had a talk about it.'],
+    ['', 'A bench scrapes back. Then all of them do.'],
+    ['shuffler', 'He’s never once asked us for anything. So we’re not going to do as we’re told.']]},
+  sibBefore:{n:'The curtain', lines:[
+    ['', 'There’s a curtain at the back, and somebody small in front of it.'],
+    ['sibling', 'I asked you not to follow me.'],
+    ['sibling', 'Tomorrow I won’t remember that corridor. I won’t remember holding my shoes. Do you know what I’d give for that?'],
+    ['hero', 'What would you forget with it?'],
+    ['', 'They don’t answer. They take up a guard, weight on the back foot, left hand high. You’ve seen it before. It’s yours.'],
+    ['sibling', 'Somebody taught me this. I’ve never been able to think who.']]},
+  sibAfter:{n:'What it cost', lines:[
+    ['', 'The mask has cracked across. Without it they look about twelve, though they haven’t been for years.'],
+    ['own', 'Listen to me. Your Ace came for you. They got there first, and they paid for it. The name was the price.'],
+    ['own', 'They gave away everything they were, so nobody would ever come looking for you. And then they asked him not to say.'],
+    ['sibling', 'He never told me.'],
+    ['hero', 'He gave his word.'],
+    ['', 'It takes them a long time to say the next thing.'],
+    ['sibling', 'I’ve been so angry with you. It was easier than thinking you were dead.'],
+    ['sibling', 'He’s not cruel. You should know that, before you go in. He says their names every night, and then he can’t sleep, so he mends things.'],
+    ['', 'They step aside, and hold the curtain open for you.']]},
+  before:{n:'The man in the middle', lines:[
+    ['', 'A swept ring, a lamp, a table. On the table there’s a deck of cards with nothing on them, thousands deep.'],
+    ['joker', 'Did they give you any soup? It’s onion. I’m afraid it’s always onion.'],
+    ['joker', 'One shuffle, that’s all it takes. In the morning nobody has a suit, so nobody’s on a list, and nobody has to lie awake. Not them. Not me.'],
+    ['hero', 'And nobody knows anybody.'],
+    ['joker', 'They’ll meet. I’ve seen strangers be very kind, you know. It’s people who knew exactly who we were that kept the gate shut.'],
+    ['hero', 'You could ask them.'],
+    ['joker', 'I did ask. I knocked four times.'],
+    ['', 'He squares the edges of the deck with his thumbs, very gently.'],
+    ['joker', 'I wish you’d sat this one out, Ace. I do hate hurting people I know.']]},
+  after:{n:'The last card', lines:[
+    ['', 'The deck goes up like a flock of birds, and comes down all over the ring. It’s only paper.'],
+    ['', 'He looks at his hands. Then he sits down on the edge of the ring, as if somebody had let go of him.'],
+    ['joker', 'Well. That’s that. I thought I’d be angry. I’m just so tired.'],
+    ['sibling', 'You should have told me.'],
+    ['joker', 'I’d given my word. It’s about all I had.'],
+    ['', 'He takes a card out of his coat. This one isn’t blank. He keeps it face down.'],
+    ['joker', 'This is yours. I’ve kept it dry. Say so, and I’ll read it out, and everyone who lost you gets you back. The courts too, mind. They’ll want their Ace.'],
+    ['joker', 'Or don’t. I’d like to see somebody get to choose, for once.'],
+    ['', 'Outside, it’s started to snow.']]}},
+};
+
+// ---------- the endings ----------
+// After the Joker, the player picks one (ending.html), and can come back to the tent for the others.
+// pick and sub: the button's words. say: one line under the ending's name at the very end.
+// The third needs all eight dungeons: it's the companions' stories that make it possible.
+const ENDS = {
+ name:{n:'The Ace', pick:'Take your name back', sub:'Be known again, by everyone who lost you.', say:'You have a name, a chair at the table, and a list to turn over.', lines:[
+  ['hero', 'Read it.'],
+  ['', 'He turns the card over and says it.'],
+  ['', 'It’s a short name. It fits like your own front door.'],
+  ['own', 'I knew it. I knew it the whole time, it was just behind something.'],
+  ['sibling', 'You taught me to swim.'],
+  ['hero', 'You were terrible.'],
+  ['', 'By spring the Ace is back on the wall of {court}, with a new cloak, and a chair at the long table.'],
+  ['', 'The first hard winter, somebody puts a list in front of you. They’re very sorry about it.'],
+  ['', 'You read every name. Then you turn it over, and on the back you start to write down who’s going to share what.'],
+  ['', 'It nearly works. Next year you’ll be in the room again, and it’ll nearly work again, and you’ll be in the room the year after that.'],
+  ['', 'Some nights there’s a thin man in a patched coat outside the gate. It’s open. He still knocks.']]},
+ fire:{n:'The Suitless', pick:'Burn the card', sub:'Stay the one you’ve been since the ditch.', say:'Nobody’s Ace. Somebody’s neighbour.', lines:[
+  ['', 'You take the card without turning it over, and hold the corner to his lamp.'],
+  ['sibling', 'You don’t have to. Nobody’s hunting me any more.'],
+  ['hero', 'I know. Last time I was paying for something.'],
+  ['', 'It burns the way paper burns. Nobody forgets anything. Behind the curtain, somebody asks if there’s more soup.'],
+  ['sibling', 'What do I call you, then?'],
+  ['hero', '{name}.'],
+  ['sibling', '{name}. All right. It’ll do.'],
+  ['', 'That winter the courts send for their Ace. The letter comes back unopened: nobody here by that title.'],
+  ['', 'There’s a town in the Discard now, where the road bends past a ditch. It has no wall. It has a gate, which Tamsin took off its hinges and made into a table.'],
+  ['', 'People turn up with nothing, and somebody says: sit down. What do we call you?'],
+  ['', 'A thin man in a patched coat does the soup. It’s onion.']]},
+ song:{n:'The New Song', pick:'Ask him for the other names', sub:'He says them every night. Nobody else has ever heard them.', say:'It takes a while. Nobody has ever cut it short.', lines:[
+  ['hero', 'Not mine. Theirs.'],
+  ['', 'He doesn’t understand. Then he does, and has to put his hand flat on the table.'],
+  ['joker', 'There are two hundred and sixty-two. Nobody’s ever… It takes a while.'],
+  ['lark', 'I’ve got a tune. It’s been waiting for the words.'],
+  ['', 'He says the first one. Lark sings it back to him.'],
+  ['', 'By the tenth, the people at the tables have come in to stand round the ring. By the fiftieth they can hear it on the walls of the Briar Court. By the hundredth, all four gates are full of people standing in the snow.'],
+  ['joker', 'That’s all of them.'],
+  ['brannoc', 'One more. There was a lad on watch with me. Jem.'],
+  ['vesper', 'And a cook. I never knew the name. Just put the cook.'],
+  ['', 'Lark puts them in.'],
+  ['sibling', 'And this one.'],
+  ['', 'They’ve taken the last card out of his fingers. They look at you, and wait until you nod.'],
+  ['', 'So it’s sung last, and everyone in the realm hears it, and knows whose it is. Nobody asks what suit.'],
+  ['', 'It’s sung every year now, on the coldest night, with the gates open. And nobody has written a list since, because first they’d have to stand there and listen to the last one.']]},
 };
 
 // ---------- the journal ----------
@@ -544,6 +637,12 @@ const JOURNAL = [
  {id:'f-cloak', sec:'found', n:'An old cloak', on:'reveal-4', text:'You threw it down from the wall ten winters ago. Somebody has kept it mended.'},
  {id:'f-thread', sec:'found', n:'A spool of thread', on:'H-queenAfter', text:'Your face, unpicked from the tapestry of the four Aces. The Queen of Hearts couldn’t throw it away.'},
  {id:'f-whistle', sec:'found', n:'A tin whistle', on:'C-queenAfter', own:1, text:'The kind they give to children. The Queen of Clubs carried it in her breast pocket.'},
+ {id:'y-told', sec:'you', on:'dun-J1-sibAfter', text:'Your sibling knows now. You came first, and you paid.'},
+ {id:'y-end-name', sec:'you', on:'end-name', text:'One ending: you took your name back. The list still exists, and you’re the one who turns it over.'},
+ {id:'y-end-fire', sec:'you', on:'end-fire', text:'One ending: you burned your name a second time, and this time it wasn’t a price. You’re {name}. It’ll do.'},
+ {id:'y-end-song', sec:'you', on:'end-song', text:'One ending: two hundred and sixty-two names, a lad, a cook and yours, sung with the gates open.'},
+ {id:'cr-J', sec:'road', n:'The Joker’s Stage', on:'dun-J1-enter', text:'A tent made from the flags of four courts. Everyone he ever took in lives here. There’s soup.'},
+ {id:'f-deck', sec:'found', n:'A blank deck', on:'dun-J1-after', text:'Thousands of cards with nothing on them. He’d cut every one by hand.'},
 ];
-return {COURTS, REVEALS, DUNS, JOURNAL};
+return {COURTS, REVEALS, DUNS, ENDS, JOURNAL};
 })();

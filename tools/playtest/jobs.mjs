@@ -171,10 +171,11 @@ async function dungeon({id, step, bot, players, seed, tune, k = null}){
   setTune(tune || null);
   const rand = seeded(seed + step * 31 + 7), SL = gameData(rand), D = SL.DUNGEONS[id], problems = [], t = {runs:0, wins:0, fell:[0, 0, 0], rounds:0, left:0, boons:{}, perDay:{}};
   for(let p = 0; p < players; p++){
-    let save = arrive(SL, D.court, step, D.opens + 1, rand);
-    if(!save.party.includes(D.who) && rand() < .75){ save.party[1] = D.who; save.decks[D.who] = recommended(save, D.who); }
+    // The finale: every King beaten, so the last court is played to the end.
+    let save = id === SL.FINALE ? arrive(SL, SL.ORDER[Math.floor(rand() * 4)], 3, 21, rand) : arrive(SL, D.court, step, D.opens + 1, rand);
+    if(D.who && !save.party.includes(D.who) && rand() < .75){ save.party[1] = D.who; save.decks[D.who] = recommended(save, D.who); }
     save = clone(save); SL.dunStart(save, id); t.runs++;
-    if(k != null) save.dun.run.path = [k, k], save.dun.run.at = k === 6 ? 2 : 0;
+    if(k != null) save.dun.run.path = [k, k], save.dun.run.at = k === 6 ? 2 : id === SL.FINALE && k === 5 ? 1 : 0;
     const got = [];
     for(;;){
       const at = save.dun.run.at, s = seed + p * 7919 + at * 104729, f = await fight({save, stage:'dungeon', bot, seed:s, draw:p % 15===0});
