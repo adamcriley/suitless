@@ -3,7 +3,8 @@
 // Nothing here needs changing for a new version: offline.js (part 2) looks for changed files each time the map opens.
 // If a page or script is added to the game, add it to CODE below.
 const BOX = 'suitless-1';
-const CODE = ['index.html','battle.html','camp.html','shop.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js',
+// index.html is left out on purpose: while an update is being finished it's the "coming soon" page, and that must never be a stored copy.
+const CODE = ['suitless.html','battle.html','camp.html','shop.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js',
   'logo.webp','fonts/fonts.css','fonts/cinzel-700.woff2','fonts/crimson-text-600.woff2','art/files.json'];
 const ROOT = new URL('./', self.location).pathname;
 
@@ -26,7 +27,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   // Only this game's own files. Fight results going to the sheet, and offline.js checking for updates (?fresh), pass straight through.
   if(e.request.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(ROOT) || u.search === '?fresh') return;
-  let f = decodeURIComponent(u.pathname.slice(ROOT.length)) || 'index.html';
+  let f = decodeURIComponent(u.pathname.slice(ROOT.length));
   if(CODE.includes(f + '.html')) f += '.html';
   if(!CODE.includes(f) && !/^art\/.+\.webp$/.test(f)) return;
   e.respondWith(serve(f, e.request));

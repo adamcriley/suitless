@@ -1,4 +1,4 @@
-// Suitless shared game data (v0.8). Edit numbers here; index.html and camp.html both read it.
+// Suitless shared game data (v0.8). Edit numbers here; every page reads it.
 // Card fields: n name, s suit (H/D/C/S/X), t type, c cost, r rarity, x rules text,
 // img art path (null = no art yet, the game draws the card), enemy = enemy-only card, grp = group for the plan doc.
 window.SL = (() => {
@@ -77,17 +77,17 @@ const CARDS = {
  // Rowan (Clubs Druid), Court of Clubs.
  thornlash:{n:'Thornlash',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 3 earth. You gain Barkskin.',grp:'Rowan (Druid)',own:'rowan'},
  barkhide:{n:'Barkhide',s:'C',t:'Item',c:1,r:'Common',x:'An ally gains Barkskin.',grp:'Rowan (Druid)',own:'rowan'},
- brambleguard:{n:'Bramble Guard',s:'C',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and that ally gains Barkskin.',grp:'Rowan (Druid)',own:'rowan'},
+ brambleguard:{n:'Bramble Guard',s:'C',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 4, and that ally gains Barkskin.',grp:'Rowan (Druid)',own:'rowan'},
  holdfast:{n:'Hold Fast',s:'C',t:'Item',c:0,r:'Common',x:'An ally with Barkskin keeps it 2 more turns.',grp:'Rowan (Druid)',own:'rowan'},
- thornfield:{n:'Thorn Field',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 2 earth to every enemy, +3 to Rooted ones.',grp:'Rowan (Druid)',own:'rowan'},
+ thornfield:{n:'Thorn Field',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 3 earth to every enemy, +3 to Rooted ones.',grp:'Rowan (Druid)',own:'rowan'},
  splinter:{n:'Splinter Storm',s:'C',t:'Attack',c:3,r:'Rare',x:'Every ally loses Barkskin. Deal 6 earth to every enemy for each one lost.',grp:'Rowan (Druid)',own:'rowan'},
  // Tamsin (Diamonds Artificer), Court of Diamonds.
- tripwire:{n:'Tripwire',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 2 fire. Apply Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ tripwire:{n:'Tripwire',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 3 fire. Apply Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
  snarekit:{n:'Snare Kit',s:'D',t:'Item',c:1,r:'Common',x:'An enemy becomes Rigged and Burning.',grp:'Tamsin (Artificer)',own:'tamsin'},
- boobytrap:{n:'Booby Trap',s:'D',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and the attacker becomes Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
- springblade:{n:'Spring Blade',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 6 fire, +4 if Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ boobytrap:{n:'Booby Trap',s:'D',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 4, and the attacker becomes Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ springblade:{n:'Spring Blade',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 6 fire, +6 if Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
  caltrops:{n:'Caltrops',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 3 fire to every enemy. Rigged ones gain Burning.',grp:'Tamsin (Artificer)',own:'tamsin'},
- detonator:{n:'Detonator',s:'D',t:'Attack',c:3,r:'Rare',x:'Every enemy loses Rigged. Deal 8 fire to each one that had it.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ detonator:{n:'Detonator',s:'D',t:'Attack',c:3,r:'Rare',x:'Every enemy loses Rigged. Deal 10 fire to each one that had it.',grp:'Tamsin (Artificer)',own:'tamsin'},
  // Morrow (Spades Warlock), Court of Spades.
  hexbolt:{n:'Hex Bolt',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Hexed.',grp:'Morrow (Warlock)',own:'morrow'},
  evileye:{n:'Evil Eye',s:'S',t:'Item',c:1,r:'Common',x:'An enemy becomes Hexed, Hushed and Marked.',grp:'Morrow (Warlock)',own:'morrow'},
@@ -188,8 +188,8 @@ const COMPANIONS = {
  // v0.9 court companions (court: joins in a court, not the Discard). img null = no art yet: placeholders are drawn.
  lark:{n:'Lark',suit:'H',cls:'Bard',hp:24,spd:2,img:'art/sprites/lark.webp',court:'H',deck:{shanty:3,verse:2,counterpoint:1,dirge:2,harmony:2,chord:2}},
  morrow:{n:'Morrow',suit:'S',cls:'Warlock',hp:23,spd:2,img:'art/sprites/morrow.webp',court:'S',deck:{hexbolt:3,evileye:2,graveward:1,soulleech:2,blight:2,devour:2}},
- tamsin:{n:'Tamsin',suit:'D',cls:'Artificer',hp:25,spd:2,img:'art/sprites/tamsin.webp',court:'D',deck:{tripwire:3,snarekit:2,boobytrap:1,springblade:2,caltrops:2,detonator:2}},
- rowan:{n:'Rowan',suit:'C',cls:'Druid',hp:28,spd:2,img:'art/sprites/rowan.webp',court:'C',deck:{thornlash:3,barkhide:2,brambleguard:1,holdfast:2,thornfield:2,splinter:2}}
+ tamsin:{n:'Tamsin',suit:'D',cls:'Artificer',hp:28,spd:2,img:'art/sprites/tamsin.webp',court:'D',deck:{tripwire:3,snarekit:2,boobytrap:1,springblade:2,caltrops:2,detonator:2}},
+ rowan:{n:'Rowan',suit:'C',cls:'Druid',hp:32,spd:2,img:'art/sprites/rowan.webp',court:'C',deck:{thornlash:3,barkhide:2,brambleguard:1,holdfast:2,thornfield:2,splinter:2}}
 };
 // ---------- skill trees (v0.9) ----------
 // Three branches of three skills each; a skill needs the one above it. Finishing any branch opens the capstone: a second ultimate that
@@ -204,12 +204,12 @@ const SKILLS = {
    {id:'oldwounds',   n:'Old Wounds',     x:'Your hits don’t use up Marked.'},
    {id:'killingedge', n:'Killing Edge',   x:'Marked adds 6 to your physical hits instead of 3.'}]},
   {n:'Affinity', sk:[
-   {id:'truecolours', n:'True Colours',   x:'Attack cards of your suit deal 1 more.'},
-   {id:'kinship',     n:'Kinship',        x:'Attack cards of your suit deal 2 more to enemies with your suit’s status.'},
+   {id:'truecolours', n:'True Colours',   x:'Attack cards of your suit deal 2 more.'},
+   {id:'kinship',     n:'Kinship',        x:'Attack cards of your suit deal 3 more to enemies with your suit’s status.'},
    {id:'secondsuit',  n:'Second Suit',    x:'Choose a second suit. You can use its cards, except the ones that belong to a companion, and True Colours and Kinship count it too.', pick:'suit'}]},
   {n:'Borrowed', sk:[
    {id:'borrow0', n:'Borrowed Trick',  x:'Copy one skill from a companion you’ve met. If they’re in the party too, effects on the whole fight don’t add up.', pick:[
-    {id:'gentlehands', from:'maren',  x:'Your healing cards heal 2 more.'},
+    {id:'gentlehands', from:'maren',  x:'Your healing cards heal 3 more.'},
     {id:'whiteheat',   from:'ash',    x:'Burning deals 1 more to enemies.'},
     {id:'heavyhands',  from:'brannoc',x:'Your attacks deal 3 more while you have a card set.'},
     {id:'livewire',    from:'vesper', x:'Your attacks deal 2 more to Shocked enemies.'},
@@ -218,8 +218,8 @@ const SKILLS = {
     {id:'bristling',   from:'rowan',  x:'Enemies who hit an ally with Barkskin take 2.'},
     {id:'dread',       from:'morrow', x:'Hexed enemies deal 1 less with each hit.'}]},
    {id:'borrow1', n:'Borrowed Craft',  x:'Copy one second-row skill from a companion you’ve met.', pick:[
-    {id:'seawall',     from:'maren',  x:'Your set cards block 3 more.'},
-    {id:'tinder',      from:'ash',    x:'Your attacks deal 3 more to Rooted enemies.'},
+    {id:'seawall',     from:'maren',  x:'Your set cards block 4 more.'},
+    {id:'tinder',      from:'ash',    x:'Your attacks deal 5 more to Rooted enemies.'},
     {id:'holdtheline', from:'brannoc',x:'While you have a card set, every hit on the party deals 1 less.'},
     {id:'deeppockets', from:'vesper', x:'Up to 2 energy the party didn’t spend carries over to the next round.'},
     {id:'keepbeat',    from:'lark',   x:'Once per fight, a pass doesn’t break the chain.'},
@@ -240,16 +240,16 @@ const SKILLS = {
    {id:'newdeal',   n:'New Deal',   x:'Throw away your hand and draw five new cards. The next 2 cards you play this turn cost nothing.'}]},
  maren:{br:[
   {n:'Tides', sk:[
-   {id:'swell',       n:'Swell',          x:'Maren’s water attacks deal 2 more to Soaked enemies.'},
+   {id:'swell',       n:'Swell',          x:'Maren’s water attacks deal 3 more to Soaked enemies.'},
    {id:'deepwater',   n:'Deep Water',     x:'Soaked lasts a turn longer when Maren applies it.'},
-   {id:'draggedunder',n:'Dragged Under',  x:'When Maren’s turn ends, every Soaked enemy takes 3 damage.'}]},
+   {id:'draggedunder',n:'Dragged Under',  x:'When Maren’s turn ends, every Soaked enemy takes 4 damage.'}]},
   {n:'Mending', sk:[
-   {id:'gentlehands', n:'Gentle Hands',   x:'Maren’s healing cards heal 2 more.'},
+   {id:'gentlehands', n:'Gentle Hands',   x:'Maren’s healing cards heal 3 more.'},
    {id:'brimming',    n:'Brimming',       x:'Maren’s healing past full HP becomes a shield, up to 6.'},
    {id:'strongcurrent',n:'Strong Current',x:'Allies with a shield deal 3 more on their first attack each turn.'}]},
   {n:'Wards', sk:[
    {id:'saltspray',   n:'Salt Spray',     x:'When Maren’s set card triggers, the attacker becomes Soaked.'},
-   {id:'seawall',     n:'Sea Wall',       x:'Maren’s set cards block 3 more.'},
+   {id:'seawall',     n:'Sea Wall',       x:'Maren’s set cards block 4 more.'},
    {id:'turningtide', n:'Turning Tide',   x:'Damage blocked by Maren’s set cards also hits the attacker.'}]}],
   first:'High Tide', ult:{id:'reckoning', n:'Reckoning Tide', x:'Deal water damage to every enemy equal to the HP your party is missing, up to 16.'}},
  ash:{br:[
@@ -259,8 +259,8 @@ const SKILLS = {
    {id:'flareup',     n:'Flare-Up',       x:'When Ash hits a Burning enemy, its fire also burns it at once. This doesn’t use up a turn of Burning.'}]},
   {n:'Wildfire', sk:[
    {id:'scorched',    n:'Scorched Earth', x:'Firebolt also applies Rooted.'},
-   {id:'tinder',      n:'Tinder',         x:'Ash’s attacks deal 3 more to Rooted enemies.'},
-   {id:'firestorm',   n:'Firestorm',      x:'When Wildfire burns an enemy, every other enemy takes 3.'}]},
+   {id:'tinder',      n:'Tinder',         x:'Ash’s attacks deal 5 more to Rooted enemies.'},
+   {id:'firestorm',   n:'Firestorm',      x:'When Wildfire burns an enemy, every other enemy takes 5.'}]},
   {n:'Focus', sk:[
    {id:'fireproof',   n:'Fireproof',      x:'Ash’s own cards no longer cost Ash HP.'},
    {id:'deepbreath',  n:'Deep Breath',    x:'The first card Ash plays each turn with a printed cost of 4 or more costs 1 less.'},
@@ -296,7 +296,7 @@ const SKILLS = {
   first:'Crescendo', ult:{id:'lament', n:'Lament', x:'Every enemy becomes Soaked and deals half damage until Lark’s next turn.'}},
  tamsin:{br:[
   {n:'Traps', sk:[
-   {id:'barbedwire',  n:'Barbed Wire',    x:'When a trap springs on a Rigged enemy, it takes 2 more.'},
+   {id:'barbedwire',  n:'Barbed Wire',    x:'When a trap springs on a Rigged enemy, it takes 4 more.'},
    {id:'partinggift', n:'Parting Gift',   x:'When a Rigged enemy falls, another enemy becomes Rigged.'},
    {id:'snappedshut', n:'Snapped Shut',   x:'When a trap springs on a Rigged enemy, it becomes Burning.'}]},
   {n:'Clockwork', sk:[
@@ -304,8 +304,8 @@ const SKILLS = {
    {id:'shrapnel',    n:'Shrapnel',       x:'When Tamsin’s set card triggers, every enemy takes 2.'},
    {id:'twicewound',  n:'Twice Wound',    x:'Tamsin’s set cards trigger twice before they’re used up.'}]},
   {n:'Demolition', sk:[
-   {id:'biggercharge',n:'Bigger Charge',  x:'Tamsin’s attacks deal 3 more to Rigged enemies.'},
-   {id:'accelerant',  n:'Accelerant',     x:'Tamsin’s attacks deal 3 more to Burning enemies.'},
+   {id:'biggercharge',n:'Bigger Charge',  x:'Tamsin’s attacks deal 5 more to Rigged enemies.'},
+   {id:'accelerant',  n:'Accelerant',     x:'Tamsin’s attacks deal 5 more to Burning enemies.'},
    {id:'remote',      n:'Remote Trigger', x:'Detonator leaves enemies Rigged.'}]}],
   first:'Killbox', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
  rowan:{br:[

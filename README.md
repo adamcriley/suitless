@@ -86,7 +86,8 @@ After each fight the game sends how it went (suit, party, decks, result, grade, 
 ## Project structure
 
 ```
-index.html        title screen, character creation, the maps
+index.html        the "update coming" page, until the next release
+suitless.html     title screen, character creation, the maps
 battle.html       the battle screen (battle.html#stage-N plays stage N)
 camp.html         party, deck builder, skill trees, journal
 shop.html         the markets: cards and packs
@@ -114,7 +115,7 @@ HANDOFF.md        where the project stands and what's decided
 STORY.md          the story outline (spoilers)
 ```
 
-It's plain HTML, CSS and JavaScript with no build step. To run it locally, start a server in the repo folder (for example `npx serve -l 8765 .`) and open http://localhost:8765.
+It's plain HTML, CSS and JavaScript with no build step. To run it locally, start a server in the repo folder (for example `npx serve -l 8765 .`) and open http://localhost:8765/suitless.html.
 
 ## Versions
 

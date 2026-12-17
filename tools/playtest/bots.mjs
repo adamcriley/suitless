@@ -42,7 +42,7 @@ function plainStatus(B, u, t, s){
   const knew = k => !!B.knows && B.alive('P').some(a => B.knows(a, k)), rest = B.alive('E').length - 1;
   // The dungeon bosses: each status takes the Wardkeeper's bonus down, and water puts the Fever out.
   const boss = t.fsk?.yoke && statuses(t) < t.fsk.yoke.n/t.fsk.yoke.per ? t.fsk.yoke.per * 1.3 : s==='soaked' && t.fsk?.fever ? 1 + t.st.heat * 1.6 : 0;
-  let v = boss + {burning:3 + (knew('whiteheat') ? 1.5 : 0) + (knew('flareup') ? 2 : 0), soaked:.5, rooted:1.2, shocked:1.2, marked:.3, rigged:4 + (knew('barbedwire') ? 2.5 : 0) + (knew('snappedshut') ? 3 : 0), hushed:knew('lownotes') ? 3.2 : 1.6}[s] ?? 1;
+  let v = boss + {burning:3 + (knew('whiteheat') ? 1.5 : 0) + (knew('flareup') ? 2 : 0), soaked:.5, rooted:1.2, shocked:1.2, marked:.3, rigged:4 + (knew('barbedwire') ? 4.5 : 0) + (knew('snappedshut') ? 3 : 0), hushed:knew('lownotes') ? 3.2 : 1.6}[s] ?? 1;
   if(s==='soaked' && knew('deepsorrow')) v += 3;
   if(s==='rooted' && knew('strangle')) v += 3.5;
   if(s==='soaked') v += Math.min(2, later.filter(c => c.el==='lightning').length) * 1.5;
@@ -64,8 +64,8 @@ function hitWorth(B, u, t, c){
   if(c.burnHand) d = c.dmg * Math.max(0, u.hand.length - 1);
   if(c.ambush && B.S.order.indexOf(t) > B.S.ti) d += c.ambush;
   if(u.did && B.knows){ if(t.st.shocked && B.knows(u, 'livewire')) d += 2; if(c.n==='Siphon Cut' && B.knows(u, 'lighttouch')) d += 2;
-    if(c.el==='water' && t.st.soaked && B.knows(u, 'swell')) d += 2; if(t.st.rooted && B.knows(u, 'tinder')) d += 3; if(u.reaction && B.knows(u, 'heavyhands')) d += 3; if(u.wound) d += 4;
-    if((c.detonate || t.st.rigged) && B.knows(u, 'biggercharge')) d += 3; if(t.st.burning && B.knows(u, 'accelerant')) d += 3;
+    if(c.el==='water' && t.st.soaked && B.knows(u, 'swell')) d += 3; if(t.st.rooted && B.knows(u, 'tinder')) d += 5; if(u.reaction && B.knows(u, 'heavyhands')) d += 3; if(u.wound) d += 4;
+    if((c.detonate || t.st.rigged) && B.knows(u, 'biggercharge')) d += 5; if(t.st.burning && B.knows(u, 'accelerant')) d += 5;
     if(u.st.barkskin && !c.perBark && B.knows(u, 'claws')) d += 2; if(t.st.rooted && B.knows(u, 'ripandtear')) d += 2; d += B.scars(u); if(c.c >= 3 && B.knows(u, 'overchannel')) d += 4; if(B.surges(u)) d += 3;
     if(!u.did.pay && B.knows(u, 'payday')) d += Math.min(8, Math.max(0, B.S.pool.P.cur - B.cost(u, c)));
     if(u.st.hidden && !u.did.dark && B.knows(u, 'fromdark')) d *= 2; }
@@ -75,7 +75,7 @@ function hitWorth(B, u, t, c){
   const n = B.S.chain.n + (B.S.chain.last !== u.id ? 1 : 0); d += B.bonusAt(n);
   if(t.fsk && B.foeLess) d = Math.max(0, d - B.foeLess(t).reduce((a, x) => a + x[0], 0));   // court enemies' own skills
   if(u.st.inspired && B.knows){ const on = B.alive('P'); if(on.some(a => B.knows(a, 'stirring'))) d += 2; if(on.some(a => B.knows(a, 'harmonise'))) d += 2 * on.filter(a => a !== u && a.st.inspired).length; }
-  if(c.s && B.HSUITS?.includes(c.s)){ if(B.knows(u, 'truecolours')) d += 1; if(B.kindred(t) && B.knows(u, 'kinship')) d += 2; }
+  if(c.s && B.HSUITS?.includes(c.s)){ if(B.knows(u, 'truecolours')) d += 2; if(B.kindred(t) && B.knows(u, 'kinship')) d += 3; }
   const opens = u.did && B.opens?.(u);
   if(c.el==='phys' && (t.st.marked || opens)) d += B.knows?.(u, 'killingedge') ? 6 : 3;
   if(c.el==='lightning' && t.st.soaked) d = Math.ceil(d * 1.5);
@@ -93,7 +93,7 @@ function hitWorth(B, u, t, c){
   const edge = u.did && B.edges?.(u); if(edge && !kills) v += statusWorth(B, u, t, edge);
   if(t.st.rooted && B.shakes?.(u)) v += B.alive('E').filter(f => f !== t).reduce((a, f) => a + Math.min(d, f.hp) + (d >= f.hp ? 5 : 0), 0);
   if(c.n==='Firebolt' && !kills && B.knows?.(u, 'scorched')) v += statusWorth(B, u, t, 'rooted');
-  if(t.st.burning && !kills && B.knows?.(u, 'flareup')) v += Math.min(B.burnFor(t), t.hp - real) + (t.st.rooted && B.knows(u, 'firestorm') ? 3 * (B.alive('E').length - 1) : 0);
+  if(t.st.burning && !kills && B.knows?.(u, 'flareup')) v += Math.min(B.burnFor(t), t.hp - real) + (t.st.rooted && B.knows(u, 'firestorm') ? 5 * (B.alive('E').length - 1) : 0);
   if(c.ap && !kills) v += statusWorth(B, u, t, c.ap);
   if((c.ap2==='hushed' || c.n==='Sea Shanty' && B.knows?.(u, 'funeral')) && !kills && !t.st.hushed) v += statusWorth(B, u, t, 'hushed');
   if(c.inspireNext) v += inspireWorth(B, u);
@@ -138,7 +138,7 @@ const steady = (B, u, rand) => careful(B, u, rand);
 const plainHeal = healWorth;
 function careful(B, u, rand){
   // Maren's healing skills: 2 more on every heal, and what's left over becomes a shield (worth a little more with Strong Current).
-  const has = k => !!B.knows?.(u, k), more = has('gentlehands') ? 2 : 0, brim = has('brimming'), wall = has('seawall') ? 3 : has('braced') ? 2 : 0;
+  const has = k => !!B.knows?.(u, k), more = has('gentlehands') ? 3 : 0, brim = has('brimming'), wall = has('seawall') ? 4 : has('braced') ? 2 : 0;
   const healWorth = (a, n) => { n += more; const left = brim ? Math.min(6 - a.st.shield, Math.max(0, n - (a.max - a.hp))) : 0;
     return plainHeal(a, n) + left * (a.leader ? .7 : .45) + (left && !a.st.shield && has('strongcurrent') ? 1.5 : 0); };
   // HP drained by Morrow's cards: to the hero, and with skills half as much to the others, and what's left over at the weakest enemy.

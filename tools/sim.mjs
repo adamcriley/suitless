@@ -13,7 +13,7 @@ const out=[];
 for(let st=STAGES[0];st<=STAGES[1];st++){
   let wins=0,rounds=0,grades={};
   for(let k=0;k<N;k++){
-    await p.goto(base+'index.html');
+    await p.goto(base+'suitless.html');
     await p.evaluate(([suit,st])=>{const SL=window.SL;SL.wipe();localStorage.setItem('suitless.skipScenes','1');const s=SL.newGame('boy','Bot',suit);for(let i=0;i<st-1;i++)SL.clearStage(s,i);s.cleared=st-1;SL.store(s)},[SUIT,st]);
     await p.goto(base+'battle.html#stage-'+st);await p.reload();
     const r=await p.evaluate(async()=>{
