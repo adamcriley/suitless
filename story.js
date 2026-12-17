@@ -36,15 +36,15 @@ function speaker(w, c){
 const JOIN = {
   maren:[
     ['maren', 'You’re bleeding. Sit. No, sit. I’ve seen that look before and it ends with you falling over.'],
-    ['maren', 'The Tide Court turned me out for healing the wrong people. Cultists bleed the same as anyone.'],
+    ['maren', 'The Tide Court turned me out for healing the wrong people. Everyone bleeds the same.'],
     ['', 'She stops, studying your face.'],
-    ['maren', 'Have we met? There’s a tapestry in the Court of Hearts… no. Never mind. Hold still.']],
+    ['maren', 'Have we met? There’s a tapestry in one of the Courts… no. Never mind. Hold still.']],
   ash:[
     ['ash', 'Don’t move. Don’t. Just… write your name. Here.'],
     ['', 'You write it. The ink smokes, curls, and is gone.'],
     ['ash', 'Fire doesn’t do that. I would know. I’ve chased burned holes my whole life: ledgers, letters, whole libraries. I know every shape a burn can leave.'],
     ['ash', 'I don’t know that one. That one’s new.'],
-    ['ash', 'I’m coming with you. Not for you. For the hole.']],
+    ['ash', 'I’m coming with you. Not for you. I need to understand.']],
   brannoc:[
     ['', 'Brannoc watches you clean your blade. He says nothing for a long time.'],
     ['brannoc', 'Where’d you learn that guard?'],
@@ -91,7 +91,7 @@ const SCENES = {
       brannoc:'Small. Young, maybe. Walked like they’d had training.', ash:'Did anyone else feel that? Like a struck match.'}]]},
   'deuce-before':{at:20, n:'The herald', lines:[
     ['', 'The Pale Deuce bows, low and slow, the way a servant bows to a master.'],
-    ['deuce', 'The Discard was meant to keep you. It never keeps anything for long.'],
+    ['deuce', 'The Discard was meant to keep you. I intend to put you back where you belong.'],
     ['deuce', 'The Joker sends its regards. It remembers you fondly. It remembers everything.']]},
   'deuce-after':{at:20, n:'Ace', lines:[
     ['', 'The Deuce kneels in the ash and looks up at you, almost tender.'],
@@ -103,7 +103,7 @@ const SCENES = {
     ['own', 'I can’t remember your name. None of us can. That isn’t natural.'],
     ['first', {maren:'An Ace. Of course. You never once let me finish patching you up.',
       ash:'An Ace whose name burns off paper. I have so many questions.',
-      brannoc:'Knew that was a court guard.',
+      brannoc:'Knew that was a guard only taught in the courts.',
       vesper:'An Ace. I should have charged the cult double.'}],
     ['', 'Behind them, a masked figure steps out of the fleeing cultists, lifts the Deuce’s card from the ashes, and is gone.']]},
   closing:{at:20, n:'The Gate', lines:[
@@ -212,12 +212,12 @@ const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:id.starts
 const has = s => id => seen(s).includes(id);
 const JOURNAL = [
   // What we know of you: the mystery, one line at a time.
-  {id:'you-ditch', sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one will say your name, and you can’t remember it. You called yourself {name}.'},
-  {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc knows where from and won’t say.'},
+  {id:'you-ditch', sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one can say your name, and you can’t remember it. You called yourself {name}.'},
+  {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc thinks he knows where from and won’t say.'},
   {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, and leaves a hole in a shape Ash has never seen.'},
-  {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Court of Hearts.'},
+  {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Courts.'},
   {id:'you-price', sec:'you', when:(s,h) => h('join-vesper'), text:'The cult is paying a fortune to find you. Nobody pays that much for a nobody.'},
-  {id:'you-coin', sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you once had that coin, and don’t anymore.'},
+  {id:'you-coin', sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you would not have any money, that you had nothing.'},
   {id:'you-soon', sec:'you', when:(s,h) => h('cultroad'), text:'The cult’s pilgrims know you. One of them said: “Soon.”'},
   {id:'you-ace', sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
   // Companions, as they join.
@@ -227,7 +227,7 @@ const JOURNAL = [
   {id:'c-vesper', sec:'comp', n:'Vesper', when:s => s.recruits.includes('vesper'), text:'A Spades thief the cult paid to find you, who decided not to sell. Yet.'},
   // The road, one entry per leg of the Discard as you reach it.
   {id:'r-ditch', sec:'road', n:'Ditchwater Road', when:s => s.cleared >= 0, text:'Where the courts dump what they don’t want. Bandits work the crossroads, and the crows are worse.'},
-  {id:'r-mire', sec:'road', n:'Mirefen', when:s => s.cleared >= 5, text:'A drowned country. The only ford is guarded by things that drink, and the cult has been defacing the old shrines.'},
+  {id:'r-mire', sec:'road', n:'Mirefen', when:s => s.cleared >= 5, text:'A drowned country. The only ford is guarded by creatures that hide in the water, and the cult has been defacing the old shrines.'},
   {id:'r-cinder', sec:'road', n:'Cinderwood', when:s => s.cleared >= 10, text:'The forest burned and kept burning. Imps feed the kilns; a cult preacher holds sermons for the ash.'},
   {id:'r-toll', sec:'road', n:'The Joker’s Toll', when:s => s.cleared >= 15, text:'The last road to the courts, walked by masked pilgrims. The courts’ banners lie trampled in the mud.'},
   // Found things.

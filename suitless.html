@@ -12,7 +12,7 @@
    COLOUR and TYPE: dark felt, gold for choices and what's live, suit colours for the four suits; system sans
    LAYOUT: one column at phone width; creation fits two short steps; the map scrolls from the ditch (bottom) to the toll gate (top), with seals on the road */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a}
-*{box-sizing:border-box;min-width:0}
+*{touch-action:manipulation;box-sizing:border-box;min-width:0}
 body.art-bg{background:linear-gradient(180deg,rgba(15,21,18,.55),rgba(15,21,18,.9) 70%),url(art/backgrounds/bg-creation.webp) center top/cover fixed,var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -313,13 +313,13 @@ const castle=c=>`<img class="keep" src="art/map/realm-${c.toLowerCase()}.webp" a
 const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.say};
 function renderRealm(){
   $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
-  const H=realmH(),roads=Object.values(REALM).map(([a,b])=>{const x=a*7.68,y=b/100*H+150,g=H*.9;return `<path d="M384 ${g}Q${(384+x)/2+(x<384?-20:20)} ${(g+y)/2+50} ${x} ${y}"/>`}).join('');
+  const H=realmH();
   const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">',ended=save.dun.done[SL.FINALE];
   const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
     const line=beat?'King beaten':!open?'Locked':n?`${n} of 20`:own?'Your court':'Open';
     return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small></button>`}).join('');
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
-  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/><g fill="none" stroke="#000" stroke-opacity=".5" stroke-width="18" stroke-linecap="round">${roads}</g><g fill="none" stroke="#8f7c52" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20">${roads}</g></svg>${courts}
+  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/></svg>${courts}
     <button class="place${all?ended?' beaten':' call':' shut'}" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, ${all?'open':'closed'}">${tent}<b>The Joker’s Stage</b><small>${ended?`${save.ends.length} of 3 endings`:all?'He’s waiting':'Closed'}</small></button>
     <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small></button>`;
 }

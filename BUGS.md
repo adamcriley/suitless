@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-050**
+Next number: **B-054**
 
 ---
 
@@ -28,6 +28,30 @@ Nothing open.
 ---
 
 ## Fixed
+
+### B-053 · Cards that belong to a companion missing from "Can't add now"
+- Where: Camp > Cards, e.g. Riptide for a Spades hero with Hearts as second suit
+- Type: UI | Priority: P2
+- Cause: the default list only held cards the character can use, so a companion's own cards looked lost
+- Status: Fixed. Cards you own in the character's suits that belong to someone else are listed there as "For Maren", and the card says who can use it (`othersCard()` in camp.html)
+
+### B-052 · The hand goes black for a moment between turns
+- Where: Battle, when the turn passes to another character
+- Type: UI | Priority: P2
+- Cause: each new card was an empty black box until its picture had loaded and been unpacked
+- Status: Fixed. The whole party's cards are loaded when the fight opens, and the old cards stay until the new ones are ready (`warmHand()` and `drawHand()` in battle.html)
+
+### B-051 · Camp button off the right edge of a court map on iPhone
+- Where: Night Court map, just after entering, iPhone
+- Type: UI | Priority: P2 | Device: phone
+- Actual: a double tap had zoomed the page, which pushed the button off the edge (Adam confirmed: pinching back brought it into view)
+- Status: Fixed. Double-tap zoom is off on every page (`touch-action`); pinch zoom still works
+
+### B-050 · Wildcard Strike used the Suitless's suit, whoever played it
+- Where: Battle: Maren (Hearts) playing it beside a Spades hero
+- Type: Gameplay | Priority: P2
+- Actual: it applied Shocked, not Soaked
+- Status: Fixed. It applies the status of the suit of whoever plays it, and the card panel says which (`attack()` and `perks()` in battle.html)
 
 ### B-049 · Ash's year of searching didn't fit the timeline
 - Where: Story: Ash joins, the journal, the Queen of Diamonds

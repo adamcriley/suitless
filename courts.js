@@ -95,7 +95,7 @@ const ENEMIES = {
 // sky/wall/lamp: colours for the drawn stand-in map and battle backdrops, until the art is made.
 // Stages: n name, foes, rw the card for the first clear (null: extra shards instead), d one line for the map.
 const COURTS = {
- S:{name:'The Night Court', say:'“I know a door into the Night Court. Several, actually. Shall we?”', home:'“Home. Keep your back to a wall, and don’t answer to your name.”', recruit:'morrow', asks:'vesper', sky:['#0d0b1a','#2a2148'], wall:'#171329', lamp:'#a68af0',
+ S:{name:'The Night Court', say:'“I know a door into the Night Court. Several, actually. Shall we?”', home:'“Home. Keep your eyes and ears open, your name must be somewhere.”', recruit:'morrow', asks:'vesper', sky:['#0d0b1a','#2a2148'], wall:'#171329', lamp:'#a68af0',
   hook:'Where every secret in the realm is kept, and sold.',
   legs:['The Lampless Quarter','The Listening Halls','The Archive','The Quiet Throne'],
   stages:[

@@ -11,7 +11,7 @@
    COLOUR and TYPE: dark felt, gold for choices, suit colours per character; system sans
    LAYOUT: header, party picker, character strip, tabs; cards in three sections (in the deck, available, not found yet) with a deck panel */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;--sc:#b8ad98}
-*{box-sizing:border-box;min-width:0}
+*{touch-action:manipulation;box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:8px max(3vw,10px) 40px;display:flex;flex-direction:column;gap:10px}
@@ -189,6 +189,7 @@ const avail=(id,k)=>(save.owned[k]||0)-usedElsewhere(id,k);
 const legCount=d=>Object.entries(d).filter(([k])=>SL.CARDS[k].r==='Legendary').reduce((a,[,v])=>a+v,0);
 function why(id,k){
   const d=deckOf(id),c=SL.CARDS[k],inD=d[k]||0;
+  if(othersCard(id,k))return `Only ${usersOf(k).join(' and ')||'its owner'} can use ${c.n}.`;
   if(!SL.canUse(id,k,save))return `${info(id).n} can’t use ${SL.SUITS[c.s].n} cards yet.`;
   if(inD>=COPIES)return `Max ${COPIES} copies of ${c.n}.`;
   if(inD>=avail(id,k))return `No free ${c.n} cards${usedElsewhere(id,k)?': the rest are in other decks':''}.`;
@@ -197,6 +198,10 @@ function why(id,k){
   return '';
 }
 const canAdd=(id,k)=>!why(id,k);
+// Who in the party can use this card, by name.
+const usersOf=k=>SL.roster(save).filter(x=>SL.canUse(x,k,save)).map(nm);
+// A card of this character's suit that belongs to someone else (Riptide is Maren's). Shown under "Can't add now", so it doesn't look lost.
+const othersCard=(id,k)=>{const c=SL.CARDS[k];return !!(save.owned[k]&&!SL.canUse(id,k,save)&&(id==='hero'?SL.heroSuits(save):[SL.COMPANIONS[id].suit]).includes(c.s))};
 // The deck has no room for this card, but taking one out would fix it.
 const needsSwap=(id,k)=>SL.canUse(id,k,save)&&(deckOf(id)[k]||0)<Math.min(COPIES,avail(id,k))&&!canAdd(id,k);
 // Cards to offer when swapping: same type first, then the closest cost. At the Legendary limit, only Legendaries help.
@@ -269,19 +274,19 @@ function drawerHTML(){
 function deckPane(){
   const id=UI.who,d=deckOf(id),ap=applied();
   const U=universe(),found=U.filter(k=>save.found[k]).length;
-  const pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter);
+  const pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)||othersCard(id,k)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter);
   const by={cost:(a,b)=>SL.CARDS[a].c-SL.CARDS[b].c,rarity:(a,b)=>RV[SL.CARDS[b].r]-RV[SL.CARDS[a].r],name:()=>0}[UI.sort];
   const order=(a,b)=>by(a,b)||SL.CARDS[a].c-SL.CARDS[b].c||SL.CARDS[a].n.localeCompare(SL.CARDS[b].n);
   const newFirst=(a,b)=>(UI.first[b]?1:0)-(UI.first[a]?1:0)||order(a,b);
   // A card with copies in the deck and a spare shows in both of the first two sections, like two piles on a table.
   const left=k=>Math.max(0,avail(id,k)-(d[k]||0)),ready=k=>canAdd(id,k)||needsSwap(id,k);
   const inDeck=pool.filter(k=>d[k]).sort(order),free=pool.filter(k=>save.owned[k]&&ready(k)).sort(newFirst);
-  const stuck=pool.filter(k=>save.owned[k]&&!ready(k)&&(!d[k]||left(k)>0)).sort(order),locked=pool.filter(k=>!save.owned[k]).sort(order);
+  const stuck=pool.filter(k=>save.owned[k]&&!ready(k)&&(!d[k]||left(k)>0)).sort((a,b)=>SL.canUse(id,b,save)-SL.canUse(id,a,save)||order(a,b)),locked=pool.filter(k=>!save.owned[k]).sort(order);
   const tile=(k,kind)=>{const c=SL.CARDS[k],n=d[k]||0;
     if(kind==='locked')return `<button class="cc unf" data-card="${k}" aria-label="${c.n}, not found yet">${SL.cardFace(k,'art')}<span class="q" aria-hidden="true">?</span><span class="meta"><b>${c.n}</b><br>${SL.source(save,k)}</span></button>`;
     const cb=SL.canUse(id,k,save)?combo(k,ap):'';
     const note=kind==='deck'?`${n} in deck${left(k)?` · ${left(k)} spare`:''}`:kind==='free'?`${left(k)} spare${n?` · ${n} in deck`:''}`
-      :!SL.canUse(id,k,save)?`For ${SL.roster(save).filter(x=>SL.canUse(x,k,save)).map(nm).join(', ')||'others'}`:n>=COPIES?`Max ${COPIES} in deck`:'In other decks';
+      :!SL.canUse(id,k,save)?`For ${usersOf(k).join(', ')||'others'}`:n>=COPIES?`Max ${COPIES} in deck`:'In other decks';
     return `<button class="cc${kind==='deck'?' ind':kind==='stuck'?' out':''}" data-card="${k}" aria-label="${c.n}, ${n} in deck, ${left(k)} spare">${SL.cardFace(k,'art')}${save.fresh[k]?'<span class="nb">New</span>':''}${cb?'<span class="cbo" title="'+cb+'">Combo</span>':''}${kind==='deck'?`<span class="num" aria-hidden="true">×${n}</span><span class="minus" aria-hidden="true">−</span>`:kind==='free'?'<span class="plus" aria-hidden="true">+</span>':''}<span class="meta"><b>${c.n}</b><br>${note}</span></button>`};
   const tiles=(list,kind,none)=>list.length?`<div class="grid">${list.map(k=>tile(k,kind)).join('')}</div>`:`<div class="rule">${none}</div>`;
   const what=UI.filter==='All'?'cards':UI.filter.toLowerCase()+'s',spare=free.reduce((a,k)=>a+left(k),0);
