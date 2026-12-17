@@ -47,7 +47,7 @@ The sibling is never named in the Discard. They appear twice, masked: the pilgri
 
 Each companion has a reason to be on the road and a thread that pays off in their court in v0.9.
 - **Maren** (Hearts, Cleric): expelled from the Tide Court for healing cultists. Thinks she has seen your face in a tapestry in the Hearts court.
-- **Ash** (Diamonds, Sorcerer): a fire scholar chasing burned records. Obsessed with why your name burns off any page it's written on.
+- **Ash** (Diamonds, Sorcerer): a fire scholar who has chased burned holes for a lifetime, and has never seen one shaped like yours. Obsessed with why your name burns off any page it's written on.
 - **Brannoc** (Clubs, Fighter): an old soldier who deserted the Clubs. Recognises your sword stance but won't say from where.
 - **Vesper** (Spades, Rogue): a thief paid by the cult to find you, who decides not to sell you. Yet.
 
@@ -158,7 +158,8 @@ Maren: Have we met? There's a tapestry in the Court of Hearts… no. Never mind.
 **Ash (Diamonds, Sorcerer)**
 Ash: Don't move. Don't. Just… write your name. Here.
 You write it. The ink smokes, curls, and is gone.
-Ash: Fire doesn't do that. I would know. I've been following the cult's burned records for a year and every one of them has a hole exactly that shape.
+Ash: Fire doesn't do that. I would know. I've chased burned holes my whole life: ledgers, letters, whole libraries. I know every shape a burn can leave.
+Ash: I don't know that one. That one's new.
 Ash: I'm coming with you. Not for you. For the hole.
 
 **Brannoc (Clubs, Fighter)**

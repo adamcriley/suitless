@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-046**
+Next number: **B-050**
 
 ---
 
@@ -28,6 +28,29 @@ Nothing open.
 ---
 
 ## Fixed
+
+### B-049 · Ash's year of searching didn't fit the timeline
+- Where: Story: Ash joins, the journal, the Queen of Diamonds
+- Type: Gameplay | Priority: P2
+- Actual: Ash had chased the hole for a year, but the Suitless was only just cast out
+- Status: Fixed with Adam's idea: Ash has chased burned holes for a lifetime, and this shape is new (story.js, story-courts.js, STORY.md). The sibling's "a year too late" became "too late" for the same reason.
+
+### B-048 · Wildcard Strike could drop before the Pale Deuce
+- Where: Rewards: random drops and packs
+- Type: Balance | Priority: P2
+- Actual: the Deuce's Legendary dropped after the first clear of stage 12
+- Status: Fixed. It stays out of drops and packs until the Deuce falls (`unmet()` in data.js). Anyone who already has one keeps it.
+
+### B-047 · The battle log linked card names inside other names
+- Where: Battle log
+- Type: UI | Priority: P3
+- Actual: "Leech" in "Tide Leech" opened the Leech card. Also "Reshuffle" in "The Reshuffle", "King's Silence" in "The King's Silence" and "Grudge" in "Old Grudge"
+- Status: Fixed (`LOGNAMES` in battle.html)
+
+### B-046 · Set cards in the back row were cut off at the top
+- Where: Battle, the labels along the top of the scene
+- Type: UI | Priority: P2
+- Status: Fixed. The back row's labels sit a little lower (`.lab.back` in battle.html)
 
 ### B-045 · Wide enemies were squashed sideways on phones
 - Where: Battle, phone width: root hounds, storm crows and ravens

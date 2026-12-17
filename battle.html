@@ -68,7 +68,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 /* Labels: back row along the top, front row along the bottom. The status line is only there when there are statuses,
    so a back-row label grows downwards and a front-row label grows upwards. */
 .lab{position:absolute;left:clamp(46px,var(--x),calc(100% - 46px));width:88px;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 5px 4px;background:rgba(8,12,10,.86);border:1px solid #2c3a30;border-radius:8px;color:var(--ink);cursor:pointer;font:inherit}
-.lab.back{top:5px}.lab.front{bottom:4px}
+.lab.back{top:11px}.lab.front{bottom:4px}
 .lab.on{border-color:var(--gold);box-shadow:0 0 10px rgba(216,178,90,.5)}.lab.on.foe{border-color:#d0453b;box-shadow:0 0 10px rgba(208,69,59,.5)}
 .lab .nm{font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lab .nm.sm{font-size:11px;letter-spacing:-.2px}.lab .nm.xs{font-size:9.5px;letter-spacing:-.5px}
@@ -679,9 +679,12 @@ const bonusAt=n=>n>=3?Math.min(n-1,partyKnows('highnote')?8:4):n===2&&partyKnows
 const chainBonus=()=>bonusAt(S.chain.n);
 const beat=()=>S.chain.n>0&&!S.chain.held&&!S.beatUsed&&partyKnows('keepbeat');   // Keep the Beat is still there to save the chain
 // The log as the player reads it: card names open the card, gold words (statuses, chain…) open their meaning.
-const LOGRX=new RegExp(`\\b(${Object.values(SL.CARDS).map(c=>c.n).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})\\b`);
+// Names with a card's name inside them (Tide Leech, The Reshuffle) are found first and stay plain text.
+const LOGNAMES=[...Object.values(SL.ENEMIES).flatMap(e=>[e.n,...(e.sk||[]).map(x=>x[1])]),...Object.values(SL.COMPANIONS).map(c=>c.n),...JSON.stringify(SL.SKILLS).match(/"n":"[^"]+"/g).map(x=>x.slice(5,-1))]
+  .filter(n=>Object.values(SL.CARDS).some(c=>c.n!==n&&n.includes(c.n))&&!Object.values(SL.CARDS).some(c=>c.n===n));
+const LOGRX=new RegExp(`\\b(${[...Object.values(SL.CARDS).map(c=>c.n),...LOGNAMES].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})\\b`);
 const LOGID=Object.fromEntries(Object.entries(SL.CARDS).map(([k,c])=>[c.n,k]));
-const logHTML=m=>m.split(LOGRX).map((p,i)=>i%2?`<button type="button" class="lk" data-zoom="${LOGID[p]}">${SL.esc(p)}</button>`:SL.kwText(p)).join('');
+const logHTML=m=>m.split(LOGRX).map((p,i)=>i%2?!LOGID[p]?SL.esc(p):`<button type="button" class="lk" data-zoom="${LOGID[p]}">${SL.esc(p)}</button>`:SL.kwText(p)).join('');
 function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,90)}
 
 // The short name on an enemy's label when the full one won't fit: "The King", "Speaker B". Nothing when it fits.

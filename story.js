@@ -42,7 +42,8 @@ const JOIN = {
   ash:[
     ['ash', 'Don’t move. Don’t. Just… write your name. Here.'],
     ['', 'You write it. The ink smokes, curls, and is gone.'],
-    ['ash', 'Fire doesn’t do that. I would know. I’ve followed the cult’s burned records for a year, and every one of them has a hole exactly that shape.'],
+    ['ash', 'Fire doesn’t do that. I would know. I’ve chased burned holes my whole life: ledgers, letters, whole libraries. I know every shape a burn can leave.'],
+    ['ash', 'I don’t know that one. That one’s new.'],
     ['ash', 'I’m coming with you. Not for you. For the hole.']],
   brannoc:[
     ['', 'Brannoc watches you clean your blade. He says nothing for a long time.'],
@@ -213,7 +214,7 @@ const JOURNAL = [
   // What we know of you: the mystery, one line at a time.
   {id:'you-ditch', sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one will say your name, and you can’t remember it. You called yourself {name}.'},
   {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc knows where from and won’t say.'},
-  {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, the same hole Ash has found in the cult’s burned records.'},
+  {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, and leaves a hole in a shape Ash has never seen.'},
   {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Court of Hearts.'},
   {id:'you-price', sec:'you', when:(s,h) => h('join-vesper'), text:'The cult is paying a fortune to find you. Nobody pays that much for a nobody.'},
   {id:'you-coin', sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you once had that coin, and don’t anymore.'},
@@ -221,7 +222,7 @@ const JOURNAL = [
   {id:'you-ace', sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
   // Companions, as they join.
   {id:'c-maren', sec:'comp', n:'Maren', when:s => s.recruits.includes('maren'), text:'A cleric of Hearts, turned out of the Tide Court for healing the wrong people. Gentle until pushed. Thinks she knows your face.'},
-  {id:'c-ash', sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has spent a year chasing the cult’s burned records. Travels with you for the mystery, or so Ash says.'},
+  {id:'c-ash', sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has chased burned holes for a lifetime, and has never seen one shaped like yours. Travels with you for the mystery, or so Ash says.'},
   {id:'c-brannoc', sec:'comp', n:'Brannoc', when:s => s.recruits.includes('brannoc'), text:'An old soldier who left the Clubs. Says little, misses nothing, and recognised your guard.'},
   {id:'c-vesper', sec:'comp', n:'Vesper', when:s => s.recruits.includes('vesper'), text:'A Spades thief the cult paid to find you, who decided not to sell. Yet.'},
   // The road, one entry per leg of the Discard as you reach it.

@@ -615,8 +615,9 @@ const later = k => CARDS[k].c===0;
 // After that, the hero of their suit can find and use them too.
 // A court's set (CARDS court) is found in that court: first clears, and some of its drops (courtCard). Once its King has fallen the set joins
 // the packs and the market too. Legendaries (boss) only ever come from beating the Jack, the Queen and the King.
+// Wildcard Strike is the Pale Deuce's prize, so it can't drop or come in a pack before the Deuce falls (Adam, 17 December 2026).
 const waits = (s, k) => !!COMPANIONS[CARDS[k].own]?.court && !s.recruits.includes(CARDS[k].own);
-const unmet = (s, k) => !!CARDS[k].court && (!!CARDS[k].boss || !s.kings.includes(CARDS[k].court)) || waits(s, k);
+const unmet = (s, k) => k==='wildcard' && s.cleared<DISCARD || !!CARDS[k].court && (!!CARDS[k].boss || !s.kings.includes(CARDS[k].court)) || waits(s, k);
 // Camp lists a court's cards as "not found yet" from the first visit to that court.
 const unseen = (s, k) => waits(s, k) || !!CARDS[k].court && s.courts[CARDS[k].court]==null && !s.owned[k];
 // A Rare or Epic from court c's set that someone here can use (Rares four times as often), or null.
@@ -735,7 +736,7 @@ function source(s, k){
   STAGES.slice(0, DISCARD).forEach((st,i)=>{ if(rewardId(st.rw, s.hero.suit)===k) out.push(`First clear of stage ${i+1}, ${st.n}`); });
   const usable = roster(s).some(id=>canUse(id,k,s));
   if(later(k)){ const at = Object.keys(FREEBIE).find(x => FREEBIE[x]===k); if(at && !s.once[k]) out.push(`One for sale in ${CT.COURTS[at] ? CT.COURTS[at].name.replace(/^The/, 'the') : 'a court'}’s market`); else if(!out.length) out.push('Found later, in the courts'); }
-  else if(usable) out.push(c.r==='Legendary' ? 'Rare drops and packs' : 'Random drops, packs and the market');
+  else if(usable) out.push(c.r==='Legendary' ? (unmet(s, k) ? 'Rare drops and packs after that' : 'Rare drops and packs') : 'Random drops, packs and the market');
   else { const m = Object.values(COMPANIONS).find(m=>m.suit===c.s); out.push(m ? `Drops once ${m.n} joins` : 'Drops later'); }
   return out.join(' · ');
 }

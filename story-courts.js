@@ -209,7 +209,7 @@ const COURTS = {
     ['queenD', 'Yes. It’s a very good pen.']],
    guest:[
     ['', 'The page for that winter has a hole burned clean through it, in the shape of a name.'],
-    ['ash', 'That’s it. That’s the hole. A year of my life, and there it is.'],
+    ['ash', 'That’s it. That’s the hole. A whole life of burned paper, and only two like it: this page, and yours.'],
     ['queenD', 'We were paid for our seal. All four courts were. Your own court asked, and each King put his stamp on it, and the Joker supplied the fire.'],
     ['ash', 'It needed four seals. So it isn’t something he can do alone. He can’t just take a name. Somebody has to hand it over.'],
     ['queenD', 'You’re wasted on honesty, you know.']]},
@@ -315,7 +315,7 @@ const REVEALS = [
  // 1. Always your own court: your sibling is alive, and serves him.
  {n:'The smallest mask', lines:[
   ['', 'The King is down. In the quiet, someone starts to clap, slowly, from the gallery.'],
-  ['pilgrim', 'You did it. You actually came back and did it. A year too late, but still.'],
+  ['pilgrim', 'You did it. You actually came back and did it. Too late, but still.'],
   ['', 'A small white mask. You’ve seen it twice before: on Cult Road, and in the Deuce’s ashes.'],
   ['', 'They take it off.'],
   ['', 'You know the face the way you know your own hands. There’s no name to go with it. There’s only the certainty, like falling, that you taught this person to swim.'],

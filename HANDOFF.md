@@ -178,5 +178,8 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - Skills and how they show (13 December 2026): Fierce (the +1/+2 enemy damage from `FIERCE`) is now shown as an enemy skill: a red chip in the hit sums, in the enemy pop-up and in the map's stage info (built). Still to do: per-enemy skills in the courts, and the party's skill-tree skills shown the same way in green.
 - Story question (STORY.md, decision 7): the draft gives two endings to everyone and a third for all eight dungeons. Adam to confirm.
 
+- **Free cards stay in the starter decks** (Adam, 17 December 2026): Ash keeps two Ember Tonics, Rowan two Hold Fasts. Tested without the Tonics: stages 10 to 20 about 17 points harder for heroes who have Ash by then, so taking them out would mean retuning the Discard.
+- **Later (Adam, 17 December 2026):** put Chapter 1 on itch.io.
+
 ## Playtesting
 Adam is playtesting v0.9 beta and logging issues in `BUGS.md`. Fix in batches by priority.
