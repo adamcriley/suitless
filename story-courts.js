@@ -17,7 +17,7 @@ const COURTS = {
     ['', 'The gate of the Night Court has no guards and no torches. It never did. You know that, and you don’t know how.'],
     ['vesper', 'You used to come in over that wall. Third stone from the left is loose. I loosened it.'],
     ['', 'Your hand finds the third stone before you look for it.'],
-    ['vesper', 'They’ll have heard us by now. They heard us a week ago. Keep walking like you own the place.'],
+    ['vesper', 'They’ll have heard us by now. Keep walking like you own the place.'],
     ['hero', 'Did I?'],
     ['vesper', 'You guarded it. Around here that’s better than owning. People ask fewer questions.']],
    guest:[
@@ -31,7 +31,7 @@ const COURTS = {
     ['jackS', 'Well. The stranger with my captain’s walk.'],
     ['jackS', 'I was told you were nobody. I was told it four times, by four people, and not one of them could look at me.'],
     ['vesper', 'Then step aside, Jack.'],
-    ['jackS', 'I guard the door. You taught me that, whoever you are. You said the door doesn’t care who’s right.']],
+    ['jackS', 'I guard the door. Someone taught me that, whoever they are. They said the door doesn’t care who’s right.']],
    guest:[
     ['jackS', 'An Ace with no name, a thief with a price on their head and a door with me in front of it.'],
     ['jackS', 'I know what you want. I know who told you to want it. I even know how this ends.'],
@@ -42,7 +42,7 @@ const COURTS = {
     ['morrow', 'It’s open. It’s always been open. Nobody who put me here was brave enough to check.'],
     ['morrow', 'They had me curse people for them. Debtors, rivals, a cook. Then I asked what the cook had done.'],
     ['', 'Morrow looks at you, and then at the air around you, with interest.'],
-    ['morrow', 'Someone has taken a very large bite out of you. I’ve only ever seen a hole that shape from the outside.'],
+    ['morrow', 'Someone has taken a very large bite out of you. I’ve never seen a hole that big before.'],
     ['morrow', 'I would like to meet whoever did it. Professionally.'],
     ['vesper', 'Oh good. Another cheerful one.']]},
   queenBefore:{n:'The Queen of Spades',
@@ -71,8 +71,8 @@ const COURTS = {
     ['', 'Vesper stops in front of an empty chair and doesn’t make a joke.'],
     ['vesper', 'I sat there for nine days. I was eleven. I’d stolen bread, and I’d been told if I waited politely there’d be a pardon.'],
     ['vesper', 'There isn’t a pardon. There’s no one behind that door. It’s a wall. I checked, on day nine.'],
-    ['vesper', 'So I learned doors.'],
-    ['', 'Vesper turns the chair to face the window, and you go on.']]},
+    ['vesper', 'So I learned to open doors.'],
+    ['', 'Vesper turns the chair to face the window.']]},
   kingBefore:{n:'The King of Spades',
    own:[
     ['', 'The King of Spades doesn’t look up. He hasn’t spoken in ten winters, they say. A clerk stands beside him to read what he writes.'],
@@ -177,7 +177,7 @@ const COURTS = {
     ['', 'The road ahead is paved with coins, worn smooth. All the faces have been walked off them.']]},
   jack:{n:'The Jack of Diamonds',
    own:[
-    ['jackD', 'I’ve got a receipt for you. Honest. One Ace, used, sold as seen.'],
+    ['jackD', 'I’ve got a receipt for you. Honest. One Ace, used, sold as is.'],
     ['jackD', 'Can’t read who signed it. Can’t read who’s on it. But I know I was sick for a week after, and I’ve never been sick over money in my life.'],
     ['ash', 'You could let us through. For free. As an experiment.'],
     ['jackD', 'Free? Here? They’d hang me.']],
@@ -195,7 +195,7 @@ const COURTS = {
   queenBefore:{n:'The Queen of Diamonds',
    own:[
     ['queenD', 'You’re early. You’re also dead, or written off, which is the same page.'],
-    ['queenD', 'I can tell you what you cost to train, to the coin. I can tell you what you earned us. I can’t tell you your name, and it has put the whole year out of balance.'],
+    ['queenD', 'I can tell you what you cost to train, to the penny. I can tell you what you earned us. I can’t tell you your name, and it has put the whole year out of balance.'],
     ['ash', 'She’s upset. That’s what it looks like when she’s upset.']],
    guest:[
     ['queenD', 'You’ll want to see the ledger. Everybody wants to see the ledger.'],
@@ -248,14 +248,14 @@ const COURTS = {
   jack:{n:'The Jack of Clubs',
    own:[
     ['jackC', 'Halt. Name.'],
-    ['hero', '{name}.'],
+    ['hero', 'Ace.'],
     ['jackC', 'That’s not on the list.'],
     ['jackC', 'I had an officer once who told me a list is only as good as whoever wrote it. I can’t remember who. I think about it on every watch.'],
     ['jackC', 'Still. It’s not on the list.']],
    guest:[
-    ['jackC', 'Nobody has come past this post in thirty-one years.'],
+    ['jackC', 'Nobody has come past this post in years.'],
     ['brannoc', 'I did. Going the other way.'],
-    ['jackC', '“Nobody has come past this post in thirty-one years,” says the report. I wrote that report for you, Brannoc. I only had the one lie in me.']]},
+    ['jackC', '“Nobody has come past this post in years,” says the report. I wrote that report for you, Brannoc. I only had the one lie in me.']]},
   join:{n:'Rowan joins', lines:[
     ['', 'The oak is as wide as a house and burnt up one side. Someone stands in front of it with bare feet and both arms out.'],
     ['rowan', 'You’re treading on the seedlings. Everyone treads on the seedlings.'],
@@ -281,10 +281,10 @@ const COURTS = {
     ['', 'She hands you a tin whistle on a cord, the kind they give to children. It’s been in her breast pocket. She doesn’t say whose it was.']],
    guest:[
     ['queenC', 'We weren’t the only wall. All four courts had people up there that night. I could see your court’s torches across the valley.'],
-    ['queenC', 'There was an Ace on your wall. Stood there all night, in front of a shut gate, like I did. Followed the order, like I did.'],
+    ['queenC', 'There was an Ace at your court too. Stood there all night, in front of a shut gate, like I did. Followed the order, like I did.'],
     ['queenC', 'Then, about dawn, whoever it was took off their cloak and threw it down.'],
     ['', 'Nobody says anything. You’re cold, suddenly, across the shoulders.'],
-    ['queenC', 'I had a cloak. I’ve still got it.']]},
+    ['queenC', 'I’ve still got my cloak.']]},
   thread:{n:'The postern', lines:[
     ['', 'Brannoc has stopped in front of a small door in the thickest part of the wall. It’s been bricked up.'],
     ['brannoc', 'Told you I deserted.'],
@@ -418,7 +418,7 @@ const DUNS = {
     ['maren', 'Can you do that?'],
     ['vesper', 'Nobody else was going to.'],
     ['', 'Vesper takes the Clerk’s stamp and does them one at a time, all the way down the stair. The last is the child’s petition: PARDONED. It goes in an inside pocket.'],
-    ['', 'Then they leave by the window. Vesper shows them how.']]}},
+    ['', 'Then they leave by the door. Vesper shows them how.']]}},
  // Lark: who kept the singing loud.
  H1:{
   before:{n:'From the top', lines:[
@@ -727,7 +727,7 @@ const FOES = {
  speaker:'Priests who speak to the forest for the court. Lately the forest has started answering back.',
  hound:'Bred from wolves and kept on the forest floor until roots grew through them. They track by scent, and by what the trees tell them.',
  siegehand:'Crews for the Briar Court’s engines. Nobody has ever attacked the Briar Court. They drill every morning anyway.',
- jackC:'Has stood at the same post for thirty-one years, and written one lie in his report, for Brannoc.',
+ jackC:'Has stood at the same post for years, and written one lie in his report, for Brannoc.',
  queenC:'Held the gate that winter, by her order and in her voice. She hasn’t slept a night through since, and would give the order again.',
  kingC:'The first one honest enough to call you Ace. He has waited ten winters for someone to come and hit him for the vote nobody took.',
  axemaster:'Has never missed a quota, or looked up. The King wants gates, and gates want oak.',

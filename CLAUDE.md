@@ -26,6 +26,7 @@ Game files sit at the repo root next to the docs (GitHub Pages serves them at `<
 - `fonts/`: the card fonts (Cinzel, Crimson Text) bundled locally, loaded by `fonts/fonts.css`, so the game works offline.
 - `tools/playtest.mjs` (+ `tools/playtest/`): headless playtester that plays thousands of fights and reports issues (see Testing).
 - `tools/stats.mjs`: reads the play stats files friends send (put them in `playerdata/`, git-ignored) and writes `reports/players.md`: first-try wins, tries, grades, parties, cards, skills, how one stage went with different builds, and what beats people. Prefer this over the playtester's guesses when there are enough real fights.
+- `tools/dialog.mjs`: writes every story scene in the order a player meets them, then every journal entry (with what unlocks it) and every enemy description, to `reports/dialog.md` for reading through (`node tools/dialog.mjs`, instant). It reads the game's own files, so run it again after editing the story.
 - `tools/sim.mjs`: the older balance bot, which plays in a real browser (see Testing).
 - `bugs/`: screenshots for bug entries, named by id (`bugs/B-012.png`).
 - `BUGS.md` (repo root): the bug log. `HANDOFF.md`: where the project stands and what's decided. `STORY.md`: the story outline (the forgotten champion), told through scenes and a camp journal; Adam edits it.

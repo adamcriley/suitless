@@ -52,7 +52,7 @@ const JOIN = {
     ['brannoc', 'Hm. I left the Clubs. Deserted, they’d say. Going your way, if you’ll have an old man.'],
     ['', 'He doesn’t answer the question you didn’t ask.']],
   vesper:[
-    ['vesper', 'Good news: the cult is paying very well for you. Bad news: I’ve decided not to sell.'],
+    ['vesper', 'Bad news: the cult is paying very well for you. Good news: I’ve decided not to sell.'],
     ['vesper', 'Yet. Don’t make that face, it’s a compliment. Nobody pays that much for a nobody.'],
     ['vesper', 'So I’d like to know what you’re worth. I’ll tag along until I find out.']],
 };
@@ -68,8 +68,7 @@ const SCENES = {
     ['bandit', 'Another one the courts threw out. Look at it, trying to stand.'],
     ['', 'You stand.'],
     ['bandit', 'Got a name, ditch-thing?'],
-    ['', 'You open your mouth. Nothing comes.'],
-    ['hero', '{name}. It’ll do.']]},
+    ['', 'You open your mouth. Nothing comes.']]},
   'warden-before':{at:10, n:'The toll', lines:[
     ['warden', 'Toll’s due. In the Joker’s coin.'],
     ['warden', 'Don’t have any? No. You wouldn’t. Not anymore.']]},
@@ -87,12 +86,12 @@ const SCENES = {
     ['', 'One of them, smaller than the rest, stops. Looks at you for too long.'],
     ['pilgrim', 'Soon.'],
     ['', 'Then the crowd closes, and they’re gone.'],
-    [{pick:['vesper','maren','brannoc','ash']}, {vesper:'Friend of yours? No? They seemed very sure.', maren:'That one knew you. I’d swear to it.',
+    [{pick:['vesper','maren','brannoc','ash']}, {vesper:'Friend of yours? No? That seemed personal.', maren:'That one knew you. I’d swear to it.',
       brannoc:'Small. Young, maybe. Walked like they’d had training.', ash:'Did anyone else feel that? Like a struck match.'}]]},
   'deuce-before':{at:20, n:'The herald', lines:[
     ['', 'The Pale Deuce bows, low and slow, the way a servant bows to a master.'],
     ['deuce', 'The Discard was meant to keep you. I intend to put you back where you belong.'],
-    ['deuce', 'The Joker sends its regards. It remembers you fondly. It remembers everything.']]},
+    ['deuce', 'The Joker sends his regards. He remembers you fondly. He remembers everything.']]},
   'deuce-after':{at:20, n:'Ace', lines:[
     ['', 'The Deuce kneels in the ash and looks up at you, almost tender.'],
     ['deuce', '…Ace.'],
@@ -105,7 +104,7 @@ const SCENES = {
     ['first', {maren:'An Ace. Of course. You never once let me finish patching you up.',
       ash:'An Ace whose name burns off paper. I have so many questions.',
       brannoc:'Knew that was a guard only taught in the courts.',
-      vesper:'An Ace. I should have charged the cult double.'}],
+      vesper:'An Ace. I should charge the cult double.'}],
     ['', 'Behind them, a masked figure steps out of the fleeing cultists, lifts the Deuce’s card from the ashes, and is gone.']]},
   closing:{at:20, n:'The Gate', lines:[
     ['', 'The Gate of the Courts stands open.'],
@@ -213,7 +212,7 @@ const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:id.starts
 const has = s => id => seen(s).includes(id);
 const JOURNAL = [
   // What we know of you: the mystery, one line at a time.
-  {id:'you-ditch', sc:['opening'], sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one can say your name, and you can’t remember it. You called yourself {name}.'},
+  {id:'you-ditch', sc:['opening'], sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one can say your name, and you can’t remember it.'},
   {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc thinks he knows where from and won’t say.'},
   {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, and leaves a hole in a shape Ash has never seen.'},
   {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Courts.'},

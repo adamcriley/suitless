@@ -17,17 +17,53 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-065**
+Next number: **B-071**
 
 ---
 
 ## Open
 
-Nothing open.
+### B-070 · Map subtitle is cut off on phones
+- Where: Map > top bar, e.g. the Discard once cleared: "Wren · cleared · 64…"
+- Type: UI | Priority: P3 | Device: phone (390px)
+- Steps: open the map with a long road subtitle (name, progress, S count and shards)
+- Expected: the whole line fits, or the least useful part goes first
+- Actual: the shard count is cut off (found in the 21 December 2026 screenshot sweep)
+- Status: Open (after the beta)
 
 ---
 
 ## Fixed
+
+### B-069 · Foil progress ignores S wins from before foils existed
+- Where: Market > Foil; Camp > card pop-up (foil progress)
+- Type: Gameplay | Priority: P3
+- Cause: `noteS()` only counts S wins from 20 December 2026 on, so players who'd earned S grades before had to start from zero
+- Status: Fixed (21 December 2026, uncommitted bundle). Older saves count their past S wins once from the play log (`swinsFromLog()`, `s.swinsLog`); each card keeps the higher count, so nothing is counted twice. This device's log only; dailies aren't in it
+
+### B-068 · Market buys happen on a single tap
+- Where: Market (the Discard's and each court's): cards, packs, foils, Legendary copies
+- Type: UI | Priority: P2
+- Cause: every buy button spent shards on the first tap, so a stray tap while scrolling could spend them
+- Status: Fixed (21 December 2026, uncommitted bundle). Buying takes two taps: the first turns the button pale gold with "Tap again" ("Tap again to buy" on packs) for 4 seconds (`sure()` in shop.html). Checked at 390px
+
+### B-067 · The battle header never names the fight
+- Where: Battle > header
+- Type: UI | Priority: P3
+- Cause: the header always said "Suitless", so mid-fight there was no way to see which stage, dungeon fight or daily it was
+- Status: Fixed (21 December 2026, uncommitted bundle). It shows "12. Ember Kiln", "The Pardon Door · 2 of 3" or "Daily challenge", with "v0.9 beta" small underneath; long names end in "…". Checked at 390px and 1280px
+
+### B-066 · Continue says "stage 20" after a road is finished
+- Where: Home screen > Continue; Load a character list
+- Type: UI | Priority: P3
+- Cause: the label used `nextStage()`, which stays on a finished road's last stage, so a player past the Pale Deuce read "Continue · Wren, stage 20"
+- Status: Fixed (21 December 2026, uncommitted bundle). `whereNow()` in data.js names the place once its road is done ("Continue · Wren, the Discard"), otherwise the next stage ("the Night Court, stage 1")
+
+### B-065 · Early players keep free cards that no longer drop
+- Where: Saves from before 14 December 2026 (decks, collection)
+- Type: Balance | Priority: P2
+- Cause: Bandage, Rally and extra Ember Tonics came from drops and packs before free cards became starter-only, so early friends had up to 3 Bandages and 2 Rallies in their decks (seen in the play stats)
+- Status: Fixed (21 December 2026, uncommitted bundle). `trimFree()` runs once per save: each free card goes down to what a player could have today, every copy taken is paid back at its market price, decks get a spare card in its place, and the map says so once. Adam's choice: trim and pay shards
 
 ### B-064 · Pack opening shows the card fronts first, then flips to the backs
 - Where: Market > Buy a pack
