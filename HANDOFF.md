@@ -70,7 +70,8 @@ Fights last 2.5 to 4.8 rounds. An S is about 1 win in 4. Visited second, third o
 Where the two players differ most (Hearts, Clubs), enemies guard and heal each other, so hitting the wrong one costs a lot.
 
 ### To do by hand
-- **Redeploy the Google Sheet script for cloud saves (21 December 2026).** `tools/sheet/fights-sheet.gs` now also keeps characters (a Saves tab it makes by itself). Until it's redeployed, the game says it can't reach the cloud and plays on as before. Apps Script, paste the whole file, then Deploy > Manage deployments > edit > Version: New version > Deploy. The address stays the same.
+- **Redeploy the Google Sheet script again for the crash log (21 December 2026, after the cloud-save redeploy).** It adds an Errors tab. Same steps.
+- **Redeploy the Google Sheet script for cloud saves (21 December 2026, done).** `tools/sheet/fights-sheet.gs` now also keeps characters (a Saves tab it makes by itself). Until it's redeployed, the game says it can't reach the cloud and plays on as before. Apps Script, paste the whole file, then Deploy > Manage deployments > edit > Version: New version > Deploy. The address stays the same.
 - **Cloud saves (21 December 2026):** a save name and 4-digit PIN, asked for (skippable) on character creation; one name holds many characters; Load a character on the home screen; an existing save gets a one-time "Keep your save safe" card; the map's ⋯ menu has Cloud save. Characters are also kept on the phone (the shelf), so several characters work with or without the cloud.
 
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
@@ -158,6 +159,12 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - One player left stage 14 four times in round 1 (restarting for a better opening).
 
 ## Still open
+- **After the beta (agreed with Adam, 21 December 2026), most important first:**
+  1. Watch someone who has never played, silently, for their first 15 minutes; note every pause and wrong tap.
+  2. Sound: card play, hits, statuses, victory and defeat, one music loop per area. The game is silent today.
+  3. Code clean-up, a step at a time with the playtester before and after: cards in one place (today the text is in data.js `CARDS` and the effects in battle.html `C`), battle.html split into a few files, very long lines broken up (camp.html has one of 2,455 characters).
+  4. Small polish from the screenshot sweep: the map's subtitle is cut off on phones ("Wren · cleared · 64…").
+  5. Check the sheet's Errors tab after each round of friends' play.
 - Adam to confirm the defaults listed in the planning doc's "Decisions for Adam".
 - **Skill trees are next** (Adam, 15 December 2026): build them before any more companion balance. Balance waits for one pass once every skill is in play; the list for it: Rowan 3–6 behind with every hero (Thorn Field and Splinter Storm measured weak), Tamsin −7 with a Diamonds hero, court cards the Recommended build never picks, court fights tuned above the Discard. **Rules decided with Adam (15 December 2026):**
   - Every character gets the same points (companions who join late start level): 3 from the Pale Deuce, 1 from each King, 7 in all. Every court can then be tuned for a known number of points, in any order.

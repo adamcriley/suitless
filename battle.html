@@ -19,10 +19,10 @@ button{font:inherit;color:inherit}
 .wrap{max-width:760px;min-height:100svh;margin:0 auto;padding:8px max(3vw,10px) 10px;display:flex;flex-direction:column;gap:8px}
 header{display:flex;align-items:center;justify-content:space-between;height:40px;position:relative}
 h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
-.hl{display:flex;align-items:center;gap:8px}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
+.hl{display:flex;align-items:center;gap:8px;min-width:0}.hl h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
 .panel .row2{display:flex;gap:8px}.panel .row2 .btn{flex:1;display:grid;place-items:center;text-decoration:none}.panel .row2 .btn:not(.main){color:var(--ink)}
 .corner{display:flex;align-items:center;gap:8px;position:relative}
-.ver{font-size:13px;color:var(--dim);white-space:nowrap}.ver i{font-style:normal}@media(max-width:380px){.ver i{display:none}}
+.ttl{display:flex;flex-direction:column;min-width:0;line-height:1.15}.ver{font-size:11px;color:var(--dim);white-space:nowrap}.mapl,.gbtn{white-space:nowrap;flex:none}
 .gbtn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);background:var(--felt2);font-size:14px;cursor:pointer}
 .gbtn b{color:var(--gold);font-size:17px;margin-left:2px}
 .pop{position:absolute;top:calc(100% + 6px);right:0;width:min(330px,calc(100vw - 20px));z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.6)}
@@ -227,10 +227,9 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 <body>
 <div class="wrap">
   <header>
-    <div class="hl"><a class="mapl" id="mapLink" href="suitless.html#map">← Map</a><h1>Suitless</h1></div>
+    <div class="hl"><a class="mapl" id="mapLink" href="suitless.html#map">← Map</a><div class="ttl"><h1>Suitless</h1><span class="ver">v0.9 beta</span></div></div>
     <div class="corner">
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
-      <span class="ver">v0.9<i> beta</i></span>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
       <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button><button id="speedBtn">Enemy cards: slow</button></div></div>
@@ -483,7 +482,9 @@ const STEADY=RUN?RUN.steady:STAGE!=null&&/\/steady$/.test(location.hash);
 const DAILY=DAYM&&SAVE?SL.dailyToday(SAVE,DAYM[1]):null;
 const rule=k=>!!DAILY&&DAILY.rule.k===k;   // the daily challenge's rule (data.js DAILY_RULES)
 if(rule('overcharged'))METER=3;
-const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'suitless.html#world':'suitless.html#map';   // the finale and the daily challenge are on the world map
+const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'suitless.html#world':'suitless.html#map';
+// The header names the fight, so a player always knows where they are (21 December 2026).
+{const h=document.querySelector('.hl h1');if(h&&STAGE!=null)h.textContent=DAILY?'Daily challenge':RUN?`${SL.DUNGEONS[RUN.id].n} · ${FIGHTNO} of 3`:`${SL.stageNo(STAGE)}. ${SL.STAGES[STAGE].n}`}   // the finale and the daily challenge are on the world map
 if(RUN||DAILY)document.getElementById('mapLink').href=BACK;
 const boon=k=>!!RUN&&RUN.boons.includes(k);   // dungeons.js BOONS
 const ENC=SAVE&&SL.STAGES[STAGE]?SL.STAGES[STAGE]:null;

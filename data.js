@@ -470,6 +470,8 @@ const stageName = i => dunOf(i) ? DN.D[dunOf(i)].n : courtOf(i) ? `${CT.COURTS[c
 // s.at is a stage index, 'm0'-'m3' (a market in the Discard), 'mS' (a court's market) or 'dS1' (a dungeon); roadOf says which map that's on.
 const roadOf = at => typeof at === 'number' ? courtOf(at) : /^[md][SHDC]/.test(at || '') ? at[1] : null;
 const nextStage = s => { const c = roadOf(s.at); return courtAt(c) + Math.min(19, doneIn(s, c)); };
+// Where a character stands, for the home screen and the character list: the next stage, or the place once its road is done.
+const whereNow = s => { const c = roadOf(s.at); return (doneIn(s, c) >= 20 ? (c ? CT.COURTS[c].name : 'the Discard') : stageName(nextStage(s))).replace(/^Stage/, 'stage').replace(/^The /, 'the '); };
 // Your own court comes first. Once its King has fallen, the others open, in any order.
 const courtOpen = (s, c) => s.cleared >= DISCARD && (c === s.hero.suit || s.kings.includes(s.hero.suit));
 // How many Kings had fallen before this one: 0-3. Courts get tougher with it (courts.js TUNE step and fierce).
@@ -608,6 +610,27 @@ async function sendFights(){
   sending = false;
   if(done && getLog().fights.some(f => f.n > getLog().sent)) sendFights();
 }
+// ---------- crash log ----------
+// Errors players never see on their own (Adam, 21 December 2026): any uncaught error is kept on the phone (suitless.errs, at most
+// 20, repeats counted) and sent to the Errors tab of Adam's sheet. Only the message, where in the code, the page, the kind of device
+// and the balance code: no names. Same rules as fight results: not from localhost, and not when sending is turned off.
+const ERRS = 'suitless.errs';
+function noteErr(msg, at){ msg = String(msg || '').slice(0, 300); if(!msg || /^Script error\.?$/.test(msg)) return;   // "Script error." comes from browser add-ons
+  const L = peek(ERRS, []), page = typeof location !== 'undefined' ? (location.pathname.split('/').pop() || 'index.html') + location.hash.slice(0, 30) : '';
+  const same = L.find(e => e.msg === msg && e.at === at && e.page === page);
+  if(same) same.n++; else { L.push({msg, at:String(at || '').slice(0, 120), page, n:1, t:new Date().toISOString().slice(0, 16)}); if(L.length > 20) L.shift(); }
+  keep(ERRS, L); setTimeout(sendErrs, 2000); }
+let errBusy = false;
+async function sendErrs(){
+  const L = peek(ERRS, []); if(errBusy || !L.length || !SEND_URL || !sendOn() || typeof fetch !== 'function' || typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === 'file:') return;
+  errBusy = true;
+  try{ const r = await fetch(SEND_URL, {method:'POST', body:JSON.stringify({game:'suitless', kind:'err', v:balance(), dev:String(navigator.userAgent).slice(0, 200), errs:L}), headers:{'Content-Type':'text/plain'}, keepalive:true});
+    if((await r.text()).includes('ok')) keep(ERRS, peek(ERRS, []).slice(L.length)); }catch(e){} errBusy = false; }
+if(typeof addEventListener === 'function'){
+  addEventListener('error', e => noteErr(e.message, `${String(e.filename || '').split('/').pop()}:${e.lineno}:${e.colno}`));
+  addEventListener('unhandledrejection', e => noteErr(e.reason && (e.reason.message || e.reason), e.reason && e.reason.stack ? String(e.reason.stack).split('\n')[1] : ''));
+  setTimeout(sendErrs, 3000);   // anything left from last time
+}
 // ---------- cloud saves ----------
 // A save name and a 4-digit PIN keep a player's characters in Adam's sheet (tools/sheet/fights-sheet.gs, the Saves tab), so they
 // can carry on from another phone or browser (Adam, 21 December 2026). One name holds any number of characters. The PIN is never
@@ -645,7 +668,7 @@ function play(s){ shelve(); const sh = shelf(); delete sh[s.cid]; keep(CHARS, sh
 // Every character on this phone, the one being played first, then the rest by when they were last played.
 function chars(){ const s = load(); return [...(s ? [s] : []), ...Object.values(shelf()).sort((a, b) => (b.upd || 0) - (a.upd || 0))]; }
 // A line about how far a character has got, for lists (also sent to the sheet as Progress).
-const howFar = s => { try{ const k = (s.kings || []).length; return `${SUITS[s.hero.suit].n} · ${k ? `${k} King${k > 1 ? 's' : ''} · ` : ''}${stageName(nextStage(s)).replace(/^Stage/, 'stage')}`; }catch(e){ return SUITS[s.hero.suit] ? SUITS[s.hero.suit].n : ''; } };
+const howFar = s => { try{ const k = (s.kings || []).length; return `${SUITS[s.hero.suit].n} · ${k ? `${k} King${k > 1 ? 's' : ''} · ` : ''}${whereNow(s)}`; }catch(e){ return SUITS[s.hero.suit] ? SUITS[s.hero.suit].n : ''; } };
 // Deleting a character: off this phone, and out of the cloud if it's this save name's.
 function forget(s){ if(!s) return; const a = account(); if(mine(s)) ask({kind:'del', name:a.name, key:a.key, cid:s.cid}); dirt(s.cid, 0); const sh = shelf(); delete sh[s.cid]; keep(CHARS, sh); if(load() && load().cid === s.cid) wipe(); }
 let cloudT = null, pushing = false;
@@ -1076,5 +1099,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>`;
-return {account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

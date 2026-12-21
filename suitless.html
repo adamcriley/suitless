@@ -268,7 +268,7 @@ const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[
 function renderTitle(){
   const cloud=SL.cloudOn(),a=SL.account();
   $('contBtn').disabled=!save||UI.syncing;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
-  $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${save.hero.name}, ${SL.stageName(SL.nextStage(save)).replace(/^Stage/,'stage')}`:'Continue';
+  $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${save.hero.name}, ${SL.whereNow(save)}`:'Continue';
   $('loadBtn').hidden=!(cloud||SL.chars().length>1);   // a new phone has nothing here yet, but can sign in
   $('keepCard').hidden=!(cloud&&save&&!a&&!localStorage.getItem('suitless.keepLater'));
   $('savedAt').textContent=a&&cloud?`Saved to the cloud as ${a.name}.`:'Progress is saved on this device.';

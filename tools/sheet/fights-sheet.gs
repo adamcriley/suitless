@@ -29,6 +29,7 @@ function doPost(e){
     if(body.length > 200000) return reply('bad');
     let d; try { d = JSON.parse(body); } catch(err){ return reply('bad'); }
     if(d && d.game === 'suitless' && SAVEKINDS.indexOf(d.kind) >= 0) return saves(d);
+    if(d && d.game === 'suitless' && d.kind === 'err') return errors(d);
     if(!d || d.game !== 'suitless' || !ID.test(String(d.player)) || !Array.isArray(d.fights) || d.fights.length > 50) return reply('bad');
     const sh = sheet(), last = sh.getLastRow();
     // Fights already received (a phone that lost its connection sends again): same player and fight number.
@@ -93,6 +94,19 @@ function savesSheet(){
   return sh;
 }
 const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
+// ---------- crash log ----------
+// Errors from players' phones (data.js noteErr), one row each: when, the page, the message, where in the code, how many times, the device.
+const ERRSHEET = 'Errors', EHEAD = ['Received', 'Happened', 'Page', 'Message', 'Where', 'Times', 'Balance', 'Device'];
+function errors(d){
+  if(!Array.isArray(d.errs) || d.errs.length > 20) return reply('bad');
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = book.getSheetByName(ERRSHEET);
+  if(!sh){ sh = book.insertSheet(ERRSHEET); sh.appendRow(EHEAD); sh.setFrozenRows(1); sh.getRange('A:H').setNumberFormat('@'); }
+  const rows = d.errs.filter(e => e && typeof e.msg === 'string').map(e => [new Date().toISOString(), text(e.t, 16), text(e.page, 60), text(e.msg, 300), text(e.at, 120), Number(e.n) || 1, text(d.v, 16), text(d.dev, 200)]);
+  if(rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, EHEAD.length).setValues(rows);
+  return reply('ok');
+}
 
 // Opening the address in a browser shows this, which is a quick way to check the deployment works.
 function doGet(){ return reply('Suitless play stats: ready. ' + Math.max(0, sheet().getLastRow() - 1) + ' fights so far.'); }
