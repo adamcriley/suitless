@@ -429,7 +429,7 @@ function roadBetween(y0,y1){const out=[],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/
 // Each court's painted road (art/map/court-s.webp…) was painted over a sketch of COURTROAD, so moving its BENDS means painting again.
 const roadArt=c=>c?`art/map/court-${c.toLowerCase()}.webp`:'art/map/discard.webp';
 /* ---------- the realm: where you choose a court ---------- */
-const REALM={H:[19.5,60],S:[29,25],D:[71,25],C:[80.5,60]};   // the middle of each court, as % across and % down
+const REALM={H:[19.5,65],S:[28,18],D:[72,18],C:[80.5,65]};   // the middle of each court, as % across and % down (spread out 21 December 2026 so no labels overlap from phone to laptop)
 const realmH=()=>Math.round(Math.max(940,Math.min(1800,768*(innerHeight-50)/Math.min(innerWidth,760))));   // the drawing is as tall as the screen
 const castle=c=>`<img class="keep" src="art/map/realm-${c.toLowerCase()}.webp" alt="" draggable="false">`;
 const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.say};
@@ -448,9 +448,9 @@ function renderRealm(){
     return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small>${open?sLine(c):''}</button>`}).join('');
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
   $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/></svg><div class="tot" role="status"><span>★ <b>${sAll}</b>/100 stages at S</span><span>⚔ <b>${dWon()}</b>/8 dungeons</span></div>${courts}
-    <button class="place${all?ended?' beaten':' call':' shut'}" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, ${all?'open':'closed'}">${tent}<b>The Joker’s Stage</b><small>${ended?`${save.ends.length} of 3 endings`:all?'He’s waiting':'Closed'}</small></button>
+    <button class="place${all?ended?' beaten':' call':' shut'}" data-tent="1" style="left:50%;top:43%;width:22cqw" aria-label="The Joker’s Stage, ${all?'open':'closed'}">${tent}<b>The Joker’s Stage</b><small>${ended?`${save.ends.length} of 3 endings`:all?'He’s waiting':'Closed'}</small></button>
     ${boardHTML()}
-    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small>${sLine(null)}</button>`;
+    <button class="place" data-discard="1" style="left:54%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small>${sLine(null)}</button>`;
 }
 function openRealmPop(c){
   closePop();const C=SL.COURTS[c],S2=SL.SUITS[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,k=SL.stepOf(save,c),ask=own?SL.recruitAt(save,3):C.asks,m=SL.COMPANIONS[ask],[x0,y0]=REALM[c],new2=SL.COMPANIONS[C.recruit];
@@ -467,7 +467,7 @@ function seatRealm(x0,y0,el){
   const r=p.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-20)scrollBy({top:r.top<64?r.top-70:r.bottom-innerHeight+90,behavior:calm()?'auto':'smooth'});
 }
 // The notice board: the daily challenge (data.js dailyToday). It glows until today's is won. Without its picture yet, it borrows the battle seal.
-const BOARD=[50,69];
+const BOARD=[18,88];   // bottom left, opposite the camp button (Adam, 21 December 2026)
 function boardHTML(){
   const T=SL.dailyToday(save),won=SL.dailyWon(save),n=SL.dailyStreak(save);
   return `<button class="place${won?' beaten':' call'}" data-board="1" style="left:${BOARD[0]}%;top:${BOARD[1]}%;width:21cqw" aria-label="Notice board: the daily challenge, ${won?'won today':T.rule.n}"><img class="keep" src="art/map/realm-board.webp" alt="" draggable="false" onerror="this.onerror=null;this.src='art/map/seal-battle.webp'"><b>Daily challenge</b><small>${won?`Won today${n>1?` · ${n} days`:''}`:`Today: ${T.rule.n}`}</small></button>`;
