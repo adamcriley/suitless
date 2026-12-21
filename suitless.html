@@ -344,7 +344,7 @@ function openTent(){
   const bad=['hero',...(mine?mine.party:save.party)].some(x=>{const n=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return n<10||n>20});
   const state=mine?`<p class="says"><b>Your run: fight ${mine.at+1} of 3${mine.offer?', and a boon to pick':''}.</b><br>${['hero',...mine.party].map(x=>`${nm(x)} ${mine.hp[x]?`${mine.hp[x].hp}/${mine.hp[x].max}`:'full'}`).join(' · ')}</p>`
     :other?`<p class="says">You have a run going in <b>${SL.DUNGEONS[other.id].n}</b>. Going in here gives it up.</p>`:'';
-  const acts=bad?'<a class="btn main" href="camp.html">Fix decks at camp</a>':mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`
+  const acts=bad?`<a class="btn main" href="${campAt()}">Fix decks at camp</a>`:mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`
     :`${won?'<a class="btn" href="ending.html">Choose another ending</a>':''}${steady?`<button class="btn" data-run="${id}" data-steady="1">Steady hand</button>`:''}<button class="btn main" data-run="${id}">${won?'Face him again':'Go in'}</button>`;
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${D.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${D.n}</b><span class="kind">The finale</span></div><p>${D.d}</p>
     <p class="gr">Three fights in a row. Health carries over, and you pick a boon after each of the first two.</p><div class="esk foes sk"><span><b>The Joker</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
@@ -354,12 +354,14 @@ function enterRealm(note){closePop();if(walking)walking.stop();UI.realm=true;his
   const b=document.querySelector('.place.call');if(b&&innerHeight<700)b.scrollIntoView({block:'center'});if(note)say(note,7000)}
 function enterCourt(c){save.courts[c]??=0;save.clit[c]??=0;save.at=SL.courtAt(c)+Math.min(19,SL.doneIn(save,c));SL.store(save);enterMap()}
 
+// Camp from the world map opens as camp.html#world, so its "← Map" link comes back here instead of to a road (B-061).
+const campAt=()=>UI.realm?'camp.html#world':'camp.html';
 function renderMap(){
   $('realmBtn').hidden=save.cleared<20||!!UI.realm;$('realmBtn').classList.toggle('hot',save.cleared>=20&&done()>=20);$('world').className='world';
-  const at=$('party');at.innerHTML=`<a class="pty" href="camp.html" aria-label="Your party. Open camp to change it.">${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty"></span>').join('')}</a>`;
+  const at=$('party');at.innerHTML=`<a class="pty" href="${campAt()}" aria-label="Your party. Open camp to change it.">${heroAv()}${[0,1].map(k=>save.party[k]?compAv(save.party[k]):'<span class="av empty"></span>').join('')}</a>`;
   const fresh=Object.keys(save.fresh||{}).length;
   $('campFab').innerHTML=`<img src="art/map/seal-camp.webp" alt="">Camp${fresh?`<span class="new">${fresh} new</span>`:''}`;
-  $('campFab').setAttribute('aria-label',`Camp: party and decks${fresh?`, ${fresh} new cards`:''}`);
+  $('campFab').href=campAt();$('campFab').setAttribute('aria-label',`Camp: party and decks${fresh?`, ${fresh} new cards`:''}`);
   $('findBtn').hidden=true;
   if(UI.realm){renderRealm();return}
   $('world').style.aspectRatio=`${MAPW}/${MAPH}`;

@@ -21,7 +21,7 @@ const SKILLS = {
   early:  o => `Deals ${o.n} more damage to anyone who hasn’t acted yet this round.`,
   rage:   o => `Below half health, deals ${o.n} more damage.`,
   rally:  o => `While this enemy stands, the others deal ${o.n} more damage.`,
-  thief:  () => 'The first hit it lands each turn steals 1 energy.',
+  thief:  () => 'Its first hit each turn steals 1 energy, even if blocked.',
   // when it's attacked
   evade:  o => `The first hit on it each round deals ${o.n} less.`,
   plate:  o => `Every hit on it deals ${o.n} less.`,

@@ -235,7 +235,7 @@ const SKILLS = {
     {id:'twicewound',  from:'tamsin', x:'Your set cards trigger twice before they’re used up.'},
     {id:'strangle',    from:'rowan',  x:'When your turn ends, every Rooted enemy takes 3.'},
     {id:'deepening',   from:'morrow', x:'Hexed deals 3 for each status instead of 2.'}]}]}],
-  first:'Joker’s Gambit', ults:[
+  first:'Joker’s Gambit', firstX:'Deal 8 physical to every enemy and Mark them.', ults:[
    {id:'fullhouse', n:'Full House', x:'For each different suit in the party, deal 4 damage to every enemy and apply that suit’s status.'},
    {id:'newdeal',   n:'New Deal',   x:'Throw away your hand and draw five new cards. The next 2 cards you play this turn cost nothing.'}]},
  maren:{br:[
@@ -251,7 +251,7 @@ const SKILLS = {
    {id:'saltspray',   n:'Salt Spray',     x:'When Maren’s set card triggers, the attacker becomes Soaked.'},
    {id:'seawall',     n:'Sea Wall',       x:'Maren’s set cards block 4 more.'},
    {id:'turningtide', n:'Turning Tide',   x:'Damage blocked by Maren’s set cards also hits the attacker.'}]}],
-  first:'High Tide', ult:{id:'reckoning', n:'Reckoning Tide', x:'Deal water damage to every enemy equal to the HP your party is missing, up to 16.'}},
+  first:'High Tide', firstX:'Heal all allies 10, clear their statuses, Soak every enemy.', ult:{id:'reckoning', n:'Reckoning Tide', x:'Deal water damage to every enemy equal to the HP your party is missing, up to 16.'}},
  ash:{br:[
   {n:'Flame', sk:[
    {id:'whiteheat',   n:'White Heat',     x:'Burning deals 1 more to enemies while Ash is standing.'},
@@ -265,7 +265,7 @@ const SKILLS = {
    {id:'fireproof',   n:'Fireproof',      x:'Ash’s own cards no longer cost Ash HP.'},
    {id:'deepbreath',  n:'Deep Breath',    x:'The first card Ash plays each turn with a printed cost of 4 or more costs 1 less.'},
    {id:'overchannel', n:'Overchannel',    x:'Ash’s attacks with a printed cost of 3 or more deal 4 more.'}]}],
-  first:'Inferno', ult:{id:'supernova', n:'Supernova', x:'Put out every enemy’s fire. Each takes 8 fire damage for each turn its fire had left, up to 24.'}},
+  first:'Inferno', firstX:'Every enemy: deal 6 fire, +6 if Burning. Apply Burning.', ult:{id:'supernova', n:'Supernova', x:'Put out every enemy’s fire. Each takes 8 fire damage for each turn its fire had left, up to 24.'}},
  brannoc:{br:[
   {n:'Arms', sk:[
    {id:'heavyhands',  n:'Heavy Hands',    x:'Brannoc’s attacks deal 3 more while Brannoc has a card set.'},
@@ -279,7 +279,7 @@ const SKILLS = {
    {id:'thickskin',   n:'Thick Skin',     x:'Brannoc has 8 more HP.'},
    {id:'stepin',      n:'Step In',        x:'Once per fight, when a hit would defeat the Suitless, Brannoc takes it instead.'},
    {id:'oldscars',    n:'Old Scars',      x:'Brannoc’s attacks deal 1 more for every 4 HP Brannoc has lost, up to 6.'}]}],
-  first:'Earthshatter', ult:{id:'laststand', n:'Last Stand', x:'Until Brannoc’s next turn, every hit on the party lands on Brannoc, who can’t fall below 1 HP.'}},
+  first:'Earthshatter', firstX:'Deal 6 earth to every enemy and Root them.', ult:{id:'laststand', n:'Last Stand', x:'Until Brannoc’s next turn, every hit on the party lands on Brannoc, who can’t fall below 1 HP.'}},
  lark:{br:[
   {n:'Rhythm', sk:[
    {id:'upbeat',      n:'Upbeat',         x:'The chain bonus starts at chain 2, with +1.'},
@@ -293,7 +293,7 @@ const SKILLS = {
    {id:'lownotes',    n:'Low Notes',      x:'Hushed takes 4 off the next hit instead of 2.'},
    {id:'funeral',     n:'Funeral March',  x:'Sea Shanty also applies Hushed.'},
    {id:'deepsorrow',  n:'Deep Sorrow',    x:'Soaked enemies deal 2 less with every hit.'}]}],
-  first:'Crescendo', ult:{id:'lament', n:'Lament', x:'Every enemy becomes Soaked and deals half damage until Lark’s next turn.'}},
+  first:'Crescendo', firstX:'Every ally becomes Inspired. The chain grows by 2.', ult:{id:'lament', n:'Lament', x:'Every enemy becomes Soaked and deals half damage until Lark’s next turn.'}},
  tamsin:{br:[
   {n:'Traps', sk:[
    {id:'barbedwire',  n:'Barbed Wire',    x:'When a trap springs on a Rigged enemy, it takes 4 more.'},
@@ -307,7 +307,7 @@ const SKILLS = {
    {id:'biggercharge',n:'Bigger Charge',  x:'Tamsin’s attacks deal 5 more to Rigged enemies.'},
    {id:'accelerant',  n:'Accelerant',     x:'Tamsin’s attacks deal 5 more to Burning enemies.'},
    {id:'remote',      n:'Remote Trigger', x:'The first attack Tamsin aims at a Rigged enemy each turn also deals 8 to every other enemy.'}]}],
-  first:'Killbox', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
+  first:'Killbox', firstX:'Every enemy becomes Rigged and Burning.', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
  rowan:{br:[
   {n:'Thorns', sk:[
    {id:'bristling',   n:'Bristling',      x:'Enemies who hit an ally with Barkskin take 2.'},
@@ -321,7 +321,7 @@ const SKILLS = {
    {id:'claws',       n:'Claws',          x:'Rowan’s attacks deal 2 more while Rowan has Barkskin.'},
    {id:'ripandtear',  n:'Rip and Tear',   x:'Rowan’s attacks deal 2 more to Rooted enemies.'},
    {id:'beastform',   n:'Beast Form',     x:'Rowan’s first attack each turn strikes twice while Rowan has Barkskin.'}]}],
-  first:'Overgrowth', ult:{id:'eldergrove', n:'Elder Grove', x:'Allies who have Barkskin keep it for the rest of the fight.'}},
+  first:'Overgrowth', firstX:'Every ally gains Barkskin. Root every enemy.', ult:{id:'eldergrove', n:'Elder Grove', x:'Allies who have Barkskin keep it for the rest of the fight.'}},
  morrow:{br:[
   {n:'Curses', sk:[
    {id:'longhex',     n:'Long Hex',       x:'Hexed lasts a turn longer when Morrow applies it.'},
@@ -335,7 +335,7 @@ const SKILLS = {
    {id:'dread',       n:'Creeping Dread', x:'Hexed enemies deal 1 less with each hit.'},
    {id:'paralysing',  n:'Paralysing Fear',x:'Hexed enemies can’t steal energy or cut the chain.'},
    {id:'nightmare',   n:'Nightmare',      x:'The first time an enemy has 4 statuses, it loses its next turn. Once per enemy.'}]}],
-  first:'Pall of Ruin', ult:{id:'requiem', n:'Black Requiem', x:'Deal 5 lightning to every enemy for each of its statuses. If any fall, revive a fallen ally at half HP.'}},
+  first:'Pall of Ruin', firstX:'Every enemy becomes Hexed, Shocked and Marked.', ult:{id:'requiem', n:'Black Requiem', x:'Deal 5 lightning to every enemy for each of its statuses. If any fall, revive a fallen ally at half HP.'}},
  vesper:{br:[
   {n:'Shadows', sk:[
    {id:'slippery',   n:'Slippery',      x:'The first hit on the party each round deals 1 less.'},
@@ -349,7 +349,7 @@ const SKILLS = {
    {id:'lighttouch', n:'Light Touch',   x:'Siphon Cut deals 2 more.'},
    {id:'deeppockets',n:'Deep Pockets',  x:'Up to 2 energy the party didn’t spend carries over to the next round.'},
    {id:'payday',     n:'Payday',        x:'Vesper’s first attack each turn deals 1 more for each energy the party has left after paying, up to 8.'}]}],
-  first:'Thousand Cuts', ult:{id:'vault', n:'Empty the Vault', x:'Steal all the enemies’ energy.'}}
+  first:'Thousand Cuts', firstX:'Deal 3 lightning to a random enemy, 6 times.', ult:{id:'vault', n:'Empty the Vault', x:'Steal all the enemies’ energy.'}}
 };
 // Points: the same for everyone, so a companion who joins late starts level. 3 for the Pale Deuce, 1 for each King beaten (s.kings).
 const SKILLMAX = 7;
@@ -358,6 +358,11 @@ const skillPoints = s => DEV && s.testPts ? SKILLMAX : Math.min(SKILLMAX, (s.cle
 const treeCost = t => t.b.reduce((a, n) => a + n, 0) + (t.cap ? 1 : 0);
 // The hero's tree also keeps pick (the three borrowed skills) and suit2 (the second suit); cap is which of their two ultimates (1 or 2).
 const ultsOf = id => SKILLS[id].ults || [SKILLS[id].ult];
+// The ultimate a character uses now: their first one (first, firstX: keep word for word with ULT in battle.html), or the capstone once learned.
+// Camp shows it as a card in the Cards tab; its picture is ultArt() below.
+const ultNow = (s, id) => { const t = treeOf(s, id), u = t.cap ? ultsOf(id)[t.cap-1] : {n:SKILLS[id].first, x:SKILLS[id].firstX}; return {n:u.n, x:u.x, cap:!!t.cap}; };
+// The ultimate as a card face, like the one in the battle hand: ★ for its cost (it costs nothing once the meter is full).
+const ultCard = (s, id, cls='') => { const u = ultNow(s, id); return faceHTML({img:`art/cards/${ultArt(s, id)}.webp`, n:u.n, c:0, ch:'★', ca:'free when the meter is full', t:'Ultimate', x:u.x}, cls); };
 function treeOf(s, id){
   const t = (s.skills || {})[id], none = {b:[0,0,0], cap:0}; if(id==='hero') Object.assign(none, {pick:[], suit2:null});
   if(!SKILLS[id] || !t) return none;
@@ -777,7 +782,9 @@ const TICON = {
 const small = img => img.replace(/^art\/cards\//, 'art/cards/small/');
 function faceHTML(o, cls=''){
   const full = /\bfull\b/.test(cls), pic = full ? o.img : small(o.img);
-  return `<span class="cf ${cls}" role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>84?' long xl':o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
+  // A zoomed card sits on its small picture (already loaded, since the card was on screen), so it never shows black while the big one loads.
+  const under = full && o.img.startsWith('art/cards/') ? ` style="background:url('${small(o.img)}') center/cover"` : '';
+  return `<span class="cf ${cls}"${under} role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>84?' long xl':o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];
@@ -793,7 +800,7 @@ const KEYWORDS = [
   ['If enemy attacks', /If (?:an )?enemy attacks/, 'A reaction that guards the whole party. It is revealed and used up the next time an enemy attacks any of your characters, unless that character has a reaction of their own set. A card that works several times stays set until its last use. Until then, its owner can’t set another.'],
   ['Set reaction', /set reaction/, 'A face-down reaction waiting in a character’s slot. Enemy reactions show as a card back.'],
   ['Fierce', /\bFierce\b/, 'An enemy skill: every hit of their attack cards deals more damage, +1 from stage 6, +2 from stage 16, and more in the courts. It shows as a red chip in the sums on the card panel.'],
-  ['Statuses', /\bstatus(?:es)?\b/, 'Burning, Soaked, Shocked, Rooted and Marked. Each suit applies one: Hearts Soaked, Diamonds Burning, Clubs Rooted, Spades Shocked, Suitless Marked.'],
+  ['Statuses', /\bstatus(?:es)?\b/, 'Shown as icons on a character’s label; tap them to see each one. Harmful: Burning, Soaked, Shocked, Rooted and Marked (each suit applies one: Hearts Soaked, Diamonds Burning, Clubs Rooted, Spades Shocked, Suitless Marked), plus Hushed, Rigged and Hexed. Helpful: Inspired, Barkskin, Encore, Hidden, Last Stand and a shield. Cleansing removes only harmful ones. Silenced and Lament aren’t statuses.'],
   ['Burning', /\bBurning\b/, 'The bearer takes 2 damage at the end of each of its turns, for 2 turns. If it is also Rooted it burns for 4 instead (Wildfire). Soaked puts it out, and it cancels with Barkskin.'],
   ['Soaked', /\bSoak(?:ed)?\b/, 'Lasts 2 turns. Lightning against a Soaked target is Conducted: +50% damage, and the shock jumps to another Soaked foe. Soaked and Burning cancel each other.'],
   ['Shocked', /\bShocked\b/, 'The bearer’s next card costs 1 more energy (ultimates too). Shocked and Rooted cancel each other.'],
@@ -809,12 +816,12 @@ const KEYWORDS = [
   ['Shield', /\ba shield\b/, 'Takes damage before HP does. It holds up to 6 and stays until it is used up.'],
   ['Silenced', /\bSilenced\b/, 'Loses their next turn. It isn’t a status, so it can’t be copied, counted or cleansed.'],
   ['Challenged', /\bChallenged\b/, 'Enemies must aim their attacks at this character until their next turn. Attacks on the whole party still hit everyone.'],
-  ['King’s Peace', /\bKing’s Peace\b/, 'Shared by the whole party. The next hits on any of you deal no damage. Statuses still land.'],
+  ['King’s Peace', /\bKing’s Peace\b/, 'Shared by the whole party. The next hits on any of you deal no damage. Statuses still land, and energy is still stolen.'],
   ['Barkskin', /\bBarkskin\b/, 'A helpful status. Every hit on the bearer deals 3 less, for 2 of their turns. Giving it again resets it to 2 turns. Barkskin and Burning cancel each other.'],
   ['Hushed', /\bHushed\b/, 'The bearer’s next hit deals 2 less, then Hushed is used up.'],
   ['Marked', /\bMark(?:ed)?\b/, 'The next physical hit on the bearer deals +3, then the Mark is used up.'],
   ['Chain', /\bchain\b/, 'Grows by 1 each time a different party member plays a card. It breaks when a party member ends their turn without playing one, and some enemy cards cut it shorter. Each new link also fills the ultimate meter.'],
-  ['Block', /\bblock\b/, 'Takes that much off the damage of the hit that set the reaction off.'],
+  ['Block', /\bblock\b/, 'Takes that much off the damage of the hit that set the reaction off. Only the damage: the card’s other effects, such as a status or stealing energy, still happen.'],
   ['Conducted', /\bConducted\b/, 'Lightning against a Soaked target: +50% damage, and the shock jumps to another Soaked foe.'],
   ['Wildfire', /\bWildfire\b/, 'Burning on a Rooted target deals 4 damage a turn instead of 2.'],
 ];
@@ -886,7 +893,7 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Playing cards:</b> the first card you can play is picked for you and shown large above the hand. Tap another card to pick it instead. For an attack or a card that needs a target, tap the target. Reactions, cards with no target and ultimates: tap Set, Play or Use. Discard throws away the picked card for 1 energy. Tap the large card to read it full size.</p>
 <p><b>Energy:</b> each side shares one pool, shown under the battle: yours on the left, the enemies' on the right. It starts at 4, grows by 1 a round (max 10) and refills at the start of each round. Unspent energy is lost.</p>
 <p><b>Chain:</b> each time a different party member plays a card, the chain grows by 1. At chain 3, attacks deal +2, rising to +4 at chain 5. A party member who ends their turn without playing a card breaks it, and some enemy cards cut it shorter. Tap the chain button for details.</p>
-<p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. Enemy reactions show as a card back.</p>
+<p><b>Reactions:</b> set face-down in a character's one slot; they trigger on the enemy's turn. A set card stays until it is used up or destroyed (most trigger once; Bramble Wall works 3 times), so you can't set another over it. A block only takes off damage: the hit's status, or the energy it steals, still lands. Enemy reactions show as a card back.</p>
 <p><b>Ultimates:</b> the card at the end of each hand, once you have a companion. The party shares one ultimate meter: each new link in the chain adds 1, and at 5 it glows gold. Whoever acts then can use their own ultimate for no energy, which empties the meter. A broken chain empties it too, and an enemy cut drains it by as much as it shortens the chain.</p>
 <p><b>Statuses:</b> shown as icons on each character's label, with the turns left. Tap a character to see what each one does. Burning deals 2 at the end of the bearer's turn. Soaked lasts 2 turns. Shocked makes the bearer's next card cost +1. Rooted makes the bearer act last next round. Marked adds 3 to the next physical hit. Some statuses help: Inspired makes the bearer's next card cost 1 less (Inspired and Shocked cancel each other). It doesn't stack: a second one fizzles, and the card panel warns you first. Rigged makes an enemy's next attack card backfire: each hit splits, half to its target and half back at it. Hexed deals 2 damage to an enemy at the start of its turn for each harmful status it has (Hexed included), for 2 turns. Barkskin takes 3 off every hit on the bearer for 2 turns; Barkskin and Burning cancel each other. Hushed takes 2 off the bearer's next hit. Encore makes the bearer's next attack card cost 1 less and play twice. Challenged means enemies must attack that character until their next turn. Enemies can’t aim at a Hidden character while someone else is standing. A shield takes damage before HP does. Last Stand sends every hit on the party to one character, who can’t fall below 1 HP. King’s Peace stops the next hits on the party. A Silenced enemy loses its next turn. Second Heart is shared by the party: the next hit that would defeat one of you leaves them at 1 HP, then heals 8. Cleansing removes only harmful statuses.</p>
 <p><b>Enemy skills:</b> from stage 6 enemies are Fierce: every hit of their attack cards deals +1 damage (+2 from stage 16). Skills show as red chips in the sums on the card panel, when you hold an enemy, and in the stage info on the map.</p>
@@ -894,5 +901,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>`;
-return {HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

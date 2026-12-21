@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-054**
+Next number: **B-064**
 
 ---
 
@@ -28,6 +28,68 @@ Nothing open.
 ---
 
 ## Fixed
+
+### B-063 · Art review: 11 pictures with mistakes or out-of-place details
+- Where: cards Ember Lash (six fingers), Parry (modern soldiers), Siphon Cut (floating knife), Rally (horn with two bells), Riposte (modern fencing mask, blade through a head), Thornfield (WWII infantry), Tamsin's ultimate (modern caps), Chain Reaction (WWII helmets and rifles); backdrops bg-dun-h1 (modern music stands), bg-dun-d1 (metal filing cabinets), bg-creation (three spades banners)
+- Type: Art | Priority: P3
+- Cause: prompts that didn't pin down the period ("soldiers", "duelist", "office"), so the generator reached for modern details
+- Status: Fixed. New art for all 11, Adam's pick of two each (Siphon Cut redone in purple, Riposte and Chain Reaction redone once more). Prompts in suitless-art-gen/manifest.csv (phase 15) now name medieval gear; bg-creation has exactly four banners, one per suit. 14 Ludo credits. Old pictures kept in suitless-art-gen/assets/raw-old/. Small copies and art/files.json updated
+
+### B-062 · Reward cards don't line up when only one has a label
+- Where: Battle > results, e.g. a second-dungeon replay: the plain card and the "Lucky find" one
+- Type: UI | Priority: P3
+- Cause: `rewardFace()` only adds a label above a card that has one, and the row (`.rwr`) lined cards up from the top, so the labelled card sat lower
+- Status: Fixed. The row lines its cards up along the bottom (`align-items:flex-end` on `.rwr` in battle.html), so the pictures match and a label sits above its own card
+
+### B-061 · Leaving camp goes to a road map, not back to the world map
+- Where: World map > Camp > "← Map"
+- Type: UI | Priority: P2
+- Cause: camp's back link always went to `suitless.html#map`, which opens the road the party stands on
+- Status: Fixed. From the world map, camp opens as `camp.html#world` (the Camp button, the party portraits and "Fix decks at camp" at the tent; `campAt()` in suitless.html), and camp's "← Map" then goes to `suitless.html#world`
+
+### B-060 · A character who falls on their own turn keeps the turn
+- Where: Battle > Court of Diamonds, the Jack (stage 7); any fight where the attacker can be hurt by their own attack
+- Type: Gameplay | Priority: P2
+- Steps: Morrow attacked the Jack of Diamonds and fell (Hidden Blades costs the attacker 2 HP; his traps can Rig the attacker). Play stats: 19 December 2026 05:05, a loss in which Morrow played no cards
+- Actual: the turn didn't end; you could still spend energy on Morrow's cards, which did nothing
+- Cause: a fallen character was only skipped at the start of a turn. The playtester's bots already stopped playing when theirs fell, so only real taps could do it
+- Status: Fixed. After the player's card or ultimate, `played()` in battle.html ends the turn if it felled the one playing it, with a line in the log
+
+### B-059 · Short Fuse art: the hand has six digits
+- Where: the Short Fuse card (Court of Diamonds Rare item)
+- Type: Art | Priority: P3
+- Cause: the prompt asked for a bomb "held in nervous fingers", and the generated hand came out with five fingers and a thumb
+- Status: Fixed. New art with no hands, Adam's pick of two (a brass bomb on a gambling table among coins and cards; new prompt in suitless-art-gen/manifest.csv, 1 Ludo credit). The old picture and the unused variation are kept in suitless-art-gen/assets/raw-old/
+
+### B-058 · Siphon Cut doesn't steal when its hit is blocked, though statuses still land
+- Where: Battle, any card that steals energy (Siphon Cut, Toll) hitting a set card, a shield, Barkskin or King's Peace
+- Type: Gameplay | Priority: P3
+- Cause: by design a blocked hit still applies its status, but the steal only happened if some damage got through, and only King's Peace explained the rule
+- Status: Fixed with Adam's call: a card's steal now works like its status and still happens when the hit is blocked, for both sides (`attack()` in battle.html). The Block and King's Peace definitions and How to play now say a block only takes off damage. The enemy skill Thief works the same way now ("Its first hit each turn steals 1 energy, even if blocked", courts.js)
+
+### B-057 · No way to see a character's current ultimate in camp
+- Where: Camp > Skills and Cards tabs
+- Type: UI | Priority: P2
+- Cause: the Skills tab only listed the capstone ultimates you could learn; the first ultimate (High Tide, Inferno…) wasn't shown anywhere outside battle, and its text only lived in battle.html
+- Status: Fixed with Adam's idea: the ultimate in use is the first card in the Cards tab's deck section, marked Ultimate, not counted in the deck. It changes when a capstone is learned or swapped, and its pop-up says how to change it (`ultNow()`, `ultCard()` in data.js; `ultTile()` and `detailHTML()` in camp.html). The first ultimates' text is copied into data.js SKILLS (`firstX`), and the playtester's card check flags it if it stops matching `ULT` in battle.html
+
+### B-056 · The Combo label only shows for lightning cards
+- Where: Camp > Cards, the "Combo" badge on a card and the "Combo:" line in its pop-up
+- Type: UI | Priority: P2
+- Cause: the check only understood "+4 if Soaked" wording and the five Discard statuses given by "Apply X", so lightning-on-Soaked was the only combo most parties ever met. It also put a wrong Wildfire hint on every fire card (Wildfire boosts Burning on a Rooted foe, not fire hits)
+- Status: Fixed. `combo()` in camp.html now reads the same `GIVES`/`WANTS` as the court build: every status, court ones included, however the card words it. Wildfire shows on cards that cause Burning or Rooted. The Discard Recommended build keeps the old check (`buildCombo()`), so stages 1–20 play as tuned
+
+### B-055 · Cards turn black in the battle panel and when examining a card
+- Where: Battle > the big card above the hand (your picked card, enemy cards, set cards firing); Camp, Market and map > examining a card
+- Type: UI | Priority: P2
+- Cause: the battle panel was rebuilt on every tap and threw its picture away each time (B-052 only fixed the hand), enemy card pictures weren't loaded ahead, and an examined card uses the full-size picture, which is black until it downloads
+- Status: Fixed. The panel keeps the picture it's showing (`keepArt()` in battle.html), every card in the fight is loaded when it opens (`warmHand()`), and an examined card sits on its small picture while the big one loads (`faceHTML()` in data.js)
+
+### B-054 · The "statuses" definition only names the five Discard statuses
+- Where: any card or log line with the gold word "statuses" (camp pop-up, battle, rewards)
+- Type: UI | Priority: P2
+- Cause: the `Statuses` entry in `KEYWORDS` (data.js) was written before the courts added Hushed, Rigged, Hexed, Barkskin, Encore and the rest
+- Status: Fixed. It now lists the harmful and helpful statuses, says Cleansing only removes harmful ones, and that Silenced and Lament aren't statuses
 
 ### B-053 · Cards that belong to a companion missing from "Can't add now"
 - Where: Camp > Cards, e.g. Riptide for a Spades hero with Hearts as second suit

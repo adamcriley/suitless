@@ -27,8 +27,28 @@ h2{margin:6px 0 0;font-size:16px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,150px));justify-content:space-between}}
 .cc{display:flex;flex-direction:column;gap:5px}.cc .meta{font-size:12px;color:var(--dim);line-height:1.35;flex:1}.cc .meta b{color:var(--ink);font-size:13px}.cc .btn{padding:0 6px;font-size:13px}
 .face{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}.face .cf,.face .drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}
-.pack{border:1px solid var(--gold);border-radius:12px;padding:10px 12px;background:#1d2218}.pack .grid{grid-template-columns:repeat(3,minmax(0,140px));margin-top:8px}
 .cc.chase .face{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.5)}.hint.one{color:#ffd98a}.hint.one b{color:var(--gold)}
+/* Opening a pack: the three cards rise face-down, flip one by one, and wait for a tap (openPackView). */
+.pk{position:fixed;inset:0;z-index:70;background:rgba(5,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;cursor:pointer;animation:pkfade .25s ease-out}
+.pk h2{margin:0;font:700 20px/1.2 Cinzel,Georgia,serif;color:var(--gold)}
+.pkr{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+.pkf{width:min(30vw,150px);display:flex;flex-direction:column;align-items:center;gap:6px;perspective:900px;animation:pkrise .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*.14s)}
+.pkf .in{position:relative;width:100%;aspect-ratio:4/7;transform-style:preserve-3d;transform:rotateY(180deg);animation:pkflip .55s ease-in-out forwards;animation-delay:calc(.75s + var(--i)*.4s)}
+.pkf .bk,.pkf .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.7)}
+.pkf .fr{transform:rotateY(180deg)}
+.pkf .bk img{width:100%;height:100%;object-fit:cover;display:block}
+.pkf .fr .cf,.pkf .fr .drawn{height:100%}
+.pkf .pm{font-size:12px;line-height:1.35;color:var(--dim);text-align:center;opacity:0;animation:pkshow .3s ease-out forwards;animation-delay:calc(1.2s + var(--i)*.4s)}
+.pkf .pm b{color:var(--ink);font-size:13px}.pkf .pm .nw{color:var(--gold);font-weight:800}
+.pkf.hi .fr{animation:pkglow .6s ease-out forwards;animation-delay:calc(1.2s + var(--i)*.4s)}
+.pk .tap{margin:0;font-size:14px;color:var(--dim);opacity:0;transition:opacity .3s}.pk.done .tap{opacity:1}
+.pk.done .pkf,.pk.done .pkf .in,.pk.done .pkf .pm,.pk.done .pkf.hi .fr{animation-delay:0s!important;animation-duration:.01s!important}
+@keyframes pkfade{from{opacity:0}}
+@keyframes pkrise{from{transform:translateY(40vh) scale(.8);opacity:0}}
+@keyframes pkflip{to{transform:rotateY(0)}}
+@keyframes pkshow{to{opacity:1}}
+@keyframes pkglow{to{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(216,178,90,.75)}}
+@media(prefers-reduced-motion:reduce){.pk,.pkf,.pkf .in,.pkf .pm,.pkf.hi .fr{animation-duration:.01s!important;animation-delay:0s!important}}
 .empty{padding:24px;text-align:center;color:var(--dim)}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
 .zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}
@@ -51,7 +71,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
 // shop.html#S: the Night Court's own market (data.js courtStock). No letter: a market in the Discard.
 const COURT=save&&/^#[SHDC]$/.test(location.hash)&&SL.courtMarketOpen(save,location.hash[1])?location.hash[1]:null;
 if(COURT){document.querySelector('h1').textContent=SL.COURTS[COURT].name.replace(/^The /,'')+' market';document.title='Suitless · '+SL.COURTS[COURT].name+' market'}
-let toast='',lastPack=null;
+let toast='';
 const face=k=>`<button type="button" class="face" data-zoom="${k}" aria-label="View ${SL.CARDS[k].n}">${SL.cardFace(k)}</button>`;
 const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
 function render(){
@@ -60,17 +80,28 @@ function render(){
   $('body').innerHTML=`<div class="bar"><span><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE} shards</button></div>
     <p class="hint">A pack holds 3 cards, at least one Rare or better. ${COURT?'This market always has the court’s own cards. Legendaries are never for sale.':'New cards arrive each time you clear a new stage. Every market on the road sells the same stock.'}</p>
     <div class="toast" aria-live="polite">${toast}</div>
-    ${lastPack?`<div class="pack"><b>Your pack</b><div class="grid">${lastPack.map(d=>`<div class="cc">${face(d.id)}<span class="meta"><b>${SL.CARDS[d.id].n}</b><br>${SL.CARDS[d.id].r}</span></div>`).join('')}</div></div>`:''}
     ${free&&st.includes(free)?`<p class="hint one"><b>${SL.CARDS[free].n}</b> costs no energy to play. There is only one, and it’s the only one this market will ever sell.</p>`:''}<h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=price(k),gone=k===free&&save.once[k],ok=!gone&&save.shards>=p;return `<div class="cc${k===free?' chase':''}">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${gone?'Sold':p+' shards'}</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}`;
 }
+// The pack opening (B-063 / playtest list 13): cards rise face-down, flip one by one; a tap finishes the show, the next closes it.
+// had: what the player owned before, for the New badge.
+let pkDone=null;
+function openPackView(cards,had){
+  const RANK={Common:0,Rare:1,Epic:2,Legendary:3},back='<img src="art/frame/card-back.webp" alt="">';
+  const html=cards.map((d,i)=>{const c=SL.CARDS[d.id];return `<div class="pkf${RANK[c.r]>0?' hi':''}" style="--i:${i}"><div class="in"><div class="bk">${back}</div><div class="fr">${SL.cardFace(d.id).replace(' loading="lazy"','')}</div></div>
+    <span class="pm"><b>${c.n}</b><br>${c.r}${had[d.id]?'':' · <span class="nw">New</span>'}${d.bonus?` · +${d.bonus} shards`:''}</span></div>`}).join('');
+  document.body.insertAdjacentHTML('beforeend',`<div class="pk" id="pk" role="dialog" aria-modal="true" aria-label="Your pack: ${cards.map(d=>SL.CARDS[d.id].n).join(', ')}"><h2>Your pack</h2><div class="pkr">${html}</div><p class="tap">Tap anywhere to continue</p></div>`);
+  clearTimeout(pkDone);pkDone=setTimeout(()=>$('pk')?.classList.add('done'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:2300);
+}
+// A tap while the cards are still turning shows them all at once; once they're all showing, it closes.
+function packTap(){const p=$('pk');if(!p)return false;if(!p.classList.contains('done')){clearTimeout(pkDone);p.classList.add('done')}else p.remove();return true}
 function zoom(id){const c=SL.CARDS[id];
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
     <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`)}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pk')){$('pk').remove();return}if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
 document.addEventListener('click',e=>{
-  const t=e.target;if(t.closest('.zoom')){$('zoom').remove();return}
+  const t=e.target;if(packTap())return;if(t.closest('.zoom')){$('zoom').remove();return}
   const z=t.closest('[data-zoom]');if(z){zoom(z.dataset.zoom);return}
-  if(t.closest('#buyPack')){const r=SL.buyPack(save);if(r){lastPack=r;toast='Pack opened. The cards are waiting at camp.'}render();return}
+  if(t.closest('#buyPack')){const had={...save.owned},r=SL.buyPack(save);if(r){toast='Pack opened. The cards are waiting at camp.';render();openPackView(r,had)}else render();return}
   const b=t.closest('[data-buy]');if(b){const k=b.dataset.buy;if(COURT?SL.buyCourt(save,COURT,k):SL.buy(save,k))toast=`Bought ${SL.CARDS[k].n}. Add it to a deck at camp.`;render()}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

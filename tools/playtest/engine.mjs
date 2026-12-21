@@ -68,3 +68,7 @@ export function setUps(save, decks){
 export function battleCards(){
   const SL = gameData(); return openBattle(SL.newGame('boy','Bot','H'), 1, seeded(1)).SLB.C;
 }
+// The first ultimates (ULT in battle.html), to check camp's copy of their names and text (first, firstX in data.js SKILLS).
+export function battleUlts(){
+  const SL = gameData(); return openBattle(SL.newGame('boy','Bot','H'), 1, seeded(1)).SLB.ULT;
+}

@@ -88,6 +88,8 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .cardsLayout{display:flex;flex-direction:column;gap:10px;padding-bottom:76px}
 .coll{display:flex;flex-direction:column;gap:8px}.coll .bar+.grid{margin-top:6px}
 .sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.sel select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:inherit;font-size:16px;padding:0 6px;max-width:180px}
+.cc.ultc .art{outline:3px solid #e8c868;outline-offset:-1px;box-shadow:0 0 12px rgba(232,200,104,.45)}
+.cc .ub{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#e8c868;color:#1b160c;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .cc .nb{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#c2453b;color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .cc .cbo{position:absolute;top:40px;right:6px;background:#0b100d;border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
 .cc.unf .art,.cc.unf .drawn{filter:grayscale(1) brightness(.22)}.cc.unf .q{position:absolute;top:18%;left:50%;transform:translateX(-50%);font-size:40px;font-weight:800;color:#5b5a50}.cc.unf .meta b{color:var(--dim)}
@@ -148,7 +150,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 </head>
 <body>
 <div class="wrap" id="app">
-  <header><a class="back" href="suitless.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
+  <header><a class="back" id="backMap" href="suitless.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
   <div id="body"></div>
 </div>
 <script src="courts.js"></script>
@@ -161,6 +163,8 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 const SL=window.SL,$=id=>document.getElementById(id);
 document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
 const save=SL.load();
+// Opened from the world map (camp.html#world): "← Map" goes back there (B-061).
+if(location.hash==='#world')$('backMap').href='suitless.html#world';
 // Planned skill trees (from the plan doc). Trees unlock after stage 20; this is a preview only.
 const PLAN={
  hero:{br:[['Steel','Marked payoffs, heavier physical cards'],['Affinity','Deepens your starting suit, then opens a second suit'],['Borrowed','Copies one unlocked companion skill at the same tier']],ult:['Joker’s Gambit','Full House','New Deal']},
@@ -242,13 +246,31 @@ function applied(){
   for(const id of team)for(const k of Object.keys(save.decks[id]||{})){const m=SL.CARDS[k].x.match(/(?:Apply|gains?) (\w+)/);if(m&&STS.includes(m[1]))(out[m[1]]??=new Set()).add(nm(id))}
   return out;
 }
-// Why a card combos with the party (payoffs and amplifiers), or ''.
-function combo(k,ap){
+// The Discard's Recommended build scores cards with this older check (stages 1–20 are tuned around that build, so leave it be).
+// What players see is combo() below.
+function buildCombo(k,ap){
   const x=SL.CARDS[k].x,r=[];const m=x.match(/\+\d+ if (?:the target is )?(\w+)/);
   if(m&&ap[m[1]])r.push(`pays off ${m[1]} from ${[...ap[m[1]]].join(' and ')}`);
   if(/lightning/.test(x)&&ap.Soaked&&!/Soaked/.test(x))r.push(`Conducted: lightning hits Soaked foes harder (${[...ap.Soaked].join(', ')})`);
   if(/ fire/.test(x)&&ap.Rooted&&!/Rooted/.test(x))r.push(`Wildfire: fire burns Rooted foes harder (${[...ap.Rooted].join(', ')})`);
   return r.join('; ');
+}
+// Why a card combos with the party, or '': the "Combo" badge on a card and the line in its pop-up. It reads the same GIVES and
+// WANTS as the court build, so every status counts (court ones too), however the card words it.
+function combo(k){
+  const want=[...WANTS(k)],g=GIVES(k);
+  if(g.includes('Burning'))want.push('Rooted');if(g.includes('Rooted'))want.push('Burning');   // Wildfire: Burning on a Rooted foe
+  const x=SL.CARDS[k].x,team=[...new Set(['hero',...save.party,UI.who])],r=[],pay=[],payBy=new Set();
+  for(const w of new Set(want)){
+    const who=team.filter(id=>Object.entries(save.decks[id]||{}).some(([q,v])=>q!==k&&v&&GIVES(q).includes(w))).map(nm);if(!who.length)continue;
+    const by=` (${who.join(', ')})`,own=WANTS(k).includes(w);   // own: the card's text asks for it
+    const wild=!own&&((w==='Rooted'&&g.includes('Burning'))||(w==='Burning'&&g.includes('Rooted')));
+    r.push(w==='Soaked'&&/lightning/.test(x)&&!/\bSoaked\b/.test(x)?`Conducted: lightning hits Soaked foes harder${by}`
+      :wild?`Wildfire: Burning hurts Rooted foes more${by}`:w==='set'?`gets better with set cards${by}`:(pay.push(w),who.forEach(n=>payBy.add(n)),null));
+  }
+  // Plain payoffs share one phrase, so a card that counts every status stays short: "pays off Hexed and Hushed (Morrow)".
+  if(pay.length)r.push(`pays off ${pay.length>1?pay.slice(0,-1).join(', ')+' and '+pay.at(-1):pay[0]} (${[...payBy].join(', ')})`);
+  return r.filter(Boolean).join('; ');
 }
 // Every card a player could ever hold this run (enemy cards and other suits' hero cards left out).
 const universe=()=>Object.keys(SL.CARDS).filter(k=>{const c=SL.CARDS[k];return !c.enemy&&!(c.hero&&!SL.heroSuits(save).includes(c.s))&&(save.owned[k]||!SL.unseen(save,k))});
@@ -272,7 +294,7 @@ function drawerHTML(){
     </div></aside>`;
 }
 function deckPane(){
-  const id=UI.who,d=deckOf(id),ap=applied();
+  const id=UI.who,d=deckOf(id);
   const U=universe(),found=U.filter(k=>save.found[k]).length;
   const pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)||othersCard(id,k)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter);
   const by={cost:(a,b)=>SL.CARDS[a].c-SL.CARDS[b].c,rarity:(a,b)=>RV[SL.CARDS[b].r]-RV[SL.CARDS[a].r],name:()=>0}[UI.sort];
@@ -284,10 +306,13 @@ function deckPane(){
   const stuck=pool.filter(k=>save.owned[k]&&!ready(k)&&(!d[k]||left(k)>0)).sort((a,b)=>SL.canUse(id,b,save)-SL.canUse(id,a,save)||order(a,b)),locked=pool.filter(k=>!save.owned[k]).sort(order);
   const tile=(k,kind)=>{const c=SL.CARDS[k],n=d[k]||0;
     if(kind==='locked')return `<button class="cc unf" data-card="${k}" aria-label="${c.n}, not found yet">${SL.cardFace(k,'art')}<span class="q" aria-hidden="true">?</span><span class="meta"><b>${c.n}</b><br>${SL.source(save,k)}</span></button>`;
-    const cb=SL.canUse(id,k,save)?combo(k,ap):'';
+    const cb=SL.canUse(id,k,save)?combo(k):'';
     const note=kind==='deck'?`${n} in deck${left(k)?` · ${left(k)} spare`:''}`:kind==='free'?`${left(k)} spare${n?` · ${n} in deck`:''}`
       :!SL.canUse(id,k,save)?`For ${usersOf(k).join(', ')||'others'}`:n>=COPIES?`Max ${COPIES} in deck`:'In other decks';
     return `<button class="cc${kind==='deck'?' ind':kind==='stuck'?' out':''}" data-card="${k}" aria-label="${c.n}, ${n} in deck, ${left(k)} spare">${SL.cardFace(k,'art')}${save.fresh[k]?'<span class="nb">New</span>':''}${cb?'<span class="cbo" title="'+cb+'">Combo</span>':''}${kind==='deck'?`<span class="num" aria-hidden="true">×${n}</span><span class="minus" aria-hidden="true">−</span>`:kind==='free'?'<span class="plus" aria-hidden="true">+</span>':''}<span class="meta"><b>${c.n}</b><br>${note}</span></button>`};
+  // The ultimate: first in the deck section, but not part of the deck (it's played from the meter). It follows the Skills tab's capstone.
+  const ultTile=()=>{if(!SL.SKILLS[id]||UI.filter!=='All')return '';const u=SL.ultNow(save,id);
+    return `<button class="cc ultc" data-card="ult" aria-label="${u.n}, ${nm(id)}’s ultimate">${SL.ultCard(save,id,'art')}<span class="ub" aria-hidden="true">Ultimate</span><span class="meta"><b>${u.n}</b><br>${u.cap?'Capstone · not in the deck':'Not in the deck'}</span></button>`};
   const tiles=(list,kind,none)=>list.length?`<div class="grid">${list.map(k=>tile(k,kind)).join('')}</div>`:`<div class="rule">${none}</div>`;
   const what=UI.filter==='All'?'cards':UI.filter.toLowerCase()+'s',spare=free.reduce((a,k)=>a+left(k),0);
   const F=['All','Attack','Item','Reaction'],nNew=Object.keys(save.fresh).length;
@@ -300,7 +325,7 @@ function deckPane(){
       <label class="sel">Show <select id="showSel"><option value="me" ${UI.show==='me'?'selected':''}>Cards ${nm(id)} can use</option><option value="all" ${UI.show==='all'?'selected':''}>Every card</option></select></label>
     </div>${nNew||ext.length?`<div class="bar two">${nNew?`<button class="small" id="clearNew">Clear ${nNew} new</button>`:''}${ext.length?`<button class="small" id="dustExtras">Destroy extras · +${ext.reduce((a,[k,n])=>a+SL.DUST[SL.CARDS[k].r]*n,0)}</button>`:''}</div>`:''}
     <div class="jump" role="group" aria-label="Jump to"><button data-jump="deck">In deck <b>${size(d)}</b></button><button data-jump="free">Available <b>${spare}</b></button><button data-jump="locked">Not found <b>${locked.length}</b></button></div>
-    <section class="sec indeck" data-sec="deck"><h2>In ${nm(id)}’s deck<small>${size(d)} of ${MAX} cards</small></h2>${tiles(inDeck,'deck',`No ${what} in this deck.`)}</section>
+    <section class="sec indeck" data-sec="deck"><h2>In ${nm(id)}’s deck<small>${size(d)} of ${MAX} cards</small></h2>${ultTile()&&inDeck.length?`<div class="grid">${ultTile()}${inDeck.map(k=>tile(k,'deck')).join('')}</div>`:ultTile()?`<div class="grid">${ultTile()}</div><div class="rule">No ${what} in this deck.</div>`:tiles(inDeck,'deck',`No ${what} in this deck.`)}</section>
     <section class="sec" data-sec="free"><h2>Available<small>${spare} spare to add</small></h2>${tiles(free,'free',`No spare ${what} right now. Win fights or visit a market for more.`)}</section>
     ${stuck.length?`<section class="sec" data-sec="stuck"><h2>Can’t add now<small>in use, at the limit, or for someone else</small></h2>${tiles(stuck,'stuck','')}</section>`:''}
     <section class="sec" data-sec="locked"><button class="fold" id="unfBtn" aria-expanded="${!!UI.unfound}"><span>Not found yet</span><small>${locked.length} ${what} · ${UI.unfound?'hide ▴':'show ▾'}</small></button>${UI.unfound?tiles(locked,'locked',`You’ve found all of these ${what}.`):''}</section></div>
@@ -308,10 +333,16 @@ function deckPane(){
 }
 // The card pop-up. Opening or closing it only swaps this part (paintDetail), not the whole screen, so it's quick on phones.
 function detailHTML(){
-  const id=UI.who,d=deckOf(id),ap=applied();
+  const id=UI.who,d=deckOf(id);
   const sel=UI.sel&&SL.CARDS[UI.sel]?UI.sel:null,sc=sel?SL.CARDS[sel]:null;
   let detail='';
-  if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel,ap):'';
+  if(UI.sel==='ult'&&SL.SKILLS[id]){const u=SL.ultNow(save,id),open=SL.skillPoints(save)>0;
+    return `<div class="zoom" id="zoom" role="dialog" aria-label="${u.n}"><div class="zc">${SL.ultCard(save,id,'full')}</div>
+    <div class="zt"><b>${u.n}</b><span>${nm(id)}’s ultimate · ${u.cap?'from the capstone':'their first one'}</span><p>${SL.kwText(u.x)}</p>
+    <span>Not part of the deck. In a fight with companions, it costs nothing once the ultimate meter is full.</span>
+    <span class="why">${u.cap?'Change it in the Skills tab.':open?'Finish a branch in the Skills tab to swap it for a capstone ultimate.':'Beat the Pale Deuce to open the skill trees: a capstone there can replace it.'}</span></div>
+    ${open?'<div class="zb"><button class="btn main" data-tab="skills">Open Skills</button></div>':''}<em>Tap a gold word to see what it means. Tap outside the card to close.</em></div>`}
+  if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel):'';
     detail=`<div class="zoom" id="zoom" role="dialog" aria-label="${sc.n}"><div class="zc${own?'':' unfz'}">${SL.cardFace(sel,'full')}</div>
     <div class="zt"><b>${sc.n}</b><span>${SL.SUITS[sc.s].n} ${sc.t} · ${sc.c} energy · ${sc.r}</span><p>${SL.kwText(sc.x)}</p>
     ${own?`<span>${d[sel]||0} in ${nm(id)}’s deck · you own ${own}${fr>0?` · ${fr} not in any deck`:''}</span>`:`<span class="nf">Not found yet. ${SL.source(save,sel)}</span>`}
@@ -390,7 +421,7 @@ function courtBuild(id){
 function discardBuild(id){
   const ap=applied(),fight=nextFight(),big=fight.boss||fight.elite,out={},want=shape(id);let n=0,lg=0,c3=0,c4=0;
   const start=id==='hero'?SL.heroDeck(save.hero.suit):SL.COMPANIONS[id].deck;
-  const score=c=>BW.rar*(RV[c.r]-1)+(combo(c.k,ap)?BW.combo:0)-BW.cost*c.c+(start[c.k]?BW.starter:0)
+  const score=c=>BW.rar*(RV[c.r]-1)+(buildCombo(c.k,ap)?BW.combo:0)-BW.cost*c.c+(start[c.k]?BW.starter:0)
     +(/Revive/.test(c.x)?BW.revive:0)                    // companions almost never fall, so a revive is a dead card
     +(isAoe(c)&&!big?(fight.n>=3?2:fight.n===2?.5:0):0)  // many enemies: hit them all (not boss/elite fights, which end when the boss falls)
     +(big&&c.t==='Attack'&&!isAoe(c)&&dmgOf(c)>=6?1:0)   // boss or elite: big single hits
@@ -527,7 +558,7 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-unlearn]')){setNode(false);render();return}
   if(t.closest('[data-resettree]')){delete save.skills[UI.who];UI.note='';if(UI.who==='hero')tidyHero();SL.store(save);render();return}
   if(t.closest('[data-testpts]')&&SL.DEV){save.testPts=1;SL.store(save);render();return}
-  const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.toast='';render();return}
+  const tb=t.closest('[data-tab]');if(tb){UI.tab=tb.dataset.tab;UI.sel=null;UI.toast='';render();return}
   const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
   if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}
   const f=t.closest('[data-f]');if(f){UI.filter=f.dataset.f;render();return}

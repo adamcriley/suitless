@@ -22,7 +22,7 @@
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
-import { gameData, battleCards } from './playtest/engine.mjs';
+import { gameData, battleCards, battleUlts } from './playtest/engine.mjs';
 import { fight, saveAt } from './playtest/fight.mjs';
 import { audit } from './playtest/audit.mjs';
 import { run } from './playtest/jobs.mjs';
@@ -78,7 +78,7 @@ async function main(){
   if(only==='worth') return worth({seed:+arg('seed', 1), fights:+arg('fights', quick ? 20 : 200)});
   if(only && !['stages','campaign','power','cards'].includes(only) || suits.some(s => !'HDCS'.includes(s)) || !(from >= 1 && to <= 20 && from <= to)){ console.log('Check the options: --only stages|campaign|power|cards, --suits from HDCS, --stages between 1-20.'); process.exitCode = 1; return; }
   const fights = +arg('fights', quick ? 40 : 200), runs = quick ? 4 : 20, powerFights = quick ? 25 : 100;
-  const SL = gameData(), C = battleCards(), cards = audit(SL, C), began = Date.now();
+  const SL = gameData(), C = battleCards(), cards = audit(SL, C, battleUlts()), began = Date.now();
   const stages = [], campaigns = [], power = [];
 
   if(want('stages')){

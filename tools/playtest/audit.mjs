@@ -27,8 +27,11 @@ function compare(a, b){   // is b at least as good as a everywhere?
   for(const k of keys){ const x = A[k]||0, y = B[k]||0; if(y > x) better = true; if(y < x) worse = true; }
   return worse ? null : better ? 'better' : 'same';
 }
-export function audit(SL, C){
+export function audit(SL, C, U = {}){
   const text = [], twins = [], upgrades = [], near = [];
+  // Camp shows each first ultimate as a card, from its own copy of the name and text: it must match the battle's.
+  for(const [id, u] of Object.entries(U)){ const k = SL.SKILLS[id]; if(!k) continue;
+    if(k.first !== u.n || k.firstX !== u.x) text.push(`${id}'s ultimate: "${k.first}: ${k.firstX}" in data.js SKILLS but "${u.n}: ${u.x}" in battle.html ULT`); }
   for(const id of new Set([...Object.keys(SL.CARDS), ...Object.keys(C)])){
     const d = SL.CARDS[id], c = C[id];
     if(!d || !c){ text.push(`${id} is only in ${d ? 'data.js' : 'battle.html'}`); continue; }

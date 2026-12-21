@@ -122,7 +122,7 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
 .rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
-.rwr{display:flex;gap:6px;justify-content:center}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}.rwc>b{font-size:12px;font-weight:600;color:var(--dim)}
+.rwr{display:flex;gap:6px;justify-content:center;align-items:flex-end}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}.rwc>b{font-size:12px;font-weight:600;color:var(--dim)}
 .panel{max-height:94vh;overflow-y:auto}
 button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;border-radius:8px}button.rwc:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
@@ -745,6 +745,12 @@ async function startTurn(){
   if(u.side==='E'){await sleep(300);   // the last enemy card stays up until the next one replaces it
     await runAI(u);S.busy=false;if(S.order.slice(S.ti+1).find(x=>!x.fallen)?.side!=='E')hideT=setTimeout(hidePlay,2500);if(!S.over)endTurn()}
 }
+// After the player's card (or ultimate): if it cost the one playing it their life (Hidden Blades, a trap that Rigs them,
+// a set card striking back), their turn ends there, as it does at the start of a turn (startTurn). B-060.
+function played(u){
+  render();
+  if(u.fallen&&!S.over&&active()===u){S.sel=null;S.ult=false;S.view=null;log(`${u.name} has fallen: their turn ends.`,'bad');endTurn()}
+}
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
@@ -946,7 +952,7 @@ function attack(src,t,card){
   hit.dealt=d;hurt(t,d);if(src.side==='E')src.dealt=(src.dealt||0)+d;
   // Enemy skills that answer a hit: spikes cost the attacker HP, thieves take energy.
   if(src.side==='P'&&!src.fallen&&fk(t,'spikes')&&t.pricked!==S.ti+S.round*100){t.pricked=S.ti+S.round*100;const n=fk(t,'spikes').n;log(`${fk(t,'spikes').name}: ${src.name} takes ${n}.`,'bad');hurt(src,n)}
-  if(src.side==='E'&&d>0&&fk(src,'thief')&&!src.did?.stole&&S.pool.P.cur>0){if(afraid(src))cower(src,'steal energy');else{(src.did??={}).stole=true;S.pool.P.cur--;S.pool.E.cur++;log(`${fk(src,'thief').name}: ${src.name} steals 1 energy.`,'bad')}}
+  if(src.side==='E'&&fk(src,'thief')&&!src.did?.stole&&S.pool.P.cur>0){if(afraid(src))cower(src,'steal energy');else{(src.did??={}).stole=true;S.pool.P.cur--;S.pool.E.cur++;log(`${fk(src,'thief').name}: ${src.name} steals 1 energy.`,'bad')}}
   // Aftershock (Brannoc): it runs on to every other enemy.
   if(split){S.quake=null;const n=d;if(n)alive(t.side).filter(x=>x!==t).forEach(x=>{log(`The aftershock hits ${x.name} for ${n}.`,'good');hurt(x,n)})}
   if(t.leader&&t.fallen)S.stats.by=src.name.replace(/ [ABC]$/,'');
@@ -962,8 +968,9 @@ function attack(src,t,card){
   if(t.fallen&&card.torch){const o=alive(t.side);o.forEach(x=>{applyStatus(x,'burning');applyStatus(x,'rigged')});if(o.length)log('The torch passes: every other enemy is Burning and Rigged.','good')}
   if(!t.fallen&&card.stoke&&t.st.burning){t.st.burning+=card.stoke;(t.by??={}).burning=S.src;log(`${t.name} will burn for ${t.st.burning} more turns.`,'good')}
   if(t.fallen&&card.refund){S.pool[src.side].cur=Math.min(10,S.pool[src.side].cur+card.refund);if(src.side==='P')cred(S.src,'energy',card.refund);log(`${src.name} gains ${card.refund} energy.`)}
-  if(card.steal&&d>0&&afraid(src))cower(src,'steal energy');
-  else if(card.steal&&d>0){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(src.side==='P')cred(S.src,'energy',got);if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
+  // A card's steal works like its status: it still happens when the hit is blocked (Adam, 20 December 2026).
+  if(card.steal&&afraid(src))cower(src,'steal energy');
+  else if(card.steal){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(src.side==='P')cred(S.src,'energy',got);if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
   if(!t.fallen&&card.burnRigged&&t.st.rigged)applyStatus(t,'burning');
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
   if(!t.fallen&&card.ap2)applyStatus(t,card.ap2);
@@ -1673,7 +1680,7 @@ function popCard(rv){
   if(window.SLFAST||window.NODRAW)return;
   const st=document.querySelector('.stage'),f=st&&st.querySelector(`.fig[data-unit="${rv.uid}"]`);if(!f)return;
   const R=st.getBoundingClientRect(),r=f.getBoundingClientRect(),e=document.createElement('div');
-  e.className='trp'+(rv.side==='E'?' foe':'');e.dataset.for=rv.uid;e.innerHTML=`<div class="burst"></div><div class="cd">${playFace(rv)}</div>`;
+  e.className='trp'+(rv.side==='E'?' foe':'');e.dataset.for=rv.uid;e.innerHTML=`<div class="burst"></div><div class="cd">${playFace(rv).replace(' loading="lazy"','')}</div>`;
   e.style.left=(r.left-R.left+r.width/2)+'px';e.style.top=Math.max(4,r.top-R.top+r.height*.12)+'px';
   st.appendChild(e);setTimeout(()=>e.remove(),2000);
   if(rv.blocked)floatAt(rv.uid,`${rv.blocked>=rv.inc?'All':rv.blocked} <small>blocked</small>`,'gold',74);
@@ -1681,16 +1688,25 @@ function popCard(rv){
 function paintPv(){
   if(window.NODRAW)return;
   const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,pv=foeShow?foePvHTML(mine):previewHTML(a,mine,leadMember());
-  $('pv').className=pv.cls;$('pv').innerHTML=pv.html;
+  $('pv').className=pv.cls;keepArt($('pv'),pv.html);
+}
+// Puts new HTML in a box but keeps any card picture that was already showing there, so redrawing the panel
+// doesn't throw the picture away and flash a black card while it loads again. New pictures are drawn as soon as they're ready.
+function keepArt(box,html){
+  const old=new Map([...box.querySelectorAll('img')].map(im=>[im.getAttribute('src'),im]));
+  box.innerHTML=html.replace(/ loading="lazy"/g,'');
+  box.querySelectorAll('img').forEach(im=>{const was=old.get(im.getAttribute('src'));
+    if(was){im.replaceWith(was);old.delete(im.getAttribute('src'))}else im.decoding='sync'});
 }
 // Card pictures, loaded once and held on to, so a turn change never waits for them. artOf gives the one for a picture's address.
 const ART=new Map();
 function artOf(src){if(typeof Image==='undefined')return null;   // the playtester has no pictures
   let a=ART.get(src);if(!a){const im=new Image();im.src=src;a={im,ok:false};a.wait=im.decode().catch(()=>{}).then(()=>{a.ok=true});ART.set(src,a)}return a}
 const srcOf=html=>(html.match(/<img[^>]*src="([^"]+)"/)||[])[1];
-// Every card the party can draw, and their ultimates: asked for when the fight opens.
-function warmHand(){if(window.NODRAW)return;
-  for(const u of S.units)if(u.side==='P')for(const h of [...new Set([...u.hand,...u.deck])].map(id=>cardFace(id)).concat(S.hasMeter?ultFace(u):[])){const s=srcOf(h);if(s)artOf(s)}}
+// Every card anyone in the fight can draw (enemies' too, for the panel above the hand), the party's ultimates and the card back:
+// asked for when the fight opens.
+function warmHand(){if(window.NODRAW)return;artOf('art/frame/card-back.webp');
+  for(const u of S.units)for(const h of [...new Set([...u.hand,...u.deck])].map(id=>cardFace(id)).concat(u.side==='P'&&S.hasMeter?ultFace(u):[])){const s=srcOf(h);if(s)artOf(s)}}
 // Updates the hand in place: a card's picture is only redrawn when that card changes, which keeps phones smooth. The old card stays
 // until the new picture is ready (half a second at most), or the hand would blink black between turns.
 function drawHand(cards,mine){
@@ -1790,15 +1806,15 @@ document.addEventListener('click',e=>{
   if(pt){const u=U(pt.dataset.unit),a0=active();
     if(hurry&&u.side==='E'){hurry();return}
     const c0=a0&&a0.side==='P'&&!S.busy&&!S.over&&S.sel!=null?C[a0.hand[S.sel]]:null;
-    if(c0&&targets(c0,'P').includes(u)){if(tooSoon())return;lastAct=performance.now();const i=S.sel;S.sel=null;S.view=null;play(a0,i,u);render();return}
+    if(c0&&targets(c0,'P').includes(u)){if(tooSoon())return;lastAct=performance.now();const i=S.sel;S.sel=null;S.view=null;play(a0,i,u);played(a0);return}
     stOpen(pt,u);return}
   if(hurry&&e.target.closest('.stage,#pv')){hurry();return}
   const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
   if(e.target.closest('#endBtn')){S.sel=null;S.ult=false;S.view=null;endTurn();return}
   // Set / Play / Use: the deliberate second step for reactions, cards with no target and the ultimate.
   if(e.target.closest('#goBtn')){if(tooSoon())return;lastAct=performance.now();
-    if(S.ult){S.ult=false;S.view=null;ultimate(a);render();return}
-    const i=S.sel;S.sel=null;S.view=null;if(i!=null&&a.hand[i])play(a,i,null);render();return}
+    if(S.ult){S.ult=false;S.view=null;ultimate(a);played(a);return}
+    const i=S.sel;S.sel=null;S.view=null;if(i!=null&&a.hand[i])play(a,i,null);played(a);return}
   if(e.target.closest('#disBtn')){if(tooSoon())return;lastAct=performance.now();const i=S.view;
     if(Number.isInteger(i)&&a.hand[i]&&S.pool.P.cur>=1){const c=C[a.hand[i]];S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`);S.view=null;S.sel=null}
     render();return}
@@ -1815,7 +1831,7 @@ function zoom(id){
     <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
-window.SLB={get S(){return S},knows,ultOf,edges,opens,scorches,kinOf,remotes,REMOTE,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
+window.SLB={get S(){return S},ULT,knows,ultOf,edges,opens,scorches,kinOf,remotes,REMOTE,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
 if(ENC)init();
 }
 </script>
