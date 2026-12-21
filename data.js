@@ -522,7 +522,14 @@ function fix(s){ if(s){ s.run ??= 'first'; s.cid ??= Date.now().toString(36) + M
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; }
+  if(!s.swinsLog){ s.swinsLog = 1; swinsFromLog(s); }
   trimFree(s); } return s; }
+// Once per save (Adam, 21 December 2026): S wins from before foils existed count too. The play log keeps each fight's grade and decks;
+// a card's count becomes the higher of the two, so nothing is counted twice. Only this device's log, and dailies aren't in it.
+function swinsFromLog(s){ const L = peek(LOG, null), n = {};
+  for(const f of (L && L.fights) || []) if(f.run === s.run && f.r === 'win' && f.g === 'S' && !f.dun && f.decks)
+    for(const k of new Set(Object.values(f.decks).flatMap(d => Object.keys(d || {})))) n[k] = (n[k] || 0) + 1;
+  for(const k in n) if(CARDS[k]) s.swins[k] = Math.max(s.swins[k] || 0, n[k]); }
 // Once per save (Adam, 21 December 2026): free (0-cost) cards from before they left drops, packs and the shop come out of older saves.
 // Each keeps what a player could have today (a companion's starter copies, plus one bought in a court market), and every copy taken
 // is paid back at its market price (PRICE). A deck that lost one gets a spare card the same character can use, so it keeps its size.
