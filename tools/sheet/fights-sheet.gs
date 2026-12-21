@@ -1,4 +1,6 @@
-// Suitless play stats: receives finished fights from the game and adds them to this Google Sheet, one row per fight.
+// Suitless play stats and cloud saves: receives finished fights from the game and adds them to this Google Sheet, one row per
+// fight (the Fights tab). It also keeps players' characters (the Saves tab), under a save name and PIN, so they can carry on
+// from another phone or browser. The PIN itself never arrives: only a fingerprint of the name and PIN (Key).
 //
 // Setup (once, about 10 minutes):
 //   1. Make a new Google Sheet (sheets.new). Name it "Suitless play stats".
@@ -9,6 +11,8 @@
 //      press Advanced, then "Go to … (unsafe)". It's your own script, and it can only touch this one sheet.
 //   4. Copy the "Web app" address (it ends in /exec) and put it in SEND_URL in data.js.
 //   Changing this script later: Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy. The address stays the same.
+//
+// Cloud saves arrived on 21 December 2026: if the game says "Can't reach the cloud", the script needs that New version.
 //
 // Anyone who reads the game's code can find the address, so this only accepts things shaped like real fights,
 // and it can't read or change anything else in your Drive. Someone sending junk on purpose would show up as odd rows.
@@ -24,6 +28,7 @@ function doPost(e){
     const body = (e && e.postData && e.postData.contents) || '';
     if(body.length > 200000) return reply('bad');
     let d; try { d = JSON.parse(body); } catch(err){ return reply('bad'); }
+    if(d && d.game === 'suitless' && SAVEKINDS.indexOf(d.kind) >= 0) return saves(d);
     if(!d || d.game !== 'suitless' || !ID.test(String(d.player)) || !Array.isArray(d.fights) || d.fights.length > 50) return reply('bad');
     const sh = sheet(), last = sh.getLastRow();
     // Fights already received (a phone that lost its connection sends again): same player and fight number.
@@ -43,6 +48,52 @@ function doPost(e){
     lock.releaseLock();
   }
 }
+// ---------- cloud saves ----------
+// One row per character: the save name, its Key, the character's id, a few things to show in the game's list, and the save itself.
+// Asking: auth (is the name free, or is this the right PIN?), list (this name's characters), load, save, del.
+// 10 wrong PINs in a row lock a name for an hour. One name holds up to 20 characters.
+const SAVES = 'Saves';
+const SHEAD = ['Name', 'Key', 'Character', 'Hero', 'Suit', 'Progress', 'Saved at', 'Upd', 'Save'];
+const SAVEKINDS = ['auth', 'list', 'load', 'save', 'del'];
+const SAVENAME = /^[a-z0-9 _.'-]{2,16}$/, KEY = /^[0-9a-f]{64}$/, CID = /^[a-z0-9]{4,24}$/;
+function saves(d){
+  if(!SAVENAME.test(String(d.name)) || !KEY.test(String(d.key))) return json({r: 'bad'});
+  const name = d.name, sh = savesSheet(), n = sh.getLastRow() - 1;
+  const own = (n > 0 ? sh.getRange(2, 1, n, SHEAD.length).getValues() : []).map((r, i) => ({r: r, row: i + 2})).filter(x => String(x.r[0]) === name);
+  const props = PropertiesService.getScriptProperties(), pk = 'tries:' + name, t = JSON.parse(props.getProperty(pk) || '{"n":0,"until":0}');
+  if(t.until > Date.now()) return json({r: 'locked'});
+  if(own.length && String(own[0].r[1]) !== d.key){
+    t.n++; if(t.n >= 10){ t.n = 0; t.until = Date.now() + 3600000; }
+    props.setProperty(pk, JSON.stringify(t));
+    return json({r: t.until > Date.now() ? 'locked' : 'wrong'});
+  }
+  if(t.n || t.until) props.deleteProperty(pk);
+  if(d.kind === 'auth') return json({r: own.length ? 'ok' : 'new'});
+  if(d.kind === 'list') return json({r: 'ok', list: own.map(x => ({cid: String(x.r[2]), hero: String(x.r[3]), suit: String(x.r[4]), prog: String(x.r[5]), upd: Number(x.r[7])}))});
+  if(!CID.test(String(d.cid))) return json({r: 'bad'});
+  const it = own.filter(x => String(x.r[2]) === d.cid)[0];
+  if(d.kind === 'load') return json(it ? {r: 'ok', save: String(it.r[8])} : {r: 'none'});
+  if(d.kind === 'del'){ if(it) sh.deleteRow(it.row); return json({r: 'ok'}); }
+  // save: keeps the newest copy (a phone that was offline for a while mustn't undo what another phone did since).
+  if(typeof d.save !== 'string' || d.save.length > 45000 || typeof d.upd !== 'number' || !isFinite(d.upd)) return json({r: 'bad'});
+  let s; try { s = JSON.parse(d.save); } catch(err){ return json({r: 'bad'}); }
+  if(!s || s.cid !== d.cid || s.acct !== name) return json({r: 'bad'});
+  if(!it && own.length >= 20) return json({r: 'full'});
+  if(it && Number(it.r[7]) > d.upd) return json({r: 'old'});
+  const row = [name, d.key, d.cid, text(d.hero, 16), text(d.suit, 1), text(d.prog, 60), new Date(), d.upd, d.save];
+  if(it) sh.getRange(it.row, 1, 1, row.length).setValues([row]); else sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+  return json({r: 'ok'});
+}
+// Text a player typed (their hero's name): short, and never read as a formula.
+const text = (x, n) => { const s = String(x == null ? '' : x).slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+function savesSheet(){
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = book.getSheetByName(SAVES);
+  if(!sh){ sh = book.insertSheet(SAVES); sh.appendRow(SHEAD); sh.setFrozenRows(1); sh.getRange('A:F').setNumberFormat('@'); sh.getRange('I:I').setNumberFormat('@'); }
+  return sh;
+}
+const json = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+
 // Opening the address in a browser shows this, which is a quick way to check the deployment works.
 function doGet(){ return reply('Suitless play stats: ready. ' + Math.max(0, sheet().getLastRow() - 1) + ' fights so far.'); }
 

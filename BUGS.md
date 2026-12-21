@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-064**
+Next number: **B-065**
 
 ---
 
@@ -28,6 +28,12 @@ Nothing open.
 ---
 
 ## Fixed
+
+### B-064 · Pack opening shows the card fronts first, then flips to the backs
+- Where: Market > Buy a pack
+- Type: UI | Priority: P2
+- Cause: the face that starts turned away was the front (`.pkf .fr{transform:rotateY(180deg)}` in shop.html), so the half-turned cards showed their fronts and the flip ended on the backs
+- Status: Fixed. The back is the face turned away now (`.pkf .bk`), so the cards rise face-down and flip one by one to show their fronts. Checked in the browser at 390px
 
 ### B-063 · Art review: 11 pictures with mistakes or out-of-place details
 - Where: cards Ember Lash (six fingers), Parry (modern soldiers), Siphon Cut (floating knife), Rally (horn with two bells), Riposte (modern fencing mask, blade through a head), Thornfield (WWII infantry), Tamsin's ultimate (modern caps), Chain Reaction (WWII helmets and rifles); backdrops bg-dun-h1 (modern music stands), bg-dun-d1 (metal filing cabinets), bg-creation (three spades banners)

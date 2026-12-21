@@ -193,4 +193,14 @@ async function dungeon({id, step, bot, players, seed, tune, k = null}){
   setTune(null);
   return {kind:'dungeon', id, step, bot, k, ...t, problems};
 }
-export const run = job => ({stage, campaign, power, party, worth, court, dungeon})[job.kind](job);
+// 8. The daily challenge (data.js DAILY_RULES): many players who have just cleared court stage n play it again with one rule ('none': no rule),
+// so each rule can be compared with the plain fight.
+async function daily({c, n, rule, bot, players, seed}){
+  const rand = seeded(seed + n * 1009), SL = gameData(rand), t = tally(), problems = [], stage = SL.courtAt(c) + n;
+  for(let p = 0; p < players; p++){
+    const save = arrive(SL, c, 0, n + 1, rand), s = seed + n * 1e6 + p * 7919, f = await fight({save, stage:rule==='none' ? stage : `daily/${rule}/${stage}`, bot, seed:s, draw:p % 10===0});
+    add(t, f); for(const x of f.problems) problems.push({suit:save.hero.suit, stage:`${rule} on ${stage}`, bot, seed:s, what:x}); if(f.result==='stuck') problems.push({suit:save.hero.suit, stage:`${rule} on ${stage}`, bot, seed:s, what:`The fight never ended (stopped at round ${f.rounds})`});
+  }
+  return {kind:'daily', c, n, rule, bot, ...t, problems};
+}
+export const run = job => ({stage, campaign, power, party, worth, court, dungeon, daily})[job.kind](job);

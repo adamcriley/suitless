@@ -39,7 +39,8 @@ export function audit(SL, C, U = {}){
     const num = (re, want, what) => { const m = d.x.match(re), got = m ? +m[1] : 0; if(got !== (want||0)) text.push(`${d.n}: the card says ${what} ${got}, the battle uses ${want||0}`); };
     num(/[Dd]eal (\d+)/, c.dmg || c.rx?.counter || c.rx?.first, 'damage'); if(c.bonus) num(/\+(\d+)/, c.bonus[1], 'bonus'); if(c.rx && c.rx.block && c.rx.block < 99) num(/block (\d+)/, c.rx.block, 'block');
     if(c.heal || c.healAll || c.healLow) num(/[Hh]eal \D*(\d+)/, c.heal || c.healAll || c.healLow, 'heal');
-    for(const [w, s] of Object.entries(STATUS_OF)) if(new RegExp(`Apply ${w}|Every enemy gains ${w}`).test(d.x) !== (c.ap===s || c.apSet===s)) text.push(`${d.n}: the text and the battle disagree about applying ${w}`);
+    // "Apply X.", "Apply X and Y.", "Apply X if…" or "Apply X to every enemy.": the card's own status. "Apply X and Y to an enemy" and the like aren't.
+    for(const [w, s] of Object.entries(STATUS_OF)) if(new RegExp(`Apply ${w}( and \\w+)?(\\.|$| if )|Apply ${w} to every enemy\\.|Every enemy gains ${w}`).test(d.x) !== (c.ap===s || c.apSet===s || s==='burning' && !!c.rigAll)) text.push(`${d.n}: the text and the battle disagree about applying ${w}`);
   }
   const mine = Object.keys(C).filter(k => SL.CARDS[k] && !SL.CARDS[k].enemy);
   const info = k => ({id:k, n:SL.CARDS[k].n, r:SL.CARDS[k].r, c:C[k].c, x:SL.CARDS[k].x, s:SL.CARDS[k].s});

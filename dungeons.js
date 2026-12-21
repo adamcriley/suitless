@@ -15,20 +15,22 @@ const SKILLS = {
   chorus: o => `At the start of each round, heals ${o.n}, unless your chain reached ×${o.at} in the round before.`,
   twice:  () => 'The first attack card it plays each turn strikes again for half the damage.',
   cleave: () => 'Every attack it makes hits your whole party.',
-  queue:  o => `At the start of every other round, another petitioner takes a fallen one’s place${o.heal ? `, and the enemies heal ${o.heal}` : ''}.`,
+  queue:  o => `At the start of every other round, the Clerk calls the next number, and a bailiff takes a fallen one’s place${o.heal ? `; the enemies heal ${o.heal}` : ''}.`,
   fever:  o => `Deals ${o.n} more damage with each round that passes. Becoming Soaked cools it right down.`,
   burnhand:o => `At the start of each round, it burns the dearest card in someone’s hand. That card is gone for the rest of the fight${o.heal ? `, and Quittance heals ${o.heal}` : ''}.`,
   relief: o => `Starts with a shield of ${o.n}, and gets it back at the start of every third round.`,
   // The finale.
   reshuffle:o => `At the start of every ${o.every === 2 ? 'other' : 'third'} round, your party’s hands are shuffled together and dealt out again. Anyone can play what they’re dealt.`,
   unname: () => 'Once, at the start of a round when he’s below half health, everything is forgotten: the chain, the ultimate meter and every status on both sides.',
+  falter: () => 'Once, at the start of a round when they’re below half health, they remember something, and lose their next turn.',
 };
 
 // ---------- bosses ----------
 // end: what the battle says when they're beaten, if it isn't "falls". The fight ends with them.
 const ENEMIES = {
  wardkeeper:{img:'art/sprites/wardkeeper.webp',n:'The Wardkeeper',suit:'S',hp:50,spd:2,boss:1,deck:{crush:1,arcstrike:3,jolt:3,evileye:1,galepeck:3,graveward:1},sk:[['yoke','A Firm Hand',{n:5,per:2}]]},
- unpardoned:{img:'art/sprites/unpardoned.webp',n:'The Unpardoned',suit:'S',hp:44,spd:1,boss:1,deck:{hexbolt:3,exposednerve:3,blight:1,badomen:1,arcstrike:3,graveward:1},sk:[['queue','The Queue Moves Up',{}]]},
+ clerk:{img:'art/sprites/clerk.webp',n:'The Clerk of Mercies',tag:'The Clerk',suit:'S',hp:44,spd:1,boss:1,deck:{hexbolt:3,exposednerve:3,blight:1,badomen:1,arcstrike:3,graveward:1},sk:[['queue','Take a Number',{}]]},
+ bailiff:{img:'art/sprites/duskguard.webp',n:'Bailiff',suit:'S',hp:13,spd:2,deck:{hexbolt:3,jolt:3,arcstrike:3,pike:2}},   // borrows the Dusk Guard picture
  petitioner:{img:'art/sprites/petitioner.webp',n:'Petitioner',suit:'S',hp:13,spd:2,deck:{hexbolt:3,jolt:3,arcstrike:3,pike:2}},
  choirmaster:{img:'art/sprites/choirmaster.webp',n:'The Choirmaster',suit:'H',hp:48,spd:2,boss:1,deck:{dirge:3,breaker:3,crashwave:2,undertow:3,counterpoint:1},sk:[['chorus','Once More, With Feeling',{n:8,at:5}]]},
  fever:{img:'art/sprites/fever.webp',n:'The Fever',suit:'H',hp:52,spd:3,boss:1,end:'lies still at last',deck:{flarecut:3,breaker:3,undertow:2,pike:3,ember:2},sk:[['fever','Burning Up',{n:2}]]},
@@ -36,7 +38,7 @@ const ENEMIES = {
  quittance:{img:'art/sprites/quittance.webp',n:'Quittance',suit:'D',hp:54,spd:2,boss:1,end:'burns itself out',deck:{flarecut:3,ember:3,blaze:2,firebolt:2,pyre:1,backdraft:1},sk:[['burnhand','Nothing Owed, Nothing Kept',{}]]},
  axemaster:{img:'art/sprites/axemaster.webp',n:'The Master of Axes',tag:'Axe Master',suit:'C',hp:52,spd:1,boss:1,deck:{coil:3,stonebreaker:3,thornlash:2,shieldbash:3,shieldwall:1},sk:[['cleave','Clear the Ground',{}]]},
  // The finale. Their ids aren't 'joker' and 'sibling' because the story uses those for the portraits.
- thesibling:{img:'art/sprites/sibling.webp',n:'Your Sibling',tag:'Sibling',suit:'X',hp:46,spd:3,elite:1,end:'lowers their guard',deck:{quickstrike:3,pike:3,arcstrike:2,sparkslash:2,breaker:2,feint:1,riposte:1},sk:[['evade','You Taught Them That',{n:4}]]},
+ thesibling:{img:'art/sprites/sibling.webp',n:'Your Sibling',tag:'Sibling',suit:'X',hp:46,spd:3,elite:1,end:'lowers their guard',deck:{quickstrike:3,pike:3,arcstrike:2,sparkslash:2,breaker:2,feint:1,riposte:1},sk:[['evade','You Taught Them That',{n:4}],['falter','Something Familiar',{}]]},
  thejoker:{img:'art/sprites/joker.webp',n:'The Joker',suit:'X',hp:60,spd:2,boss:1,end:'puts down the cards',deck:{wilddeal:3,gambit:2,cutdeck:2,arcstrike:2,flarecut:2,breaker:2,stonebreaker:2},sk:[['reshuffle','The Reshuffle',{every:2}],['unname','The Unnaming',{}]]},
  ladonwatch:{img:'art/sprites/ladonwatch.webp',n:'The Lad on Watch',tag:'The Lad',suit:'C',hp:46,spd:1,boss:1,end:'stands down',deck:{pike:4,shieldbash:3,rootsnare:2,briarwall:1,turnblade:1,crush:1},sk:[['relief','Nobody’s Relieved Me',{n:14}]]},
 };
@@ -54,8 +56,8 @@ const D = {
    {n:'The Key Room',foes:['duskguard','nightblade'],d:'A hook for every door, and one hook empty.'},
    {n:'Birds in the Walls',foes:['raven','raven','nightblade'],d:'They learned to say the prisoners’ names.'},
    {n:'Doses',foes:['whisperer','courtthief'],d:'A trolley of small cups, each with a number on it.'}]},
- S2:{court:'S', n:'The Pardon Door', opens:14, who:'vesper', card:'ninedays', d:'Nine days Vesper waited here for a mercy that never came. Some people are still waiting.',
-  boss:{n:'The Unpardoned',foes:['unpardoned','petitioner','petitioner'],d:'Everyone who ever waited, and one voice between them. Defeat it and the run is won.'},
+ S2:{court:'S', n:'The Pardon Door', opens:14, who:'vesper', card:'ninedays', d:'As a child, Vesper waited here nine days to beg a pardon. The queue hasn’t moved since.',
+  boss:{n:'The Clerk of Mercies',foes:['clerk','bailiff','bailiff'],d:'He has never refused a petition. He files them. Defeat the Clerk and the run is won.'},
   fights:[
    {n:'Take a Number',foes:['duskguard','whisperer'],d:'The next number to be called is four. Yours has five digits.'},
    {n:'The Cold Bench',foes:['nightblade','courtthief'],d:'Worn smooth. There are names scratched underneath.'},
@@ -165,7 +167,7 @@ const TUNE = {
  D2:{hp:[0.6,0.85,0.9,1.15,1.55,2.4,1.6], bite:[0,0,0,0,0,0,0]},
  C1:{hp:[1.45,1.45,1.75,1.45,1.45,1.3,2.25], bite:[1,1,2,1,1,1,0]},
  C2:{hp:[1.35,1.75,2.1,1.35,1.4,1.3,1.85], bite:[1,1,1,1,1,1,1]},
- J1:{hp:[1.7,2.7,0.95,1.7,2.9,1.4,4.15], bite:[2,2,0,0,2,2,2]},
+ J1:{hp:[1.95,3.1,1.1,1.95,3.35,1.75,5.2], bite:[2,2,0,0,2,2,3]},   // raised by hand 21 December 2026 (Adam: too easy for a planned endgame party): crowds ×1.15, sibling and Joker ×1.25, the Joker's bite +1 (bots 25 / 9 a run). A dungeontune run recomputes these, so raise them again afterwards. A dungeontune run recomputes these.
 };
 return {LIST, SKILLS, ENEMIES, D, BOONS, PAY, TUNE};
 })();

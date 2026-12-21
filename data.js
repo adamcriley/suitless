@@ -15,12 +15,12 @@ const CARDS = {
  riptide:{n:'Riptide',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 1 water to every enemy. Apply Soaked.',img:A('riptide')},
  mend:{n:'Mending Tide',s:'H',t:'Item',c:2,r:'Common',x:'Heal every ally 6.',img:A('mend')},
  tshield:{n:'Tidal Shield',s:'H',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 5, then heal that ally 3.',img:A('tshield')},
- cleanse:{n:'Cleanse',s:'H',t:'Item',c:1,r:'Common',x:'Remove an ally’s statuses. Heal 3.',img:A('cleanse')},
+ cleanse:{n:'Cleanse',s:'H',t:'Item',c:1,r:'Common',x:'Clear an ally’s harmful statuses. Heal them 3.',img:A('cleanse')},
  phoenix:{n:'Phoenix Draught',s:'H',t:'Item',c:2,r:'Epic',x:'Revive a fallen ally at half HP.',img:A('phoenix')},
  ember:{n:'Ember Lash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 4 fire. Apply Burning. Lose 2 HP.',img:A('ember')},
  firebolt:{n:'Firebolt',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 9 fire. Can’t be blocked.',img:A('firebolt')},
  cinder:{n:'Cinder Burst',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 14 fire. If Burning, other enemies take 14 too.',img:A('cinder')},
- flameward:{n:'Flame Ward',s:'D',t:'Reaction',c:2,r:'Rare',x:'If enemy attacks: block 6, all enemies gain Burning.',img:A('flameward')},
+ flameward:{n:'Flame Ward',s:'D',t:'Reaction',c:2,r:'Rare',x:'If enemy attacks: block 6, apply Burning to every enemy.',img:A('flameward')},
  tonic:{n:'Ember Tonic',s:'D',t:'Item',c:0,r:'Common',x:'Gain 1 energy.',img:A('tonic')},
  brine:{n:'Brine Lash',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 3 water. Apply Soaked.',img:A('brine'),enemy:1},
  undertow:{n:'Undertow',s:'H',t:'Attack',c:2,r:'Common',x:'Deal 6 water.',img:A('undertow'),enemy:1},
@@ -30,7 +30,7 @@ const CARDS = {
  crush:{n:'Crushing Swing',s:'X',t:'Attack',c:3,r:'Rare',x:'Destroy the target’s set card, then deal 15 physical.',img:A('crush')},
  shieldwall:{n:'Shield Wall',s:'X',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 5.',img:A('shieldwall')},
  siphon:{n:'Siphon Cut',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 1 lightning. Steal 1 energy.',img:A('siphon')},
- unmask:{n:'Unmask',s:'S',t:'Attack',c:1,r:'Common',x:'Destroy the target’s set reaction, then deal 2.',img:A('unmask')},
+ unmask:{n:'Unmask',s:'S',t:'Attack',c:1,r:'Common',x:'Destroy the target’s set card, then deal 2.',img:A('unmask')},
  knife:{n:'Static Knife',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 6 lightning, +1 for each chain link, up to 5.',img:A('knife')},
  veil:{n:'Smoke Veil',s:'S',t:'Reaction',c:2,r:'Rare',x:'When attacked: negate the hit.',img:A('veil')},
  // New: the hero's suit cards (starter decks)
@@ -39,16 +39,16 @@ const CARDS = {
  stillwater:{n:'Still Water',s:'H',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4, heal 2.',grp:'Hero suit card',hero:1},
  sparkslash:{n:'Spark Slash',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 2 fire. Apply Burning.',grp:'Hero suit card',hero:1},
  flarecut:{n:'Flare Cut',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 6 fire, +4 if Burning.',grp:'Hero suit card',hero:1},
- emberguard:{n:'Ember Guard',s:'D',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Burning.',grp:'Hero suit card',hero:1},
+ emberguard:{n:'Ember Guard',s:'D',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, apply Burning to the attacker.',grp:'Hero suit card',hero:1},
  rootsnare:{n:'Vine Trap',s:'C',t:'Attack',c:1,r:'Common',x:'Deal 2 earth. Apply Rooted.',grp:'Hero suit card',hero:1},
  stonebreaker:{n:'Stonebreaker',s:'C',t:'Attack',c:2,r:'Common',x:'Deal 6 earth, +4 if Rooted.',grp:'Hero suit card',hero:1},
  stoneskin:{n:'Stone Skin',s:'C',t:'Reaction',c:1,r:'Common',x:'When attacked: block 6.',grp:'Hero suit card',hero:1},
  jolt:{n:'Jolt',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Shocked.',grp:'Hero suit card',hero:1},
  arcstrike:{n:'Arc Strike',s:'S',t:'Attack',c:2,r:'Common',x:'Deal 6 lightning, +4 if Shocked.',grp:'Hero suit card',hero:1},
- staticstep:{n:'Static Step',s:'S',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Shocked.',grp:'Hero suit card',hero:1},
+ staticstep:{n:'Static Step',s:'S',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, apply Shocked to the attacker.',grp:'Hero suit card',hero:1},
  // New: starter-zone drops anyone can use
  bandage:{n:'Bandage',s:'X',t:'Item',c:0,r:'Common',x:'Heal an ally 3.',grp:'Starter-zone drop'},
- feint:{n:'Feint',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, attacker gains Marked.',grp:'Starter-zone drop'},
+ feint:{n:'Feint',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 3, apply Marked to the attacker.',grp:'Starter-zone drop'},
  sweep:{n:'Sweeping Blow',s:'X',t:'Attack',c:2,r:'Rare',x:'Deal 3 physical to every enemy. Apply Marked.',grp:'Starter-zone drop'},
  wildcard:{n:'Wildcard Strike',s:'X',t:'Attack',c:4,r:'Legendary',x:'Deal 12 to every enemy. Apply your suit’s status.',grp:'Starter-zone drop (boss)'},
  // New: companion cards
@@ -59,18 +59,18 @@ const CARDS = {
  backstab:{n:'Backstab',s:'S',t:'Attack',c:2,r:'Rare',x:'Deal 6 physical, +4 if you act before the target.',grp:'Vesper (Rogue)'},
  // New: drop-pool cards (random drops and the shop)
  crashwave:{n:'Crashing Wave',s:'H',t:'Attack',c:3,r:'Rare',x:'Deal 7 water to every enemy, +3 if Soaked.',grp:'Drop pool'},
- blaze:{n:'Blaze',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 15 fire. Every enemy gains Burning.',grp:'Drop pool'},
+ blaze:{n:'Blaze',s:'D',t:'Attack',c:3,r:'Rare',x:'Deal 15 fire. Apply Burning to every enemy.',grp:'Drop pool'},
  bramblewall:{n:'Bramble Wall',s:'C',t:'Reaction',c:2,r:'Rare',x:'If enemy attacks: block 4. Works 3 times.',grp:'Drop pool'},
  chainlight:{n:'Chain Lightning',s:'S',t:'Attack',c:3,r:'Rare',x:'Deal 5 lightning to every enemy, twice if Soaked.',grp:'Drop pool'},
  rally:{n:'Rally',s:'X',t:'Item',c:0,r:'Rare',x:'At chain ×4 or more, gain 2 energy.',grp:'Drop pool'},
  riposte:{n:'Riposte',s:'X',t:'Reaction',c:2,r:'Rare',x:'When attacked: deal 10 first. If they fall, no damage.',grp:'Drop pool'},
- lastlight:{n:'Last Light',s:'X',t:'Item',c:4,r:'Epic',x:'Heal every ally 14 and clear their statuses.',grp:'Drop pool'},
+ lastlight:{n:'Last Light',s:'X',t:'Item',c:4,r:'Epic',x:'Heal every ally 14 and clear their harmful statuses.',grp:'Drop pool'},
  execute:{n:'Executioner’s Cut',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 14 physical. Double if the target is below half HP.',grp:'Drop pool'},
  // v0.9 court companions. own = the class card belongs to that companion alone (canUse); the hero of that suit can still use it.
  // Lark (Hearts Bard), Court of Hearts. No art yet: the game draws these cards.
- shanty:{n:'Sea Shanty',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. The next ally to act becomes Inspired.',grp:'Lark (Bard)',own:'lark'},
- verse:{n:'Rallying Verse',s:'H',t:'Item',c:2,r:'Common',x:'Every ally becomes Inspired.',grp:'Lark (Bard)',own:'lark'},
- counterpoint:{n:'Counterpoint',s:'H',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and that ally becomes Inspired.',grp:'Lark (Bard)',own:'lark'},
+ shanty:{n:'Sea Shanty',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 2 water. The next ally to act gains Inspired.',grp:'Lark (Bard)',own:'lark'},
+ verse:{n:'Rallying Verse',s:'H',t:'Item',c:2,r:'Common',x:'Every ally gains Inspired.',grp:'Lark (Bard)',own:'lark'},
+ counterpoint:{n:'Counterpoint',s:'H',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and that ally gains Inspired.',grp:'Lark (Bard)',own:'lark'},
  dirge:{n:'Dirge',s:'H',t:'Attack',c:1,r:'Common',x:'Deal 1 water. Apply Soaked and Hushed.',grp:'Lark (Bard)',own:'lark'},
  harmony:{n:'Harmony',s:'H',t:'Item',c:2,r:'Common',x:'Heal every ally 5, or 8 if they’re Inspired.',grp:'Lark (Bard)',own:'lark'},
  chord:{n:'Resounding Chord',s:'H',t:'Attack',c:3,r:'Rare',x:'Deal 7 water to every enemy, +2 for each Inspired ally.',grp:'Lark (Bard)',own:'lark'},
@@ -83,48 +83,48 @@ const CARDS = {
  splinter:{n:'Splinter Storm',s:'C',t:'Attack',c:3,r:'Rare',x:'Every ally loses Barkskin. Deal 6 earth to every enemy for each one lost.',grp:'Rowan (Druid)',own:'rowan'},
  // Tamsin (Diamonds Artificer), Court of Diamonds.
  tripwire:{n:'Tripwire',s:'D',t:'Attack',c:1,r:'Common',x:'Deal 3 fire. Apply Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
- snarekit:{n:'Snare Kit',s:'D',t:'Item',c:1,r:'Common',x:'An enemy becomes Rigged and Burning.',grp:'Tamsin (Artificer)',own:'tamsin'},
- boobytrap:{n:'Booby Trap',s:'D',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 4, and the attacker becomes Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ snarekit:{n:'Snare Kit',s:'D',t:'Item',c:1,r:'Common',x:'Apply Rigged and Burning.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ boobytrap:{n:'Booby Trap',s:'D',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 4, apply Rigged to the attacker.',grp:'Tamsin (Artificer)',own:'tamsin'},
  springblade:{n:'Spring Blade',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 6 fire, +6 if Rigged.',grp:'Tamsin (Artificer)',own:'tamsin'},
- caltrops:{n:'Caltrops',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 3 fire to every enemy. Rigged ones gain Burning.',grp:'Tamsin (Artificer)',own:'tamsin'},
+ caltrops:{n:'Caltrops',s:'D',t:'Attack',c:2,r:'Common',x:'Deal 3 fire to every enemy. Apply Burning to the Rigged ones.',grp:'Tamsin (Artificer)',own:'tamsin'},
  detonator:{n:'Detonator',s:'D',t:'Attack',c:3,r:'Rare',x:'Every enemy loses Rigged. Deal 10 fire to each one that had it.',grp:'Tamsin (Artificer)',own:'tamsin'},
  // Morrow (Spades Warlock), Court of Spades.
  hexbolt:{n:'Hex Bolt',s:'S',t:'Attack',c:1,r:'Common',x:'Deal 2 lightning. Apply Hexed.',grp:'Morrow (Warlock)',own:'morrow'},
- evileye:{n:'Evil Eye',s:'S',t:'Item',c:1,r:'Common',x:'An enemy becomes Hexed, Hushed and Marked.',grp:'Morrow (Warlock)',own:'morrow'},
- graveward:{n:'Grave Ward',s:'S',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, and the attacker becomes Hexed.',grp:'Morrow (Warlock)',own:'morrow'},
+ evileye:{n:'Evil Eye',s:'S',t:'Item',c:1,r:'Common',x:'Apply Hexed, Hushed and Marked.',grp:'Morrow (Warlock)',own:'morrow'},
+ graveward:{n:'Grave Ward',s:'S',t:'Reaction',c:1,r:'Common',x:'If enemy attacks: block 3, apply Hexed to the attacker.',grp:'Morrow (Warlock)',own:'morrow'},
  soulleech:{n:'Soul Leech',s:'S',t:'Attack',c:2,r:'Common',x:'Deal 3 lightning for each status on the target. Heal the Suitless that much.',grp:'Morrow (Warlock)',own:'morrow'},
  blight:{n:'Blight',s:'S',t:'Attack',c:2,r:'Common',x:'Deal 2 lightning to every enemy and apply Hexed.',grp:'Morrow (Warlock)',own:'morrow'},
  devour:{n:'Devour',s:'S',t:'Attack',c:3,r:'Rare',x:'Devour the target’s statuses: for each, deal 7 lightning and heal the Suitless 2.',grp:'Morrow (Warlock)',own:'morrow'},
  // v0.9 court sets. court: found only in that court, so never in the Discard (unmet()); boss: who drops this Legendary.
  // Court of Hearts (no art yet).
- breakwater:{n:'Breakwater',s:'H',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 5, and the attacker becomes Soaked.',grp:'Court of Hearts',court:'H'},
+ breakwater:{n:'Breakwater',s:'H',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 5, apply Soaked to the attacker.',grp:'Court of Hearts',court:'H'},
  undercurrent:{n:'Undercurrent',s:'H',t:'Attack',c:2,r:'Rare',x:'Deal 6 water. If Soaked, gain 1 energy.',grp:'Court of Hearts',court:'H'},
  overflow:{n:'Overflow',s:'H',t:'Item',c:2,r:'Rare',x:'Heal an ally 11. Any left over heals the most hurt ally.',grp:'Court of Hearts',court:'H'},
  redtide:{n:'Red Tide',s:'H',t:'Attack',c:3,r:'Epic',x:'Deal 11 water. Heal the most hurt ally 11.',grp:'Court of Hearts',court:'H'},
  secondheart:{n:'Second Heart',s:'H',t:'Item',c:2,r:'Epic',x:'The next hit that would defeat an ally leaves them at 1 HP, then heals 8.',grp:'Court of Hearts',court:'H'},
  moonpull:{n:'Moonpull',s:'H',t:'Attack',c:2,r:'Rare',x:'Deal 3 water to every enemy. Heal every ally 1 for each Soaked enemy.',grp:'Court of Hearts',court:'H',own:'maren'},
- wellspring:{n:'Wellspring',s:'H',t:'Item',c:3,r:'Epic',x:'Heal an ally to full and clear their statuses.',grp:'Court of Hearts',court:'H',own:'maren'},
+ wellspring:{n:'Wellspring',s:'H',t:'Item',c:3,r:'Epic',x:'Heal an ally to full and clear their harmful statuses.',grp:'Court of Hearts',court:'H',own:'maren'},
  heldnote:{n:'Held Note',s:'H',t:'Attack',c:1,r:'Rare',x:'Deal 2 water. The next pass doesn’t break the chain.',grp:'Court of Hearts',court:'H',own:'lark'},
  encore:{n:'Encore',s:'H',t:'Item',c:2,r:'Epic',x:'The next ally’s next attack card costs 1 less and plays twice.',grp:'Court of Hearts',court:'H',own:'lark'},
  stolenheart:{n:'Stolen Heart',s:'H',t:'Attack',c:4,r:'Legendary',x:'Deal 24 water. If the target falls, heal every ally 8.',grp:'Court of Hearts',court:'H',boss:'Jack'},
- queenswaltz:{n:'Queen’s Waltz',s:'H',t:'Attack',c:3,r:'Legendary',x:'Deal 4 water to every enemy. Apply Soaked. Every ally becomes Inspired.',grp:'Court of Hearts',court:'H',boss:'Queen'},
+ queenswaltz:{n:'Queen’s Waltz',s:'H',t:'Attack',c:3,r:'Legendary',x:'Deal 4 water to every enemy. Apply Soaked. Every ally gains Inspired.',grp:'Court of Hearts',court:'H',boss:'Queen'},
  kingsblessing:{n:'King’s Blessing',s:'X',t:'Item',c:3,r:'Legendary',x:'Fill the ultimate meter.',grp:'Court of Hearts',court:'H',boss:'King'},
  // Court of Diamonds (no art yet).
  flashpoint:{n:'Flashpoint',s:'D',t:'Attack',c:1,r:'Rare',x:'Deal 2 fire, +2 if Burning, +2 if Rigged.',grp:'Court of Diamonds',court:'D'},
  backdraft:{n:'Backdraft',s:'D',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 4. If the attacker is Burning, deal 4 back.',grp:'Court of Diamonds',court:'D'},
- shortfuse:{n:'Short Fuse',s:'D',t:'Item',c:1,r:'Rare',x:'Every Burning enemy becomes Rigged.',grp:'Court of Diamonds',court:'D'},
- torch:{n:'Pass the Torch',s:'D',t:'Attack',c:3,r:'Epic',x:'Deal 14 fire. If the target falls, every other enemy becomes Burning and Rigged.',grp:'Court of Diamonds',court:'D'},
- heathaze:{n:'Heat Haze',s:'D',t:'Reaction',c:2,r:'Epic',x:'If enemy attacks: the attacker becomes Burning, and the hit strikes a Burning enemy instead.',grp:'Court of Diamonds',court:'D'},
+ shortfuse:{n:'Short Fuse',s:'D',t:'Item',c:1,r:'Rare',x:'Apply Rigged to every Burning enemy.',grp:'Court of Diamonds',court:'D'},
+ torch:{n:'Pass the Torch',s:'D',t:'Attack',c:3,r:'Epic',x:'Deal 14 fire. If it falls, apply Burning and Rigged to the rest.',grp:'Court of Diamonds',court:'D'},
+ heathaze:{n:'Heat Haze',s:'D',t:'Reaction',c:2,r:'Epic',x:'If enemy attacks: apply Burning to the attacker, and the hit strikes a Burning enemy instead.',grp:'Court of Diamonds',court:'D'},
  stoke:{n:'Stoke',s:'D',t:'Attack',c:1,r:'Rare',x:'Deal 2 fire. Burning on the target lasts 2 more turns.',grp:'Court of Diamonds',court:'D',own:'ash'},
  pyre:{n:'Pyre',s:'D',t:'Attack',c:2,r:'Epic',x:'Deal 6 fire to every enemy. Lose 4 HP.',grp:'Court of Diamonds',court:'D',own:'ash'},
- pressureplate:{n:'Pressure Plate',s:'D',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: the attacker becomes Burning, and Rigged before the hit lands.',grp:'Court of Diamonds',court:'D',own:'tamsin'},
- masterpiece:{n:'Masterpiece',s:'D',t:'Item',c:2,r:'Epic',x:'An enemy becomes Burning and Rigged. Its next attack hits only itself.',grp:'Court of Diamonds',court:'D',own:'tamsin'},
+ pressureplate:{n:'Pressure Plate',s:'D',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: apply Burning, then Rigged, to the attacker before the hit lands.',grp:'Court of Diamonds',court:'D',own:'tamsin'},
+ masterpiece:{n:'Masterpiece',s:'D',t:'Item',c:2,r:'Epic',x:'Apply Burning and Rigged. Its next attack hits only itself.',grp:'Court of Diamonds',court:'D',own:'tamsin'},
  heist:{n:'The Heist',s:'D',t:'Attack',c:3,r:'Legendary',x:'Deal 12 fire. Steal the target’s strongest attack card and play it for free.',grp:'Court of Diamonds',court:'D',boss:'Jack'},
  queensransom:{n:'Queen’s Ransom',s:'D',t:'Attack',c:3,r:'Legendary',x:'Deal 7 fire to every enemy, +5 if Burning, +5 if Rigged.',grp:'Court of Diamonds',court:'D',boss:'Queen'},
  kingstreasury:{n:'King’s Treasury',s:'X',t:'Item',c:1,r:'Legendary',x:'The party gains 1 extra energy every round.',grp:'Court of Diamonds',court:'D',boss:'King'},
  // Court of Clubs (no art yet).
  sappingvine:{n:'Sapping Vine',s:'C',t:'Attack',c:1,r:'Rare',x:'Deal 3 earth. If Rooted, heal the most hurt ally 3.',grp:'Court of Clubs',court:'C'},
- briarwall:{n:'Briar Wall',s:'C',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 5, and the attacker becomes Rooted.',grp:'Court of Clubs',court:'C'},
+ briarwall:{n:'Briar Wall',s:'C',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 5, apply Rooted to the attacker.',grp:'Court of Clubs',court:'C'},
  ironwood:{n:'Ironwood',s:'C',t:'Item',c:2,r:'Rare',x:'Every ally gains Barkskin.',grp:'Court of Clubs',court:'C'},
  faultline:{n:'Faultline',s:'C',t:'Attack',c:3,r:'Epic',x:'Deal 12 earth. Every other Rooted enemy takes 12 too.',grp:'Court of Clubs',court:'C'},
  bedrock:{n:'Bedrock',s:'C',t:'Reaction',c:2,r:'Epic',x:'If enemy attacks: block 6. If nothing gets through, this stays set.',grp:'Court of Clubs',court:'C'},
@@ -134,13 +134,13 @@ const CARDS = {
  grudge:{n:'Grudge',s:'C',t:'Attack',c:2,r:'Epic',x:'Deal 7 earth, +1 for every 2 HP you’ve lost.',grp:'Court of Clubs',court:'C',own:'brannoc'},
  briarskin:{n:'Briarskin',s:'C',t:'Item',c:2,r:'Rare',x:'An ally gains Barkskin. While it lasts, attackers take 2.',grp:'Court of Clubs',court:'C',own:'rowan'},
  wildwood:{n:'Wildwood',s:'C',t:'Attack',c:2,r:'Epic',x:'You gain Barkskin. Deal 3 earth to every enemy for each ally who has it.',grp:'Court of Clubs',court:'C',own:'rowan'},
- timber:{n:'Timber!',s:'C',t:'Attack',c:3,r:'Legendary',x:'Deal 16 earth. Every enemy gains Rooted.',grp:'Court of Clubs',court:'C',boss:'Jack'},
+ timber:{n:'Timber!',s:'C',t:'Attack',c:3,r:'Legendary',x:'Deal 16 earth. Apply Rooted to every enemy.',grp:'Court of Clubs',court:'C',boss:'Jack'},
  queensgarrison:{n:'Queen’s Garrison',s:'C',t:'Attack',c:3,r:'Legendary',x:'Deal 8 earth to every enemy, +2 for each set card and each ally with Barkskin.',grp:'Court of Clubs',court:'C',boss:'Queen'},
  kingspeace:{n:'King’s Peace',s:'X',t:'Item',c:2,r:'Legendary',x:'The next 2 hits on the party deal no damage.',grp:'Court of Clubs',court:'C',boss:'King'},
  // The dungeons' Legendaries (dungeons.js): one for each companion, for the first win. dun: which dungeon; boss: keeps them out of drops, packs and markets.
  cookscurse:{n:'The Cook’s Curse',s:'S',t:'Attack',c:2,r:'Legendary',x:'Deal 7 lightning. Move every harmful status from the party to the target. Apply Hexed.',grp:'Dungeons',court:'S',own:'morrow',dun:'S1',boss:'dungeon'},
  ninedays:{n:'Nine Days',s:'S',t:'Attack',c:2,r:'Legendary',x:'Deal 12 lightning, +6 for each round this has waited in your hand, up to 30.',grp:'Dungeons',court:'S',own:'vesper',dun:'S2',boss:'dungeon'},
- newsong:{n:'The New Song',s:'H',t:'Item',c:4,r:'Legendary',x:'Every ally becomes Inspired. Until your next turn, Inspired isn’t used up.',grp:'Dungeons',court:'H',own:'lark',dun:'H1',boss:'dungeon'},
+ newsong:{n:'The New Song',s:'H',t:'Item',c:4,r:'Legendary',x:'Every ally gains Inspired. Until your next turn, Inspired isn’t used up.',grp:'Dungeons',court:'H',own:'lark',dun:'H1',boss:'dungeon'},
  vigil:{n:'Vigil',s:'H',t:'Item',c:2,r:'Legendary',x:'At your next turn, every standing ally heals back the damage they took since.',grp:'Dungeons',court:'H',own:'maren',dun:'H2',boss:'dungeon'},
  contraption:{n:'The Contraption',s:'D',t:'Item',c:2,r:'Legendary',x:'Until your next turn, every card anyone plays fires 4 at a random enemy.',grp:'Dungeons',court:'D',own:'tamsin',dun:'D1',boss:'dungeon'},
  burnbooks:{n:'Burn the Books',s:'D',t:'Attack',c:3,r:'Legendary',x:'Discard the rest of your hand and deal 7 fire for each card. Apply Burning.',grp:'Dungeons',court:'D',own:'ash',dun:'D2',boss:'dungeon'},
@@ -149,13 +149,13 @@ const CARDS = {
  // Court of Spades (no art yet).
  exposednerve:{n:'Exposed Nerve',s:'S',t:'Attack',c:1,r:'Rare',x:'Deal 2 lightning, +1 for each status on the target.',grp:'Court of Spades',court:'S'},
  quickhands:{n:'Quick Hands',s:'S',t:'Reaction',c:1,r:'Rare',x:'If enemy attacks: block 2, +1 for each chain link, up to 5.',grp:'Court of Spades',court:'S'},
- badomen:{n:'Bad Omen',s:'S',t:'Item',c:2,r:'Rare',x:'Every enemy becomes Shocked and Hushed.',grp:'Court of Spades',court:'S'},
- contagion:{n:'Contagion',s:'S',t:'Attack',c:2,r:'Epic',x:'Deal 6 lightning. Every other enemy gains the target’s statuses.',grp:'Court of Spades',court:'S'},
+ badomen:{n:'Bad Omen',s:'S',t:'Item',c:2,r:'Rare',x:'Apply Shocked and Hushed to every enemy.',grp:'Court of Spades',court:'S'},
+ contagion:{n:'Contagion',s:'S',t:'Attack',c:2,r:'Epic',x:'Deal 6 lightning. Copy the target’s statuses onto every other enemy.',grp:'Court of Spades',court:'S'},
  nightfall:{n:'Nightfall',s:'S',t:'Attack',c:3,r:'Epic',x:'Deal 10 lightning. At chain ×5 or more, strike twice.',grp:'Court of Spades',court:'S'},
  hamstring:{n:'Hamstring',s:'S',t:'Attack',c:1,r:'Rare',x:'Deal 3 physical. If the target hasn’t acted this round, it acts last.',grp:'Court of Spades',court:'S',own:'vesper'},
  lightfingers:{n:'Light Fingers',s:'S',t:'Attack',c:1,r:'Epic',x:'Steal the target’s set card and set it as your own, then deal 3 physical.',grp:'Court of Spades',court:'S',own:'vesper'},
  darkbargain:{n:'Dark Bargain',s:'S',t:'Item',c:1,r:'Rare',x:'Lose 5 HP. The party gains 3 energy.',grp:'Court of Spades',court:'S',own:'morrow'},
- darkharvest:{n:'Dark Harvest',s:'S',t:'Item',c:2,r:'Epic',x:'Every enemy becomes Hexed and takes its Hexed damage now. Heal the Suitless that much.',grp:'Court of Spades',court:'S',own:'morrow'},
+ darkharvest:{n:'Dark Harvest',s:'S',t:'Item',c:2,r:'Epic',x:'Apply Hexed to every enemy and trigger it now. Heal the Suitless that much.',grp:'Court of Spades',court:'S',own:'morrow'},
  coupdegrace:{n:'Coup de Grâce',s:'S',t:'Attack',c:3,r:'Legendary',x:'Deal 16 lightning. If the target falls, strike the weakest enemy left, and so on.',grp:'Court of Spades',court:'S',boss:'Jack'},
  queensverdict:{n:'Queen’s Verdict',s:'S',t:'Attack',c:3,r:'Legendary',x:'Deal 6 lightning to every enemy, +2 per status on it and +1 per chain link, up to 5. Apply Hexed.',grp:'Court of Spades',court:'S',boss:'Queen'},
  kingssilence:{n:'King’s Silence',s:'X',t:'Item',c:4,r:'Legendary',x:'Every enemy loses its next turn.',grp:'Court of Spades',court:'S',boss:'King'},
@@ -170,7 +170,7 @@ const CARDS = {
  cutdeck:{n:'Cut the Deck',s:'X',t:'Reaction',c:1,r:'Common',x:'When attacked: block 4, cut the chain by 1.',grp:'Enemy',enemy:1},
  toll:{n:'Toll',s:'X',t:'Attack',c:2,r:'Rare',x:'Deal 3 physical. Steal 2 energy.',grp:'Enemy (elite)',enemy:1},
  gambit:{n:'Deuce’s Bluff',s:'X',t:'Attack',c:3,r:'Epic',x:'Deal 3 physical to the party. Cut the chain by 2.',grp:'Enemy (boss)',enemy:1},
- reshuffle:{n:'Reshuffle',s:'X',t:'Item',c:2,r:'Rare',x:'Clear an ally’s statuses. Heal 6.',grp:'Enemy (boss)',enemy:1}
+ reshuffle:{n:'Reshuffle',s:'X',t:'Item',c:2,r:'Rare',x:'Clear an ally’s harmful statuses. Heal them 6.',grp:'Enemy (boss)',enemy:1}
 };
 const SUITS = {
  H:{tags:['Heal','Tanky','Combo setup'],card:'#5e9ea6',n:'Hearts',el:'Water',st:'Soaked',col:'#3aa0c8',g:'♥︎',open:'tidecut',pay:'breaker',rx:'stillwater',blurb:'Sturdy. Soak foes so lightning allies hit harder.'},
@@ -224,8 +224,8 @@ const SKILLS = {
     {id:'deeppockets', from:'vesper', x:'Up to 2 energy the party didn’t spend carries over to the next round.'},
     {id:'keepbeat',    from:'lark',   x:'Once per fight, a pass doesn’t break the chain.'},
     {id:'shrapnel',    from:'tamsin', x:'When your set card triggers, every enemy takes 2.'},
-    {id:'creeping',    from:'rowan',  x:'The first enemy to hit an ally with Barkskin each round becomes Rooted.'},
-    {id:'festering',   from:'morrow', x:'When Hexed damages an enemy, it also becomes Marked.'}]},
+    {id:'creeping',    from:'rowan',  x:'Apply Rooted to the first enemy to hit an ally with Barkskin each round.'},
+    {id:'festering',   from:'morrow', x:'When Hexed damages an enemy, apply Marked to it too.'}]},
    {id:'borrow2', n:'Borrowed Secret', x:'Copy one third-row skill from a companion you’ve met.', pick:[
     {id:'turningtide', from:'maren',  x:'Damage blocked by your set cards also hits the attacker.'},
     {id:'flareup',     from:'ash',    x:'When you hit a Burning enemy, its fire also burns it at once. This doesn’t use up a turn of Burning.'},
@@ -235,8 +235,8 @@ const SKILLS = {
     {id:'twicewound',  from:'tamsin', x:'Your set cards trigger twice before they’re used up.'},
     {id:'strangle',    from:'rowan',  x:'When your turn ends, every Rooted enemy takes 3.'},
     {id:'deepening',   from:'morrow', x:'Hexed deals 3 for each status instead of 2.'}]}]}],
-  first:'Joker’s Gambit', firstX:'Deal 8 physical to every enemy and Mark them.', ults:[
-   {id:'fullhouse', n:'Full House', x:'For each different suit in the party, deal 4 damage to every enemy and apply that suit’s status.'},
+  first:'Joker’s Gambit', firstX:'Deal 8 physical to every enemy. Apply Marked.', ults:[
+   {id:'fullhouse', n:'Full House', x:'For each different suit in the party, deal 4 to every enemy and apply that suit’s status.'},
    {id:'newdeal',   n:'New Deal',   x:'Throw away your hand and draw five new cards. The next 2 cards you play this turn cost nothing.'}]},
  maren:{br:[
   {n:'Tides', sk:[
@@ -248,14 +248,14 @@ const SKILLS = {
    {id:'brimming',    n:'Brimming',       x:'Maren’s healing past full HP becomes a shield, up to 6.'},
    {id:'strongcurrent',n:'Strong Current',x:'Allies with a shield deal 3 more on their first attack each turn.'}]},
   {n:'Wards', sk:[
-   {id:'saltspray',   n:'Salt Spray',     x:'When Maren’s set card triggers, the attacker becomes Soaked.'},
+   {id:'saltspray',   n:'Salt Spray',     x:'When Maren’s set card triggers, apply Soaked to the attacker.'},
    {id:'seawall',     n:'Sea Wall',       x:'Maren’s set cards block 4 more.'},
    {id:'turningtide', n:'Turning Tide',   x:'Damage blocked by Maren’s set cards also hits the attacker.'}]}],
-  first:'High Tide', firstX:'Heal all allies 10, clear their statuses, Soak every enemy.', ult:{id:'reckoning', n:'Reckoning Tide', x:'Deal water damage to every enemy equal to the HP your party is missing, up to 16.'}},
+  first:'High Tide', firstX:'Heal every ally 10 and clear their harmful statuses. Apply Soaked to every enemy.', ult:{id:'reckoning', n:'Reckoning Tide', x:'Deal water damage to every enemy equal to the HP your party is missing, up to 16.'}},
  ash:{br:[
   {n:'Flame', sk:[
    {id:'whiteheat',   n:'White Heat',     x:'Burning deals 1 more to enemies while Ash is standing.'},
-   {id:'catchingfire',n:'Catching Fire',  x:'When a Burning enemy falls, every other enemy becomes Burning.'},
+   {id:'catchingfire',n:'Catching Fire',  x:'When a Burning enemy falls, apply Burning to every other enemy.'},
    {id:'flareup',     n:'Flare-Up',       x:'When Ash hits a Burning enemy, its fire also burns it at once. This doesn’t use up a turn of Burning.'}]},
   {n:'Wildfire', sk:[
    {id:'scorched',    n:'Scorched Earth', x:'Ash’s first attack card each turn also applies Rooted to Burning enemies.'},
@@ -265,7 +265,7 @@ const SKILLS = {
    {id:'fireproof',   n:'Fireproof',      x:'Ash’s own cards no longer cost Ash HP.'},
    {id:'deepbreath',  n:'Deep Breath',    x:'The first card Ash plays each turn with a printed cost of 4 or more costs 1 less.'},
    {id:'overchannel', n:'Overchannel',    x:'Ash’s attacks with a printed cost of 3 or more deal 4 more.'}]}],
-  first:'Inferno', firstX:'Every enemy: deal 6 fire, +6 if Burning. Apply Burning.', ult:{id:'supernova', n:'Supernova', x:'Put out every enemy’s fire. Each takes 8 fire damage for each turn its fire had left, up to 24.'}},
+  first:'Inferno', firstX:'Deal 6 fire to every enemy, +6 if Burning. Apply Burning.', ult:{id:'supernova', n:'Supernova', x:'Put out every enemy’s fire. Each takes 8 fire damage for each turn its fire had left, up to 24.'}},
  brannoc:{br:[
   {n:'Arms', sk:[
    {id:'heavyhands',  n:'Heavy Hands',    x:'Brannoc’s attacks deal 3 more while Brannoc has a card set.'},
@@ -279,7 +279,7 @@ const SKILLS = {
    {id:'thickskin',   n:'Thick Skin',     x:'Brannoc has 8 more HP.'},
    {id:'stepin',      n:'Step In',        x:'Once per fight, when a hit would defeat the Suitless, Brannoc takes it instead.'},
    {id:'oldscars',    n:'Old Scars',      x:'Brannoc’s attacks deal 1 more for every 4 HP Brannoc has lost, up to 6.'}]}],
-  first:'Earthshatter', firstX:'Deal 6 earth to every enemy and Root them.', ult:{id:'laststand', n:'Last Stand', x:'Until Brannoc’s next turn, every hit on the party lands on Brannoc, who can’t fall below 1 HP.'}},
+  first:'Earthshatter', firstX:'Deal 6 earth to every enemy. Apply Rooted.', ult:{id:'laststand', n:'Last Stand', x:'Until Brannoc’s next turn, every hit on the party lands on Brannoc, who can’t fall below 1 HP.'}},
  lark:{br:[
   {n:'Rhythm', sk:[
    {id:'upbeat',      n:'Upbeat',         x:'The chain bonus starts at chain 2, with +1.'},
@@ -293,12 +293,12 @@ const SKILLS = {
    {id:'lownotes',    n:'Low Notes',      x:'Hushed takes 4 off the next hit instead of 2.'},
    {id:'funeral',     n:'Funeral March',  x:'Sea Shanty also applies Hushed.'},
    {id:'deepsorrow',  n:'Deep Sorrow',    x:'Soaked enemies deal 2 less with every hit.'}]}],
-  first:'Crescendo', firstX:'Every ally becomes Inspired. The chain grows by 2.', ult:{id:'lament', n:'Lament', x:'Every enemy becomes Soaked and deals half damage until Lark’s next turn.'}},
+  first:'Crescendo', firstX:'Every ally gains Inspired. The chain grows by 2.', ult:{id:'lament', n:'Lament', x:'Apply Soaked to every enemy. Until Lark’s next turn, they deal half damage.'}},
  tamsin:{br:[
   {n:'Traps', sk:[
    {id:'barbedwire',  n:'Barbed Wire',    x:'When a trap springs on a Rigged enemy, it takes 4 more.'},
-   {id:'partinggift', n:'Parting Gift',   x:'When a Rigged enemy falls, another enemy becomes Rigged.'},
-   {id:'snappedshut', n:'Snapped Shut',   x:'When a trap springs on a Rigged enemy, it becomes Burning.'}]},
+   {id:'partinggift', n:'Parting Gift',   x:'When a Rigged enemy falls, apply Rigged to another enemy.'},
+   {id:'snappedshut', n:'Snapped Shut',   x:'When a trap springs on a Rigged enemy, apply Burning to it.'}]},
   {n:'Clockwork', sk:[
    {id:'woundspring', n:'Wound Spring',   x:'When Tamsin’s set card triggers, Tamsin’s next attack deals 4 more.'},
    {id:'shrapnel',    n:'Shrapnel',       x:'When Tamsin’s set card triggers, every enemy takes 2.'},
@@ -307,11 +307,11 @@ const SKILLS = {
    {id:'biggercharge',n:'Bigger Charge',  x:'Tamsin’s attacks deal 5 more to Rigged enemies.'},
    {id:'accelerant',  n:'Accelerant',     x:'Tamsin’s attacks deal 5 more to Burning enemies.'},
    {id:'remote',      n:'Remote Trigger', x:'The first attack Tamsin aims at a Rigged enemy each turn also deals 8 to every other enemy.'}]}],
-  first:'Killbox', firstX:'Every enemy becomes Rigged and Burning.', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
+  first:'Killbox', firstX:'Apply Rigged and Burning to every enemy.', ult:{id:'chainreaction', n:'Chain Reaction', x:'Every Rigged enemy hits itself with the strongest attack card in its hand, then loses Rigged.'}},
  rowan:{br:[
   {n:'Thorns', sk:[
    {id:'bristling',   n:'Bristling',      x:'Enemies who hit an ally with Barkskin take 2.'},
-   {id:'creeping',    n:'Creeping Vines', x:'The first enemy to hit an ally with Barkskin each round becomes Rooted.'},
+   {id:'creeping',    n:'Creeping Vines', x:'Apply Rooted to the first enemy to hit an ally with Barkskin each round.'},
    {id:'strangle',    n:'Strangle',       x:'When Rowan’s turn ends, every Rooted enemy takes 3.'}]},
   {n:'Growth', sk:[
    {id:'greenshoots', n:'Green Shoots',   x:'When Rowan gives an ally Barkskin, they heal 2.'},
@@ -321,11 +321,11 @@ const SKILLS = {
    {id:'claws',       n:'Claws',          x:'Rowan’s attacks deal 2 more while Rowan has Barkskin.'},
    {id:'ripandtear',  n:'Rip and Tear',   x:'Rowan’s attacks deal 2 more to Rooted enemies.'},
    {id:'beastform',   n:'Beast Form',     x:'Rowan’s first attack each turn strikes twice while Rowan has Barkskin.'}]}],
-  first:'Overgrowth', firstX:'Every ally gains Barkskin. Root every enemy.', ult:{id:'eldergrove', n:'Elder Grove', x:'Allies who have Barkskin keep it for the rest of the fight.'}},
+  first:'Overgrowth', firstX:'Every ally gains Barkskin. Apply Rooted to every enemy.', ult:{id:'eldergrove', n:'Elder Grove', x:'Allies who have Barkskin keep it for the rest of the fight.'}},
  morrow:{br:[
   {n:'Curses', sk:[
    {id:'longhex',     n:'Long Hex',       x:'Hexed lasts a turn longer when Morrow applies it.'},
-   {id:'festering',   n:'Festering',      x:'When Hexed damages an enemy, it also becomes Marked.'},
+   {id:'festering',   n:'Festering',      x:'When Hexed damages an enemy, apply Marked to it too.'},
    {id:'deepening',   n:'Deepening Hex',  x:'Hexed deals 3 for each status instead of 2.'}]},
   {n:'Drain', sk:[
    {id:'thirst',      n:'Thirst',         x:'When Hexed damages an enemy, the Suitless heals 1.'},
@@ -335,7 +335,7 @@ const SKILLS = {
    {id:'dread',       n:'Creeping Dread', x:'Hexed enemies deal 1 less with each hit.'},
    {id:'paralysing',  n:'Paralysing Fear',x:'Hexed enemies can’t steal energy or cut the chain.'},
    {id:'nightmare',   n:'Nightmare',      x:'The first time an enemy has 4 statuses, it loses its next turn. Once per enemy.'}]}],
-  first:'Pall of Ruin', firstX:'Every enemy becomes Hexed, Shocked and Marked.', ult:{id:'requiem', n:'Black Requiem', x:'Deal 5 lightning to every enemy for each of its statuses. If any fall, revive a fallen ally at half HP.'}},
+  first:'Pall of Ruin', firstX:'Apply Hexed, Shocked and Marked to every enemy.', ult:{id:'requiem', n:'Black Requiem', x:'Deal 5 lightning to every enemy for each of its statuses. If any fall, revive a fallen ally at half HP.'}},
  vesper:{br:[
   {n:'Shadows', sk:[
    {id:'slippery',   n:'Slippery',      x:'The first hit on the party each round deals 1 less.'},
@@ -481,7 +481,7 @@ const stepOf = (s, c) => { const k = s.kings.indexOf(c); return Math.min(3, k < 
 const toughAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).hp[posOf(i)] * growth(c).step[stepOf(s, c)] : TOUGH[i]; };
 const fierceAt = (s, i) => { const c = courtOf(i); return c ? (DN.TUNE[dunOf(i)] || CT.TUNE[c]).bite[posOf(i)] + growth(c).fierce[stepOf(s, c)] : FIERCE[i]; };
 // How much sturdier enemies are on each stage (1 = the HP listed in ENEMIES). Raise a number to make that stage harder.
-const TOUGH = [1, 1, 1, 1, 1.5, 1.5, 1.55, 0.9, 1.85, 1.1, 2.05, 1.7, 2.4, 1.3, 1.45, 2.6, 1.1, 1.1, 1.1, 2.0];
+const TOUGH = [1, 0.8, 1, 1, 1.5, 1.5, 1.55, 0.9, 1.85, 1.1, 2.05, 1.7, 2.4, 1.3, 1.45, 2.6, 1.1, 1.1, 1.1, 2.0];
 // Extra damage on every enemy attack, per stage.
 // Steady hand (v0.9): after STEADY_AFTER losses in a row on a stage not yet cleared, the defeat screen offers a retry
 // with enemies at STEADY_HP of their health and the grade capped at B. Strong players still get the challenge; nobody stays stuck.
@@ -501,7 +501,10 @@ const GRADING = {
   dmg:   [6, 6, 6, 6, 5, 4, 4, 3.5, 3.5, 3, 3, 3, 3, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 4]
 };
 // The same two numbers for any stage, the courts' included.
-const gradingAt = i => { const c = courtOf(i), p = posOf(i), G = c && CT.TUNE[c] || GRADING; return {rounds:G.rounds[p], dmg:G.dmg[p]}; };
+// A court you reach later is graded harder: the party has more skills and cards by then (Adam, 20 December 2026, from player data).
+// LATER_S is what `dmg` is multiplied by when the court is your 1st, 2nd, 3rd or 4th. Pass the save, or it grades as a 1st visit.
+const LATER_S = [1, 0.9, 0.8, 0.7];
+const gradingAt = (i, s) => { const c = courtOf(i), p = posOf(i), G = c && CT.TUNE[c] || GRADING, k = c && CT.TUNE[c] && s ? stepOf(s, c) : 0; return {rounds:G.rounds[p], dmg:G.dmg[p] * LATER_S[k]}; };
 const rewardId = (rw, suit) => rw==='open'?SUITS[suit].open:rw==='pay'?SUITS[suit].pay:rw==='rx'?SUITS[suit].rx:rw;
 // Who may put a card in their deck: the hero takes Suitless + their suit; companions take their suit + Suitless.
 function canUse(charId, cardId, save){
@@ -511,18 +514,41 @@ function canUse(charId, cardId, save){
 }
 // Save format, versioned. localStorage can be missing in some viewers, so every access is wrapped.
 const KEY = 'suitless.save', VER = 1;
-let mem = null;
-function fix(s){ if(s){ s.run ??= 'first';   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= [];   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html)
+let mem = null, FOILS = {};   // FOILS: this save's foil cards, for cardFace (set by fix)
+function fix(s){ if(s){ s.run ??= 'first'; s.cid ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= []; s.daily ??= {last:null, streak:0, best:null}; s.foil ??= {}; s.swins ??= {}; s.outfit ??= null; FOILS = s.foil;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html); daily: the daily challenge (dailyWin); foil: foil cards bought, swins: S-grade wins with each card in a deck (noteS); outfit: the hero's outfit (OUTFITS)
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
-  if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; } } return s; }
-function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ver===VER) return fix(s); }catch(e){} return fix(mem); }
-function store(s){ mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+  if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; }
+  trimFree(s); } return s; }
+// Once per save (Adam, 21 December 2026): free (0-cost) cards from before they left drops, packs and the shop come out of older saves.
+// Each keeps what a player could have today (a companion's starter copies, plus one bought in a court market), and every copy taken
+// is paid back at its market price (PRICE). A deck that lost one gets a spare card the same character can use, so it keeps its size.
+// s.trimmed = {n, g} until the map has said so (suitless.html).
+function trimFree(s){ if(s.trim0) return; s.trim0 = 1; let n = 0, g = 0;
+  for(const k of Object.keys(CARDS).filter(later)){
+    const keep = s.recruits.reduce((a, id) => a + (COMPANIONS[id].deck[k] || 0), 0) + (s.once[k] ? 1 : 0), cut = (s.owned[k] || 0) - keep;
+    if(cut <= 0) continue;
+    if(keep) s.owned[k] = keep; else delete s.owned[k];
+    n += cut; g += cut * PRICE[CARDS[k].r];
+    // Decks may now hold more than are owned: take from the hero and guests first, the card's own companion last.
+    const ids = roster(s).sort((a, b) => (CARDS[k].own === a || (COMPANIONS[a] && COMPANIONS[a].deck[k]) ? 1 : 0) - (CARDS[k].own === b || (COMPANIONS[b] && COMPANIONS[b].deck[k]) ? 1 : 0));
+    let over = roster(s).reduce((a, id) => a + ((s.decks[id] || {})[k] || 0), 0) - keep;
+    for(const id of ids){ const d = s.decks[id]; while(over > 0 && d && d[k]){ d[k]--; if(!d[k]) delete d[k]; over--; refill(s, id); } } }
+  if(n){ s.shards += g; s.trimmed = {n, g}; } }
+// One spare owned card for a deck that lost one: usable by that character, not free, under 3 copies (2 for Legendaries), most spare first.
+function refill(s, id){ const d = s.decks[id], k = Object.keys(s.owned).filter(k => !later(k) && canUse(id, k, s) && free(s, k) > 0 && (d[k] || 0) < (CARDS[k].r === 'Legendary' ? 2 : 3)).sort((a, b) => free(s, b) - free(s, a))[0];
+  if(k) d[k] = (d[k] || 0) + 1; }
+// cid: which character this is (for cloud saves and the shelf). Older saves get one the first time they load, kept straight away.
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.ver===VER){ const had = !!s.cid; fix(s); if(!had) store(s, true); return s; } }catch(e){} return fix(mem); }
+// quiet: only moving the save around (switching characters, a copy from the cloud), so it isn't a new change to send.
+function store(s, quiet){ if(s && !quiet){ s.upd = Date.now(); if(mine(s)) dirt(s.cid, 1); } mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} if(!quiet) cloudSoon(); }
 function wipe(){ mem = null; try{ localStorage.removeItem(KEY); }catch(e){} }
 function newGame(gender, name, suit){
+  shelve();   // whoever was being played waits on the shelf (Load a character)
   const deck = heroDeck(suit);
   const s = {ver:VER, run:Date.now().toString(36), hero:{gender, name:name||'Wanderer', suit}, cleared:0, recruits:[], party:[], owned:{...deck}, decks:{hero:{...deck}}, best:{}, shards:0, pity:0, shop:null, fresh:{}, presets:{}, found:Object.fromEntries(Object.keys(deck).map(k=>[k,1]))};
+  const a = account(); if(a) s.acct = a.name;   // signed in: this character goes to the cloud too
   fix(s); store(s); return s;   // fix adds the fields newer versions brought
 }
 function addCards(s, deck, isNew){ s.found ??= {}; s.fresh ??= {}; for(const [k,v] of Object.entries(deck)){ s.owned[k]=(s.owned[k]||0)+v; s.found[k]=1; if(isNew) s.fresh[k]=1; } }
@@ -582,6 +608,67 @@ async function sendFights(){
   sending = false;
   if(done && getLog().fights.some(f => f.n > getLog().sent)) sendFights();
 }
+// ---------- cloud saves ----------
+// A save name and a 4-digit PIN keep a player's characters in Adam's sheet (tools/sheet/fights-sheet.gs, the Saves tab), so they
+// can carry on from another phone or browser (Adam, 21 December 2026). One name holds any number of characters. The PIN is never
+// kept: only `key`, a fingerprint (SHA-256) of the name and PIN, which the sheet checks. suitless.save is always the character
+// being played, so the other pages never notice; the rest on this phone wait in suitless.chars (the shelf), by character id (cid).
+// s.acct is the save name a character belongs to: only those go to the cloud, so a friend signing in here can't take yours.
+// Every change is sent a few seconds later, or when the page closes; until the sheet says ok it waits in suitless.dirty.
+// Not from localhost unless localStorage suitless.cloudTest is 1.
+const ACCT = 'suitless.account', CHARS = 'suitless.chars', DIRTY = 'suitless.dirty';
+const account = () => peek(ACCT, null);
+const mine = s => { const a = account(); return !!(a && s && s.acct === a.name); };
+const cloudOn = () => !!SEND_URL && typeof fetch === 'function' && typeof location !== 'undefined' && location.protocol !== 'file:' && typeof crypto !== 'undefined' && !!crypto.subtle
+  && (!/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || peek('suitless.cloudTest', null) === 1);
+const SAVENAME = /^[a-z0-9 _.'-]{2,16}$/;   // the sheet checks the same
+const nameOk = n => SAVENAME.test(n.trim().toLowerCase()), pinOk = p => /^\d{4}$/.test(p);
+async function keyOf(name, pin){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`suitless:${name}:${pin}`)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// One question to the sheet. Its answer is {r:'ok'|'new'|'wrong'|'locked'|…, …}, or null when there's no answer (offline, or the
+// sheet's script hasn't been updated for saves yet).
+async function ask(o, keepalive){ if(!cloudOn()) return null;
+  try{ const body = JSON.stringify({game:'suitless', ...o}), r = await fetch(SEND_URL, {method:'POST', body, headers:{'Content-Type':'text/plain'}, keepalive:!!keepalive && body.length < 60000}); return JSON.parse(await r.text()); }catch(e){ return null; } }
+// make: setting up (a free name becomes theirs). Without it (loading on another phone) a free name means a typing slip: 'none'.
+// Answers 'ok', 'new', 'none', 'wrong', 'locked' or 'offline'. Signing in claims this phone's characters that have no save name yet.
+async function signIn(name, pin, make){ name = name.trim().toLowerCase(); const key = await keyOf(name, pin), a = await ask({kind:'auth', name, key});
+  if(!a) return 'offline'; if(a.r === 'new' && !make) return 'none'; if(a.r !== 'ok' && a.r !== 'new') return a.r;
+  keep(ACCT, {name, key});
+  const s = load(); if(s && !s.acct){ s.acct = name; store(s, true); dirt(s.cid, 1); }
+  const sh = shelf(); for(const c of Object.values(sh)) if(!c.acct){ c.acct = name; dirt(c.cid, 1); } keep(CHARS, sh);
+  cloudPush(); return a.r; }
+function signOut(){ try{ localStorage.removeItem(ACCT); localStorage.removeItem(DIRTY); }catch(e){} }
+function dirt(cid, on){ const d = peek(DIRTY, {}); if(on) d[cid] = 1; else delete d[cid]; keep(DIRTY, d); }
+const shelf = () => peek(CHARS, {}) || {};
+function shelve(){ const cur = load(); if(!cur) return; const sh = shelf(); sh[cur.cid] = cur; keep(CHARS, sh); wipe(); }
+// Plays a character from the shelf or the cloud: the one being played goes on the shelf.
+function play(s){ shelve(); const sh = shelf(); delete sh[s.cid]; keep(CHARS, sh); fix(s); store(s, true); return s; }
+// Every character on this phone, the one being played first, then the rest by when they were last played.
+function chars(){ const s = load(); return [...(s ? [s] : []), ...Object.values(shelf()).sort((a, b) => (b.upd || 0) - (a.upd || 0))]; }
+// A line about how far a character has got, for lists (also sent to the sheet as Progress).
+const howFar = s => { try{ const k = (s.kings || []).length; return `${SUITS[s.hero.suit].n} · ${k ? `${k} King${k > 1 ? 's' : ''} · ` : ''}${stageName(nextStage(s)).replace(/^Stage/, 'stage')}`; }catch(e){ return SUITS[s.hero.suit] ? SUITS[s.hero.suit].n : ''; } };
+// Deleting a character: off this phone, and out of the cloud if it's this save name's.
+function forget(s){ if(!s) return; const a = account(); if(mine(s)) ask({kind:'del', name:a.name, key:a.key, cid:s.cid}); dirt(s.cid, 0); const sh = shelf(); delete sh[s.cid]; keep(CHARS, sh); if(load() && load().cid === s.cid) wipe(); }
+let cloudT = null, pushing = false;
+function cloudSoon(){ if(!cloudOn() || !account()) return; clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 3000); }
+if(typeof addEventListener === 'function') addEventListener('pagehide', () => { if(cloudT){ clearTimeout(cloudT); cloudPush(true); } });
+// Sends every changed character of this save name. A copy is only marked sent if it hasn't changed again meanwhile.
+async function cloudPush(closing){ cloudT = null; const a = account(); if(!a || pushing || !cloudOn()) return; pushing = true;
+  try{ for(const cid of Object.keys(peek(DIRTY, {}))){
+    const s = chars().find(c => c.cid === cid); if(!s || s.acct !== a.name){ dirt(cid, 0); continue; }
+    const r = await ask({kind:'save', name:a.name, key:a.key, cid, hero:s.hero.name, suit:s.hero.suit, prog:howFar(s), upd:s.upd || 0, save:JSON.stringify(s)}, closing);
+    if(!r) break;   // offline: everything waits for next time
+    const now = chars().find(c => c.cid === cid); if(['ok', 'old', 'bad'].includes(r.r) && (!now || now.upd === s.upd)) dirt(cid, 0);
+  } }finally{ pushing = false; } }
+// What the sheet holds under this save name: [{cid, hero, suit, prog, upd}], or null (offline, or the PIN changed).
+async function cloudList(){ const a = account(); if(!a) return null; const r = await ask({kind:'list', name:a.name, key:a.key}); return r && r.r === 'ok' ? r.list : null; }
+async function cloudLoad(cid){ const a = account(); if(!a) return null; const r = await ask({kind:'load', name:a.name, key:a.key, cid}); try{ return r && r.r === 'ok' ? JSON.parse(r.save) : null; }catch(e){ return null; } }
+// On the home screen and map: if another phone or browser has played the current character since, carry on from that copy.
+// true when it took the cloud's copy.
+// go: asked just before the copy is taken, so a slow answer can't swap the save once the player has moved on.
+async function cloudCatchUp(go){ cloudPush(); const s = load(); if(!mine(s)) return false; const L = await cloudList(), c = L && L.find(x => x.cid === s.cid);
+  if(!c || c.upd <= (s.upd || 0)) return false;
+  const n = await cloudLoad(s.cid), cur = load(); if(!n || !cur || cur.cid !== n.cid || n.upd <= (cur.upd || 0) || go && !go()) return false;
+  fix(n); store(n, true); dirt(n.cid, 0); return true; }
 // The file to share: every noted fight, plus where the current save stands (decks and cards, not the name).
 function playStats(){
   const L = getLog(), s = load();
@@ -661,12 +748,12 @@ const GRADES = 'SABCD';
 function noteBest(s, i, g){ s.best ??= {}; const was = s.best[i]; if(GRADES.includes(g) && (!was || GRADES.indexOf(g) < GRADES.indexOf(was))) s.best[i] = g; return was || null; }
 // What an S asks for on stage i: win by this round with nobody fallen, taking at most this much damage.
 // Matches the score in battle.html (S is 90+: each round past the free ones costs 6, each GRADING.dmg damage costs 1).
-const sNeeds = i => { const g = gradingAt(i); return {rounds:g.rounds, dmg:Math.ceil(11*g.dmg)-1}; };
+const sNeeds = (i, s) => { const g = gradingAt(i, s); return {rounds:g.rounds, dmg:Math.ceil(11*g.dmg)-1}; };
 const BONUS = 15;   // shards for the first clear of a court stage with no card to give
 function winRewards(s, i, grade){
   const st = STAGES[i], c = courtOf(i), first = isNext(s, i), R = {first:[], firstId:null, drop:null, shards:0, pack:null};
   delete s.lost[i];
-  R.was = noteBest(s, i, grade); R.best = s.best[i];   // was: the best grade before this fight (null on the first win)
+  R.was = noteBest(s, i, grade); R.best = s.best[i]; if(grade === 'S') noteS(s);   // was: the best grade before this fight (null on the first win)
   if(first){ R.firstId = rewardId(st.rw, s.hero.suit) || null; R.first = clearStage(s, i) || []; }
   R.drop = rollDrop(s, grade, c);
   R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + R.drop.bonus;
@@ -728,6 +815,87 @@ function takeBoon(s, k){ const r = s.dun.run; if(!r || !r.offer || !r.offer.incl
   if(k==='breath') team.forEach(u => u.hp = Math.min(u.max, u.hp + 10));
   else if(k==='dressing'){ const u = team.sort((a, b) => a.hp/a.max - b.hp/b.max)[0]; if(u) u.hp = u.max; }
   r.boons.push(k); store(s); return true; }
+// ---------- the daily challenge (Adam, 20 December 2026) ----------
+// One fight a day from the notice board on the world map, open after the Pale Deuce. The phone's date picks a rule (DAILY_RULES)
+// and a stage the player has already cleared, so friends on the same day get the same rule. Only the first win each day pays:
+// DAILY_PAY.base (.s for an S), plus DAILY_PAY.step for each day in a row (up to .most), and a pack every .packEvery days in a row.
+// The rules work in battle.html (rule(k)). s.daily: last (the last day won), streak (days in a row up to then), best ({day, g}).
+const DAILY_RULES = [
+  {k:'wildfire', n:'Wildfire', x:'Every hit applies Burning, on both sides.'},
+  {k:'tide', n:'High Tide', x:'Everyone starts Soaked, so lightning is Conducted.'},
+  {k:'longchain', n:'Long Chain', x:'The chain bonus is doubled, but a broken chain deals 3 damage to your whole party.'},
+  {k:'overcharged', n:'Overcharged', x:'The ultimate meter fills at 3 instead of 5.'},
+  {k:'ironskin', n:'Iron Skin', x:'Everyone starts with Barkskin.'},
+  {k:'glass', n:'Glass', x:'Everyone has half health, and every hit deals 1 more.'},
+  {k:'hexground', n:'Hex Ground', x:'Every harmful status also applies Hexed.'},
+  {k:'trapday', n:'Trap Day', x:'Every set card that fires also hits the attacker for 3, on both sides.'},
+  {k:'marked', n:'Marked', x:'The enemies start Marked, and so does your front row.'},
+  {k:'leanhands', n:'Lean Hands', x:'Your party has 1 less energy each round, but each character’s first card each turn costs 1 less (never below 1).'},
+  {k:'silent', n:'Silent Court', x:'Every third round, whoever acts first is Silenced.'},
+  {k:'swarm', n:'Swarm', x:'One more enemy, but every enemy has 10% less health.'}
+];
+const DAILY_PAY = {base:50, s:60, step:10, most:60, packEvery:7};
+const dailyOpen = s => !!s && s.cleared >= 20;
+// The phone's date as 2026-12-20; back: days before today.
+const dayKey = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const dayHash = k => { let h = 2166136261; for(const ch of k){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+// Stages the day can borrow: cleared court stages from 5 on, or the end of the Discard before any. No recruit stages (they bring a guest).
+function dailyStages(s){
+  const L = [];
+  for(const c of CT.ORDER) for(let p = 4; p < doneIn(s, c); p++){ const i = courtAt(c) + p; if(STAGES[i] && STAGES[i].recruit == null) L.push(i); }
+  return L.length ? L : [9,10,11,12,13,14,15,16,17,18].filter(i => STAGES[i].recruit == null);
+}
+// Today's challenge. force ('wildfire/45'): a practice fight with that rule on stage 45 (1-based), which pays nothing.
+function dailyToday(s, force){
+  const day = dayKey(), h = dayHash('suitless-' + day), n = DAILY_RULES.length, was = dayHash('suitless-' + dayKey(1)) % n, rule = DAILY_RULES[h % n === was ? (was + 1) % n : h % n], all = dailyStages(s);   // never yesterday's rule again
+  const few = all.filter(i => STAGES[i].foes.length < 3), L = rule.k === 'swarm' && few.length ? few : all;   // Swarm adds an enemy, and the battle has room for three
+  const out = {day, rule, i:L[(h >>> 8) % L.length], practice:false};
+  const m = force && force.match(/^(\w+)\/(\d+)$/), r = m && DAILY_RULES.find(x => x.k === m[1]);
+  if(r && STAGES[+m[2]-1]) Object.assign(out, {rule:r, i:+m[2]-1, practice:!(r === out.rule && +m[2]-1 === out.i)});
+  return out;
+}
+// Days in a row so far: still counts if the last win was today or yesterday.
+const dailyStreak = s => s.daily.last === dayKey() || s.daily.last === dayKey(1) ? s.daily.streak : 0;
+const dailyWon = s => s.daily.last === dayKey();
+// What the next win pays, at streak n (days in a row including it).
+const dailyPay = (n, g) => (g === 'S' ? DAILY_PAY.s : DAILY_PAY.base) + DAILY_PAY.step * Math.min(DAILY_PAY.most / DAILY_PAY.step, n - 1);
+function dailyWin(s, g){
+  const D = s.daily, day = dayKey(), R = {again:dailyWon(s), shards:0, pack:null, streak:dailyStreak(s)};
+  if(!D.best || D.best.day !== day || GRADES.indexOf(g) < GRADES.indexOf(D.best.g)) D.best = {day, g};
+  if(g === 'S') noteS(s);
+  if(!R.again){ D.streak = D.last === dayKey(1) ? D.streak + 1 : 1; D.last = day; R.streak = D.streak;
+    R.shards = dailyPay(D.streak, g);
+    if(D.streak % DAILY_PAY.packEvery === 0){ R.pack = openPack(s); R.shards += R.pack.reduce((a, d) => a + d.bonus, 0); }
+    s.shards += R.shards; }
+  store(s); return R;
+}
+// ---------- Legendary copies (Adam, 20 December 2026) ----------
+// Once you own a Legendary, more copies (up to 3, a deck's most) are sold for LEGCOST: a court's market sells its own court's (boss and dungeon
+// cards), the Discard's market the rest.
+const LEGCOST = 1000;
+const legCopies = (s, c) => Object.keys(CARDS).filter(k => { const x = CARDS[k]; return x.r === 'Legendary' && !x.enemy && (x.court || null) === (c || null) && (s.owned[k] || 0) > 0 && s.owned[k] < 3; });
+function buyLeg(s, k, c){ if(!legCopies(s, c).includes(k) || s.shards < LEGCOST) return false; s.shards -= LEGCOST; grant(s, k); store(s); return true; }
+// ---------- foil cards (Adam, 20 December 2026) ----------
+// A card with FOIL_AT S-grade wins (any stage or daily, with it in anyone's deck) can be bought as foil in the Discard's market, for half
+// what the card costs there (FOILCOST for Legendaries). Every copy then shines (cardFace adds 'foil'; enemies' copies don't).
+const FOIL_AT = 10, FOILCOST = 500;
+const foilPrice = k => CARDS[k].r === 'Legendary' ? FOILCOST : PRICE[CARDS[k].r] / 2;
+const foilOpen = (s, k) => (s.swins[k] || 0) >= FOIL_AT && !s.foil[k] && (s.owned[k] || 0) > 0;
+const foilStock = s => Object.keys(CARDS).filter(k => foilOpen(s, k)).sort((a, b) => RAR.indexOf(CARDS[a].r) - RAR.indexOf(CARDS[b].r) || CARDS[a].n.localeCompare(CARDS[b].n));
+function buyFoil(s, k){ const p = foilPrice(k); if(!foilOpen(s, k) || s.shards < p) return false; s.shards -= p; s.foil[k] = 1; store(s); return true; }
+// An S-grade win: every card in the party's decks counts once.
+function noteS(s){ for(const k of new Set(['hero', ...s.party].flatMap(id => Object.keys(s.decks[id] || {})))) s.swins[k] = (s.swins[k] || 0) + 1; }
+// ---------- hero outfits (Adam, 20 December 2026) ----------
+// One per court, earned when its King falls, and one for winning the finale. Chosen in camp (s.outfit). Pictures: art/sprites/hero-s.webp,
+// hero-girl-s.webp and the same names in art/portraits/, edits of the hero's own pictures (suitless-art-gen phase 17).
+const OUTFITS = [
+  {id:'S', n:'Night Court leathers', c:'S'}, {id:'H', n:'Tide Court mail', c:'H'}, {id:'D', n:'Gilded Court plate', c:'D'},
+  {id:'C', n:'Briar Court mantle', c:'C'}, {id:'J', n:'The Joker’s motley', finale:true}
+];
+const OUTFITS_READY = true;   // the outfit pictures are in art/ (false hides camp's picker)
+const outfitOpen = (s, o) => o.finale ? !!s.dun.done[FINALE] : s.kings.includes(o.c);
+const outfitOf = s => { const o = OUTFITS.find(x => x.id === s.outfit); return o && outfitOpen(s, o) ? o.id.toLowerCase() : null; };
+const heroPic = (s, dir) => `art/${dir}/hero${s.hero.gender==='girl' ? '-girl' : ''}${outfitOf(s) ? '-' + outfitOf(s) : ''}.webp`;
 function buyPack(s){ if(s.shards<PACK_PRICE) return null; s.shards-=PACK_PRICE; const r = openPack(s); s.shards += r.reduce((a,d)=>a+d.bonus,0); store(s); return r; }
 // Where a card comes from, for the collection's unfound cards.
 function source(s, k){
@@ -763,9 +931,9 @@ function stageArt(s, i){
     .map(p => p.replace(/^art\/cards\//, 'art/cards/small/'));
   return [stageBg(i), ...st.foes.map(f => ENEMIES[f].img), ...ids.map(id => id==='hero' ? heroImg(s) : COMPANIONS[id].img), ...ids.map(id => portraitOf(s, id)), ...cards].filter(Boolean);
 }
-const heroImg = s => s.hero.gender==='girl' ? 'art/sprites/hero-girl.webp' : 'art/sprites/hero.webp';
+const heroImg = s => heroPic(s, 'sprites');   // the outfit's picture when one is worn (OUTFITS)
 // Head-and-shoulders portraits for avatars. id: 'hero' or a companion id.
-const portraitOf = (s, id) => id==='hero' ? (s.hero.gender==='girl' ? 'art/portraits/hero-girl.webp' : 'art/portraits/hero.webp') : COMPANIONS[id] && !COMPANIONS[id].img ? placeholderArt(id) : `art/portraits/${id}.webp`;
+const portraitOf = (s, id) => id==='hero' ? heroPic(s, 'portraits') : COMPANIONS[id] && !COMPANIONS[id].img ? placeholderArt(id) : `art/portraits/${id}.webp`;
 // A card face: the art when it exists, otherwise a drawn card with the text printed (the "Option 2" layout).
 const esc = t => String(t).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const TICON = {
@@ -788,6 +956,7 @@ function faceHTML(o, cls=''){
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];
+  if(FOILS[id] && !/\bfoe\b/.test(cls)) cls += ' foil';   // a foil card of the player's ('foe': an enemy's copy)
   if(c.img) return faceHTML(c, c.s==='S' && c.r==='Epic' ? cls+' up' : cls);
   return `<span class="drawn r-${c.r.toLowerCase()} ${cls}" style="--sc:${S.card}" role="img" aria-label="${esc(c.n)}, ${c.c} energy: ${esc(c.x)}"><i class="da" style="color:${S.col}">${S.g}</i><i class="dc">${c.c}</i><b class="dn">${esc(c.n)}</b><span class="dx">${esc(c.x)}</span><i class="dt">${c.t} · ${c.r}</i></span>`;
 }
@@ -877,6 +1046,12 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 .drawn .dt{position:absolute;left:0;right:0;bottom:1.5%;font-size:7cqi;color:rgba(0,0,0,.55);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .drawn.r-rare{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.6)}
 .drawn.r-epic{box-shadow:inset 0 0 0 3px #a68af0,0 3px 8px rgba(0,0,0,.6)}
+.cf.foil,.drawn.foil{box-shadow:0 0 0 2px #f3dc9a,0 0 14px rgba(190,220,255,.55),0 0 22px rgba(233,200,122,.45)}
+.cf.foil::before,.drawn.foil::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,110,190,.35),rgba(110,210,255,.35) 30%,rgba(255,240,130,.38) 55%,rgba(120,255,170,.32) 80%,rgba(200,140,255,.35));background-size:200% 200%;mix-blend-mode:color-dodge;opacity:.55;animation:holo 6s ease-in-out infinite alternate}
+.cf.foil::after,.drawn.foil::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.7) 43%,rgba(255,255,255,.95) 50%,rgba(190,230,255,.7) 57%,transparent 70%);background-size:260% 100%;mix-blend-mode:overlay;animation:foil 3.4s ease-in-out infinite}
+@keyframes foil{0%{background-position:160% 0}60%,100%{background-position:-60% 0}}
+@keyframes holo{to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){.cf.foil::before,.cf.foil::after,.drawn.foil::before,.drawn.foil::after{animation:none;background-position:50% 50%}}
 .drawn.r-legendary{box-shadow:inset 0 0 0 4px #d8b25a,inset 0 0 0 6px #6b4f12,0 3px 8px rgba(0,0,0,.6)}
 .kw{font:inherit;color:#e9c87a;background:none;border:0;padding:0;margin:0;cursor:help;position:relative;text-decoration:underline dotted #d8b25a 1.5px;text-underline-offset:3px}
 .kw::before{content:"";position:absolute;inset:-10px -3px}
@@ -901,5 +1076,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>`;
-return {ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

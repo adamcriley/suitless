@@ -75,6 +75,7 @@ async function main(){
   if(only==='tune') return tune({suits, seed, players:+arg('fights', quick ? 80 : 240)});
   if(only==='dungeons') return dungeons({ids:arg('ids'), seed, players:+arg('fights', quick ? 60 : 200)});
   if(only==='dungeontune') return dungeonTune({ids:arg('ids'), seed, players:+arg('fights', quick ? 60 : 160)});
+  if(only==='daily') return daily({suits, seed, players:+arg('fights', quick ? 12 : 40), only:arg('rules')});
   if(only==='worth') return worth({seed:+arg('seed', 1), fights:+arg('fights', quick ? 20 : 200)});
   if(only && !['stages','campaign','power','cards'].includes(only) || suits.some(s => !'HDCS'.includes(s)) || !(from >= 1 && to <= 20 && from <= to)){ console.log('Check the options: --only stages|campaign|power|cards, --suits from HDCS, --stages between 1-20.'); process.exitCode = 1; return; }
   const fights = +arg('fights', quick ? 40 : 200), runs = quick ? 4 : 20, powerFights = quick ? 25 : 100;
@@ -158,6 +159,23 @@ async function courts({suits, seed, players}){
   const probs = res.flatMap(r => r.problems), kinds = [...new Set(probs.map(p => p.what.replace(/\d+/g, '#')))];
   if(probs.length) md.push('## Problems', '', ...kinds.slice(0, 30).map(k => { const p = probs.find(p => p.what.replace(/\d+/g, '#')===k); return `- ${p.what} (${p.suit} hero, stage ${p.stage}, seed ${p.seed})`; }));
   mkdirSync(new URL('../reports/', import.meta.url), {recursive:true}); writeFileSync(new URL('../reports/courts.md', import.meta.url), md.join('\n'));
+  console.log(md.join('\n')); if(probs.length) process.exitCode = 1;
+}
+
+// The daily challenge: each rule against the same fight without it, on court stages a player has just cleared (reports/daily.md).
+async function daily({suits, seed, players, only}){
+  const SL = gameData(), began = Date.now(), N = [6, 12, 18], rules = ['none', ...SL.DAILY_RULES.map(r => r.k).filter(k => !only || only.split(',').includes(k))], BOTH = ['steady','careful'];
+  const jobs = suits.flatMap(c => N.flatMap(n => rules.flatMap(rule => BOTH.map(bot => ({kind:'daily', c, n, rule, bot, players, seed})))));
+  const res = await runAll(jobs, 'Daily'), sum = f => { const q = res.filter(f), x = q.reduce((a, r) => (a.f += r.fights, a.w += r.wins, a.r += r.rounds, a), {f:0, w:0, r:0}); return {pc:Math.round(x.w/x.f*100), rounds:(x.r/x.f).toFixed(1)}; };
+  const base = {}; for(const bot of BOTH) base[bot] = sum(r => r.rule==='none' && r.bot===bot);
+  const md = ['# The daily challenge', '', `${new Date().toISOString().slice(0, 10)} · ${players} players per box, courts ${suits.join('')}, stages ${N.join(', ')} · ${Math.round((Date.now() - began)/1000)}s`, '',
+    'Share of fights won, %, by players who have just cleared that court stage and play it again with the rule. “Change” is against the same fights with no rule (careful and steady together).', '',
+    '| Rule | Steady | Careful | Change | Rounds | ' + N.map(n => `Stage ${n}`).join(' | ') + ' |', '|---|---|---|---|---|' + N.map(() => '---|').join('')];
+  for(const rule of rules){ const s = sum(r => r.rule===rule && r.bot==='steady'), k = sum(r => r.rule===rule && r.bot==='careful'), ch = Math.round((s.pc + k.pc - base.steady.pc - base.careful.pc)/2);
+    md.push(`| ${rule==='none' ? '(no rule)' : SL.DAILY_RULES.find(x => x.k===rule).n} | ${s.pc} | ${k.pc} | ${rule==='none' ? '' : (ch > 0 ? '+' : '') + ch} | ${sum(r => r.rule===rule).rounds} | ${N.map(n => sum(r => r.rule===rule && r.n===n).pc).join(' | ')} |`); }
+  const probs = res.flatMap(r => r.problems), kinds = [...new Set(probs.map(p => p.what.replace(/\d+/g, '#')))];
+  if(probs.length) md.push('', '## Problems', '', ...kinds.slice(0, 30).map(k => { const p = probs.find(p => p.what.replace(/\d+/g, '#')===k); return `- ${p.what} (${p.suit} hero, ${p.stage}, seed ${p.seed}, ${p.bot})`; }));
+  mkdirSync(new URL('../reports/', import.meta.url), {recursive:true}); writeFileSync(new URL('../reports/daily.md', import.meta.url), md.join('\n'));
   console.log(md.join('\n')); if(probs.length) process.exitCode = 1;
 }
 

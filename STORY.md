@@ -60,7 +60,10 @@ A new **Journal** tab at camp. Entries unlock as you play; new ones are marked u
 - **Companions:** one entry each, unlocked when they join, growing with each court.
 - **The road:** one entry per leg of the Discard (Ditchwater Road, Mirefen, Cinderwood, the Joker's Toll), unlocked as you reach it.
 - **Found things:** objects from the scenes (the blank card, the scratched coin, the Deuce's last words).
-- **Scenes:** every story scene, to watch again.
+- **Scenes:** every story scene, to watch again, under the entry it relates to (21 December 2026).
+- **The realm** (21 December 2026): how the world works, one piece at a time: the suits, the Discard, the cult, Aces, the courts, fading, the lists, the night of the gates, the Joker's town, burning a name, your ten winters in the mud, the Reshuffle, next winter. Text in `story-courts.js` (`JOURNAL`, `sec:'realm'`).
+- **Who you've fought** (21 December 2026): a short entry for every kind of enemy, the first time you win a fight they're in (`FOES` in `story-courts.js`).
+- **Companions grow** (21 December 2026): two more entries per companion, after the second King and after any ending (`GROW`).
 
 ## The Joker (agreed with Adam, 16 December 2026)
 
@@ -87,7 +90,7 @@ Each court follows the same shape: the **Jack** (stage 7) guards the way in, the
 ## The dungeons (v0.9): one companion each
 Two short scenes per dungeon, before the boss and after the first win. First drafts for Adam to edit, in `story-courts.js` (`DUNS`).
 - **The Cursed Wing (Morrow):** the Wardkeeper's list says what the cook had done: fed a child at the kitchen door. The child was Vesper.
-- **The Pardon Door (Vesper):** the people still waiting have run together into one thing. Vesper pardons them all, on no authority, and shows them the window.
+- **The Pardon Door (Vesper):** (rewritten 20 December 2026) the door Vesper waited at as a child was never a wall: the Clerk of Mercies sits behind it, filing every petition for a King who hasn't spoken in ten winters, and his bailiffs keep the queue tidy. You fight him and the bailiffs, not the people waiting. Vesper finds their own petition (bread, aged eleven), pardons the whole queue on no authority, and shows them the window.
 - **The Practice Rooms (Lark):** the Choirmaster had them sing louder so nobody would hear the gate. Lark's new song has its tune and needs the names. (The Joker says them every night. Something for the finale.)
 - **The Night Ward (Maren):** the fever patient who was moved. Someone in a patched coat sat with her. Maren gives her the last dose, late and exactly on time. Nobody dies.
 - **The Arrears Office (Tamsin):** behind the framed drawing is the order for the gate: "Not to be held open from outside. Maker not to be told."
@@ -99,7 +102,7 @@ Two short scenes per dungeon, before the boss and after the first win. First dra
 
 The tent in the middle of the world map opens when the fourth King falls. Three fights in a row:
 1. **His people.** The ones he fed and took in. They aren't sure about the reshuffle, but they owe him.
-2. **Your sibling**, behind the smallest mask. They want to forget the corridor and the list. After the fight the mask comes off.
+2. **Your sibling**, behind the smallest mask. They want to forget the corridor and the list. Halfway through, the guard you taught them stops them for a turn ("Who taught me that?"). After the fight the mask comes off, and it's a real reunion (Adam, 21 December 2026): they remember your guard and the shoes from the corridor but not your face, you cross the ring and hold them, and they ask you not to make them lose you twice.
 3. **The Joker.** He shuffles everyone's cards together, and halfway down he unnames the whole fight.
 
 When he's beaten he holds out the last card, face down: your name. **Three endings:**
@@ -119,6 +122,9 @@ Nobody dies. The choice can be made again from the tent, and each ending goes in
 6. ~~How do the companions sound?~~ Decided (13 December 2026): as written in the scene scripts. Maren warm and blunt, Ash curious, Brannoc few words, Vesper dry jokes.
 7. Should the ending be one choice, or depend on how much of the truth you found? **Drafted as both** (16 December 2026): two endings for everyone, a third for players who won all eight dungeons. Adam to say if that's right.
 8. ~~Tone of the companions' scenes?~~ Decided (13 December 2026): grim, with sparks of warmth.
+9. ~~When was the bargain?~~ Decided (20 December 2026): the same winter as the shut gates, ten winters ago. The list, the gates, the bargain and the burning of your name all belong to that one winter, and the game starts ten years later. Your sibling has grown up with the Joker.
+10. ~~Where were you for ten years?~~ Decided (20 December 2026): you were the Joker's first burned name, and he burned too much: it nearly killed you, and you lay in the Discard as good as dead. The Joker spent the ten years working out what went wrong and fixing it, so the reshuffle won't kill everyone. That's why his plan is only ready now. That you wake now, just as it's ready, is coincidence, or fate; the game never says which.
+11. ~~Where was the bargain made?~~ Decided (20 December 2026): at the gate, at dawn. Throwing the cloak down was the start of it: the Ace climbed down after it and made the deal with the man in the snow. He took the sibling out with the survivors, carried in his own coat, and the burning of the Ace's name followed.
 
 ## Scene scripts (v0.8, first draft)
 

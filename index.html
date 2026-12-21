@@ -1,68 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- The "update is coming" page. It stands in for the game while a big update is being finished (see HANDOFF.md). -->
-<title>Suitless: update coming</title>
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="preload" as="image" href="art/backgrounds/bg-court-d1.webp">
-<style>
-:root{color-scheme:dark;--bg:#0b1310;--ink:#f0e8d4;--dim:#c3bba4;--gold:#e9c467}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.5 'Crimson Text',Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:clamp(27px,5vw,42px)}p{margin:0;max-width:60ch;text-wrap:pretty}
-.in{max-width:1180px;margin:auto;padding:0 max(20px,env(safe-area-inset-left))}
-/* the four companions, standing in front of the Gilded Court */
-.top{position:relative;min-height:min(100svh,900px);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#17110c url(art/backgrounds/bg-court-d1.webp) 50% 0/auto 78% no-repeat}
-@media(min-width:800px){.top{background-size:cover}}
-.top::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b131066 0,#0b131000 25%,#0b131000 42%,#0b1310f2 72%,#0b1310 88%)}
-.cast{position:absolute;left:50%;top:9svh;height:min(56svh,520px);transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-end}
-.cast img{height:100%;width:auto;margin:0 -1.2vw;filter:drop-shadow(0 8px 10px #000a)}.cast img:nth-child(2),.cast img:nth-child(3){height:94%}
-.say{position:relative;z-index:2;width:100%;margin:0 auto;padding-bottom:34px}.logo{display:block;width:min(64vw,330px);height:auto;margin-bottom:10px}
-h1{font-size:clamp(32px,7.4vw,58px);margin-bottom:10px}.say p+p{margin-top:8px}.safe{color:var(--gold)}
-.sec{padding:64px 0 0}.sec h2{margin-bottom:8px}.sec>.in>p{color:var(--dim)}
-/* one band per court */
-.court{position:relative;min-height:330px;margin-top:6px;display:flex;align-items:flex-end;background:#101a15 50% 45%/cover;overflow:hidden}
-.court::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1310e0 0,#0b131077 48%,#0b131000 75%),linear-gradient(0deg,#0b1310cc,#0b131000 55%)}
-.court img{position:absolute;right:max(2vw,calc(50% - 560px));bottom:-8px;height:min(300px,88%);width:auto;z-index:1;filter:drop-shadow(0 6px 8px #000c)}
-.court .in{position:relative;z-index:2;width:100%;padding-block:22px}.court p{max-width:min(54vw,38ch)}.court h3{font-size:clamp(23px,4.4vw,34px);margin-bottom:6px}
-#courts{margin-top:26px}
-.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:24px}.cards>*{width:100%}
-@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cast{top:max(40px,calc(50svh - 88vw));height:min(50svh,80vw)}.cast img{margin:0 -3vw}}
-.boss{margin-top:64px;background:#0d0f0d url(art/backgrounds/bg-dun-s2.webp) 50% 40%/cover;position:relative}
-.boss::before{content:"";position:absolute;inset:0;background:linear-gradient(#0b1310 0,#0b131000 22%,#0b131000 60%,#0b1310 100%)}
-.row{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:2vw;height:min(64vw,430px);padding-top:30px}.row img{height:88%;width:auto;min-width:0;filter:brightness(0) drop-shadow(0 0 14px #cfd8ff66)}
-.boss .in{position:relative;padding-bottom:44px;text-align:center}.boss p{margin:8px auto 0;color:var(--dim)}
-ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 34px}
-li b{display:block;font:700 21px/1.2 Cinzel,Georgia,serif;color:var(--gold);margin-bottom:4px}
-footer{padding:60px 0 70px}footer p{font-size:20px}
-</style></head><body>
-<header class="top">
-  <div class="cast" aria-hidden="true"><img src="art/sprites/lark.webp" alt=""><img src="art/sprites/morrow.webp" alt=""><img src="art/sprites/tamsin.webp" alt=""><img src="art/sprites/rowan.webp" alt=""></div>
-  <div class="in say"><img class="logo" src="logo.webp" alt="Suitless"><h1>A big update is coming</h1>
-    <p>The gate at the end of the Discard is about to open. The game is closed for a short while so the next part can be finished and tested.</p>
-    <p class="safe" id="safe">Your save stays safe on this device. Just don’t clear this site’s data from your browser.</p></div>
-</header>
-<main>
-<section class="sec"><div class="in"><h2>Four courts to face</h2><p>The courts that threw you out, each with its own road, its own enemies, and a Jack, a Queen and a King.</p></div><div id="courts"></div></section>
-<section class="sec"><div class="in"><h2>New cards to find</h2><p>Every court has its own set, up to Legendaries you take from whoever was guarding them.</p><div class="cards" id="cards"></div></div></section>
-<section class="boss"><div class="row" aria-hidden="true"><img src="art/sprites/quittance.webp" alt=""><img src="art/sprites/wardkeeper.webp" alt=""><img src="art/sprites/axemaster.webp" alt=""><img src="art/sprites/choirmaster.webp" alt=""></div>
-  <div class="in"><h2>Eight dungeons</h2><p>Three fights on one health bar. Something is waiting at the bottom of each.</p></div></section>
-<section class="sec"><div class="in"><h2>Also on the way</h2><ul>
-  <li><b>Four new companions</b>A bard, a warlock, an artificer and a druid.</li>
-  <li><b>Skill trees</b>Every character learns new skills, and a second ultimate.</li>
-  <li><b>More of the story</b>You’ll start to find out why nobody will say your name.</li>
-  <li><b>Offline play</b>Save the whole game to your phone and play without a signal.</li></ul></div></section>
-</main>
-<footer><div class="in"><h2>See you at the gate</h2><p>This page will turn back into the game when the update is ready.</p></div></footer>
-<script src="courts.js"></script><script src="dungeons.js"></script><script src="data.js"></script>
-<script>{
-// Court names and lines, and the cards, come from the game's own files so they always match it.
-const who={S:['s1','nightblade'],H:['h1','singer'],D:['d2','forgehand'],C:['c1','briarknight']},$=i=>document.getElementById(i);
-$('courts').innerHTML=Object.entries(who).map(([c,[bg,f]])=>`<div class="court" style="background-image:url(art/backgrounds/bg-court-${bg}.webp)"><img src="art/sprites/${f}.webp" alt="" loading="lazy"><div class="in"><h3>${SL.COURTS[c].name}</h3><p>${SL.COURTS[c].hook}</p></div></div>`).join('');
-document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
-$('cards').innerHTML=['moonpull','heist','contagion','wildwood','redtide','detonator'].map(k=>SL.cardFace(k)).join('');
-// A player with a game on this device gets a line of their own.
-try{const n=JSON.parse(localStorage.getItem('suitless.save')||'null')?.hero?.name;if(n)$('safe').textContent=`Your save is safe, ${n}. It stays on this device, so just don’t clear this site’s data from your browser.`}catch(e){}
-}</script>
+<!-- The plain address: sends everyone straight to the game (suitless.html), keeping any #map or #stage-N on the link.
+     It was the "an update is coming" page while v0.9 was finished (the teaser is in git history, before 21 December 2026). -->
+<title>Suitless</title>
+<meta http-equiv="refresh" content="0; url=suitless.html">
+<script>location.replace('suitless.html' + location.hash)</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1310;color:#f0e8d4;font:18px Georgia,serif}a{color:#e9c467}</style>
+</head><body>
+<p><a href="suitless.html">Play Suitless</a></p>
 </body></html>

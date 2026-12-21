@@ -8,7 +8,7 @@ Built for fun and shared with friends. Not a commercial project.
 
 ## Play
 
-Open the GitHub Pages link for this repo. It works on phones and desktops, and your progress is saved in that browser on that device.
+Open the GitHub Pages link for this repo. It works on phones and desktops, and your progress is saved in that browser on that device. Pick a save name and PIN (when you make a character, or from the ⋯ menu on the map) and it's kept online too: on another phone or browser, tap **Load a character** on the home screen to carry on. You can have several characters.
 
 1. **New game:** pick boy or girl, a name and a starting suit.
 2. **The map:** clear the 20 stages of the Discard, in four legs of five.
@@ -77,12 +77,12 @@ Two in each court, one for each companion: three fights in a row with no healing
 
 ## Play stats
 
-After each fight the game sends how it went (suits, party, decks, skills, result, grade, cards played) to Adam's spreadsheet to help balance the game. Your name isn't included. To stop it, open the ⋯ menu on the map and turn off **Send fight results**; the results then stay on your device, and **Share play stats** in the same menu sends them by hand.
+After each fight the game sends how it went (suits, party, decks, skills, result, grade, cards played) to Adam's spreadsheet to help balance the game. Your name isn't included. If you use a cloud save, your save name, your characters and their progress are kept in that spreadsheet too, protected by your PIN (the PIN itself is never sent). To stop it, open the ⋯ menu on the map and turn off **Send fight results**; the results then stay on your device, and **Share play stats** in the same menu sends them by hand.
 
 ## Project structure
 
 ```
-index.html        the "update coming" page, until the next release
+index.html        sends the plain address on to the game
 suitless.html     title screen, character creation, the maps
 battle.html       the battle screen (battle.html#stage-N plays stage N)
 camp.html         party, deck builder, skill trees, journal
@@ -118,7 +118,7 @@ It's plain HTML, CSS and JavaScript with no build step. To run it locally, start
 
 | Version | Notes |
 | --- | --- |
-| v0.9 beta | The four Suit Courts, 20 stages each, with their own enemies, cards and companion; eight dungeons with boons; the Joker's Stage and the endings; skill trees and second ultimates; court markets; a world map; a shared ultimate meter; a steady hand after two losses; grades kept on the map; offline play; rebalanced from the Discard up |
+| v0.9 beta | The four Suit Courts, 20 stages each, with their own enemies, cards and companion; eight dungeons with boons; the Joker's Stage and the endings; skill trees and second ultimates; court markets; a world map; a shared ultimate meter; a steady hand after two losses; grades kept on the map; offline play; a daily challenge; foil cards and outfits; cloud saves with a save name and PIN, and several characters; rebalanced from the Discard up |
 | v0.8 | Character creation (boy/girl, name, starting suit); the Discard starter zone with 20 stages, an elite and a boss; four companions with their own decks and ultimates; saved progress; first-clear cards, graded drops, Card Shards, packs and a shop; camp with collection, deck builder, saved decks and combo hints; new art for all 68 cards, sprites, portraits, map, backdrops and status icons, with card text printed by the game; a bigger, clearer battle screen with damage sums and floating numbers; the story begins, told in scenes during battles and a camp journal |
 | v0.7 | Act 1 map as the start screen (painted portrait and landscape charts, wax-seal stops, one live battle node, camp node), battle moved to battle.html with links back to the map, camp wireframe with Maren's skill tree and deck builder |
 | v0.6 | Updated card art and card back; card text normalized (Crimson Text, one title size, one rules size, high-contrast titles); ally targeting highlights only the front party member and the name tiles |

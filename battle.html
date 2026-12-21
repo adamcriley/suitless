@@ -233,7 +233,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
       <span class="ver">v0.9<i> beta</i></span>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
-      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button></div></div>
+      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button><button id="speedBtn">Enemy cards: slow</button></div></div>
     </div>
   </header>
   <div class="hud">
@@ -279,12 +279,12 @@ const C={
  ember:{n:'Ember Lash',s:'D',t:'attack',c:1,dmg:4,el:'fire',ap:'burning',pay:2,tg:'enemy',x:'Deal 4 fire. Apply Burning. Lose 2 HP.'},
  firebolt:{n:'Firebolt',s:'D',t:'attack',c:2,dmg:9,el:'fire',pierce:true,tg:'enemy',x:'Deal 9 fire. Can’t be blocked.'},
  cinder:{n:'Cinder Burst',s:'D',t:'attack',c:3,dmg:14,el:'fire',burst:'burning',tg:'enemy',x:'Deal 14 fire. If Burning, other enemies take 14 too.'},
- flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:6,burnAll:true},x:'If enemy attacks: block 6, all enemies gain Burning.'},
+ flameward:{n:'Flame Ward',s:'D',t:'reaction',c:2,rx:{tr:'ally',block:6,burnAll:true},x:'If enemy attacks: block 6, apply Burning to every enemy.'},
  tonic:{n:'Ember Tonic',s:'D',t:'item',c:0,energy:1,tg:'none',x:'Gain 1 energy.'},
  riptide:{n:'Riptide',s:'H',t:'attack',c:1,dmg:1,el:'water',ap:'soaked',aoe:true,tg:'none',x:'Deal 1 water to every enemy. Apply Soaked.'},
  mend:{n:'Mending Tide',s:'H',t:'item',c:2,healAll:6,tg:'none',x:'Heal every ally 6.'},
  tshield:{n:'Tidal Shield',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:5,mend:3},x:'If enemy attacks: block 5, then heal that ally 3.'},
- cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Remove an ally’s statuses. Heal 3.'},
+ cleanse:{n:'Cleanse',s:'H',t:'item',c:1,heal:3,cleanse:true,tg:'ally',x:'Clear an ally’s harmful statuses. Heal them 3.'},
  phoenix:{n:'Phoenix Draught',s:'H',t:'item',c:2,revive:.5,tg:'fallen',x:'Revive a fallen ally at half HP.'},
  brine:{n:'Brine Lash',s:'H',t:'attack',c:1,dmg:3,el:'water',ap:'soaked',tg:'enemy',x:'Deal 3 water. Apply Soaked.'},
  undertow:{n:'Undertow',s:'H',t:'attack',c:2,dmg:6,el:'water',tg:'enemy',x:'Deal 6 water.'},
@@ -294,7 +294,7 @@ const C={
  crush:{n:'Crushing Swing',s:'X',t:'attack',c:3,dmg:15,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set card, then deal 15 physical.'},
  shieldwall:{n:'Shield Wall',s:'X',t:'reaction',c:1,rx:{tr:'ally',block:5},x:'If enemy attacks: block 5.'},
  siphon:{n:'Siphon Cut',s:'S',t:'attack',c:1,dmg:1,el:'lightning',steal:1,tg:'enemy',x:'Deal 1 lightning. Steal 1 energy.'},
- unmask:{n:'Unmask',s:'S',t:'attack',c:1,dmg:2,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set reaction, then deal 2.'},
+ unmask:{n:'Unmask',s:'S',t:'attack',c:1,dmg:2,el:'phys',unmask:true,tg:'enemy',x:'Destroy the target’s set card, then deal 2.'},
  knife:{n:'Static Knife',s:'S',t:'attack',c:2,dmg:6,el:'lightning',perLink:5,tg:'enemy',x:'Deal 6 lightning, +1 for each chain link, up to 5.'},
  veil:{n:'Smoke Veil',s:'S',t:'reaction',c:2,rx:{tr:'self',block:99},x:'When attacked: negate the hit.'},
  // v0.8 starter-zone cards (text mirrors data.js)
@@ -303,15 +303,15 @@ const C={
  stillwater:{n:'Still Water',s:'H',t:'reaction',c:1,rx:{tr:'self',block:4,heal:2},x:'When attacked: block 4, heal 2.'},
  sparkslash:{n:'Spark Slash',s:'D',t:'attack',c:1,dmg:2,el:'fire',ap:'burning',tg:'enemy',x:'Deal 2 fire. Apply Burning.'},
  flarecut:{n:'Flare Cut',s:'D',t:'attack',c:2,dmg:6,el:'fire',bonus:['burning',4],tg:'enemy',x:'Deal 6 fire, +4 if Burning.'},
- emberguard:{n:'Ember Guard',s:'D',t:'reaction',c:1,rx:{tr:'self',block:3,burn:true},x:'When attacked: block 3, attacker gains Burning.'},
+ emberguard:{n:'Ember Guard',s:'D',t:'reaction',c:1,rx:{tr:'self',block:3,burn:true},x:'When attacked: block 3, apply Burning to the attacker.'},
  rootsnare:{n:'Vine Trap',s:'C',t:'attack',c:1,dmg:2,el:'earth',ap:'rooted',tg:'enemy',x:'Deal 2 earth. Apply Rooted.'},
  stonebreaker:{n:'Stonebreaker',s:'C',t:'attack',c:2,dmg:6,el:'earth',bonus:['rooted',4],tg:'enemy',x:'Deal 6 earth, +4 if Rooted.'},
  stoneskin:{n:'Stone Skin',s:'C',t:'reaction',c:1,rx:{tr:'self',block:6},x:'When attacked: block 6.'},
  jolt:{n:'Jolt',s:'S',t:'attack',c:1,dmg:2,el:'lightning',ap:'shocked',tg:'enemy',x:'Deal 2 lightning. Apply Shocked.'},
  arcstrike:{n:'Arc Strike',s:'S',t:'attack',c:2,dmg:6,el:'lightning',bonus:['shocked',4],tg:'enemy',x:'Deal 6 lightning, +4 if Shocked.'},
- staticstep:{n:'Static Step',s:'S',t:'reaction',c:1,rx:{tr:'self',block:3,shock:true},x:'When attacked: block 3, attacker gains Shocked.'},
+ staticstep:{n:'Static Step',s:'S',t:'reaction',c:1,rx:{tr:'self',block:3,shock:true},x:'When attacked: block 3, apply Shocked to the attacker.'},
  bandage:{n:'Bandage',s:'X',t:'item',c:0,heal:3,tg:'ally',x:'Heal an ally 3.'},
- feint:{n:'Feint',s:'X',t:'reaction',c:1,rx:{tr:'self',block:3,mark:true},x:'When attacked: block 3, attacker gains Marked.'},
+ feint:{n:'Feint',s:'X',t:'reaction',c:1,rx:{tr:'self',block:3,mark:true},x:'When attacked: block 3, apply Marked to the attacker.'},
  sweep:{n:'Sweeping Blow',s:'X',t:'attack',c:2,dmg:3,el:'phys',ap:'marked',aoe:true,tg:'none',x:'Deal 3 physical to every enemy. Apply Marked.'},
  wildcard:{n:'Wildcard Strike',s:'X',t:'attack',c:4,dmg:12,el:'phys',apSuit:true,aoe:true,tg:'none',x:'Deal 12 to every enemy. Apply your suit’s status.'},
  shieldbash:{n:'Shield Bash',s:'C',t:'attack',c:1,dmg:3,el:'earth',apSet:'rooted',tg:'enemy',x:'Deal 3 earth. Apply Rooted if you have a card set.'},
@@ -330,23 +330,23 @@ const C={
  toll:{n:'Toll',s:'X',t:'attack',c:2,dmg:3,el:'phys',steal:2,tg:'enemy',x:'Deal 3 physical. Steal 2 energy.'},
  gambit:{n:'Deuce’s Bluff',s:'X',t:'attack',c:3,dmg:3,el:'phys',aoe:true,cut:2,tg:'none',x:'Deal 3 physical to the party. Cut the chain by 2.'},
  crashwave:{n:'Crashing Wave',s:'H',t:'attack',c:3,dmg:7,el:'water',bonus:['soaked',3],aoe:true,tg:'none',x:'Deal 7 water to every enemy, +3 if Soaked.'},
- blaze:{n:'Blaze',s:'D',t:'attack',c:3,dmg:15,el:'fire',ap:'burning',spread:true,tg:'enemy',x:'Deal 15 fire. Every enemy gains Burning.'},
+ blaze:{n:'Blaze',s:'D',t:'attack',c:3,dmg:15,el:'fire',ap:'burning',spread:true,tg:'enemy',x:'Deal 15 fire. Apply Burning to every enemy.'},
  bramblewall:{n:'Bramble Wall',s:'C',t:'reaction',c:2,rx:{tr:'ally',block:4,uses:3},x:'If enemy attacks: block 4. Works 3 times.'},
  // v0.9 Court of Hearts set. gainIf: energy if the target had that status; spill: healing left over goes to the most hurt ally;
  // healHurt: heals the most hurt ally; ward: every ally gets st.ward; the first hit that would defeat one leaves them at 1 HP and heals, and it's gone for all;
  // healSoaked: every ally heals that much per Soaked enemy; hold: the next pass doesn't break the chain; encoreNext: the next
  // ally's next attack card costs 1 less and plays twice; killHeal: heals everyone if the target falls; fill: fills the ultimate meter.
- breakwater:{n:'Breakwater',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:5,soak:true},x:'If enemy attacks: block 5, and the attacker becomes Soaked.'},
+ breakwater:{n:'Breakwater',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:5,soak:true},x:'If enemy attacks: block 5, apply Soaked to the attacker.'},
  undercurrent:{n:'Undercurrent',s:'H',t:'attack',c:2,dmg:6,el:'water',gainIf:['soaked',1],tg:'enemy',x:'Deal 6 water. If Soaked, gain 1 energy.'},
  overflow:{n:'Overflow',s:'H',t:'item',c:2,heal:11,spill:true,tg:'ally',x:'Heal an ally 11. Any left over heals the most hurt ally.'},
  redtide:{n:'Red Tide',s:'H',t:'attack',c:3,dmg:11,el:'water',healHurt:11,tg:'enemy',x:'Deal 11 water. Heal the most hurt ally 11.'},
  secondheart:{n:'Second Heart',s:'H',t:'item',c:2,ward:8,tg:'none',x:'The next hit that would defeat an ally leaves them at 1 HP, then heals 8.'},
  moonpull:{n:'Moonpull',s:'H',t:'attack',c:2,dmg:3,el:'water',aoe:true,healSoaked:1,tg:'none',x:'Deal 3 water to every enemy. Heal every ally 1 for each Soaked enemy.'},
- wellspring:{n:'Wellspring',s:'H',t:'item',c:3,healFull:true,cleanse:true,tg:'ally',x:'Heal an ally to full and clear their statuses.'},
+ wellspring:{n:'Wellspring',s:'H',t:'item',c:3,healFull:true,cleanse:true,tg:'ally',x:'Heal an ally to full and clear their harmful statuses.'},
  heldnote:{n:'Held Note',s:'H',t:'attack',c:1,dmg:2,el:'water',hold:true,tg:'enemy',x:'Deal 2 water. The next pass doesn’t break the chain.'},
  encore:{n:'Encore',s:'H',t:'item',c:2,encoreNext:true,tg:'none',x:'The next ally’s next attack card costs 1 less and plays twice.'},
  stolenheart:{n:'Stolen Heart',s:'H',t:'attack',c:4,dmg:24,el:'water',killHeal:8,tg:'enemy',x:'Deal 24 water. If the target falls, heal every ally 8.'},
- queenswaltz:{n:'Queen’s Waltz',s:'H',t:'attack',c:3,dmg:4,el:'water',ap:'soaked',aoe:true,inspireAll:true,tg:'none',x:'Deal 4 water to every enemy. Apply Soaked. Every ally becomes Inspired.'},
+ queenswaltz:{n:'Queen’s Waltz',s:'H',t:'attack',c:3,dmg:4,el:'water',ap:'soaked',aoe:true,inspireAll:true,tg:'none',x:'Deal 4 water to every enemy. Apply Soaked. Every ally gains Inspired.'},
  kingsblessing:{n:'King’s Blessing',s:'X',t:'item',c:3,fill:true,tg:'none',x:'Fill the ultimate meter.'},
  // v0.9 Court of Diamonds set. turncoat: plays the strongest attack in the target's hand (highest cost, then damage) against the enemies.
  // plusIf: a bonus for each status the target has; counterIf: only strikes back if the attacker has that
@@ -355,13 +355,13 @@ const C={
  // play; plate: the attacker catches fire and the card it's playing is rigged on the spot; rigAll: Burning and Rigged, but the whole hit comes back; treasury: more energy each round.
  flashpoint:{n:'Flashpoint',s:'D',t:'attack',c:1,dmg:2,el:'fire',plusIf:[['burning',2],['rigged',2]],tg:'enemy',x:'Deal 2 fire, +2 if Burning, +2 if Rigged.'},
  backdraft:{n:'Backdraft',s:'D',t:'reaction',c:1,rx:{tr:'ally',block:4,counter:4,counterIf:'burning'},x:'If enemy attacks: block 4. If the attacker is Burning, deal 4 back.'},
- shortfuse:{n:'Short Fuse',s:'D',t:'item',c:1,rigBurning:true,tg:'none',x:'Every Burning enemy becomes Rigged.'},
- torch:{n:'Pass the Torch',s:'D',t:'attack',c:3,dmg:14,el:'fire',torch:true,tg:'enemy',x:'Deal 14 fire. If the target falls, every other enemy becomes Burning and Rigged.'},
- heathaze:{n:'Heat Haze',s:'D',t:'reaction',c:2,rx:{tr:'ally',haze:true},x:'If enemy attacks: the attacker becomes Burning, and the hit strikes a Burning enemy instead.'},
+ shortfuse:{n:'Short Fuse',s:'D',t:'item',c:1,rigBurning:true,tg:'none',x:'Apply Rigged to every Burning enemy.'},
+ torch:{n:'Pass the Torch',s:'D',t:'attack',c:3,dmg:14,el:'fire',torch:true,tg:'enemy',x:'Deal 14 fire. If it falls, apply Burning and Rigged to the rest.'},
+ heathaze:{n:'Heat Haze',s:'D',t:'reaction',c:2,rx:{tr:'ally',haze:true},x:'If enemy attacks: apply Burning to the attacker, and the hit strikes a Burning enemy instead.'},
  stoke:{n:'Stoke',s:'D',t:'attack',c:1,dmg:2,el:'fire',stoke:2,tg:'enemy',x:'Deal 2 fire. Burning on the target lasts 2 more turns.'},
  pyre:{n:'Pyre',s:'D',t:'attack',c:2,dmg:6,el:'fire',aoe:true,payOnce:4,tg:'none',x:'Deal 6 fire to every enemy. Lose 4 HP.'},
- pressureplate:{n:'Pressure Plate',s:'D',t:'reaction',c:1,rx:{tr:'ally',plate:true},x:'If enemy attacks: the attacker becomes Burning, and Rigged before the hit lands.'},
- masterpiece:{n:'Masterpiece',s:'D',t:'item',c:2,rigAll:true,tg:'enemy',x:'An enemy becomes Burning and Rigged. Its next attack hits only itself.'},
+ pressureplate:{n:'Pressure Plate',s:'D',t:'reaction',c:1,rx:{tr:'ally',plate:true},x:'If enemy attacks: apply Burning, then Rigged, to the attacker before the hit lands.'},
+ masterpiece:{n:'Masterpiece',s:'D',t:'item',c:2,rigAll:true,tg:'enemy',x:'Apply Burning and Rigged. Its next attack hits only itself.'},
  heist:{n:'The Heist',s:'D',t:'attack',c:3,dmg:12,el:'fire',turncoat:true,tg:'enemy',x:'Deal 12 fire. Steal the target’s strongest attack card and play it for free.'},
  queensransom:{n:'Queen’s Ransom',s:'D',t:'attack',c:3,dmg:7,el:'fire',aoe:true,plusIf:[['burning',5],['rigged',5]],tg:'none',x:'Deal 7 fire to every enemy, +5 if Burning, +5 if Rigged.'},
  kingstreasury:{n:'King’s Treasury',s:'X',t:'item',c:1,treasury:1,tg:'none',x:'The party gains 1 extra energy every round.'},
@@ -371,7 +371,7 @@ const C={
  // that much while the Barkskin lasts; countBark: the user gains Barkskin, then dmg × allies who have it; perGuard: + per set card
  // and per ally with Barkskin; peace: the next hits on the party deal nothing (shared).
  sappingvine:{n:'Sapping Vine',s:'C',t:'attack',c:1,dmg:3,el:'earth',healIf:['rooted',3],tg:'enemy',x:'Deal 3 earth. If Rooted, heal the most hurt ally 3.'},
- briarwall:{n:'Briar Wall',s:'C',t:'reaction',c:1,rx:{tr:'ally',block:5,root:true},x:'If enemy attacks: block 5, and the attacker becomes Rooted.'},
+ briarwall:{n:'Briar Wall',s:'C',t:'reaction',c:1,rx:{tr:'ally',block:5,root:true},x:'If enemy attacks: block 5, apply Rooted to the attacker.'},
  ironwood:{n:'Ironwood',s:'C',t:'item',c:2,barkAll:true,tg:'none',x:'Every ally gains Barkskin.'},
  faultline:{n:'Faultline',s:'C',t:'attack',c:3,dmg:12,el:'earth',fault:'rooted',tg:'enemy',x:'Deal 12 earth. Every other Rooted enemy takes 12 too.'},
  bedrock:{n:'Bedrock',s:'C',t:'reaction',c:2,rx:{tr:'ally',block:6,stays:true},x:'If enemy attacks: block 6. If nothing gets through, this stays set.'},
@@ -381,7 +381,7 @@ const C={
  grudge:{n:'Grudge',s:'C',t:'attack',c:2,dmg:7,el:'earth',perLost:2,tg:'enemy',x:'Deal 7 earth, +1 for every 2 HP you’ve lost.'},
  briarskin:{n:'Briarskin',s:'C',t:'item',c:2,bark:true,thorns:2,tg:'ally',x:'An ally gains Barkskin. While it lasts, attackers take 2.'},
  wildwood:{n:'Wildwood',s:'C',t:'attack',c:2,dmg:3,el:'earth',countBark:true,aoe:true,tg:'none',x:'You gain Barkskin. Deal 3 earth to every enemy for each ally who has it.'},
- timber:{n:'Timber!',s:'C',t:'attack',c:3,dmg:16,el:'earth',ap:'rooted',spread:true,tg:'enemy',x:'Deal 16 earth. Every enemy gains Rooted.'},
+ timber:{n:'Timber!',s:'C',t:'attack',c:3,dmg:16,el:'earth',ap:'rooted',spread:true,tg:'enemy',x:'Deal 16 earth. Apply Rooted to every enemy.'},
  queensgarrison:{n:'Queen’s Garrison',s:'C',t:'attack',c:3,dmg:8,el:'earth',aoe:true,perGuard:2,tg:'none',x:'Deal 8 earth to every enemy, +2 for each set card and each ally with Barkskin.'},
  kingspeace:{n:'King’s Peace',s:'X',t:'item',c:2,peace:2,tg:'none',x:'The next 2 hits on the party deal no damage.'},
  // v0.9 Court of Spades set. perBad: +damage per harmful status on the target; rx.blockLink: blocks 1 more per chain link, up to that many;
@@ -391,17 +391,17 @@ const C={
  // the Suitless heals by it; silence: every enemy loses its next turn (a mark, not a status: it can't be copied, counted or cleansed).
  exposednerve:{n:'Exposed Nerve',s:'S',t:'attack',c:1,dmg:2,el:'lightning',perBad:1,tg:'enemy',x:'Deal 2 lightning, +1 for each status on the target.'},
  quickhands:{n:'Quick Hands',s:'S',t:'reaction',c:1,rx:{tr:'ally',block:2,blockLink:5},x:'If enemy attacks: block 2, +1 for each chain link, up to 5.'},
- badomen:{n:'Bad Omen',s:'S',t:'item',c:2,curseAll:['shocked','hushed'],tg:'none',x:'Every enemy becomes Shocked and Hushed.'},
- contagion:{n:'Contagion',s:'S',t:'attack',c:2,dmg:6,el:'lightning',contagion:true,tg:'enemy',x:'Deal 6 lightning. Every other enemy gains the target’s statuses.'},
+ badomen:{n:'Bad Omen',s:'S',t:'item',c:2,curseAll:['shocked','hushed'],tg:'none',x:'Apply Shocked and Hushed to every enemy.'},
+ contagion:{n:'Contagion',s:'S',t:'attack',c:2,dmg:6,el:'lightning',contagion:true,tg:'enemy',x:'Deal 6 lightning. Copy the target’s statuses onto every other enemy.'},
  nightfall:{n:'Nightfall',s:'S',t:'attack',c:3,dmg:10,el:'lightning',twiceAt:5,tg:'enemy',x:'Deal 10 lightning. At chain ×5 or more, strike twice.'},
  hamstring:{n:'Hamstring',s:'S',t:'attack',c:1,dmg:3,el:'phys',trip:true,tg:'enemy',x:'Deal 3 physical. If the target hasn’t acted this round, it acts last.'},
  lightfingers:{n:'Light Fingers',s:'S',t:'attack',c:1,dmg:3,el:'phys',pinch:true,tg:'enemy',x:'Steal the target’s set card and set it as your own, then deal 3 physical.'},
  darkbargain:{n:'Dark Bargain',s:'S',t:'item',c:1,energy:3,payOnce:5,tg:'none',x:'Lose 5 HP. The party gains 3 energy.'},
- darkharvest:{n:'Dark Harvest',s:'S',t:'item',c:2,harvest:true,tg:'none',x:'Every enemy becomes Hexed and takes its Hexed damage now. Heal the Suitless that much.'},
+ darkharvest:{n:'Dark Harvest',s:'S',t:'item',c:2,harvest:true,tg:'none',x:'Apply Hexed to every enemy and trigger it now. Heal the Suitless that much.'},
  coupdegrace:{n:'Coup de Grâce',s:'S',t:'attack',c:3,dmg:16,el:'lightning',reap:true,tg:'enemy',x:'Deal 16 lightning. If the target falls, strike the weakest enemy left, and so on.'},
  cookscurse:{n:'The Cook’s Curse',s:'S',t:'attack',c:2,dmg:7,el:'lightning',ap:'hexed',passOn:true,tg:'enemy',x:'Deal 7 lightning. Move every harmful status from the party to the target. Apply Hexed.'},
  ninedays:{n:'Nine Days',s:'S',t:'attack',c:2,dmg:12,el:'lightning',wait:6,waitMax:18,tg:'enemy',x:'Deal 12 lightning, +6 for each round this has waited in your hand, up to 30.'},
- newsong:{n:'The New Song',s:'H',t:'item',c:4,inspireAll:true,mark:'song',tg:'none',x:'Every ally becomes Inspired. Until your next turn, Inspired isn’t used up.'},
+ newsong:{n:'The New Song',s:'H',t:'item',c:4,inspireAll:true,mark:'song',tg:'none',x:'Every ally gains Inspired. Until your next turn, Inspired isn’t used up.'},
  vigil:{n:'Vigil',s:'H',t:'item',c:2,mark:'vigil',tg:'none',x:'At your next turn, every standing ally heals back the damage they took since.'},
  contraption:{n:'The Contraption',s:'D',t:'item',c:2,mark:'gadget',tg:'none',x:'Until your next turn, every card anyone plays fires 4 at a random enemy.'},
  burnbooks:{n:'Burn the Books',s:'D',t:'attack',c:3,dmg:7,el:'fire',ap:'burning',burnHand:true,tg:'enemy',x:'Discard the rest of your hand and deal 7 fire for each card. Apply Burning.'},
@@ -411,9 +411,9 @@ const C={
  kingssilence:{n:'King’s Silence',s:'X',t:'item',c:4,silence:true,tg:'none',x:'Every enemy loses its next turn.'},
  // v0.9 Lark (Hearts Bard). inspireNext: the next party member to act (not the user) becomes Inspired; inspireAll: every ally;
  // healInsp: heal-all amount for Inspired allies; perInsp: damage per Inspired ally; ap2: a second status to apply; rx.inspire: the guarded ally.
- shanty:{n:'Sea Shanty',s:'H',t:'attack',c:1,dmg:2,el:'water',inspireNext:true,tg:'enemy',x:'Deal 2 water. The next ally to act becomes Inspired.'},
- verse:{n:'Rallying Verse',s:'H',t:'item',c:2,inspireAll:true,tg:'none',x:'Every ally becomes Inspired.'},
- counterpoint:{n:'Counterpoint',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:3,inspire:true},x:'If enemy attacks: block 3, and that ally becomes Inspired.'},
+ shanty:{n:'Sea Shanty',s:'H',t:'attack',c:1,dmg:2,el:'water',inspireNext:true,tg:'enemy',x:'Deal 2 water. The next ally to act gains Inspired.'},
+ verse:{n:'Rallying Verse',s:'H',t:'item',c:2,inspireAll:true,tg:'none',x:'Every ally gains Inspired.'},
+ counterpoint:{n:'Counterpoint',s:'H',t:'reaction',c:1,rx:{tr:'ally',block:3,inspire:true},x:'If enemy attacks: block 3, and that ally gains Inspired.'},
  dirge:{n:'Dirge',s:'H',t:'attack',c:1,dmg:1,el:'water',ap:'soaked',ap2:'hushed',tg:'enemy',x:'Deal 1 water. Apply Soaked and Hushed.'},
  harmony:{n:'Harmony',s:'H',t:'item',c:2,healAll:5,healInsp:8,tg:'none',x:'Heal every ally 5, or 8 if they’re Inspired.'},
  chord:{n:'Resounding Chord',s:'H',t:'attack',c:3,dmg:7,el:'water',perInsp:2,aoe:true,tg:'none',x:'Deal 7 water to every enemy, +2 for each Inspired ally.'},
@@ -421,8 +421,8 @@ const C={
  // curse: the target gains each status listed. perStatus: dmg × the harmful statuses on the target (none: the card fizzles);
  // drain: the Suitless heals that much per status; devour: the target loses its harmful statuses first.
  hexbolt:{n:'Hex Bolt',s:'S',t:'attack',c:1,dmg:2,el:'lightning',ap:'hexed',tg:'enemy',x:'Deal 2 lightning. Apply Hexed.'},
- evileye:{n:'Evil Eye',s:'S',t:'item',c:1,curse:['hexed','hushed','marked'],tg:'enemy',x:'An enemy becomes Hexed, Hushed and Marked.'},
- graveward:{n:'Grave Ward',s:'S',t:'reaction',c:1,rx:{tr:'ally',block:3,hex:true},x:'If enemy attacks: block 3, and the attacker becomes Hexed.'},
+ evileye:{n:'Evil Eye',s:'S',t:'item',c:1,curse:['hexed','hushed','marked'],tg:'enemy',x:'Apply Hexed, Hushed and Marked.'},
+ graveward:{n:'Grave Ward',s:'S',t:'reaction',c:1,rx:{tr:'ally',block:3,hex:true},x:'If enemy attacks: block 3, apply Hexed to the attacker.'},
  soulleech:{n:'Soul Leech',s:'S',t:'attack',c:2,dmg:3,el:'lightning',perStatus:true,drain:3,tg:'enemy',x:'Deal 3 lightning for each status on the target. Heal the Suitless that much.'},
  blight:{n:'Blight',s:'S',t:'attack',c:2,dmg:2,el:'lightning',ap:'hexed',aoe:true,tg:'none',x:'Deal 2 lightning to every enemy and apply Hexed.'},
  devour:{n:'Devour',s:'S',t:'attack',c:3,dmg:7,el:'lightning',perStatus:true,devour:true,drain:2,tg:'enemy',x:'Devour the target’s statuses: for each, deal 7 lightning and heal the Suitless 2.'},
@@ -430,10 +430,10 @@ const C={
  // rigBurn: the target becomes Rigged and Burning; burnRigged: Rigged targets also gain Burning; detonate: every Rigged enemy
  // loses it and takes dmg (no Rigged enemy: the card fizzles).
  tripwire:{n:'Tripwire',s:'D',t:'attack',c:1,dmg:3,el:'fire',ap:'rigged',tg:'enemy',x:'Deal 3 fire. Apply Rigged.'},
- snarekit:{n:'Snare Kit',s:'D',t:'item',c:1,rigBurn:true,tg:'enemy',x:'An enemy becomes Rigged and Burning.'},
- boobytrap:{n:'Booby Trap',s:'D',t:'reaction',c:1,rx:{tr:'ally',block:4,rig:true},x:'If enemy attacks: block 4, and the attacker becomes Rigged.'},
+ snarekit:{n:'Snare Kit',s:'D',t:'item',c:1,rigBurn:true,tg:'enemy',x:'Apply Rigged and Burning.'},
+ boobytrap:{n:'Booby Trap',s:'D',t:'reaction',c:1,rx:{tr:'ally',block:4,rig:true},x:'If enemy attacks: block 4, apply Rigged to the attacker.'},
  springblade:{n:'Spring Blade',s:'D',t:'attack',c:2,dmg:6,el:'fire',bonus:['rigged',6],tg:'enemy',x:'Deal 6 fire, +6 if Rigged.'},
- caltrops:{n:'Caltrops',s:'D',t:'attack',c:2,dmg:3,el:'fire',burnRigged:true,aoe:true,tg:'none',x:'Deal 3 fire to every enemy. Rigged ones gain Burning.'},
+ caltrops:{n:'Caltrops',s:'D',t:'attack',c:2,dmg:3,el:'fire',burnRigged:true,aoe:true,tg:'none',x:'Deal 3 fire to every enemy. Apply Burning to the Rigged ones.'},
  detonator:{n:'Detonator',s:'D',t:'attack',c:3,dmg:10,el:'fire',detonate:true,tg:'none',x:'Every enemy loses Rigged. Deal 10 fire to each one that had it.'},
  // v0.9 Rowan (Clubs Druid). barkSelf: the user gains Barkskin; bark: the target gains it; barkMore: adds turns (tg 'barked' = an ally who has it);
  // perBark: strips every ally's Barkskin, then deals dmg × the number stripped to every enemy.
@@ -446,57 +446,65 @@ const C={
  chainlight:{n:'Chain Lightning',s:'S',t:'attack',c:3,dmg:5,el:'lightning',echo:'soaked',aoe:true,tg:'none',x:'Deal 5 lightning to every enemy, twice if Soaked.'},
  rally:{n:'Rally',s:'X',t:'item',c:0,energyChain:4,tg:'none',x:'At chain ×4 or more, gain 2 energy.'},
  riposte:{n:'Riposte',s:'X',t:'reaction',c:2,rx:{tr:'self',first:10},x:'When attacked: deal 10 first. If they fall, no damage.'},
- lastlight:{n:'Last Light',s:'X',t:'item',c:4,healAll:14,cleanse:true,tg:'none',x:'Heal every ally 14 and clear their statuses.'},
+ lastlight:{n:'Last Light',s:'X',t:'item',c:4,healAll:14,cleanse:true,tg:'none',x:'Heal every ally 14 and clear their harmful statuses.'},
  execute:{n:'Executioner’s Cut',s:'X',t:'attack',c:3,dmg:14,el:'phys',finish:true,tg:'enemy',x:'Deal 14 physical. Double if the target is below half HP.'},
- reshuffle:{n:'Reshuffle',s:'X',t:'item',c:2,heal:6,cleanse:true,tg:'ally',x:'Clear an ally’s statuses. Heal 6.'}
+ reshuffle:{n:'Reshuffle',s:'X',t:'item',c:2,heal:6,cleanse:true,tg:'ally',x:'Clear an ally’s harmful statuses. Heal them 6.'}
 };
 const SUITST={H:'soaked',D:'burning',C:'rooted',S:'shocked',X:'marked'};
 const RND=[['fire','burning'],['water','soaked'],['lightning','shocked'],['earth','rooted']];
 const ULT={
- hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy and Mark them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
- maren:{n:'High Tide',x:'Heal all allies 10, clear their statuses, Soak every enemy.',run(u){alive('P').forEach(a=>{clearBad(a);pour(a,10)});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
- ash:{n:'Inferno',x:'Every enemy: deal 6 fire, +6 if Burning. Apply Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}},
- brannoc:{n:'Earthshatter',x:'Deal 6 earth to every enemy and Root them.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Earthshatter',dmg:6,el:'earth',ap:'rooted'}))}},
- lark:{n:'Crescendo',x:'Every ally becomes Inspired. The chain grows by 2.',run(u){alive('P').forEach(a=>applyStatus(a,'inspired'));growChain(u,2);log('Crescendo: the whole party takes up the song.','good')}},
- morrow:{n:'Pall of Ruin',x:'Every enemy becomes Hexed, Shocked and Marked.',run(u){alive('E').forEach(t=>{applyStatus(t,'hexed');applyStatus(t,'shocked');applyStatus(t,'marked')});log('Pall of Ruin: every enemy is Hexed, Shocked and Marked.','good')}},
- tamsin:{n:'Killbox',x:'Every enemy becomes Rigged and Burning.',run(u){alive('E').forEach(t=>{applyStatus(t,'rigged');applyStatus(t,'burning')});log('Killbox: every enemy is Rigged and Burning.','good')}},
- rowan:{n:'Overgrowth',x:'Every ally gains Barkskin. Root every enemy.',run(u){alive('P').forEach(a=>applyStatus(a,'barkskin'));alive('E').forEach(t=>applyStatus(t,'rooted'));log('Overgrowth: bark for the party, roots for the enemy.','good')}},
+ hero:{n:'Joker’s Gambit',x:'Deal 8 physical to every enemy. Apply Marked.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Joker’s Gambit',dmg:8,el:'phys',ap:'marked'}))}},
+ maren:{n:'High Tide',x:'Heal every ally 10 and clear their harmful statuses. Apply Soaked to every enemy.',run(u){alive('P').forEach(a=>{clearBad(a);pour(a,10)});alive('E').forEach(t=>applyStatus(t,'soaked'));log('High Tide washes over the field.','good')}},
+ ash:{n:'Inferno',x:'Deal 6 fire to every enemy, +6 if Burning. Apply Burning.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Inferno',dmg:6,el:'fire',bonus:['burning',6],ap:'burning'}))}},
+ brannoc:{n:'Earthshatter',x:'Deal 6 earth to every enemy. Apply Rooted.',run(u){alive('E').forEach(t=>attack(u,t,{n:'Earthshatter',dmg:6,el:'earth',ap:'rooted'}))}},
+ lark:{n:'Crescendo',x:'Every ally gains Inspired. The chain grows by 2.',run(u){alive('P').forEach(a=>applyStatus(a,'inspired'));growChain(u,2);log('Crescendo: the whole party takes up the song.','good')}},
+ morrow:{n:'Pall of Ruin',x:'Apply Hexed, Shocked and Marked to every enemy.',run(u){alive('E').forEach(t=>{applyStatus(t,'hexed');applyStatus(t,'shocked');applyStatus(t,'marked')});log('Pall of Ruin: every enemy is Hexed, Shocked and Marked.','good')}},
+ tamsin:{n:'Killbox',x:'Apply Rigged and Burning to every enemy.',run(u){alive('E').forEach(t=>{applyStatus(t,'rigged');applyStatus(t,'burning')});log('Killbox: every enemy is Rigged and Burning.','good')}},
+ rowan:{n:'Overgrowth',x:'Every ally gains Barkskin. Apply Rooted to every enemy.',run(u){alive('P').forEach(a=>applyStatus(a,'barkskin'));alive('E').forEach(t=>applyStatus(t,'rooted'));log('Overgrowth: bark for the party, roots for the enemy.','good')}},
  vesper:{n:'Thousand Cuts',x:'Deal 3 lightning to a random enemy, 6 times.',run(u){for(let i=0;i<6;i++){const a=alive('E');if(!a.length)break;attack(u,a[Math.floor(Math.random()*a.length)],{n:'Thousand Cuts',dmg:3,el:'lightning'})}}}
 };
 // The ultimate meter (v0.9): one meter for the whole party. Each new link in the chain adds 1; when it holds METER,
 // whoever's turn it is can use their own ultimate (no energy, 1 if Shocked), which empties it. A broken chain empties it;
 // an enemy cut drains it by as much as it shortens the chain. Solo fights (stages 1–4) have no meter and no ultimate.
-const METER=5;
+let METER=5;   // 3 on an Overcharged daily challenge (below)
 const rep=(id,n)=>Array(n).fill(id);
 // #stage-N plays that stage with the party and decks in the save. Without a stage or a save there's nothing to fight: back to the title.
 if(SL)document.getElementById('helpPane').insertAdjacentHTML('beforeend',SL.HELP);
 // #dungeon: the next fight of the dungeon run in the save (data.js dunStart); RUN is that run, or null.
-const STAGE=(()=>{if(location.hash==='#dungeon'){const s=SL.load();return s?SL.dunStage(s):null}const m=location.hash.match(/^#stage-(\d+)(\/steady)?$/);return m?+m[1]-1:null})();
+// #daily: today's daily challenge (data.js dailyToday). #daily/wildfire/45 is a practice fight with that rule on stage 45, for testing; it pays nothing.
+const DAYM=location.hash.match(/^#daily(?:\/(\w+\/\d+))?$/);
+const STAGE=(()=>{if(DAYM){const s=SL.load();return s&&SL.dailyOpen(s)?SL.dailyToday(s,DAYM[1]).i:null}if(location.hash==='#dungeon'){const s=SL.load();return s?SL.dunStage(s):null}const m=location.hash.match(/^#stage-(\d+)(\/steady)?$/);return m?+m[1]-1:null})();
 // Steady hand (#stage-N/steady): offered after losses in a row (data.js STEADY_AFTER). Enemies have less health; the grade is capped at B.
 const SAVE=SL&&STAGE!=null?SL.load():null;
 const RUN=location.hash==='#dungeon'&&SAVE?SAVE.dun.run:null,FIGHTNO=RUN?RUN.at+(RUN.offer?0:1):0;   // FIGHTNO: which of the run's three fights this page is showing
 if(location.hash==='#dungeon'&&!RUN)location.replace('suitless.html#map');
 if(RUN)SAVE.party=[...RUN.party];   // the party that set out
 const STEADY=RUN?RUN.steady:STAGE!=null&&/\/steady$/.test(location.hash);
-const BACK=RUN&&RUN.id===SL.FINALE?'suitless.html#world':'suitless.html#map';   // the finale is on the world map
-if(RUN)document.getElementById('mapLink').href=BACK;
+const DAILY=DAYM&&SAVE?SL.dailyToday(SAVE,DAYM[1]):null;
+const rule=k=>!!DAILY&&DAILY.rule.k===k;   // the daily challenge's rule (data.js DAILY_RULES)
+if(rule('overcharged'))METER=3;
+const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'suitless.html#world':'suitless.html#map';   // the finale and the daily challenge are on the world map
+if(RUN||DAILY)document.getElementById('mapLink').href=BACK;
 const boon=k=>!!RUN&&RUN.boons.includes(k);   // dungeons.js BOONS
 const ENC=SAVE&&SL.STAGES[STAGE]?SL.STAGES[STAGE]:null;
-const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,unpardoned:.95,quittance:1.1};
+const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,quittance:1.1};
 const expand=d=>Object.entries(d||{}).flatMap(([k,n])=>C[k]?rep(k,n):[]);
 function stageRoster(){
   const S=SAVE,L=[];
   L.push({id:'hero',sk:'hero',art:SL.heroImg(S),spr:1,side:'P',name:S.hero.name,cls:'The Suitless',suit:S.hero.suit,max:38,spd:2,leader:true,deck:expand(S.decks.hero)});
   S.party.forEach(id=>{const m=SL.COMPANIONS[id];L.push({id,sk:id,art:m.img,spr:SPRSCALE[id]||1,side:'P',name:m.n,cls:m.cls,suit:m.suit,max:m.hp,spd:m.spd,deck:expand(S.decks[id])})});
   // A recruit stage brings the new companion as a guest when there's room, with their starter deck.
-  if(ENC.recruit!=null){const id=SL.recruitAt(S,ENC.recruit),m=SL.COMPANIONS[id];
+  if(ENC.recruit!=null&&!DAILY){const id=SL.recruitAt(S,ENC.recruit),m=SL.COMPANIONS[id];
     if(!S.party.includes(id)&&S.party.length<2)L.push({id,sk:id,art:m.img,spr:SPRSCALE[id]||1,side:'P',name:m.n,cls:m.cls,suit:m.suit,max:m.hp,spd:m.spd,deck:expand(m.deck),guest:true})}
-  const total={},seen={};ENC.foes.forEach(f=>total[f]=(total[f]||0)+1);
-  ENC.foes.forEach(f=>{const e=SL.ENEMIES[f];seen[f]=(seen[f]||0)+1;const k=seen[f];
-    L.push({id:k>1?f+k:f,sk:f,art:e.img||null,spr:SPRSCALE[f]||1,side:'E',tag:foeTag(e,total[f]>1?' '+'ABC'[k-1]:''),fsk:Object.fromEntries(SL.skillsOfFoe(f).map(x=>[x.k,x])),name:e.n+(total[f]>1?' '+'ABC'[k-1]:''),cls:'',suit:e.suit,max:Math.round(e.hp*SL.toughAt(SAVE,STAGE)*(STEADY?SL.STEADY_HP:1)*(boon('rumour')?.8:1)),spd:e.spd,boss:!!(e.boss||e.elite),deck:expand(STAGE+1>=SL.WILY&&e.late||e.deck)})});
+  const foes=rule('swarm')&&ENC.foes.length<3?[...ENC.foes,swarmFoe()]:ENC.foes;   // Swarm: one more enemy
+  const total={},seen={};foes.forEach(f=>total[f]=(total[f]||0)+1);
+  foes.forEach(f=>{const e=SL.ENEMIES[f];seen[f]=(seen[f]||0)+1;const k=seen[f];
+    L.push({id:k>1?f+k:f,sk:f,art:e.img||null,spr:SPRSCALE[f]||1,side:'E',tag:foeTag(e,total[f]>1?' '+'ABC'[k-1]:''),fsk:Object.fromEntries(SL.skillsOfFoe(f).map(x=>[x.k,x])),name:e.n+(total[f]>1?' '+'ABC'[k-1]:''),cls:'',suit:e.suit,max:Math.round(e.hp*SL.toughAt(SAVE,STAGE)*(STEADY?SL.STEADY_HP:1)*(boon('rumour')?.8:1)*(rule('swarm')?.9:1)),spd:e.spd,boss:!!(e.boss||e.elite),deck:expand(STAGE+1>=SL.WILY&&e.late||e.deck)})});
   return L;
 }
-if(!ENC&&location.hash!=='#dungeon')location.replace('suitless.html');
+// Swarm's extra enemy: the weakest ordinary enemy (no boss or elite) in this stage or the ones before it.
+function swarmFoe(){for(let i=STAGE;i>=0;i--){const L=(SL.STAGES[i]?.foes||[]).filter(f=>!SL.ENEMIES[f].boss&&!SL.ENEMIES[f].elite).sort((a,b)=>SL.ENEMIES[a].hp-SL.ENEMIES[b].hp);if(L.length)return L[0]}return ENC.foes[0]}
+if(!ENC&&location.hash!=='#dungeon')location.replace(DAYM?'suitless.html#world':'suitless.html');
 const ROSTER=ENC?stageRoster().map(u=>({...u,portrait:u.side==='P'?SL.portraitOf(SAVE,u.id):null})):[];
 // Battle backdrop: one per leg of the Discard, the Deuce's arena for stage 20.
 const BG=ENC?SL.stageBg(STAGE):null;
@@ -594,7 +602,7 @@ function bossRound(u){
   const c=fk(u,'chorus'),q=fk(u,'queue'),f=fk(u,'fever'),b=fk(u,'burnhand'),r=fk(u,'relief');
   if(c&&S.round>1&&S.peak<c.at){const h=mend(c.n);if(h)tell(c,`Your chain didn’t reach ×${c.at} last round, so ${u.name} heals ${h}.`)}
   if(q&&S.round%2===0){const x=S.units.find(x=>x.side==='E'&&x!==u&&x.fallen);
-    if(x){Object.assign(x,{fallen:false,hp:x.max,st:blank(),haunted:false});S.order.push(x);tell(q,'Another petitioner steps up to take the empty place.')}
+    if(x){Object.assign(x,{fallen:false,hp:x.max,st:blank(),haunted:false});S.order.push(x);tell(q,`The Clerk calls number ${['four','five','six','seven','eight','nine','ten'][Math.min(6,S.round/2-1)]}. Nobody answers, so a bailiff steps up.`)}
     if(q.heal)alive('E').forEach(x=>x.hp=Math.min(x.max,x.hp+q.heal))}
   if(f){if(u.st.soaked)u.st.heat=0;else if(S.round>1)u.st.heat+=f.n}
   if(b){const L=alive('P').filter(a=>a.hand.length),a=L[Math.floor(Math.random()*L.length)];
@@ -605,6 +613,9 @@ function bossRound(u){
     if(L.length>1){const n=L.map(a=>a.hand.length),all=shuffle(L.flatMap(a=>a.hand));L.forEach((a,i)=>{a.hand=all.splice(0,n[i]);if(!a.hand.includes('ninedays'))a.nine=0});S.view=null;tell(rs,'Your party’s hands are shuffled together and dealt out again.')}}
   if(un&&!u.unnamed&&u.hp<=u.max/2){u.unnamed=true;S.units.filter(x=>!x.fallen).forEach(x=>{const keep=x.st.shield;x.st=blank();x.st.shield=keep});
     Object.assign(S.chain,{n:0,last:null,links:[],held:false,brokeBy:u.name});emptyMeter();tell(un,'Everything is forgotten: the chain, the ultimate meter and every status.')}
+  // Your sibling (Adam, 21 December 2026): once, below half health, the guard you taught them stops them for a turn.
+  const fa=fk(u,'falter');
+  if(fa&&!u.faltered&&!u.fallen&&u.hp<=u.max/2){u.faltered=true;u.st.silenced=true;S.say={who:u.name,n:fa.name,x:'Your sibling’s guard drops, and stays down. “Who taught me that?” They lose their next turn.'};log(`${fa.name}: ${u.name} loses their next turn.`,'good')}
   if(r&&S.round%3===0&&u.st.shield<r.n){u.st.shield=r.n;tell(r,`${u.name} raises the shield again: it takes the next ${r.n} damage.`)}
 }
 const $=id=>document.getElementById(id);
@@ -644,17 +655,19 @@ let F=null;   // notes on this fight for the play stats (data.js); only kept for
 const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=(x[k]||0)+1;F.chain=Math.max(F.chain,S.chain.n)};
 
 function init(){
+  $('speedBtn').textContent=`Enemy cards: ${SPEED}`;
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
-  S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
+  S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
      pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
   $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
   if(ENC){log(`${SL.stageName(STAGE)}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health.${RUN?'':` Your grade can't go above B.`}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
-  if(ENC){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}
+  if(ENC){if(!DAILY){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}}
   else log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
   // Everyone is dealt their opening hand now, so a hand shown before its owner's first turn isn't empty (B-033).
   // Turns still top hands back up to 5 (draw), so this changes no card choices.
   S.units.forEach(draw);warmHand();
   S.units.forEach(u=>{const x=fk(u,'shield')||fk(u,'relief');if(x)u.st.shield=x.n});
+  if(DAILY)dailyStart();
   // A dungeon run: health carries over, and boons that work at the start of a fight.
   if(RUN){
     side('P').forEach(u=>{const h=RUN.hp[u.id];if(h)u.hp=Math.min(u.max,h.hp);if(boon('cover'))u.st.shield=5;if(boon('bark'))u.st.barkskin=2});
@@ -663,8 +676,16 @@ function init(){
     if(RUN.offer){render();boonPanel();return}   // closed the game before picking: pick first
   }
   // Story scenes (story.js) that belong before this stage play over the battlefield first, once per save.
-  const pre=ENC&&window.STORY?STORY.before(STAGE,SAVE):[];
+  const pre=ENC&&window.STORY&&!DAILY?STORY.before(STAGE,SAVE):[];
   if(pre.length){render();STORY.play(pre,SAVE,newRound)}else newRound();
+}
+// The daily challenge's rule at the start of the fight. The rest works where it happens (rule('…') in this file).
+function dailyStart(){
+  const R=DAILY.rule;S.say={who:'Daily challenge',n:R.n,x:R.x};log(`Daily challenge${DAILY.practice?' (practice)':''}: ${R.n}. ${R.x}`,'r');
+  $('goalTxt').insertAdjacentHTML('beforeend',`<br><b>Today’s rule, ${R.n}:</b> ${R.x}`);
+  if(rule('tide'))S.units.forEach(u=>u.st.soaked=2);
+  if(rule('ironskin'))S.units.forEach(u=>u.st.barkskin=2);
+  if(rule('marked'))[...side('E'),side('P')[0]].forEach(u=>u.st.marked=true);
 }
 const U=id=>S.units.find(u=>u.id===id);
 const side=s=>S.units.filter(u=>u.side===s);
@@ -672,10 +693,10 @@ const alive=s=>side(s).filter(u=>!u.fallen);
 const active=()=>S.order[S.ti];
 // Deep Breath (Ash): 1 off the first big card each turn.
 const breathes=(u,c)=>u.side==='P'&&c.c>=4&&!(u.did||{}).breath&&knows(u,'deepbreath');
-const cost=(u,c)=>u.deal>0?0:Math.max(0,(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)-(breathes(u,c)?1:0)+(u.st.shocked?1:0)-(u.st.inspired?1:0)-(u.st.encore&&c.t==='attack'?1:0)-(thrifty(u)?1:0));
+const cost=(u,c)=>u.deal>0?0:Math.max(0,-(rule('leanhands')&&u.side==='P'&&!u.played&&c.c>1?1:0)+(c.freeAt&&u.side==='P'&&S.chain.n>=c.freeAt?0:c.c)-(breathes(u,c)?1:0)+(u.st.shocked?1:0)-(u.st.inspired?1:0)-(u.st.encore&&c.t==='attack'?1:0)-(thrifty(u)?1:0));
 const thrifty=u=>u.side==='P'&&S.thrift!==S.round&&boon('thrift');   // Light Purse: the party's first card each round
 // The chain's bonus to attacks: +2 at 3 links, +3 at 4, +4 from 5. Lark's Upbeat adds +1 at 2; High Note goes on to +8 at 9.
-const bonusAt=n=>n>=3?Math.min(n-1,partyKnows('highnote')?8:4):n===2&&partyKnows('upbeat')?1:0;
+const bonusAt=n=>(n>=3?Math.min(n-1,partyKnows('highnote')?8:4):n===2&&partyKnows('upbeat')?1:0)*(rule('longchain')?2:1);   // Long Chain (daily): doubled
 const chainBonus=()=>bonusAt(S.chain.n);
 const beat=()=>S.chain.n>0&&!S.chain.held&&!S.beatUsed&&partyKnows('keepbeat');   // Keep the Beat is still there to save the chain
 // The log as the player reads it: card names open the card, gold words (statuses, chain…) open their meaning.
@@ -701,6 +722,7 @@ function newRound(){
   S.units.forEach(u=>{u.dealt=0;u.nine=S.round>1&&u.hand.includes('ninedays')?Math.min(3,(u.nine||0)+1):0});   // nine: rounds Nine Days (Vesper) has waited in the hand
   const thrifty=alive('P').find(u=>knows(u,'deeppockets')),saved=thrifty&&S.round>1?Math.min(2,S.pool.P.cur):0;   // Deep Pockets
   for(const k of ['P','E']){S.pool[k].max=Math.min(10,3+S.round);S.pool[k].cur=S.pool[k].max}
+  if(rule('leanhands')){S.pool.P.max--;S.pool.P.cur--}
   if(S.round===1&&boon('stores'))S.pool.P.max=S.pool.P.cur=S.pool.P.max+2;
   if(saved){const n=Math.min(10,S.pool.P.cur+saved)-S.pool.P.cur;S.pool.P.cur+=n;if(n)log(`Deep Pockets: ${n} energy carries over.`,'good')}
   const live=S.units.filter(u=>!u.fallen);
@@ -710,6 +732,7 @@ function newRound(){
   if(S.treasury){const p=S.pool.P,n=Math.min(10,p.max+S.treasury)-p.max;p.max+=n;p.cur+=n;cred('kingstreasury','energy',n)}   // King's Treasury
   log(`Round ${S.round}. Pools refill to ${S.pool.P.max}.`,'r');
   foeRound();
+  if(rule('silent')&&S.round%3===0){const q=S.order[0];q.st.silenced=true;S.say={who:'Daily challenge',n:'Silent Court',x:`${q.name} acts first this round and is Silenced.`};log(`Silent Court: ${q.name} acts first and is Silenced.`,q.side==='P'?'bad':'good')}
   startTurn();
 }
 function draw(u){
@@ -743,7 +766,7 @@ async function startTurn(){
   if(S.inspireNext&&u.side==='P'&&u.id!==S.inspireNext){if(u.st.inspired)log(`${u.name} is already Inspired: the song fizzles.`);else{applyStatus(u,'inspired');log(`${u.name} is Inspired.`,'good')}S.inspireNext=null}
   render();
   if(u.side==='E'){await sleep(300);   // the last enemy card stays up until the next one replaces it
-    await runAI(u);S.busy=false;if(S.order.slice(S.ti+1).find(x=>!x.fallen)?.side!=='E')hideT=setTimeout(hidePlay,2500);if(!S.over)endTurn()}
+    await runAI(u);S.busy=false;if(S.order.slice(S.ti+1).find(x=>!x.fallen)?.side!=='E')hideT=setTimeout(hidePlay,2500*slowBy());if(!S.over)endTurn()}
 }
 // After the player's card (or ultimate): if it cost the one playing it their life (Hidden Blades, a trap that Rigs them,
 // a set card striking back), their turn ends there, as it does at the start of a turn (startTurn). B-060.
@@ -754,7 +777,7 @@ function played(u){
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
-    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&u.gagged)log(`The chain holds at ×${S.chain.n}.`,'good');else if(!u.played&&S.chain.n>0&&S.chain.held){S.chain.held=false;log(`${u.name} passes. The held note keeps the chain at ×${S.chain.n}.`,'good')}else if(!u.played&&beat()){S.beatUsed=true;log(`${u.name} passes. Keep the Beat: the chain holds at ×${S.chain.n}.`,'good')}else if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};emptyMeter()}}
+    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&u.gagged)log(`The chain holds at ×${S.chain.n}.`,'good');else if(!u.played&&S.chain.n>0&&S.chain.held){S.chain.held=false;log(`${u.name} passes. The held note keeps the chain at ×${S.chain.n}.`,'good')}else if(!u.played&&beat()){S.beatUsed=true;log(`${u.name} passes. Keep the Beat: the chain holds at ×${S.chain.n}.`,'good')}else if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};emptyMeter();longBreak()}}
     u.gagged=false;
     if(u.st.burning>0){burnTick(u);if(!u.fallen)u.st.burning--}
     if(knows(u,'draggedunder'))alive('E').filter(x=>x.st.soaked).forEach(x=>{const h0=x.hp;log(`${x.name} is dragged under for 4.`,'good');hurt(x,4);cred(x.by?.soaked,'dmg',h0-x.hp)});
@@ -791,6 +814,7 @@ function applyStatus(u,s){
   else if(s==='ward')st.ward=true;
   else if(s==='barkskin'){if(st.burning){st.burning=0;log(`${u.name}’s Barkskin smothers the fire: both are gone.`);return}if(!st.barkskin){st.thorns=0;st.elder=false}st.barkskin=2+doerKnows('deepbark');if(doerKnows('greenshoots')){const h=pour(u,2);if(h)log(`Green Shoots: ${u.name} heals ${h}.`,'good')}}
   if(s==='soaked'&&st.heat){st.heat=0;log(`The water cools ${u.name} right down.`,'good')}
+  if(rule('hexground')&&s!=='hexed'&&BADST.includes(s)&&st[s]&&!u.fallen)applyStatus(u,'hexed');   // Hex Ground (daily)
   nightmare(u);
 }
 function hurt(u,n){
@@ -832,6 +856,7 @@ function attack(src,t,card){
   const hit={by:src.name,on:t.name,base:card.dmg,el:card.el,notes,sk:[],ps:[],gd:[],blocked:0,dealt:0};(S.hits||=[]).push(hit);
   if(src.side==='E')for(const k of FOESK)if(k.k==='fierce'){d+=k.lv;hit.sk.push(`+${k.lv} ${k.n}`)}   // enemy skills
   if(src.side==='E'&&d>0)for(const [n,name] of foePlus(src,t)){d+=n;hit.sk.push(`+${n} ${name}`)}
+  if(rule('glass')&&card.dmg>0){d+=1;notes.push('+1 Glass')}   // Glass (daily): both sides
   if(card.finish&&t.hp<t.max/2){d*=2;notes.push('below half: doubled')}
   if(card.perLink&&src.side==='P'&&S.chain.n)plus(Math.min(card.perLink,S.chain.n),'from the chain');
   if(card.perBad){const n=nBad(t);if(n)plus(n*card.perBad,n>1?`from ${n} statuses`:'from 1 status')}
@@ -911,6 +936,7 @@ function attack(src,t,card){
     if(rc.rx.stays&&!firm){r.left=null;if(d>0)toss(r);else log(`${rc.n} holds firm and stays set.`,mine?'good':'')}   // Bedrock
     let strike=rc.rx.counter&&(!rc.rx.counterIf||src.st[rc.rx.counterIf])?rc.rx.counter:rc.rx.mirror?rv.blocked:0;
     if(rv.blocked&&knows(r,'turningtide')){strike+=rv.blocked;sk.push('Turning Tide')}
+    if(rule('trapday'))strike+=3;   // Trap Day (daily): every set card that fires strikes back
     if(strike)rv.back=strike;
     // Heat Haze: the attacker catches fire, then the hit strikes a Burning enemy (another one if there is one, or the attacker)
     // and nothing reaches the target.
@@ -973,6 +999,7 @@ function attack(src,t,card){
   else if(card.steal){const foe=S.pool[t.side],got=Math.min(card.steal,foe.cur);foe.cur-=got;S.pool[src.side].cur+=got;if(src.side==='P')cred(S.src,'energy',got);if(got)log(`${src.name} steals ${got} energy.`,t.side==='P'?'bad':'good')}
   if(!t.fallen&&card.burnRigged&&t.st.rigged)applyStatus(t,'burning');
   if(!t.fallen&&card.ap)applyStatus(t,card.ap);
+  if(!t.fallen&&rule('wildfire'))applyStatus(t,'burning');   // Wildfire (daily): every hit, both sides
   if(!t.fallen&&card.ap2)applyStatus(t,card.ap2);
   if(!t.fallen&&S.edge&&S.edge.u===src)applyStatus(t,S.edge.s);   // Static Edge, Groundbreaker
   if(!t.fallen&&S.scorch===src&&t.st.burning)applyStatus(t,'rooted');   // Scorched Earth (Ash): after the card's own status, so Ember Lash sets it up by itself
@@ -991,7 +1018,9 @@ function chainUp(u){
 }
 // Enemy cards that cut the party's chain shorter.
 function cutChain(n,by){const c=S.chain;if(!c.n)return;const was=c.n;c.n=Math.max(0,c.n-n);c.links.length=c.n;if(!c.n){c.last=null;c.brokeBy=by.name}log(`${by.name} cuts the chain${c.n?` to ×${c.n}`:''}.`,'bad');
-  if(c.n)drainMeter(was-c.n);else emptyMeter()}
+  if(c.n)drainMeter(was-c.n);else{emptyMeter();longBreak()}}
+// Long Chain (daily): a broken chain hurts the whole party.
+function longBreak(){if(rule('longchain'))alive('P').forEach(a=>{log(`Long Chain: the break hurts ${a.name} for 3.`,'bad');hurt(a,3)})}
 // The ultimate meter: filled by new chain links, emptied by a break, drained by a cut.
 function fillMeter(){if(!S.hasMeter||S.meter>=METER)return;S.meter++;if(S.meter===METER)log('The ultimate meter is full: whoever acts next can use their ultimate.','r')}
 function drainMeter(n){if(!S.hasMeter||!S.meter)return;S.meter=Math.max(0,S.meter-n);log(`The ultimate meter drains to ${S.meter}/${METER}.`,'bad')}
@@ -1281,7 +1310,12 @@ function foeItem(u,o,aim){
 }
 // ---------- showing enemy cards ----------
 let hurry=null,hideT=0;   // hurry: call it to skip the current wait (the player tapped)
-const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms);function done(){clearTimeout(t);hurry=null;r()}hurry=done});
+// How long enemy cards stay up (playtest idea 5, 20 December 2026): slow, twice the old waits, is the default. Kept on the phone (suitless.speed).
+const SPEEDS={slow:2,normal:1,fast:.6};
+let SPEED=(()=>{try{const v=localStorage.getItem('suitless.speed');return SPEEDS[v]?v:'slow'}catch(e){return 'slow'}})();
+const slowBy=()=>SPEEDS[SPEED];
+function nextSpeed(){const L=Object.keys(SPEEDS);SPEED=L[(L.indexOf(SPEED)+1)%L.length];try{localStorage.setItem('suitless.speed',SPEED)}catch(e){}$('speedBtn').textContent=`Enemy cards: ${SPEED}`}
+const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms*slowBy());function done(){clearTimeout(t);hurry=null;r()}hurry=done});
 const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed',barkskin:'Barkskin',rigged:'Rigged',hexed:'Hexed',encore:'Encore',ward:'Second Heart',taunt:'Challenged',peace:'King’s Peace',silenced:'Silenced',hidden:'Hidden',shield:'Shield',stand:'Last Stand',lament:'Lament',song:'The New Song',gadget:'The Contraption',vigil:'Vigil',holds:'The Watch Holds'};
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});
 // What changed since a snapshot, in a few words: "Wren −6, Shocked · you lose 2 energy".
@@ -1300,12 +1334,13 @@ function changes(b){
   return out.join(' · ')||(used.length?'fully blocked':'no effect');
 }
 function noteRecap(x){if(S.newRecap){S.recap=[];S.newRecap=false}S.recap.push(x)}
-const playFace=x=>x.id?cardFace(x.id):'<img src="art/frame/card-back.webp" alt="A face-down card">';
+// An enemy's copy of a card never shows the player's foil (data.js cardFace 'foe').
+const playFace=x=>x.id?cardFace(x.id,x.side==='E'||S&&S.units.some(u=>u.side==='E'&&u.name===x.who)?'foe':''):'<img src="art/frame/card-back.webp" alt="A face-down card">';
 // list: the enemy card, plus any of your own reactions it set off. Shown in the preview panel (paintPv) until
 // the next card, a tap, or ms milliseconds.
 let foeShow=null;
 function showPlay(list,text,ms,extra){
-  if(window.SLFAST)return;clearTimeout(hideT);foeShow={list,text,...extra};paintPv();if(ms)hideT=setTimeout(hidePlay,ms);
+  if(window.SLFAST)return;clearTimeout(hideT);foeShow={list,text,...extra};paintPv();if(ms)hideT=setTimeout(hidePlay,ms*slowBy());
 }
 function hidePlay(){clearTimeout(hideT);if(!foeShow)return;foeShow=null;paintPv()}
 // Enemy reactions your own attacks set off. Shown for a moment without stopping you.
@@ -1347,7 +1382,7 @@ async function runAI(u){
 const TH=[['S',90],['A',80],['B',70],['C',55],['D',-1e9]];
 const PCT={S:100,A:90,B:80,C:75,D:50};
 // Free rounds, and damage per point lost: stricter on later stages (GRADING in data.js).
-const FREE=ENC?SL.gradingAt(STAGE).rounds:4,PER=ENC?SL.gradingAt(STAGE).dmg:6;
+const FREE=ENC?SL.gradingAt(STAGE,SAVE).rounds:4,PER=ENC?SL.gradingAt(STAGE,SAVE).dmg:6;
 const scoreNow=()=>100-S.stats.falls*25-Math.max(0,S.round-FREE)*6-Math.floor(S.stats.dmg/PER);
 const letter=s=>{const g=TH.find(t=>s>=t[1])[0];return STEADY&&'SA'.includes(g)?'B':g};   // steady hand caps the grade at B
 function grade(win){
@@ -1397,7 +1432,7 @@ function gradeHTML(){
     drop=`<div class="cl">Drops to <b>${nx}</b> if:</div><ul><li>you take ${dmgLeft} more damage</li><li>round ${S.round+r} begins</li>${pts<=25?'<li>any ally falls</li>':''}</ul>`;
   }
   const rp=Math.max(0,S.round-FREE)*6,dp=Math.floor(st.dmg/PER);
-  return `<div class="pool gradebox"><div class="ph"><b>Grade if you win now</b></div><div class="gl"><span class="big">${g}</span><span>${PCT[g]}% rewards<br>score ${Math.max(0,s)}</span></div>${drop}
+  return `<div class="pool gradebox"><div class="ph"><b>Grade if you win now</b></div>${DAILY?`<div class="cl"><b>Today’s rule, ${DAILY.rule.n}:</b> ${DAILY.rule.x}</div>`:''}<div class="gl"><span class="big">${g}</span><span>${PCT[g]}% rewards<br>score ${Math.max(0,s)}</span></div>${drop}
     <div class="fine">Damage ${st.dmg} (\u2212${dp}) \u00b7 Rounds ${S.round}${rp?` (\u2212${rp})`:` (free through ${FREE})`} \u00b7 Falls ${st.falls}${st.falls?` (\u2212${st.falls*25})`:''}</div></div>`;
 }
 // How close the next grade up was, in things the player can change (shown after a win).
@@ -1417,6 +1452,7 @@ function checkEnd(){
   S.over=true;render();
   const r=grade(win);
   if(RUN){dungeonEnd(win,boss);return true}
+  if(DAILY){dailyEnd(win,r,boss);return true}
   if(ENC){
     if(F){const h=U('hero');SL.fightEnd(Object.assign(F,{r:win?'win':'loss',g:win?r.g:null,score:scoreNow(),rounds:S.round,dmg:S.stats.dmg,falls:S.stats.falls,hp:+(h.hp/h.max).toFixed(2),by:win?null:S.stats.by||'burn or reaction'}));F=null}
     const R=win?SL.winRewards(SAVE,STAGE,r.g):null,lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
@@ -1435,6 +1471,19 @@ function checkEnd(){
   }
 }
 
+// ---------- the daily challenge (data.js dailyWin) ----------
+// Only the first win each day pays; a practice fight (#daily/rule/stage) pays nothing. Try again replays the same fight.
+function dailyEnd(win,r,boss){
+  const R=win&&!DAILY.practice?SL.dailyWin(SAVE,r.g):null,n=SL.dailyStreak(SAVE);
+  const pay=!win?`<div class="near">Try again as often as you like today: only a win pays.</div>`
+    :DAILY.practice?`<div class="near">Practice fight: it pays nothing.</div>`
+    :R.again?`<div class="near">Today’s reward is already yours. A new challenge comes tomorrow.</div>`
+    :`<div class="rws"><div class="rwl"><b>Daily reward</b> · grade ${r.g} · <b>+${R.shards}</b> shards · ${R.streak} day${R.streak>1?'s':''} in a row</div>${R.pack?`<div class="rwl"><b>${SL.DAILY_PAY.packEvery} days in a row: a free pack</b></div><div class="rwr">${R.pack.map(d=>rewardFace(d.id)).join('')}</div>`:''}</div>`;
+  const sub=win?(boss?`${boss.name} falls.`:'Every enemy is down.'):`${U('hero').name} has fallen.`;
+  $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">Daily challenge: ${DAILY.rule.n}. ${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div></div>`:''}${pay}
+    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
+    <div class="row2"><a class="btn${win?' main':''}" href="${BACK}">Back to the map</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
+}
 // ---------- dungeon runs (dungeons.js; the run itself is kept by data.js) ----------
 const rewardFace=(id,label)=>id?`<button class="rwc" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(id)}<i>${SL.CARDS[id].r}</i></button>`:'';
 // How the party is doing between fights: a bar each.
@@ -1481,7 +1530,7 @@ const img=(u,cls='')=>u.art?`<img class="${cls}" style="height:${Math.round(100*
 // Beasts whose head isn't in the middle: where it is and how far to zoom in, for the turn order.
 const HEADAT={crow:'1% 0/250%',raven:'1% 0/250%',hound:'0 4%/270%'};
 const avatar=u=>HEADAT[u.sk]&&u.art?`<span class="hd" role="img" aria-label="${u.name}" style="background:url(${u.art}) ${HEADAT[u.sk]} no-repeat"></span>`:u.portrait?`<img src="${u.portrait}" alt="${u.name}" style="object-position:50% 20%">`:u.art?`<img src="${u.art}" alt="${u.name}" style="object-position:50% ${HEADY[u.sk]??6}%">`:`<span class="pha" style="color:${SCOL[u.suit]}" title="${u.name}">${u.name[0]}</span>`;
-const cardFace=id=>SL&&SL.CARDS[id]?SL.cardFace(id):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
+const cardFace=(id,cls='')=>SL&&SL.CARDS[id]?SL.cardFace(id,cls):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
 // An ultimate card: the cost spot shows the meter (3/5) or a star when it's full. While it charges, a dark veil
 // covers the part of the card the meter hasn't filled yet, so the card "fills up" from the bottom.
 const ultFace=u=>{const r=ultReady(),veil=r?'':`<i class="veil" style="height:${Math.max(30,Math.round((1-S.meter/METER)*100))}%" aria-hidden="true"><b>${S.meter}/${METER}</b></i>`;
@@ -1782,6 +1831,7 @@ document.addEventListener('click',e=>{
   if(held){held=false;return}   // the tap that ends a press-and-hold only opened the statuses
   if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=UI.menuOpen=false;render();return}
+  if(e.target.closest('#speedBtn')){nextSpeed();return}
   if(e.target.closest('#menuBtn')){UI.menuOpen=!UI.menuOpen;UI.gradeOpen=UI.chainOpen=false;render();return}
   const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
   // A tap outside an open pop-up only closes it, so it can't play a card by accident.

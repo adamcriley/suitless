@@ -68,6 +68,15 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim)}
 .note{margin:14px 0 0;font-size:13px;color:var(--dim)}
+/* cloud saves */
+.keep{width:min(320px,100%);border:1px solid var(--gold);border-radius:12px;background:#1d2117;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.keep[hidden]{display:none}.keep b{color:var(--gold)}.keep span{font-size:13px;color:#bdb9ab}.keep div{display:flex;gap:8px}.keep .btn{flex:1}
+.err{margin:10px 0 0;font-size:14px;color:#ff9a8f}.err[hidden]{display:none}
+#cloudSet .name label,.acctbox .name label{width:80px;flex:none}
+.acct{margin-top:8px;font-size:14px;color:var(--dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.acct b{color:var(--ink)}
+.clist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.crow{min-height:64px}.crow[aria-busy=true]{opacity:.6}.crow .g{width:40px;height:40px;flex:none}.crow .g img{width:100%;height:100%;object-fit:contain}
+.crow b{font-size:16px}.crow .t span{display:block}.crow .t .w{color:var(--gold);font-size:12px}
 .begin{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:16px}
 .begin .btn{flex:1}
 /* map: one painting, 768 x 4198. Everything on it is placed in percent, so it scales with the screen. */
@@ -134,6 +143,8 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .place small{font-size:12px;line-height:1.35;color:#cfc6ae;text-shadow:0 1px 2px #000,0 0 8px #000;white-space:nowrap}
 .place.shut .keep{filter:grayscale(.85) brightness(.5)}.place.shut b,.place.shut small{color:#a39d8c}
 .place.beaten b{color:#ffd98a}
+.tot{position:absolute;left:50%;top:1.2%;transform:translateX(-50%);z-index:2;display:flex;gap:12px;padding:6px 14px;border-radius:999px;background:rgba(10,14,11,.72);border:1px solid rgba(216,178,90,.35);font-size:13px;color:#e9d9a8;white-space:nowrap}.tot b{color:#ffd98a}
+.place .sg{color:#e9d9a8}.place .sg .dd{color:#ffd98a}.place .sg.all{color:#ffd98a;font-weight:700}
 .place.call::before{content:"";position:absolute;left:8%;right:8%;top:-4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,206,104,.42),rgba(216,178,90,.16) 55%,transparent 70%);animation:glow 2.4s ease-in-out infinite;pointer-events:none}
 .place .asks{position:absolute;right:2%;top:0;width:44px;height:44px}.place .asks .av{width:38px;height:38px}
 .place .asks i{position:absolute;right:-2px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1b160c;font:800 13px/18px system-ui,sans-serif;font-style:normal}
@@ -185,13 +196,15 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
     <h1 style="margin:0;width:100%;display:flex;justify-content:center"><img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"></h1>
     <div class="suits" aria-hidden="true"><img src="art/icons/emblem-hearts.webp" alt=""><img src="art/icons/emblem-diamonds.webp" alt=""><img src="art/icons/emblem-clubs.webp" alt=""><img src="art/icons/emblem-spades.webp" alt=""></div>
     <p>The courts have cast you out. The Joker is reshuffling the realm.</p>
+    <div class="keep" id="keepCard" hidden><b>Keep your save safe</b><span>Pick a save name and PIN, and you can carry on from another phone or browser.</span><div><button class="btn main" id="keepBtn">Set up</button><button class="btn" id="laterBtn">Later</button></div></div>
     <div class="stack">
       <button class="btn main" id="contBtn" disabled>Continue</button>
-      <button class="btn" id="newBtn">New game</button>
+      <button class="btn" id="loadBtn" hidden>Load a character</button>
+      <button class="btn" id="newBtn">New character</button>
       <button class="btn" id="helpBtn" hidden>How to play</button>
     </div>
     </div>
-    <footer class="foot"><span>Progress is saved on this device.</span><span>v0.9 beta</span></footer>
+    <footer class="foot"><span id="savedAt">Progress is saved on this device.</span><span>v0.9 beta</span></footer>
   </section>
 
   <section class="view" id="vCreate" hidden>
@@ -204,18 +217,37 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
     <h2>Starting suit<small>sets 5 of your 12 cards and your first ally</small></h2>
     <div class="suits4" id="suits" role="group" aria-label="Starting suit"></div>
     <div class="preview" id="preview" hidden></div>
+    <div id="cloudSet" hidden><h2 style="margin-top:16px">Cloud save<small>carry on from another phone or browser</small></h2>
+      <div class="name"><label for="acctIn">Save name</label><input id="acctIn" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. your first name"></div>
+      <div class="name"><label for="pinIn">PIN</label><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits"></div>
+      <p class="note">Leave these empty to keep this character on this device only. Your save name and characters are kept in Adam’s Google Sheet, so pick a PIN you don’t use for anything else.</p></div>
+    <p class="note" id="cloudAs" hidden></p>
     <p class="note">Fight results (no names) are sent to Adam to help balance the game. You can turn this off in the ⋯ menu on the map.</p>
+    <p class="err" id="createErr" role="alert" hidden></p>
     <div class="begin"><button class="btn" id="backBtn">Back</button><button class="btn main" id="beginBtn" disabled>Begin</button></div>
+  </section>
+
+  <section class="view" id="vLoad" hidden>
+    <h2>Load a character</h2>
+    <div class="acct" id="acctLine"></div>
+    <div class="clist" id="charList"></div>
+    <div class="begin"><button class="btn" id="loadBack">Back</button></div>
   </section>
 
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Title screen</button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete save and start over</button></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete this character</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
 <dialog class="help" id="helpBox" aria-labelledby="helpT"><div class="hh"><b id="helpT">How to play</b><button class="x" id="helpX" aria-label="Close">✕</button></div><div id="helpB"></div></dialog>
+<dialog class="help acctbox" id="acctBox" aria-labelledby="acctT"><div class="hh"><b id="acctT">Keep your save safe</b><button class="x" id="acctX" aria-label="Close">✕</button></div>
+  <p id="acctWhy"></p>
+  <div class="name"><label for="acctIn2">Save name</label><input id="acctIn2" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="name"><label for="pinIn2">PIN</label><input id="pinIn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits"></div>
+  <p class="err" id="acctErr" role="alert" hidden></p>
+  <div class="begin"><button class="btn" id="acctCancel">Cancel</button><button class="btn main" id="acctOk">Save</button></div></dialog>
 <div class="toast" id="toast" hidden aria-live="polite"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
@@ -227,15 +259,88 @@ const SL=window.SL,$=id=>document.getElementById(id);
 document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
 let save=SL.load();
 const UI={view:'title',gender:null,suit:null};
-const views={title:'vTitle',create:'vCreate',map:'vMap'};
+const views={title:'vTitle',create:'vCreate',load:'vLoad',map:'vMap'};
 function show(v){UI.view=v;say('');for(const [k,id] of Object.entries(views))$(id).hidden=k!==v;render()}
 
 // Suit icons as SVG so all four match in size (the heart glyph renders as an emoji on some phones).
 const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[i]]=`<img src="art/icons/emblem-${n}.webp" alt="">`);
 /* ---------- title ---------- */
 function renderTitle(){
-  $('contBtn').disabled=!save;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
-  $('contBtn').textContent=save?`Continue · ${save.hero.name}, ${SL.stageName(SL.nextStage(save)).replace(/^Stage/,'stage')}`:'Continue';
+  const cloud=SL.cloudOn(),a=SL.account();
+  $('contBtn').disabled=!save||UI.syncing;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
+  $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${save.hero.name}, ${SL.stageName(SL.nextStage(save)).replace(/^Stage/,'stage')}`:'Continue';
+  $('loadBtn').hidden=!(cloud||SL.chars().length>1);   // a new phone has nothing here yet, but can sign in
+  $('keepCard').hidden=!(cloud&&save&&!a&&!localStorage.getItem('suitless.keepLater'));
+  $('savedAt').textContent=a&&cloud?`Saved to the cloud as ${a.name}.`:'Progress is saved on this device.';
+}
+
+/* ---------- what's new ---------- */
+// Shown once on the home screen to players who already had a save when this version arrived (Adam, 21 December 2026).
+// New players never see it (begin() marks it seen). For a later update: change NEWS and the list, and it shows once again.
+const NEWS='v0.9',NEWSKEY='suitless.news';
+const NEWSHTML=`<p>The game has grown a lot since you last played. The big changes:</p>
+<p><b>The Suit Courts.</b> Beat the Pale Deuce and the toll gate opens onto four courts, 20 stages each, with new enemies, cards and a companion in each.</p>
+<p><b>Dungeons and the Joker.</b> Eight dungeon runs with boons, then the Joker himself, and three endings.</p>
+<p><b>Skill trees.</b> Every character learns skills (camp, Skills tab) and a second ultimate.</p>
+<p><b>One ultimate meter</b> for the whole party: keep the chain going to fill it.</p>
+<p><b>Steady hand.</b> Lose a stage twice in a row and you can retry it a little easier.</p>
+<p><b>Daily challenge</b> on the notice board, with a streak. <b>Foil cards</b> for S-grade wins, and <b>outfits</b> for beating Kings.</p>
+<p><b>Cloud save.</b> Pick a save name and PIN to carry on from another phone or browser, and keep several characters.</p>
+<p><b>Rebalanced.</b> Free (0-energy) cards no longer drop, so extra copies you had were swapped for shards. Card text is clearer: harmful statuses are “applied”, helpful ones are “gained”.</p>`;
+function news(){
+  if(UI.view!=='title'||localStorage.getItem(NEWSKEY)===NEWS||!SL.chars().length||$('helpBox').open)return;
+  try{localStorage.setItem(NEWSKEY,NEWS)}catch(e){}
+  $('helpT').textContent='What’s new in v0.9';$('helpB').innerHTML=NEWSHTML;$('helpBox').showModal();$('helpBox').scrollTop=0;
+}
+
+/* ---------- cloud saves (data.js: account, signIn, chars, play, cloudCatchUp) ---------- */
+const WHY={wrong:'That save name is taken, or the PIN is wrong.',locked:'Too many wrong PINs. Try again in an hour.',offline:'Can’t reach the cloud right now. Check your connection and try again.',none:'Nothing is saved under that name. Check the spelling.',bad:'A save name is 2 to 16 letters, numbers or spaces.',pin:'The PIN is 4 digits.'};
+function err(id,m){$(id).hidden=!m;$(id).textContent=m||'';return false}
+// Another phone may have played this character since: take its copy before carrying on (at most 5 seconds' wait).
+function catchUp(){
+  if(!SL.cloudOn()||!SL.account())return;
+  if(!SL.mine(save)){SL.cloudPush();return}
+  let late=false;UI.syncing=true;render();
+  UI.sync=Promise.race([SL.cloudCatchUp(()=>!late),new Promise(r=>setTimeout(()=>r(false),5000))]).then(got=>{
+    late=true;UI.syncing=false;
+    if(got){save=SL.load();if(UI.view==='map')enterMap();say('Carried on from your latest progress in the cloud.')}
+    render();return got});
+}
+function openAcct(mode){
+  UI.acct=mode;$('acctT').textContent=mode==='in'?'Load your characters':'Keep your save safe';
+  $('acctWhy').innerHTML=mode==='in'?'Enter the save name and PIN you picked on your other device.'
+    :'Pick a save name and a 4-digit PIN. On another phone or browser, tap <b>Load a character</b> on the home screen and enter them to carry on.</p><p>Your save name and characters are kept in Adam’s Google Sheet, so pick a PIN you don’t use for anything else.';
+  $('acctOk').textContent=mode==='in'?'Sign in':'Save';err('acctErr','');$('acctBox').showModal();$('acctIn2').focus();
+}
+async function acctGo(){
+  const nm=$('acctIn2').value,pin=$('pinIn2').value,b=$('acctOk'),was=b.textContent;
+  if(!SL.nameOk(nm))return err('acctErr',WHY.bad);if(!SL.pinOk(pin))return err('acctErr',WHY.pin);
+  b.disabled=true;b.textContent='Checking…';const r=await SL.signIn(nm,pin,UI.acct!=='in');b.disabled=false;b.textContent=was;
+  if(r!=='ok'&&r!=='new')return err('acctErr',r==='wrong'&&UI.acct==='in'?'Wrong PIN for that save name.':WHY[r]||WHY.offline);
+  $('acctBox').close();$('pinIn2').value='';save=SL.load();
+  if(UI.acct==='in')openLoad();else{say(`Saved to the cloud as ${SL.esc(SL.account().name)}.`);render()}
+}
+// Load a character: everyone on this phone, then the save name's characters that are only in the cloud.
+async function openLoad(){
+  UI.cloud=null;UI.listing=!!SL.account()&&SL.cloudOn();show('load');scrollTo(0,0);
+  if(UI.listing){const L=await SL.cloudList();UI.cloud=L;UI.listing=false;UI.cloudFail=!L;if(UI.view==='load')renderLoad()}
+}
+function renderLoad(){
+  const a=SL.account(),cloud=SL.cloudOn(),here=SL.chars(),ids=new Set(here.map(c=>c.cid)),far=(UI.cloud||[]).filter(c=>!ids.has(c.cid));
+  $('acctLine').innerHTML=!cloud?'':a?`<span>Saved to the cloud as <b>${SL.esc(a.name)}</b></span><button class="small" id="outBtn">Sign out</button>`:'<button class="btn" id="inBtn">Sign in to load from another device</button>';
+  const row=(cid,name,suit,far,where)=>`<button class="opt crow" data-char="${cid}"><span class="g">${ICON[suit]||''}</span><span class="t"><b>${SL.esc(name)}</b><span>${SL.esc(far)}</span><span class="w">${where}</span></span></button>`;
+  $('charList').innerHTML=here.map(c=>row(c.cid,c.hero.name,c.hero.suit,SL.howFar(c),save&&c.cid===save.cid?'Playing now':SL.mine(c)?'On this device and in the cloud':'On this device')).join('')
+    +far.map(c=>row(c.cid,c.hero,c.suit,c.prog,'In the cloud')).join('')
+    +(UI.listing?'<p class="note">Checking the cloud…</p>':UI.cloudFail&&a?'<p class="note">Couldn’t reach the cloud, so only this device’s characters are here.</p>':'')
+    +(!here.length&&!far.length&&!UI.listing?'<p class="note">No characters yet.</p>':'');
+}
+async function pickChar(cid,el){
+  let c=SL.chars().find(x=>x.cid===cid);const far=(UI.cloud||[]).find(x=>x.cid===cid);
+  if(!c||far&&far.upd>(c.upd||0)){   // only in the cloud, or played on another device since
+    el.setAttribute('aria-busy','true');const n=await SL.cloudLoad(cid);el.removeAttribute('aria-busy');
+    if(n)c=n;else if(!c){say('Couldn’t load that character. Try again.');return}}
+  save=SL.play(c);
+  enterMap();say(`Welcome back, ${SL.esc(save.hero.name)}.`);
 }
 
 /* ---------- creation ---------- */
@@ -252,6 +357,23 @@ function renderCreate(){
     $('preview').innerHTML=`<div class="ph"><b>Starting deck · 12 cards</b><span>Tap a card to read it · scroll for all</span></div><div class="strip">${Object.entries(deck).map(([id,n])=>`<button type="button" class="cd" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${SL.cardFace(id)}<span class="n">×${n}</span></button>`).join('')}</div>`;
   }else if(!UI.suit){$('preview').hidden=true;UI.shown=null}
   $('beginBtn').disabled=!(UI.gender&&UI.suit);
+  const cloud=SL.cloudOn(),a=SL.account();
+  $('cloudSet').hidden=!cloud||!!a;$('cloudAs').hidden=!cloud||!a;
+  if(a)$('cloudAs').innerHTML=`This character will be saved to the cloud as <b>${SL.esc(a.name)}</b>.`;
+}
+// Begin: with a save name and PIN, check them first. Leaving them empty takes a second tap, so nobody skips by accident.
+async function begin(){
+  const ask=SL.cloudOn()&&!SL.account(),nm=$('acctIn').value,pin=$('pinIn').value,b=$('beginBtn');err('createErr','');
+  if(ask&&!nm.trim()&&!pin){if(armed!=='solo'){armed='solo';b.textContent='Skip the cloud save?';setTimeout(()=>{if(armed==='solo'){armed=null;b.textContent='Begin'}},4000);return}}
+  else if(ask){
+    if(!SL.nameOk(nm))return err('createErr',WHY.bad);if(!SL.pinOk(pin))return err('createErr',WHY.pin);
+    b.disabled=true;b.textContent='Checking…';const r=await SL.signIn(nm,pin,true);b.disabled=false;b.textContent='Begin';
+    if(r!=='ok'&&r!=='new')return err('createErr',WHY[r]||WHY.offline);
+  }
+  armed=null;b.textContent='Begin';
+  try{localStorage.setItem('suitless.sendNote','1');localStorage.setItem(NEWSKEY,NEWS)}catch(e){}   // the creation screen already told them
+  save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);enterMap();
+  say(`Welcome, ${SL.esc(save.hero.name)}. Tap the glowing seal to begin.`);
 }
 
 /* ---------- map ---------- */
@@ -311,17 +433,24 @@ const REALM={H:[19.5,60],S:[29,25],D:[71,25],C:[80.5,60]};   // the middle of ea
 const realmH=()=>Math.round(Math.max(940,Math.min(1800,768*(innerHeight-50)/Math.min(innerWidth,760))));   // the drawing is as tall as the screen
 const castle=c=>`<img class="keep" src="art/map/realm-${c.toLowerCase()}.webp" alt="" draggable="false">`;
 const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.say};
+// S grades on the world map: how many of an area's 20 stages have an S (save.best), under each place and in all in the header.
+const sIn=c=>{const a=SL.courtAt(c);let n=0;for(let i=a;i<a+20;i++)if(save.best[i]==='S')n++;return n};
+// Dungeons won (the court ones: all eight open the third ending, which the tent hints at once the finale is won).
+const duns=c=>SL.DUNLIST.filter(id=>id!==SL.FINALE&&(!c||id[0]===c)),dWon=c=>duns(c).filter(id=>save.dun.done[id]).length;
+const sLine=c=>{const n=sIn(c),d=c&&dWon(c);return `<small class="sg${n===20?' all':''}">★ ${n}/20 S${n===20?' ✦':''}${c?` · <span class="${d===2?'dd':''}">⚔ ${d}/2</span>`:''}</small>`};
 function renderRealm(){
+  const sAll=[null,...SL.ORDER].reduce((a,c)=>a+sIn(c),0);
   $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
   const H=realmH();
   const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">',ended=save.dun.done[SL.FINALE];
   const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
     const line=beat?'King beaten':!open?'Locked':n?`${n} of 20`:own?'Your court':'Open';
-    return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small></button>`}).join('');
+    return `<button class="place${open?'':' shut'}${beat?' beaten':''}${open&&!beat?' call':''}" data-court="${c}" style="left:${x}%;top:${y}%" aria-label="${C.name}, ${SL.SUITS[c].n}, ${line}">${castle(c)}${call?`<span class="asks">${compAv(ask)}<i>!</i></span>`:''}<b>${C.name}</b><small>${line}</small>${open?sLine(c):''}</button>`}).join('');
   $('world').className='world realm';$('world').style.aspectRatio=`768/${H}`;
-  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/></svg>${courts}
+  $('world').innerHTML=`<svg class="paint" viewBox="0 0 768 ${H}" aria-hidden="true"><image href="art/map/realm.webp" width="768" height="${H}" preserveAspectRatio="none"/></svg><div class="tot" role="status"><span>★ <b>${sAll}</b>/100 stages at S</span><span>⚔ <b>${dWon()}</b>/8 dungeons</span></div>${courts}
     <button class="place${all?ended?' beaten':' call':' shut'}" data-tent="1" style="left:50%;top:45%;width:22cqw" aria-label="The Joker’s Stage, ${all?'open':'closed'}">${tent}<b>The Joker’s Stage</b><small>${ended?`${save.ends.length} of 3 endings`:all?'He’s waiting':'Closed'}</small></button>
-    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small></button>`;
+    ${boardHTML()}
+    <button class="place" data-discard="1" style="left:50%;top:89.5%;width:24cqw" aria-label="Back to the Discard"><img class="keep" src="art/map/realm-gate.webp" alt="" draggable="false"><b>The Discard</b><small>Back down the road</small>${sLine(null)}</button>`;
 }
 function openRealmPop(c){
   closePop();const C=SL.COURTS[c],S2=SL.SUITS[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,k=SL.stepOf(save,c),ask=own?SL.recruitAt(save,3):C.asks,m=SL.COMPANIONS[ask],[x0,y0]=REALM[c],new2=SL.COMPANIONS[C.recruit];
@@ -337,6 +466,25 @@ function seatRealm(x0,y0,el){
   p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?Math.min(y+half+12,$('world').clientHeight-p.offsetHeight-16):y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
   const r=p.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-20)scrollBy({top:r.top<64?r.top-70:r.bottom-innerHeight+90,behavior:calm()?'auto':'smooth'});
 }
+// The notice board: the daily challenge (data.js dailyToday). It glows until today's is won. Without its picture yet, it borrows the battle seal.
+const BOARD=[50,69];
+function boardHTML(){
+  const T=SL.dailyToday(save),won=SL.dailyWon(save),n=SL.dailyStreak(save);
+  return `<button class="place${won?' beaten':' call'}" data-board="1" style="left:${BOARD[0]}%;top:${BOARD[1]}%;width:21cqw" aria-label="Notice board: the daily challenge, ${won?'won today':T.rule.n}"><img class="keep" src="art/map/realm-board.webp" alt="" draggable="false" onerror="this.onerror=null;this.src='art/map/seal-battle.webp'"><b>Daily challenge</b><small>${won?`Won today${n>1?` · ${n} days`:''}`:`Today: ${T.rule.n}`}</small></button>`;
+}
+function openBoard(){
+  closePop();const T=SL.dailyToday(save),st=SL.STAGES[T.i],won=SL.dailyWon(save),n=SL.dailyStreak(save),next=won?n:n+1,P=SL.DAILY_PAY;
+  const best=save.daily.best&&save.daily.best.day===T.day?save.daily.best.g:null;
+  const foes=[...new Set(st.foes)].map(f=>{const k=st.foes.filter(x=>x===f).length;return `${SL.ENEMIES[f].n}${k>1?` ×${k}`:''}`}).join(', ')+(T.rule.k==='swarm'?', and one more':'');
+  const bad=['hero',...save.party].some(x=>{const k=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return k<10||k>20});
+  const pay=won?`<p class="gr"><b>Won today${best?`, grade ${best}`:''}.</b> Replays pay nothing; a new challenge comes tomorrow.</p>`
+    :`<p class="gr">A win pays <b>${SL.dailyPay(next,'B')} shards</b> (${SL.dailyPay(next,'S')} for an S)${next%P.packEvery===0?', and a free pack':''}. Only today’s first win pays; try as often as you like.</p>`;
+  const streak=`<p class="gr">${n?`<b>${n} day${n>1?'s':''} in a row.</b> `:''}Each day in a row adds ${P.step} shards, up to ${P.most} more, and every ${P.packEvery}th day in a row brings a free pack.${n&&!won?' Win today to keep the streak.':''}</p>`;
+  const acts=bad?`<a class="btn main" href="${campAt()}">Fix decks at camp</a>`:`<a class="btn" href="${campAt()}">Camp</a><a class="btn main" href="battle.html#daily">${won?'Play again':'Fight'}</a>`;
+  $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="Daily challenge" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>Daily challenge</b><span class="kind">${T.day}</span></div>
+    <div class="esk foes sk"><span><b>${T.rule.n}</b>: ${T.rule.x}</span></div><p>From ${SL.stageName(T.i)}: ${foes}. Bring your own party and decks.</p>${pay}${streak}<div class="acts">${acts}</div></div>`);
+  seatRealm(BOARD[0],BOARD[1],document.querySelector('[data-board]'));
+}
 // The Joker's tent: the finale, a run of three fights like a dungeon (dungeons.js J1). Afterwards the choice of ending can be made again.
 function openTent(){
   closePop();const id=SL.FINALE,D=SL.DUNGEONS[id],run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,nm=x=>x==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[x].n;
@@ -347,7 +495,7 @@ function openTent(){
   const acts=bad?`<a class="btn main" href="${campAt()}">Fix decks at camp</a>`:mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`
     :`${won?'<a class="btn" href="ending.html">Choose another ending</a>':''}${steady?`<button class="btn" data-run="${id}" data-steady="1">Steady hand</button>`:''}<button class="btn main" data-run="${id}">${won?'Face him again':'Go in'}</button>`;
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${D.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${D.n}</b><span class="kind">The finale</span></div><p>${D.d}</p>
-    <p class="gr">Three fights in a row. Health carries over, and you pick a boon after each of the first two.</p><div class="esk foes sk"><span><b>The Joker</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
+    <p class="gr">Three fights in a row. Health carries over, and you pick a boon after each of the first two.</p>${won&&dWon()<8?`<p class="says">Something still waits for whoever clears every dungeon. (${dWon()} of 8 won.)</p>`:''}<div class="esk foes sk"><span><b>The Joker</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
   seatRealm(50,45,document.querySelector('[data-tent]'));
 }
 function enterRealm(note){closePop();if(walking)walking.stop();UI.realm=true;history.replaceState(null,'','#world');show('map');scrollTo(0,0);
@@ -479,6 +627,8 @@ function enterMap(){
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
+  // Older saves lose free cards they could no longer get (data.js trimFree) and hear about it once.
+  if(save.trimmed){const T=save.trimmed;delete save.trimmed;SL.store(save);setTimeout(()=>say(`Free (0-energy) cards no longer drop, so ${T.n} extra cop${T.n>1?'ies':'y'} left your collection. You got ${T.g} shards back.`,9000),justWon?4500:0)}
   SL.sendFights();
 }
 
@@ -492,7 +642,7 @@ function skillHTML(i){
 }
 function gradeHTML(i){
   if(!SL.sNeeds)return '';   // an old data.js still in the browser's cache
-  const g=(save.best||{})[i],n=SL.sNeeds(i);
+  const g=(save.best||{})[i],n=SL.sNeeds(i,save);
   const best=g?`Best: <b class="g${g}">${g}</b>`:'';
   return `<p class="gr">${g==='S'?`${best} · mastered`:`${best?best+' · ':''}<b>S</b>: win by round ${n.rounds}, take ${n.dmg} damage or less, no one falls.`}</p>`;
 }
@@ -506,6 +656,7 @@ function render(){
   document.body.classList.toggle('art-bg',UI.view!=='map');
   if(UI.view==='title'){renderTitle()}
   if(UI.view==='create'){renderCreate()}
+  if(UI.view==='load')renderLoad();
   if(UI.view==='map')renderMap();
 }
 
@@ -539,24 +690,30 @@ async function saveGame(){const b=$('saveBtn');b.disabled=true;
   catch(e){say('The download stopped. Try again when you have a signal; it picks up where it left off.',7000)}
   b.disabled=false;saveLabel()}
 OFFLINE.start(()=>{const n=document.createElement('button');n.className='newver';n.textContent='New version: tap to reload';n.onclick=()=>location.reload();document.body.append(n)});
-function menu(open){$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;if(open)saveLabel();$('moreBtn').setAttribute('aria-expanded',open)}
+function menu(open){const a=SL.account();$('acctBtn').hidden=!SL.cloudOn();$('acctBtn').textContent=a?`Cloud save: ${a.name}`:'Cloud save: set up';$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;if(open)saveLabel();$('moreBtn').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('#stats')){if(t.closest('#sendStats'))sendStats();else if(t.closest('#copyStats'))copyStats();else if(t.closest('#closeStats')||!t.closest('#stats>div'))$('stats').remove();return}
   if(t.closest('.zoom')){$('zoom').remove();return}
   const zc=t.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
-  if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;$('nameIn').value='';show('create');return}
+  if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;$('nameIn').value='';err('createErr','');show('create');return}
   if(t.closest('#contBtn')){enterMap();return}
-  if(t.closest('#backBtn')){show('title');return}
+  if(t.closest('#backBtn')||t.closest('#loadBack')){show('title');return}
+  // Cloud saves
+  if(t.closest('#loadBtn')){openLoad();return}
+  const ch=t.closest('[data-char]');if(ch){pickChar(ch.dataset.char,ch);return}
+  if(t.closest('#keepBtn')){openAcct('make');return}
+  if(t.closest('#laterBtn')){try{localStorage.setItem('suitless.keepLater','1')}catch(e){}render();return}
+  if(t.closest('#inBtn')){openAcct('in');return}
+  if(t.closest('#outBtn')){SL.signOut();UI.cloud=null;UI.cloudFail=false;render();return}
+  if(t.closest('#acctOk')){acctGo();return}
+  if(t.closest('#acctX')||t.closest('#acctCancel')||t.id==='acctBox'){$('acctBox').close();return}
+  if(t.closest('#acctBtn')){menu(false);const a=SL.account();if(a)say(`Saved to the cloud as ${SL.esc(a.name)}. To switch, tap Load a character on the home screen.`,7000);else openAcct('make');return}
   const g=t.closest('[data-gender]');if(g){UI.gender=g.dataset.gender;render();return}
   const su=t.closest('[data-suit]');if(su){UI.suit=su.dataset.suit;render();return}
-  if(t.closest('#beginBtn')){
-    if(save&&!confirmOverwrite())return;
-    try{localStorage.setItem('suitless.sendNote','1')}catch(e){}   // the creation screen already told them
-    save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);enterMap();
-    say(`Welcome, ${SL.esc(save.hero.name)}. Tap the glowing seal to begin.`);return}
+  if(t.closest('#beginBtn')){begin();return}
   // Map: the menu, then the road. Tapping an open seal walks there and shows its battle; tapping anywhere while walking skips ahead.
-  if(t.closest('#helpBtn')){$('helpB').innerHTML='<p><b>Goal:</b> defeat every enemy before your hero falls. Companions can fall and you can still win.</p>'+SL.HELP;$('helpBox').showModal();$('helpBox').scrollTop=0;return}
+  if(t.closest('#helpBtn')){$('helpT').textContent='How to play';$('helpB').innerHTML='<p><b>Goal:</b> defeat every enemy before your hero falls. Companions can fall and you can still win.</p>'+SL.HELP;$('helpBox').showModal();$('helpBox').scrollTop=0;return}
   if(t.closest('#helpX')||t.id==='helpBox'){$('helpBox').close();return}
   if(t.closest('#moreBtn')){menu($('menu').hidden);return}
   if(!t.closest('#menu'))menu(false);
@@ -573,6 +730,7 @@ document.addEventListener('click',e=>{
   if(UI.realm){const c=t.closest('[data-court]');
     if(c){if(UI.rc===c.dataset.court&&$('pop'))closePop();else{UI.rc=c.dataset.court;openRealmPop(UI.rc)}return}
     if(t.closest('[data-discard]')){save.at=19;SL.store(save);enterMap();return}
+    if(t.closest('[data-board]')){if(UI.rc==='daily'&&$('pop'))closePop();else{UI.rc='daily';openBoard()}return}
     if(t.closest('[data-tent]')){if(!SL.finaleOpen(save)){closePop();say('Closed, for now. The music inside stops when you come near.')}else if(UI.rc==='J'&&$('pop'))closePop();else{UI.rc='J';openTent()}return}
     if(t.closest('.world')){closePop();return}}
   const st=t.closest('[data-stop]');if(st){const i=+st.dataset.stop;
@@ -598,17 +756,19 @@ document.addEventListener('click',e=>{
     if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
     const last=()=>SL.STAGES[base()+done()];do{SL.winRewards(save,base()+done(),'B')}while(done()<20&&!last().kind);
     save.at=base()+Math.min(19,done());SL.store(save);menu(false);enterMap();return}
-  if(t.closest('#wipeBtn')){if(confirmWipe()){SL.wipe();save=null;show('title')}return}
+  if(t.closest('#wipeBtn')){if(confirmWipe()){SL.forget(save);const n=SL.chars()[0];save=n?SL.play(n):null;show('title')}return}
 });
 // Two-tap confirmations (no browser dialogs).
 let armed=null;
-function confirmWipe(){if(armed==='wipe')return true;armed='wipe';$('wipeBtn').textContent='Tap again to delete your save';setTimeout(()=>{armed=null;$('wipeBtn').textContent='Delete save and start over'},4000);return false}
-function confirmOverwrite(){if(armed==='over')return true;armed='over';$('beginBtn').textContent='Replace your current save?';setTimeout(()=>{armed=null;$('beginBtn').textContent='Begin'},4000);return false}
+function confirmWipe(){if(armed==='wipe')return true;armed='wipe';$('wipeBtn').textContent='Tap again to delete this character';setTimeout(()=>{armed=null;$('wipeBtn').textContent='Delete this character'},4000);return false}
 // The phone's Back button can bring this page back from memory; reload so cards, shards and progress are current.
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 history.scrollRestoration='manual';
 $('bossBtn').hidden=!SL.DEV;
 if(location.hash==='#map'&&save)enterMap();else if(location.hash==='#world'&&save&&save.cleared>=20)enterRealm();else show('title');
+news();
+catchUp();   // signed in: carry on from another device's progress, and send anything waiting
+$('pinIn2').addEventListener('keydown',e=>{if(e.key==='Enter')acctGo()});
 }
 </script>
 </body>

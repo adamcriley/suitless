@@ -100,6 +100,7 @@ const SCENES = {
     ['', 'Footsteps. Someone running toward the fight, blade drawn, and stopping dead.'],
     ['own', 'I came to finish whatever killed the Deuce. I didn’t expect…'],
     ['own', 'I served beside you. In {court}. You were our Ace.'],
+    ['own', 'Ten winters you’ve been gone. Ten winters, and you haven’t aged a day.'],
     ['own', 'I can’t remember your name. None of us can. That isn’t natural.'],
     ['first', {maren:'An Ace. Of course. You never once let me finish patching you up.',
       ash:'An Ace whose name burns off paper. I have so many questions.',
@@ -212,24 +213,24 @@ const replay = (id, s, done) => play([{id}], s, done, {replay:true, bg:id.starts
 const has = s => id => seen(s).includes(id);
 const JOURNAL = [
   // What we know of you: the mystery, one line at a time.
-  {id:'you-ditch', sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one can say your name, and you can’t remember it. You called yourself {name}.'},
+  {id:'you-ditch', sc:['opening'], sec:'you', when:(s,h) => h('opening'), text:'You woke in a ditch in the Discard with a sword and a blank card. No one can say your name, and you can’t remember it. You called yourself {name}.'},
   {id:'you-guard', sec:'you', when:(s,h) => h('join-brannoc'), text:'Your sword guard was taught, not learned on the road. Brannoc thinks he knows where from and won’t say.'},
   {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, and leaves a hole in a shape Ash has never seen.'},
   {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Courts.'},
   {id:'you-price', sec:'you', when:(s,h) => h('join-vesper'), text:'The cult is paying a fortune to find you. Nobody pays that much for a nobody.'},
-  {id:'you-coin', sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you would not have any money, that you had nothing.'},
-  {id:'you-soon', sec:'you', when:(s,h) => h('cultroad'), text:'The cult’s pilgrims know you. One of them said: “Soon.”'},
-  {id:'you-ace', sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
+  {id:'you-coin', sc:['warden-after'], sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you would not have any money, that you had nothing.'},
+  {id:'you-soon', sc:['cultroad'], sec:'you', when:(s,h) => h('cultroad'), text:'The cult’s pilgrims know you. One of them said: “Soon.”'},
+  {id:'you-ace', sc:['deuce-after'], sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
   // Companions, as they join.
-  {id:'c-maren', sec:'comp', n:'Maren', when:s => s.recruits.includes('maren'), text:'A cleric of Hearts, turned out of the Tide Court for healing the wrong people. Gentle until pushed. Thinks she knows your face.'},
-  {id:'c-ash', sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has chased burned holes for a lifetime, and has never seen one shaped like yours. Travels with you for the mystery, or so Ash says.'},
-  {id:'c-brannoc', sec:'comp', n:'Brannoc', when:s => s.recruits.includes('brannoc'), text:'An old soldier who left the Clubs. Says little, misses nothing, and recognised your guard.'},
-  {id:'c-vesper', sec:'comp', n:'Vesper', when:s => s.recruits.includes('vesper'), text:'A Spades thief the cult paid to find you, who decided not to sell. Yet.'},
+  {id:'c-maren', sc:['join-maren'], sec:'comp', n:'Maren', when:s => s.recruits.includes('maren'), text:'A cleric of Hearts, turned out of the Tide Court for healing the wrong people. Gentle until pushed. Thinks she knows your face.'},
+  {id:'c-ash', sc:['join-ash'], sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has chased burned holes for a lifetime, and has never seen one shaped like yours. Travels with you for the mystery, or so Ash says.'},
+  {id:'c-brannoc', sc:['join-brannoc'], sec:'comp', n:'Brannoc', when:s => s.recruits.includes('brannoc'), text:'An old soldier who left the Clubs. Says little, misses nothing, and recognised your guard.'},
+  {id:'c-vesper', sc:['join-vesper'], sec:'comp', n:'Vesper', when:s => s.recruits.includes('vesper'), text:'A Spades thief the cult paid to find you, who decided not to sell. Yet.'},
   // The road, one entry per leg of the Discard as you reach it.
-  {id:'r-ditch', sec:'road', n:'Ditchwater Road', when:s => s.cleared >= 0, text:'Where the courts dump what they don’t want. Bandits work the crossroads, and the crows are worse.'},
-  {id:'r-mire', sec:'road', n:'Mirefen', when:s => s.cleared >= 5, text:'A drowned country. The only ford is guarded by creatures that hide in the water, and the cult has been defacing the old shrines.'},
-  {id:'r-cinder', sec:'road', n:'Cinderwood', when:s => s.cleared >= 10, text:'The forest burned and kept burning. Imps feed the kilns; a cult preacher holds sermons for the ash.'},
-  {id:'r-toll', sec:'road', n:'The Joker’s Toll', when:s => s.cleared >= 15, text:'The last road to the courts, walked by masked pilgrims. The courts’ banners lie trampled in the mud.'},
+  {id:'r-ditch', at:[1,5], sec:'road', n:'Ditchwater Road', when:s => s.cleared >= 0, text:'Where the courts dump what they don’t want. Bandits work the crossroads, and the crows are worse.'},
+  {id:'r-mire', at:[6,10], sec:'road', n:'Mirefen', when:s => s.cleared >= 5, text:'A drowned country. The only ford is guarded by creatures that hide in the water, and the cult has been defacing the old shrines.'},
+  {id:'r-cinder', at:[11,15], sec:'road', n:'Cinderwood', when:s => s.cleared >= 10, text:'The forest burned and kept burning. Imps feed the kilns; a cult preacher holds sermons for the ash.'},
+  {id:'r-toll', at:[16,20], sec:'road', n:'The Joker’s Toll', when:s => s.cleared >= 15, text:'The last road to the courts, walked by masked pilgrims. The courts’ banners lie trampled in the mud.'},
   // Found things.
   {id:'f-card', sec:'found', n:'A blank card', when:(s,h) => h('opening'), text:'You woke holding it. Every card in the realm has a suit. This one has nothing at all.'},
   {id:'f-coin', sec:'found', n:'The scratched coin', when:(s,h) => h('warden-after'), text:'The Joker’s coin, from the Warden’s purse. The face on it was cut away with a knife. It’s yours.'},
@@ -237,29 +238,63 @@ const JOURNAL = [
   {id:'f-mask2', sec:'found', n:'The Deuce’s card', when:(s,h) => h('deuce-after'), text:'When the Pale Deuce fell, a masked figure took its card from the ashes. The same small white mask as on Cult Road.'},
 ];
 // The courts' entries (story-courts.js): each unlocks with its scene, or only with your own court's version of it, or only with a visitor's.
-for(const j of CS.JOURNAL) JOURNAL.push({...j, when:s => { const ids = /^([SHDC]|reveal|dun|end)-/.test(j.on) ? [j.on] : 'SHDC'.split('').map(c => `${c}-${j.on}`);
-  return ids.some(x => (j.own ? [x + '-own'] : j.guest ? [x + '-guest'] : [x, x + '-own', x + '-guest']).some(y => seen(s).includes(y))); }});
-const SECS = [['you','What we know of you'],['comp','Companions'],['road','The road'],['found','Found things']];
+// sc: the scene ids that unlock an entry; its replay buttons sit under it.
+for(const j of CS.JOURNAL){ const ids = [].concat(j.on).flatMap(on => SCENES[on] || /^([SHDC]|reveal|dun|end)-/.test(on) ? [on] : 'SHDC'.split('').map(c => `${c}-${on}`));
+  const sc = ids.flatMap(x => j.own ? [x + '-own'] : j.guest ? [x + '-guest'] : [x, x + '-own', x + '-guest']);
+  JOURNAL.push({...j, sc, when:s => sc.some(y => seen(s).includes(y))}); }
+// Companions grow (CS.GROW): an entry after the second King they've been around for, and one after any ending.
+for(const [k, g] of (CS.GROW || []).entries()) JOURNAL.push({id:`g-${g.who}-${k}`, sec:'comp', n:SL.COMPANIONS[g.who].n + (g.end ? ', after' : ', on the road'),
+  when:s => s.recruits.includes(g.who) && (g.end ? (s.ends || []).length > 0 : s.kings.length >= g.kings), text:g.text});
+// Who you've fought (CS.FOES): unlocks the first time you win a fight with that enemy in it (a dungeon: once it's been won).
+function beaten(s){
+  const out = new Set();
+  SL.STAGES.forEach((st, i) => { if(st.dun ? (s.dun && s.dun.done[st.dun]) : SL.isDone(s, i)) st.foes.forEach(f => out.add(f)); });
+  return out;
+}
+let beatenFor = null, beatenSet = null;   // worked out once per journal, not once per entry
+const met = (s, id) => { if(beatenFor !== s){ beatenFor = s; beatenSet = beaten(s); } return beatenSet.has(id); };
+for(const id in CS.FOES || {}) if(SL.ENEMIES[id]) JOURNAL.push({id:'e-' + id, sec:'foes', n:SL.ENEMIES[id].n, when:s => met(s, id), text:CS.FOES[id]});
+const SECS = [['you','What we know of you'],['realm','The realm'],['comp','Companions'],['road','The road'],['foes','Who you’ve fought'],['found','Found things']];
 const open = s => JOURNAL.filter(j => j.when(s, has(s)));
 const unread = s => open(s).filter(j => !(s.jread ||= []).includes(j.id));
+// Where each watched scene's replay button goes: under the entry it unlocked; a "before" scene with its "after";
+// anything else under its place on the road (a Discard leg, a court, the Joker's Stage). Map: entry -> scene ids, null for leftovers.
+function homes(s, list){
+  const out = new Map(), put = (j, id) => { out.has(j) || out.set(j, []); out.get(j).push(id); }, home = {};
+  const watched = Object.keys(SCENES).filter(id => seen(s).includes(id));
+  for(const id of watched){ const j = list.find(j => (j.sc || []).includes(id)); if(j) home[id] = j; }
+  const road = id => { const at = SCENES[id].at, d = id.startsWith('dun-') && id.split('-')[1];
+    if(d === 'J1' || id.startsWith('end-')) return list.find(j => j.id === 'cr-J');
+    const c = d ? d[0] : at > 20 ? SL.courtOf(at - 1) : null;
+    if(c) return list.find(j => j.id === 'cr-' + c);
+    const n = at || (SCENES[id].join ? [5, 10, 15][s.recruits.indexOf(SCENES[id].join)] : 1);
+    return list.find(j => j.at && n >= j.at[0] && n <= j.at[1]); };
+  for(const id of watched){
+    let j = home[id];
+    if(!j && /before|Before/.test(id)) j = home[id.replace('-before', '-after').replace('Before', 'After')];
+    if(!j) j = road(id);
+    put(j || null, id); }
+  return out;
+}
 // The journal as HTML for camp. Entries new since the last visit get a gold dot; opening the journal marks them read.
 function journalHTML(s){
   const c = ctx(s), fresh = new Set(unread(s).map(j => j.id)), list = open(s);
   s.jread = [...new Set([...(s.jread || []), ...list.map(j => j.id)])]; SL.store(s);
   const dot = j => fresh.has(j.id) ? '<i class="jnew" aria-label="New"></i>' : '';
+  const where = homes(s, list), btns = j => (where.get(j) || []).length ? `<div class="jscn">${where.get(j).map(id => `<button type="button" class="jplay" data-scene="${id}">▶ ${esc(SCENES[id].n)}</button>`).join('')}</div>` : '';
   const secs = SECS.map(([k, title]) => { const es = list.filter(j => j.sec === k); if(!es.length) return '';
     return `<section class="jsec"><h3>${title}</h3>${k === 'you'
-      ? `<ul class="jyou">${es.map(j => `<li>${dot(j)}${fill(j.text, c)}</li>`).join('')}</ul>`
-      : es.map(j => `<div class="jent">${dot(j)}<b>${esc(j.n)}</b><p>${fill(j.text, c)}</p></div>`).join('')}</section>`; }).join('');
-  const sc = Object.keys(SCENES).filter(id => seen(s).includes(id));
-  const scenes = sc.length ? `<section class="jsec"><h3>Scenes</h3><div class="jscn">${sc.map(id => `<button type="button" class="jplay" data-scene="${id}">▶ ${esc(SCENES[id].n)}</button>`).join('')}</div></section>` : '';
+      ? `<ul class="jyou">${es.map(j => `<li>${dot(j)}${fill(j.text, c)}${btns(j)}</li>`).join('')}</ul>`
+      : es.map(j => `<div class="jent">${dot(j)}<b>${esc(j.n)}</b><p>${fill(j.text, c)}</p>${btns(j)}</div>`).join('')}</section>`; }).join('');
+  const rest = where.get(null) || [];   // anything with no entry to sit under
+  const scenes = rest.length ? `<section class="jsec"><h3>Other scenes</h3>${btns(null)}</section>` : '';
   return (secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
 }
 const JCSS = `.jsec{margin:0 0 14px}.jsec h3{margin:0 0 6px;font:700 15px Cinzel,Georgia,serif;color:#d8b25a}
 .jyou{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:16px/1.45 "Crimson Text",Georgia,serif}
 .jent{background:#16211b;border:1px solid #2e4035;border-radius:10px;padding:8px 10px;margin-bottom:6px}.jent b{font-size:15px}.jent p{margin:4px 0 0;font:15px/1.45 "Crimson Text",Georgia,serif;color:#d6cfbe}
 .jnew{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d8b25a;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px rgba(216,178,90,.8)}
-.jscn{display:flex;flex-wrap:wrap;gap:6px}.jplay{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:#ece4d2;font-size:14px;cursor:pointer}
+.jscn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jplay{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:#ece4d2;font:14px system-ui,sans-serif;cursor:pointer}
 .jempty{color:#a29f91}.tab .jnew{margin:0 0 0 6px}`;
 if(typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>${JCSS}</style>`);
 

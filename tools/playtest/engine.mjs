@@ -43,9 +43,9 @@ function sandbox(rand, hash = '', store = {}){
 }
 // Just the shared data and save logic (cards, stages, rewards, shop).
 export const gameData = (rand = Math.random) => sandbox(rand).SL;
-// A fight on stage n (1-20 the Discard, 21-100 the courts) from a save. draw=true also runs the screen-drawing code, to catch crashes there.
+// A fight on stage n (1-20 the Discard, 21-100 the courts) from a save. 'daily/wildfire/45': the daily challenge's rule on stage 45 (a practice fight). draw=true also runs the screen-drawing code, to catch crashes there.
 export function openBattle(save, stage, rand, draw = false, steady = false){
-  const w = sandbox(rand, stage==='dungeon' ? '#dungeon' : '#stage-' + stage + (steady ? '/steady' : ''), {'suitless.save':JSON.stringify(save)});
+  const w = sandbox(rand, stage==='dungeon' ? '#dungeon' : String(stage).startsWith('daily') ? '#' + stage : '#stage-' + stage + (steady ? '/steady' : ''), {'suitless.save':JSON.stringify(save)});
   w.NODRAW = !draw; if(TUNED) for(const c in TUNED) Object.assign(w.COURTS.TUNE[c] || w.DUNGEONS.TUNE[c], TUNED[c]);
   BATTLE.runInContext(w);
   return w;
