@@ -159,9 +159,12 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - One player left stage 14 four times in round 1 (restarting for a better opening).
 
 ## Still open
+- **Goal: Suitless 1.0 launches at itch.io's "New games, demos and more" festival** (Adam, 21 December 2026; submissions close **15 February 2027**, https://itch.io/jam/new-games-demos-and-more). It takes a 1.0 launch of an existing game, with a "Major Update" devlog post. Needs: sound and music in (below), an itch page (cover, 3–5 screenshots, a short battle clip or GIF, the two-line pitch, "plays on phones"), an honest AI disclosure for the art, and a decision on the itch copy's play stats and cloud saves (strangers' data would reach the sheet; itch saves are separate from GitHub Pages ones, cloud saves bridge them). Version label goes to 1.0 only when Adam says.
+- **Devlog** (Adam, 21 December 2026): a development blog that tells the project's story and shows what Adam did best, linked from his main GitHub page and reused for the itch devlog posts. Built 21 December 2026 in the adamcriley.github.io repo: `devlog/suitless/` (index plus four posts: balance.html, story.html, ai.html, friends.html), styles in `css/devlog.css`, screenshots in `assets/suitless/devlog/`. A new post is one more HTML page there and one more card on the index. Next posts: sound, then the 1.0 launch.
 - **After the beta (agreed with Adam, 21 December 2026), most important first:**
   1. Watch someone who has never played, silently, for their first 15 minutes; note every pause and wrong tap.
-  2. Sound: card play, hits, statuses, victory and defeat, one music loop per area. The game is silent today.
+  2. Sound (required for 1.0): card play, hits, statuses, victory and defeat, one music loop per area, and a volume/mute setting. The game is silent today.
+     A friend suggested Godot for music and animation (21 December 2026). Not recommended: it would mean rewriting the whole game, losing the Node playtester and stats tools, and a heavier, slower web version on phones. Browser audio and CSS animation cover it; worth a fresh look only for a desktop or console version.
   3. Code clean-up, a step at a time with the playtester before and after: cards in one place (today the text is in data.js `CARDS` and the effects in battle.html `C`), battle.html split into a few files, very long lines broken up (camp.html has one of 2,455 characters).
   4. Small polish from the screenshot sweep: the map's subtitle is cut off on phones ("Wren · cleared · 64…").
   5. Check the sheet's Errors tab after each round of friends' play.
