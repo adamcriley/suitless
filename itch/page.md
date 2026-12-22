@@ -42,7 +42,9 @@ Draft for Adam to edit, then paste into the itch.io project page. Part 1 is what
 4. A court road
 5. The camp journal or skill tree
 
-**Cover image:** 630 × 500 (itch's size for lists). The logo over a dark crop of the world map or a battle backdrop.
+**Cover image:** `itch/cover.png` (Adam picked the fan of cards, 22 December 2026): the logo over the Pale Deuce's hall with five cards fanned, one per suit. 1260 × 1000, twice itch's 630 × 500, so it stays sharp. Remake it with `node tools/cover.mjs` (card ids can be passed: `node tools/cover.mjs coupdegrace,stolenheart,wildcard,heist,timber`).
+
+**Clip:** `itch/clip.gif` (2 MB, 10 seconds, silent): Maren soaks the Pale Deuce, the Suitless's lightning takes the chain to ×5 and fills the meter, and Ash's Inferno lands with the flash and shake. Put it first in the screenshots and near the top of the description. Remake it with a local server running and `node tools/clip.mjs` (`--still` saves a few PNGs to check the staging); it needs `npm i -D gifenc jpeg-js` once.
 
 ---
 
