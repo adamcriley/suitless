@@ -106,6 +106,15 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .trp .burst{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,130,.6),rgba(255,200,90,.15) 45%,transparent 70%)}.trp.foe .burst{background:radial-gradient(circle,rgba(255,120,100,.5),rgba(208,69,59,.15) 45%,transparent 70%)}
 @keyframes trp{0%{opacity:0;transform:translate(-50%,24px) scale(.4) rotate(-10deg)}14%{opacity:1;transform:translate(-50%,0) scale(1.18) rotate(3deg)}24%{transform:translate(-50%,0) scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
 @media(prefers-reduced-motion:reduce){.flt,.trp,.rib{animation:fadeout 1.5s linear forwards}}
+/* game feel: a played card flying to its target, and the ultimate's moment */
+.fly{position:fixed;z-index:60;border-radius:7px;overflow:hidden;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 0 18px 4px rgba(243,210,126,.6)}.fly img{width:100%;height:100%;object-fit:cover;display:block}
+.ultfx{position:absolute;inset:0;z-index:30;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.ultfx .uf{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,226,150,.95),rgba(216,178,90,.4) 30%,rgba(10,6,2,.75) 75%);animation:ufl 1.5s ease-out forwards}
+.ultfx .un{position:relative;font:700 clamp(22px,7vw,34px)/1.05 Cinzel,Georgia,serif;color:#fff3c8;text-align:center;letter-spacing:.04em;text-shadow:0 0 12px #d8b25a,0 2px 6px #000;animation:usw 1.5s cubic-bezier(.2,.8,.3,1) forwards}
+.ultfx .un small{display:block;font-size:.5em;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+@keyframes ufl{0%{opacity:0}12%{opacity:1}70%{opacity:.8}100%{opacity:0}}
+@keyframes usw{0%{opacity:0;transform:translateX(-40%) scale(1.4)}18%{opacity:1;transform:translateX(0) scale(1)}75%{opacity:1;transform:translateX(4%)}100%{opacity:0;transform:translateX(30%)}}
+@media(prefers-reduced-motion:reduce){.ultfx .uf,.ultfx .un{animation:fadeout 1.5s linear forwards}}
 @keyframes fadeout{80%{opacity:1}100%{opacity:0}}
 .trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{position:relative;width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
 .rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
@@ -1037,6 +1046,7 @@ const slotFull=(u,card)=>card.t==='reaction'&&!!u.reaction;
 function play(u,i,t){
   const id=u.hand[i],k=cost(u,C[id]),card=C[id];
   if(slotFull(u,card))return;
+  if(u.side==='P')fxFly(id,u,t);
   S.hits=[];   // the sums of this card's hits, for the preview panel
   S.pool[u.side].cur-=k;u.hand.splice(i,1);if(thrifty(u))S.thrift=S.round;
   const dealt=u.deal>0;if(dealt)u.deal--;   // New Deal: this one is free, and leaves Shocked and Inspired for the next card
@@ -1268,7 +1278,7 @@ function growChain(u,n){for(let i=0;i<n;i++){S.chain.n++;S.chain.links.push(u.id
 function ultimate(u){
   const k=ultCost(u);
   S.pool.P.cur-=k;u.st.shocked=false;S.src='ult-'+u.id;S.doer=u;chainUp(u);S.meter=0;noteUse(u,'ultimate');
-  log(`${u.name} unleashes ${ultOf(u).n}!`,'r');snd('ultimate');
+  log(`${u.name} unleashes ${ultOf(u).n}!`,'r');snd('ultimate');fxUlt(u);
   ultOf(u).run(u);checkEnd();
 }
 function targets(card,sd){
@@ -1728,8 +1738,66 @@ function floatAt(id,html,cls,dx=0){
   st.appendChild(e);setTimeout(()=>e.remove(),1500);
 }
 function floats(){
+  let big=0,ow=false;
   S.units.forEach(u=>{const was=lastHp[u.id];lastHp[u.id]=u.hp;if(was==null||was===u.hp||window.SLFAST)return;
-    floatAt(u.id,u.hp<was?`−${was-u.hp}`:`+${u.hp-was}`,u.hp<was?'red':'green')});
+    floatAt(u.id,u.hp<was?`−${was-u.hp}`:`+${u.hp-was}`,u.hp<was?'red':'green');
+    if(u.hp<was){const d=was-u.hp;fxHit(u,d);big=Math.max(big,d/Math.max(12,u.max*.3));if(u.side==='P')ow=true}else fxHeal(u)});
+  if(big>=1)fxShake(Math.min(2,big));
+  if(ow)fxHurt();
+}
+// Game feel: small animations on top of the scene. None of them change the fight, and they're skipped in the playtester (NODRAW),
+// with SLFAST, and (all but gentle flashes) for players who ask their phone for less motion.
+const fxOff=()=>window.SLFAST||window.NODRAW||typeof document==='undefined'||!Element.prototype.animate;
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const figOf=id=>document.querySelector(`.stage .fig[data-unit="${id}"]`);
+const SHADOW='drop-shadow(0 4px 4px rgba(0,0,0,.7))';
+// A hit: the figure flashes white-red and rocks back away from the attacker.
+function fxHit(u,d){
+  if(fxOff())return;const im=figOf(u.id)?.querySelector('img');if(!im)return;
+  const back=(u.side==='P'?-1:1)*Math.min(14,4+d*.6),flash=`brightness(2.4) sepia(1) hue-rotate(-30deg) saturate(4) ${SHADOW}`;
+  im.animate(calm()?[{filter:flash},{filter:SHADOW}]
+    :[{transform:'none',filter:SHADOW},{transform:`translateX(${back}px) rotate(${back*.25}deg)`,filter:flash,offset:.18},{transform:`translateX(${-back*.3}px)`,filter:SHADOW,offset:.55},{transform:'none',filter:SHADOW}],
+    {duration:calm()?260:420,easing:'ease-out'});
+}
+// A heal or shield: a soft green glow.
+function fxHeal(u){
+  if(fxOff())return;const im=figOf(u.id)?.querySelector('img');if(!im)return;
+  im.animate([{filter:SHADOW},{filter:`brightness(1.5) drop-shadow(0 0 10px #8fe39a) ${SHADOW}`,offset:.3},{filter:SHADOW}],{duration:600,easing:'ease-out'});
+}
+// A big hit shakes the whole battlefield; n is 1 (big) to 2 (huge).
+function fxShake(n){
+  if(fxOff()||calm())return;const st=document.querySelector('.stage');if(!st)return;
+  const a=3*n,k=[0,-1,.8,-.6,.4,-.2,0].map((v,i)=>({transform:`translate(${v*a}px,${(i%2?1:-1)*v*a*.5}px)`}));
+  st.animate(k,{duration:260+n*90,easing:'ease-out'});
+}
+// The party takes a hit: the edges of the battlefield blush red.
+function fxHurt(){
+  if(fxOff())return;const st=document.querySelector('.stage');if(!st)return;
+  st.animate([{boxShadow:'inset 0 0 0 0 rgba(208,40,30,0)'},{boxShadow:'inset 0 0 38px 6px rgba(208,40,30,.55)',offset:.2},{boxShadow:'inset 0 0 0 0 rgba(208,40,30,0)'}],{duration:650,easing:'ease-out'});
+}
+// The party plays a card: it slides from the big card in the panel to whoever it's aimed at, shrinking as it goes.
+function fxFly(id,u,t){
+  if(fxOff()||calm())return;const from=document.querySelector('#pv .big')||document.querySelector('#hand .sel');const to=figOf((t||u).id);
+  if(!from||!to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width)return;
+  const e=document.createElement('div');e.className='fly';e.innerHTML=cardFace(id).replace(' loading="lazy"','');
+  Object.assign(e.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(e);
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.45-(a.top+a.height/2);
+  e.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.55}px,${dy*.55}px) scale(.7) rotate(${dx>0?6:-6}deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],
+    {duration:420,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>e.remove();
+}
+// The chain grows: the chain pill jumps and glows (more at a higher chain). It breaks: the pill shudders red.
+let lastChain=0;
+function fxChain(){
+  const n=S.chain.n,was=lastChain;lastChain=n;if(fxOff()||n===was)return;const p=$('chainBtn');if(!p)return;
+  if(n>was){const s=1.12+Math.min(n,6)*.03,g=6+Math.min(n,6)*3;
+    p.animate([{transform:'scale(1)'},{transform:`scale(${calm()?1:s})`,boxShadow:`0 0 ${g}px ${g/3}px rgba(243,210,126,.9)`,offset:.3},{transform:'scale(1)'}],{duration:500,easing:'ease-out'})}
+  else if(!n&&!calm())p.animate([0,-5,5,-3,3,0].map(v=>({transform:`translateX(${v}px)`,background:'#5a1c17'})),{duration:380});
+}
+// An ultimate: the battlefield goes dark, a gold flash, and its name sweeps across.
+function fxUlt(u){
+  if(fxOff())return;const st=document.querySelector('.stage');if(!st)return;
+  const e=document.createElement('div');e.className='ultfx';e.innerHTML=`<div class="uf"></div><div class="un"><small>${shortName(u)}</small>${ultOf(u).n}</div>`;
+  st.appendChild(e);setTimeout(()=>e.remove(),1500);if(!calm())setTimeout(()=>fxShake(1.6),280);
 }
 // A set card bursting up out of the scene above the character who owns it.
 function popCard(rv){
@@ -1806,7 +1874,7 @@ function render(){
   const cb=chainBonus();
   $('chainBtn').className='chainpill'+(cb?' hot':S.chain.n?' live':'');
   $('chainBtn').innerHTML=S.chain.n?`Chain ×${S.chain.n}${cb?` <b>+${cb}</b>`:''}`:'No chain';
-  $('chainBtn').setAttribute('aria-expanded',UI.chainOpen);
+  $('chainBtn').setAttribute('aria-expanded',UI.chainOpen);fxChain();
   $('chainPop').hidden=!UI.chainOpen;if(UI.chainOpen)$('chainPop').innerHTML=chainHTML();
   const gNow=letter(scoreNow());$('gradeBtn').innerHTML=RUN?`Fight <b>${FIGHTNO}/3</b>`:`Grade <b>${gNow}</b>`;$('gradeBtn').setAttribute('aria-expanded',UI.gradeOpen);
   $('gradePop').hidden=!UI.gradeOpen;if(UI.gradeOpen)$('gradePop').innerHTML=RUN?runHTML():gradeHTML();
