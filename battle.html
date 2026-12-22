@@ -255,7 +255,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
   <div class="erow" id="erow"></div>
   <div class="play">
     <div class="pv" id="pv" aria-live="polite"></div>
-    <div class="hand" id="hand" aria-label="Your hand"></div>
+    <div class="hand" id="hand" aria-label="Your hand" data-quiet></div>
   </div>
   <div class="bbar">
     <button id="logBtn" data-sheet="log">Battle log ▸</button>
@@ -666,7 +666,11 @@ let F=null;   // notes on this fight for the play stats (data.js); only kept for
 const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=(x[k]||0)+1;F.chain=Math.max(F.chain,S.chain.n)};
 
 // Sound (audio.js): quiet in the playtester, which has no SND, and while bots run fast.
-const snd=(n,o)=>{if(window.SND&&!window.SLFAST)SND.play(n,o)};
+const snd=(n,o)=>{if(!window.SND||window.SLFAST)return;if(IMPACT.test(n)&&!window.NODRAW)return holdSnd(n,o);SND.play(n,o)};
+// Sounds of something landing (a hit, a block, a status, a fall) wait until the screen shows it, so the sound and the number arrive together.
+const IMPACT=/^(hit-|block$|heal$|status-|enemy-fall$|ally-fall$)/;let sndQ=[],sndT=0;
+function holdSnd(n,o){sndQ.push([n,o]);clearTimeout(sndT);sndT=setTimeout(letSnd,1500)}   // in case nothing redraws
+function letSnd(){clearTimeout(sndT);const q=sndQ;sndQ=[];q.forEach(([n,o])=>SND.play(n,o))}
 function init(){
   $('speedBtn').textContent=`Enemy cards: ${SPEED}`;
   if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');snd('shuffle')}
@@ -1738,12 +1742,15 @@ function floatAt(id,html,cls,dx=0){
   st.appendChild(e);setTimeout(()=>e.remove(),1500);
 }
 function floats(){
-  let big=0,ow=false;
-  S.units.forEach(u=>{const was=lastHp[u.id];lastHp[u.id]=u.hp;if(was==null||was===u.hp||window.SLFAST)return;
-    floatAt(u.id,u.hp<was?`−${was-u.hp}`:`+${u.hp-was}`,u.hp<was?'red':'green');
-    if(u.hp<was){const d=was-u.hp;fxHit(u,d);big=Math.max(big,d/Math.max(12,u.max*.3));if(u.side==='P')ow=true}else fxHeal(u)});
-  if(big>=1)fxShake(Math.min(2,big));
-  if(ow)fxHurt();
+  fxResume();
+  const ev=[];
+  S.units.forEach(u=>{const was=lastHp[u.id];lastHp[u.id]=u.hp;if(was==null||was===u.hp||window.SLFAST)return;ev.push([u,was,u.hp])});
+  // A card still flying to its target: the numbers, the flash and the sounds wait until it lands.
+  const land=()=>{let big=0,ow=false;
+    ev.forEach(([u,was,hp])=>{floatAt(u.id,hp<was?`−${was-hp}`:`+${hp-was}`,hp<was?'red':'green');
+      if(hp<was){const d=was-hp;fxHit(u,d);big=Math.max(big,d/Math.max(12,u.max*.3));if(u.side==='P')ow=true}else fxHeal(u)});
+    if(big>=1)fxShake(Math.min(2,big));if(ow)fxHurt();if(window.SND)letSnd()};
+  const wait=flyEnd-Date.now();if(wait>20)setTimeout(land,wait);else land();
 }
 // Game feel: small animations on top of the scene. None of them change the fight, and they're skipped in the playtester (NODRAW),
 // with SLFAST, and (all but gentle flashes) for players who ask their phone for less motion.
@@ -1751,18 +1758,25 @@ const fxOff=()=>window.SLFAST||window.NODRAW||typeof document==='undefined'||!El
 const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figOf=id=>document.querySelector(`.stage .fig[data-unit="${id}"]`);
 const SHADOW='drop-shadow(0 4px 4px rgba(0,0,0,.7))';
-// A hit: the figure flashes white-red and rocks back away from the attacker.
+// The scene is redrawn often, which would cut a flash off halfway (and look like the figure dropping). So each figure animation is
+// kept here for as long as it runs, and picked up again, at the same point, on the new picture after every redraw.
+let FXLIVE=[];
+function figFx(u,kf,o){const t0=performance.now();FXLIVE.push({id:u.id,kf,o,t0});runFx(FXLIVE[FXLIVE.length-1])}
+function runFx(f){const im=figOf(f.id)?.querySelector('img');if(!im)return;const a=im.animate(f.kf,f.o);a.currentTime=performance.now()-f.t0}
+function fxResume(){if(fxOff())return;const now=performance.now();FXLIVE=FXLIVE.filter(f=>now-f.t0<f.o.duration);FXLIVE.forEach(runFx)}
+let flyEnd=0;
+// A hit: the figure flashes a warm red and rocks back away from the attacker.
 function fxHit(u,d){
-  if(fxOff())return;const im=figOf(u.id)?.querySelector('img');if(!im)return;
-  const back=(u.side==='P'?-1:1)*Math.min(14,4+d*.6),flash=`brightness(2.4) sepia(1) hue-rotate(-30deg) saturate(4) ${SHADOW}`;
-  im.animate(calm()?[{filter:flash},{filter:SHADOW}]
-    :[{transform:'none',filter:SHADOW},{transform:`translateX(${back}px) rotate(${back*.25}deg)`,filter:flash,offset:.18},{transform:`translateX(${-back*.3}px)`,filter:SHADOW,offset:.55},{transform:'none',filter:SHADOW}],
-    {duration:calm()?260:420,easing:'ease-out'});
+  if(fxOff()||!figOf(u.id))return;const base=figOf(u.id).classList.contains('back')?`brightness(.88) ${SHADOW}`:SHADOW;
+  const back=(u.side==='P'?-1:1)*Math.min(12,3+d*.5),flash=`brightness(1.35) sepia(.6) hue-rotate(-25deg) saturate(2.2) ${SHADOW}`;
+  figFx(u,calm()?[{filter:base},{filter:flash,offset:.25},{filter:base}]
+    :[{transform:'none',filter:base},{transform:`translateX(${back}px) rotate(${back*.2}deg)`,filter:flash,offset:.2},{transform:`translateX(${-back*.25}px)`,offset:.6},{transform:'none',filter:base}],
+    {duration:calm()?300:440,easing:'ease-out'});
 }
 // A heal or shield: a soft green glow.
 function fxHeal(u){
-  if(fxOff())return;const im=figOf(u.id)?.querySelector('img');if(!im)return;
-  im.animate([{filter:SHADOW},{filter:`brightness(1.5) drop-shadow(0 0 10px #8fe39a) ${SHADOW}`,offset:.3},{filter:SHADOW}],{duration:600,easing:'ease-out'});
+  if(fxOff()||!figOf(u.id))return;const base=figOf(u.id).classList.contains('back')?`brightness(.88) ${SHADOW}`:SHADOW;
+  figFx(u,[{filter:base},{filter:`brightness(1.25) drop-shadow(0 0 8px #8fe39a) ${SHADOW}`,offset:.3},{filter:base}],{duration:650,easing:'ease-out'});
 }
 // A big hit shakes the whole battlefield; n is 1 (big) to 2 (huge).
 function fxShake(n){
@@ -1782,8 +1796,9 @@ function fxFly(id,u,t){
   const e=document.createElement('div');e.className='fly';e.innerHTML=cardFace(id).replace(' loading="lazy"','');
   Object.assign(e.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(e);
   const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.45-(a.top+a.height/2);
-  e.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.55}px,${dy*.55}px) scale(.7) rotate(${dx>0?6:-6}deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],
-    {duration:420,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>e.remove();
+  flyEnd=Date.now()+260;   // when it lands: floats() holds the hit until then
+  e.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.6}px,${dy*.6}px) scale(.65) rotate(${dx>0?6:-6}deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:.2,offset:.9},{transform:`translate(${dx}px,${dy}px) scale(.25)`,opacity:0}],
+    {duration:300,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>e.remove();
 }
 // The chain grows: the chain pill jumps and glows (more at a higher chain). It breaks: the pill shudders red.
 let lastChain=0;

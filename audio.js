@@ -62,10 +62,37 @@ window.SND = (() => {
   async function play(name, o = {}) {
     if (!AC || !sVol() || document.hidden || crowded(name)) return;
     graph(); if (!ready && ctx.state !== 'running') return;   // before the first tap: stay quiet rather than pile up sounds
+    if (SYNTH[name]) { buzz(); return SYNTH[name](ctx.currentTime, o.vol ?? 1); }
     const b = await load(name.startsWith('sting-') ? name : 'sfx-' + name); if (!b) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = o.vol ?? 1;
-    s.connect(g); g.connect(sfxGain); s.start();
+    s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = (o.vol ?? 1) * (MIX[name] ?? 1);
+    s.connect(g);
+    if (SOFT.test(name)) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3200; g.connect(f); f.connect(sfxGain); }   // takes the hiss and crack off
+    else g.connect(sfxGain);
+    s.start();
+  }
+
+  // How loud each effect sits against the rest (1 = as the file is). Hits come often, so they sit lower, and SOFT ones lose their harsh top.
+  const MIX = { 'hit-physical': 0.45, 'hit-fire': 0.45, 'hit-water': 0.45, 'hit-earth': 0.45, 'hit-lightning': 0.4, block: 0.5, 'status-bad': 0.55, 'status-good': 0.6, heal: 0.6, 'enemy-fall': 0.7, 'ally-fall': 0.7 };
+  const SOFT = /^(hit-|block$|status-)/;
+  // Sounds made on the spot instead of from a file. select: a tiny, soft knock, more felt than heard, for picking a card.
+  const SYNTH = {
+    select(t, v) {
+      const o = ctx.createOscillator(), e = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = 'sine'; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.03);
+      f.type = 'lowpass'; f.frequency.value = 900;
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(0.32 * v, t + 0.003); e.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+      o.connect(f); f.connect(e); e.connect(sfxGain); o.start(t); o.stop(t + 0.06);
+    },
+  };
+  // A light buzz of the phone with it, when the phone can: Android through vibrate, iPhones (iOS 18 and later) through
+  // a hidden switch, which iPhones answer with a tick. Only while effects are on.
+  function buzz() {
+    if (navigator.vibrate) { navigator.vibrate(8); return; }
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return;
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.type = 'checkbox'; i.setAttribute('switch', ''); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
+    l.addEventListener('click', e => e.stopPropagation()); l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
   }
 
   // A soft tap for buttons on pages that ask for it (SND.taps()). Anything inside [data-quiet] stays silent.
