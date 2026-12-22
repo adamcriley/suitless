@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-071**
+Next number: **B-072**
 
 ---
 
@@ -34,6 +34,12 @@ Next number: **B-071**
 ---
 
 ## Fixed
+
+### B-071 · The card panel grows and pushes End turn off the screen
+- Where: Battle > the panel above the hand (your picked card, an enemy's card, Triggered!, Stolen!)
+- Type: UI | Priority: P1 | Device: phone (390px), also laptop
+- Cause: the panel grew with its text: an enemy hitting the whole party, a set card firing or a long card added lines, which pushed the hand and End turn down (off the bottom on phones) and squeezed the battlefield. On your turn the picked card stayed at the top, so it ended above the buttons (Adam spotted it on Ash's Inferno in the itch clip)
+- Status: Fixed (22 December 2026). The panel sits in a slot one card tall (`.pvslot`); a panel that needs more grows upward over the bottom of the battlefield and scrolls past 60% of the screen; your picked card sits at the bottom, level with the buttons. The ultimate's hint is shorter. Checked through a whole Pale Deuce fight at 390px and 1280px: End turn never moved, nothing needed scrolling
 
 ### B-069 · Foil progress ignores S wins from before foils existed
 - Where: Market > Foil; Camp > card pop-up (foil progress)
