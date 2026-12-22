@@ -232,7 +232,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
-      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button><button id="speedBtn">Enemy cards: slow</button></div></div>
+      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button><button id="speedBtn">Enemy cards: slow</button><button id="sndBtn">Sound</button></div></div>
     </div>
   </header>
   <div class="hud">
@@ -257,6 +257,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 <div id="overlay"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
+<script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="story-courts.js"></script>
 <script src="story.js"></script>
@@ -647,7 +648,7 @@ const mostHurt=(side,not)=>alive(side).filter(a=>a!==not&&a.hp<a.max).sort((a,b)
 // S.doer is whoever played the card, or owns the set card that's firing; gentle() is Maren's Gentle Hands (cards only, not ultimates).
 const SHIELD=6,doerKnows=k=>!!S.doer&&knows(S.doer,k);
 const gentle=()=>doerKnows('gentlehands')&&!/^ult-/.test(S.src||'')?3:0;
-function pour(a,n){const h=Math.min(n,a.max-a.hp),was=a.st.shield;a.hp+=h;
+function pour(a,n){const h=Math.min(n,a.max-a.hp),was=a.st.shield;a.hp+=h;if(h)snd('heal');
   if(n>h&&doerKnows('brimming')){a.st.shield=Math.min(SHIELD,was+n-h);if(a.st.shield>was)log(`Brimming: ${a.name}’s shield is ${a.st.shield}.`,'good')}
   return h}
 function healUp(a,n){const h=pour(a,n+gentle());if(h)log(`${a.name} heals ${h}.`,a.side==='P'?'good':'');return h}
@@ -655,8 +656,11 @@ let S;
 let F=null;   // notes on this fight for the play stats (data.js); only kept for Discard stages
 const noteUse=(u,k)=>{if(!F||u.side!=='P')return;const x=F.used[u.id]??={};x[k]=(x[k]||0)+1;F.chain=Math.max(F.chain,S.chain.n)};
 
+// Sound (audio.js): quiet in the playtester, which has no SND, and while bots run fast.
+const snd=(n,o)=>{if(window.SND&&!window.SLFAST)SND.play(n,o)};
 function init(){
   $('speedBtn').textContent=`Enemy cards: ${SPEED}`;
+  if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');snd('shuffle')}
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
      pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
@@ -719,7 +723,7 @@ function newRound(){
   // The Old Oak (Rowan) strikes as the round ends: whoever dealt the most damage, or the sturdiest if nobody did any.
   if(S.oak&&S.round){const t=alive('E').sort((a,b)=>(b.dealt||0)-(a.dealt||0)||b.hp-a.hp)[0];
     if(t){const h=t.hp;log(`The Old Oak strikes ${t.name} for ${S.oak}.`,'good');hurt(t,S.oak);cred('oldoak','dmg',h-t.hp);if(checkEnd())return}}
-  S.round++;
+  S.round++;snd('turn');
   S.units.forEach(u=>{u.dealt=0;u.nine=S.round>1&&u.hand.includes('ninedays')?Math.min(3,(u.nine||0)+1):0});   // nine: rounds Nine Days (Vesper) has waited in the hand
   const thrifty=alive('P').find(u=>knows(u,'deeppockets')),saved=thrifty&&S.round>1?Math.min(2,S.pool.P.cur):0;   // Deep Pockets
   for(const k of ['P','E']){S.pool[k].max=Math.min(10,3+S.round);S.pool[k].cur=S.pool[k].max}
@@ -778,7 +782,7 @@ function played(u){
 function endTurn(){
   const u=active();
   if(u&&!u.fallen){
-    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&u.gagged)log(`The chain holds at ×${S.chain.n}.`,'good');else if(!u.played&&S.chain.n>0&&S.chain.held){S.chain.held=false;log(`${u.name} passes. The held note keeps the chain at ×${S.chain.n}.`,'good')}else if(!u.played&&beat()){S.beatUsed=true;log(`${u.name} passes. Keep the Beat: the chain holds at ×${S.chain.n}.`,'good')}else if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};emptyMeter();longBreak()}}
+    if(u.side==='P'){S.newRecap=true;u.mark=u.played?'ok':'pass';if(!u.played&&u.gagged)log(`The chain holds at ×${S.chain.n}.`,'good');else if(!u.played&&S.chain.n>0&&S.chain.held){S.chain.held=false;log(`${u.name} passes. The held note keeps the chain at ×${S.chain.n}.`,'good')}else if(!u.played&&beat()){S.beatUsed=true;log(`${u.name} passes. Keep the Beat: the chain holds at ×${S.chain.n}.`,'good')}else if(!u.played&&S.chain.n>0){if(F)F.breaks++;log(`${u.name} passes. The chain breaks at ${S.chain.n}.`,'bad');S.chain={n:0,last:null,links:[],brokeBy:u.name};snd('chain-break');emptyMeter();longBreak()}}
     u.gagged=false;
     if(u.st.burning>0){burnTick(u);if(!u.fallen)u.st.burning--}
     if(knows(u,'draggedunder'))alive('E').filter(x=>x.st.soaked).forEach(x=>{const h0=x.hp;log(`${x.name} is dragged under for 4.`,'good');hurt(x,4);cred(x.by?.soaked,'dmg',h0-x.hp)});
@@ -816,6 +820,7 @@ function applyStatus(u,s){
   else if(s==='barkskin'){if(st.burning){st.burning=0;log(`${u.name}’s Barkskin smothers the fire: both are gone.`);return}if(!st.barkskin){st.thorns=0;st.elder=false}st.barkskin=2+doerKnows('deepbark');if(doerKnows('greenshoots')){const h=pour(u,2);if(h)log(`Green Shoots: ${u.name} heals ${h}.`,'good')}}
   if(s==='soaked'&&st.heat){st.heat=0;log(`The water cools ${u.name} right down.`,'good')}
   if(rule('hexground')&&s!=='hexed'&&BADST.includes(s)&&st[s]&&!u.fallen)applyStatus(u,'hexed');   // Hex Ground (daily)
+  snd(BADST.includes(s)?'status-bad':'status-good');
   nightmare(u);
 }
 function hurt(u,n){
@@ -824,7 +829,7 @@ function hurt(u,n){
   if(u.st.stand)n=Math.min(n,u.hp-1);
   u.hp=Math.max(0,u.hp-n);
   if(u.side==='P'){S.stats.dmg+=n;u.vig=(u.vig||0)+n}   // vig: damage since the Vigil (Maren) began
-  if(u.hp===0){const lit=u.side==='E'&&u.st.burning>0,trap=u.side==='E'&&u.st.rigged;u.fallen=true;u.st=blank();log(`${u.name} ${SL.ENEMIES[u.sk]?.end&&u.side==='E'?SL.ENEMIES[u.sk].end:'falls'}!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++;
+  if(u.hp===0){const lit=u.side==='E'&&u.st.burning>0,trap=u.side==='E'&&u.st.rigged;u.fallen=true;u.st=blank();snd(u.side==='E'?'enemy-fall':'ally-fall');log(`${u.name} ${SL.ENEMIES[u.sk]?.end&&u.side==='E'?SL.ENEMIES[u.sk].end:'falls'}!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++;
     if(u.side==='E'&&u.fsk)foeFalls(u);
     if(trap&&partyKnows('partinggift')){const x=alive('E').filter(a=>!a.st.rigged).sort((a,b)=>b.hp-a.hp)[0];if(x){applyStatus(x,'rigged');log(`Parting Gift: ${x.name} is Rigged.`,'good')}}
     if(lit&&partyKnows('catchingfire')){const o=alive('E');o.forEach(x=>applyStatus(x,'burning'));if(o.length)log('Catching Fire: the flames leap to every other enemy.','good')}}
@@ -976,6 +981,7 @@ function attack(src,t,card){
     log(`${C[k].n}: ${t.name} refuses to fall.`,'r');mend+=C[k].ward;if(t.side==='P'){cred(k,'saved',cut);S.mendBy=k}}
   const wet=card.gainIf&&t.st[card.gainIf[0]],sap=card.healIf&&t.st[card.healIf[0]];
   log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length+hit.ps.length+hit.gd.length?' ('+[...hit.sk,...notes,...hit.ps,...hit.gd].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
+  snd(d>0?'hit-'+(card.el==='phys'?'physical':card.el||'physical'):'block');if(d>0&&hit.blocked)snd('block');
   hit.dealt=d;hurt(t,d);if(src.side==='E')src.dealt=(src.dealt||0)+d;
   // Enemy skills that answer a hit: spikes cost the attacker HP, thieves take energy.
   if(src.side==='P'&&!src.fallen&&fk(t,'spikes')&&t.pricked!==S.ti+S.round*100){t.pricked=S.ti+S.round*100;const n=fk(t,'spikes').n;log(`${fk(t,'spikes').name}: ${src.name} takes ${n}.`,'bad');hurt(src,n)}
@@ -1015,15 +1021,15 @@ function attack(src,t,card){
 function chainUp(u){
   if(u.side!=='P')return;
   u.played++;
-  if(S.chain.last!==u.id){S.chain.n++;S.peak=Math.max(S.peak||0,S.chain.n);S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(chainBonus())log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r');fillMeter()}
+  if(S.chain.last!==u.id){S.chain.n++;S.peak=Math.max(S.peak||0,S.chain.n);S.chain.last=u.id;S.chain.links.push(u.id);S.chain.brokeBy=null;if(S.chain.n===1)log(`${u.name} starts a chain.`,'r');if(chainBonus())log(`Chain ×${S.chain.n}: attacks +${chainBonus()}.`,'r');fillMeter();snd('chain',{rate:Math.min(1.6,1+.07*(S.chain.n-1))})}
 }
 // Enemy cards that cut the party's chain shorter.
-function cutChain(n,by){const c=S.chain;if(!c.n)return;const was=c.n;c.n=Math.max(0,c.n-n);c.links.length=c.n;if(!c.n){c.last=null;c.brokeBy=by.name}log(`${by.name} cuts the chain${c.n?` to ×${c.n}`:''}.`,'bad');
+function cutChain(n,by){const c=S.chain;if(!c.n)return;const was=c.n;c.n=Math.max(0,c.n-n);c.links.length=c.n;if(!c.n){c.last=null;c.brokeBy=by.name;snd('chain-break')}log(`${by.name} cuts the chain${c.n?` to ×${c.n}`:''}.`,'bad');
   if(c.n)drainMeter(was-c.n);else{emptyMeter();longBreak()}}
 // Long Chain (daily): a broken chain hurts the whole party.
 function longBreak(){if(rule('longchain'))alive('P').forEach(a=>{log(`Long Chain: the break hurts ${a.name} for 3.`,'bad');hurt(a,3)})}
 // The ultimate meter: filled by new chain links, emptied by a break, drained by a cut.
-function fillMeter(){if(!S.hasMeter||S.meter>=METER)return;S.meter++;if(S.meter===METER)log('The ultimate meter is full: whoever acts next can use their ultimate.','r')}
+function fillMeter(){if(!S.hasMeter||S.meter>=METER)return;S.meter++;if(S.meter===METER)snd('meter'),log('The ultimate meter is full: whoever acts next can use their ultimate.','r')}
 function drainMeter(n){if(!S.hasMeter||!S.meter)return;S.meter=Math.max(0,S.meter-n);log(`The ultimate meter drains to ${S.meter}/${METER}.`,'bad')}
 function emptyMeter(){if(!S.hasMeter||!S.meter)return;S.meter=0;log('The ultimate meter empties.','bad')}
 // A set card stays until it triggers or is destroyed, so a character who has one can't set another.
@@ -1037,7 +1043,7 @@ function play(u,i,t){
   if(u.st.shocked&&!dealt){u.st.shocked=false}
   const sung=u.side==='P'&&u.st.inspired&&!dealt?others(u):-1;   // for Lark's Ballads: how many others were Inspired, or -1 if the player wasn't
   if(u.st.inspired&&!dealt){const sing=u.side==='P'&&alive('P').some(a=>a.st.song);if(!sing)u.st.inspired=false;if(u.side==='P'&&card.c>k)cred(sing?'newsong':u.by?.inspired,'energy',card.c-k)}   // The New Song (Lark): it isn't used up
-  S.src=u.side==='P'?id:null;S.doer=u;chainUp(u);noteUse(u,id);
+  S.src=u.side==='P'?id:null;S.doer=u;chainUp(u);noteUse(u,id);snd(card.t==='reaction'?'set':'play');
   if(sung>=0&&partyKnows('soothing')){const h=Math.min(2,u.max-u.hp);u.hp+=h;if(h)log(`Soothing Song: ${u.name} heals ${h}.`,'good')}
   if(card.t==='reaction'){
     u.reaction=id;u.left=null;log(u.side==='E'?`${u.name} sets a face-down card.`:`${u.name} sets ${card.n}.`);
@@ -1262,7 +1268,7 @@ function growChain(u,n){for(let i=0;i<n;i++){S.chain.n++;S.chain.links.push(u.id
 function ultimate(u){
   const k=ultCost(u);
   S.pool.P.cur-=k;u.st.shocked=false;S.src='ult-'+u.id;S.doer=u;chainUp(u);S.meter=0;noteUse(u,'ultimate');
-  log(`${u.name} unleashes ${ultOf(u).n}!`,'r');
+  log(`${u.name} unleashes ${ultOf(u).n}!`,'r');snd('ultimate');
   ultOf(u).run(u);checkEnd();
 }
 function targets(card,sd){
@@ -1450,7 +1456,7 @@ function checkEnd(){
   const boss=S.units.find(u=>u.boss);
   const win=boss?boss.fallen:!alive('E').length,lose=U('hero').fallen;
   if(!win&&!lose)return false;
-  S.over=true;render();
+  S.over=true;render();if(window.SND&&!window.SLFAST)SND.sting(win?'win':'lose');
   const r=grade(win);
   if(RUN){dungeonEnd(win,boss);return true}
   if(DAILY){dailyEnd(win,r,boss);return true}
@@ -1728,6 +1734,7 @@ function floats(){
 // A set card bursting up out of the scene above the character who owns it.
 function popCard(rv){
   if(window.SLFAST||window.NODRAW)return;
+  snd('trigger');
   const st=document.querySelector('.stage'),f=st&&st.querySelector(`.fig[data-unit="${rv.uid}"]`);if(!f)return;
   const R=st.getBoundingClientRect(),r=f.getBoundingClientRect(),e=document.createElement('div');
   e.className='trp'+(rv.side==='E'?' foe':'');e.dataset.for=rv.uid;e.innerHTML=`<div class="burst"></div><div class="cd">${playFace(rv).replace(' loading="lazy"','')}</div>`;
@@ -1833,6 +1840,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#speedBtn')){nextSpeed();return}
+  if(e.target.closest('#sndBtn')){UI.menuOpen=false;render();window.SND&&SND.open();return}
   if(e.target.closest('#menuBtn')){UI.menuOpen=!UI.menuOpen;UI.gradeOpen=UI.chainOpen=false;render();return}
   const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
   // A tap outside an open pop-up only closes it, so it can't play a card by accident.
@@ -1861,17 +1869,17 @@ document.addEventListener('click',e=>{
     stOpen(pt,u);return}
   if(hurry&&e.target.closest('.stage,#pv')){hurry();return}
   const a=active();if(!a||a.side!=='P'||S.busy||S.over)return;
-  if(e.target.closest('#endBtn')){S.sel=null;S.ult=false;S.view=null;endTurn();return}
+  if(e.target.closest('#endBtn')){snd('end-turn');S.sel=null;S.ult=false;S.view=null;endTurn();return}
   // Set / Play / Use: the deliberate second step for reactions, cards with no target and the ultimate.
   if(e.target.closest('#goBtn')){if(tooSoon())return;lastAct=performance.now();
     if(S.ult){S.ult=false;S.view=null;ultimate(a);played(a);return}
     const i=S.sel;S.sel=null;S.view=null;if(i!=null&&a.hand[i])play(a,i,null);played(a);return}
-  if(e.target.closest('#disBtn')){if(tooSoon())return;lastAct=performance.now();const i=S.view;
+  if(e.target.closest('#disBtn')){if(tooSoon())return;lastAct=performance.now();snd('discard');const i=S.view;
     if(Number.isInteger(i)&&a.hand[i]&&S.pool.P.cur>=1){const c=C[a.hand[i]];S.pool.P.cur--;a.discard.push(a.hand.splice(i,1)[0]);log(`${a.name} discards ${c.n}.`);S.view=null;S.sel=null}
     render();return}
   // Tapping a card in the hand only picks it.
   if(e.target.closest('[data-ult]')){if(S.hasMeter)S.view='ult';render();return}
-  const cb=e.target.closest('[data-card]');if(cb){S.view=+cb.dataset.card;render();return}
+  const cb=e.target.closest('[data-card]');if(cb){if(S.view!==+cb.dataset.card)snd('select');S.view=+cb.dataset.card;render();return}
 });
 // Reward cards open large so players can read them; tap anywhere or press Escape to close.
 function zoom(id){

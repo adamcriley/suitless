@@ -4,7 +4,7 @@
 // If a page or script is added to the game, add it to CODE below.
 const BOX = 'suitless-1';
 // index.html is left out on purpose: it only sends players on to suitless.html, and it may become a "coming soon" page again for a big update.
-const CODE = ['suitless.html','battle.html','camp.html','shop.html','ending.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js',
+const CODE = ['suitless.html','battle.html','camp.html','shop.html','ending.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js','audio.js',
   'logo.webp','fonts/fonts.css','fonts/cinzel-700.woff2','fonts/crimson-text-600.woff2','art/files.json'];
 const ROOT = new URL('./', self.location).pathname;
 
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(ROOT) || u.search === '?fresh') return;
   let f = decodeURIComponent(u.pathname.slice(ROOT.length));
   if(CODE.includes(f + '.html')) f += '.html';
-  if(!CODE.includes(f) && !/^art\/.+\.webp$/.test(f)) return;
+  if(!CODE.includes(f) && !/^art\/.+\.webp$/.test(f) && !/^sound\/.+\.mp3$/.test(f)) return;   // music and effects are kept as they're heard, like pictures
   e.respondWith(serve(f, e.request));
 });
 async function serve(f, req){

@@ -202,6 +202,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
       <button class="btn" id="loadBtn" hidden>Load a character</button>
       <button class="btn" id="newBtn">New character</button>
       <button class="btn" id="helpBtn" hidden>How to play</button>
+      <button class="btn" id="sndBtn">Sound</button>
     </div>
     </div>
     <footer class="foot"><span id="savedAt">Progress is saved on this device.</span><span>v0.9 beta</span></footer>
@@ -237,7 +238,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete this character</button></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="sndBtn2">Sound</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete this character</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
@@ -251,6 +252,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
 <div class="toast" id="toast" hidden aria-live="polite"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
+<script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="offline.js"></script>
 <script>
@@ -563,6 +565,7 @@ function travel(to,then){
     putParty(R,d,.01+px*e/26);
     const y=$('world').getBoundingClientRect().top+scrollY+along(R,d)[1]*scale();cam+=(Math.max(0,y-innerHeight*.52)-cam)*.14;scrollTo(0,cam);
     if(t<1)raf=requestAnimationFrame(frame);else finish()};
+  window.SND&&SND.play('walk');
   walking={stop(){if(done)return;done=true;cancelAnimationFrame(raf);walking=null;crumbs=trim(R);settleOn(R)},finish};
   raf=requestAnimationFrame(frame);
 }
@@ -621,7 +624,7 @@ function enterMap(){
   const n=done(),justWon=lit()<n;
   // Just won a stage: light the road to the next seal.
   if(justWon){keepLit(n);
-    setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>el.classList.add('unlocked'),calm()?0:900)},350);
+    setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>{el.classList.add('unlocked');window.SND&&SND.play('unlock')},calm()?0:900)},350);
     say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen. The lamps are lit in the Joker’s tent: tap World.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.${REG&&n===7?' So is the court’s market, just up the road.':''}${dunsHere().filter(id=>SL.DUNGEONS[id].opens===n).map(id=>` A dungeon has opened too: ${SL.DUNGEONS[id].n}.`).join('')}`,REG?7000:5000)}
   else if(lit()!==n)keepLit(n);
   // Players from before sending existed hear about it once (after any "stage cleared" message).
@@ -652,6 +655,8 @@ function rewardHTML(st,i,s,rid,rec){
   return `<div class="rwrow">${c?`<button type="button" class="rwcard${done?' got':''}" data-zoom="${rid}" aria-label="View reward card ${c.n}">${SL.cardFace(rid)}</button>`:''}<div class="rw"><span class="rl">${done?'Replay reward':'First-clear reward'}${c&&!done?' · tap the card to read it':''}</span>${lines.map(l=>`<span>${l}</span>`).join('')}${done&&c?`<span class="rl">${c.n} already earned</span>`:''}</div></div>`;
 }
 function render(){
+  // Music: the title theme off the map, then the world map, a court's own theme or the Discard road (audio.js).
+  if(window.SND)SND.music(UI.view!=='map'?'title':UI.realm?'realm':REG?'court-'+REG.toLowerCase():'discard');
   document.querySelector('.wrap').hidden=UI.view==='map';
   document.body.classList.toggle('art-bg',UI.view!=='map');
   if(UI.view==='title'){renderTitle()}
@@ -717,6 +722,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#helpX')||t.id==='helpBox'){$('helpBox').close();return}
   if(t.closest('#moreBtn')){menu($('menu').hidden);return}
   if(!t.closest('#menu'))menu(false);
+  if(t.closest('#sndBtn')||t.closest('#sndBtn2')){menu(false);window.SND&&SND.open();return}
   if(t.closest('#titleBtn')){menu(false);closePop();history.replaceState(null,'','suitless.html');show('title');scrollTo(0,0);return}
   if(t.closest('#findBtn')){look(heroY(),true);return}
   if(t.closest('#popX')){closePop();return}
@@ -765,6 +771,7 @@ function confirmWipe(){if(armed==='wipe')return true;armed='wipe';$('wipeBtn').t
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 history.scrollRestoration='manual';
 $('bossBtn').hidden=!SL.DEV;
+window.SND&&SND.taps();
 if(location.hash==='#map'&&save)enterMap();else if(location.hash==='#world'&&save&&save.cleared>=20)enterRealm();else show('title');
 news();
 catchUp();   // signed in: carry on from another device's progress, and send anything waiting

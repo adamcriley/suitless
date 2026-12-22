@@ -7,7 +7,7 @@ window.OFFLINE = (() => {
   const BOX = 'suitless-1', EVERY = 10 * 60 * 1000;   // look for a new version at most every 10 minutes
   const get = k => { try { return localStorage.getItem('suitless.' + k); } catch { return null; } };
   const set = (k, v) => { try { localStorage.setItem('suitless.' + k, v); } catch {} };
-  const can = 'serviceWorker' in navigator && 'caches' in window && location.protocol !== 'file:' && (!SL.DEV || get('offlineTest') === '1');
+  const can = 'serviceWorker' in navigator && 'caches' in window && location.protocol !== 'file:' && !SL.ITCH && (!SL.DEV || get('offlineTest') === '1');
   const key = f => new URL(f, location.href.split('#')[0]).href;
   const fresh = f => fetch(f + '?fresh', {cache:'no-cache'});
   const plain = async r => new Response(await r.blob(), {status:200, headers:{'Content-Type': r.headers.get('Content-Type') || ''}});
@@ -32,7 +32,7 @@ window.OFFLINE = (() => {
   // Fetch the game's pages and scripts again; if any differ from the stored ones, store the whole new set together.
   async function check(){
     const box = await caches.open(BOX), old = {}, now = {};
-    const files = (await box.keys()).map(r => r.url).filter(u => !/\/art\/.+\.webp$/.test(u));
+    const files = (await box.keys()).map(r => r.url).filter(u => !/\/(art\/.+\.webp|sound\/.+\.mp3)$/.test(u));
     const got = await Promise.all(files.map(async u => { const r = await fresh(u); if(!r.ok) throw new Error(u); return [u, await plain(r)]; }));
     let changed = false;
     for(const [u, r] of got){

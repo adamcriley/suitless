@@ -175,6 +175,7 @@ let busy = false;
 function play(list, s, done, opt = {}){
   if(!list.length || busy || localStorage.getItem('suitless.skipScenes') === '1'){ done && done(); return; }
   busy = true;
+  if(window.SND && list.some(x => x.id.startsWith('reveal-'))) SND.play('sting-reveal');   // the four big reveals get a sting
   if(!document.getElementById('scncss')) document.head.insertAdjacentHTML('beforeend', `<style id="scncss">${CSS}</style>`);
   const c = ctx(s), lines = [];
   for(const x of list){ const sc = SCENES[x.id]; if(x.place) lines.push(['', x.place]); lines.push(...sc.lines); }
@@ -198,7 +199,7 @@ function play(list, s, done, opt = {}){
       return; }
     finish();
   };
-  const next = () => { k++; show(); };
+  const next = () => { k++; window.SND && SND.play('page'); show(); };
   el.addEventListener('click', e => { e.stopPropagation(); if(e.target.closest('.scn-skip')) finish(); else next(); });
   const key = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
   document.addEventListener('keydown', key, true);

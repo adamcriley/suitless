@@ -156,6 +156,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 </div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
+<script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="story-courts.js"></script>
 <script src="story.js"></script>
@@ -587,6 +588,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='sortSel'){UI.sort=e.target.value;render()}if(e.target.id==='showSel'){UI.show=e.target.value;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.sel||UI.swap)){const sw=UI.swap;UI.sel=null;UI.swap=null;sw?render():paintDetail()}});
 render();
+if(window.SND){SND.music('camp');SND.taps()}
 }
 </script>
 </body>

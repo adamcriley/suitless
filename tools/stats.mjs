@@ -4,12 +4,14 @@
 //   1. Put the files in playerdata/. Old downloads can stay: the newest sheet download has everything anyway.
 //   2. node tools/stats.mjs                 writes reports/players.md and prints the highlights
 //      node tools/stats.mjs --balance xyz   only fights played on one version of the balance (codes are listed in the report)
+//      node tools/stats.mjs --from itch     only fights from the itch.io copy (--from web: only the GitHub Pages one)
 // The same fight in several files (a newer download, a shared file) is counted once.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { gameData } from './playtest/engine.mjs';
 
 const ROOT = new URL('../', import.meta.url), DIR = new URL('playerdata/', ROOT), SL = gameData();
 const only = process.argv.includes('--balance') ? process.argv[process.argv.indexOf('--balance') + 1] : null;
+const from = process.argv.includes('--from') ? process.argv[process.argv.indexOf('--from') + 1] : null;   // fights from itch carry src:'itch'
 if(!existsSync(DIR)){ mkdirSync(DIR); console.log('Made the playerdata/ folder. Put the stats files in it and run this again.'); process.exit(); }
 
 // ---------- read and merge ----------
@@ -45,7 +47,7 @@ function take(d, f){
 }
 for(const f of bad) console.log(`Skipped ${f}: not a Suitless stats file.`);
 const versions = {}; for(const f of fights.values()) (versions[f.v] ??= []).push(f);
-const all = [...fights.values()].filter(f => !only || f.v === only);
+const all = [...fights.values()].filter(f => (!only || f.v === only) && (!from || (f.src || 'web') === from));
 if(!all.length && !saves.size){ console.log('No fights found. Put the sheet download (.csv) or stats files in playerdata/ first.'); process.exit(); }
 
 // ---------- sums ----------
@@ -61,7 +63,7 @@ const label = st => { const c = SL.courtOf(st - 1); return `${c ? SL.COURTS[c].n
 const legs = [...SL.LEGS, ...SL.ORDER.flatMap(c => SL.COURTS[c].legs.map(l => `${SL.COURTS[c].name}: ${l}`))];
 const stageRow = (st, R) => { const a = R.flat(), done = R.filter(r => r.some(f => f.r === 'win')), w = wins(a);
   return `| ${label(st)} | ${R.length} | ${pct(R.filter(r => r[0].r === 'win').length, R.length)} | ${one(done.map(r => r.findIndex(f => f.r === 'win') + 1))} | ${w.length ? grades(a) : '–'} | ${one(w.map(f => f.rounds))} | ${one(w.map(f => f.dmg))} | ${one(a.map(f => f.breaks || 0))} | ${all.filter(f => f.stage === st && f.r === 'left').length} / ${all.filter(f => f.stage === st && f.r === 'skip').length} |`; };
-const md = ['# Suitless: how real players are doing', '', `${new Set(all.map(f => f.player)).size} player(s), ${new Set(all.map(f => f.player + f.run)).size} playthrough(s), ${real.length} finished fights${only ? `, balance ${only} only` : ''}.`, ''];
+const md = ['# Suitless: how real players are doing', '', `${new Set(all.map(f => f.player)).size} player(s), ${new Set(all.map(f => f.player + f.run)).size} playthrough(s), ${real.length} finished fights${only ? `, balance ${only} only` : ''}${from ? `, from ${from} only` : ''}.`, '', ...(!from && all.some(f => f.src === 'itch') ? [`From itch.io: ${all.filter(f => f.src === 'itch').length} fights. Use \`--from itch\` or \`--from web\` to look at one copy.`, ''] : [])];
 if(Object.keys(versions).length > 1 && !only) md.push(`**These fights span ${Object.keys(versions).length} versions of the balance.** Use \`--balance <code>\` to look at one: ${Object.entries(versions).map(([v, a]) => `\`${v}\` (${a.length} fights, ${a.map(f => f.at).sort()[0].slice(0, 10)} on)`).join(', ')}.`, '');
 md.push('Small numbers mislead: treat anything with fewer than about 5 playthroughs as a hint.', '', '## Stage by stage', '', 'Stages not yet beaten; replays are left out. “Chain breaks” is per fight.', '', '| Stage | Playthroughs | Won first try | Tries to win | Grades on wins | Rounds | Damage taken | Chain breaks | Left / skipped |', '|---|---|---|---|---|---|---|---|---|');
 const byStage = group(runs, r => r[0].stage);

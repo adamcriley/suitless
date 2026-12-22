@@ -30,6 +30,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <main id="main"></main>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
+<script src="audio.js"></script>
 <script src="data.js"></script>
 <script src="story-courts.js"></script>
 <script src="story.js"></script>
@@ -61,6 +62,7 @@ else{
     if(ev.target.closest('#again')){choose();scrollTo(0,0)}});
   choose();
 }
+if(window.SND){SND.music('ending');SND.taps()}
 }
 </script>
 </body>

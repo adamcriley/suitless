@@ -63,6 +63,7 @@ h2{margin:6px 0 0;font-size:16px}
 </div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
+<script src="audio.js"></script>
 <script src="data.js"></script>
 <script>
 {
@@ -101,6 +102,7 @@ function openPackView(cards,had){
     <span class="pm"><b>${c.n}</b><br>${c.r}${had[d.id]?'':' · <span class="nw">New</span>'}${d.bonus?` · +${d.bonus} shards`:''}</span></div>`}).join('');
   document.body.insertAdjacentHTML('beforeend',`<div class="pk" id="pk" role="dialog" aria-modal="true" aria-label="Your pack: ${cards.map(d=>SL.CARDS[d.id].n).join(', ')}"><h2>Your pack</h2><div class="pkr">${html}</div><p class="tap">Tap anywhere to continue</p></div>`);
   clearTimeout(pkDone);pkDone=setTimeout(()=>$('pk')?.classList.add('done'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:2300);
+  if(window.SND){SND.play('pack');cards.forEach((d,i)=>setTimeout(()=>$('pk')&&!$('pk').classList.contains('done')&&SND.play('flip'),900+i*400))}   // in time with the pkflip animation
 }
 // A tap while the cards are still turning shows them all at once; once they're all showing, it closes.
 function packTap(){const p=$('pk');if(!p)return false;if(!p.classList.contains('done')){clearTimeout(pkDone);p.classList.add('done')}else p.remove();return true}
@@ -119,13 +121,14 @@ function sure(btn,key){
 document.addEventListener('click',e=>{
   const t=e.target;if(packTap())return;if(t.closest('.zoom')){$('zoom').remove();return}
   const z=t.closest('[data-zoom]');if(z){zoom(z.dataset.zoom);return}
-  if(t.closest('#buyPack')){if(!sure(t.closest('#buyPack'),'pack'))return;const had={...save.owned},r=SL.buyPack(save);if(r){toast='Pack opened. The cards are waiting at camp.';render();openPackView(r,had)}else render();return}
-  const lg=t.closest('[data-leg]');if(lg){const k=lg.dataset.leg;if(!sure(lg,'leg'+k))return;if(SL.buyLeg(save,k,COURT))toast=`Bought another ${SL.CARDS[k].n}. Add it to a deck at camp.`;render();return}
-  const f=t.closest('[data-foil]');if(f){const k=f.dataset.foil;if(!sure(f,'foil'+k))return;if(SL.buyFoil(save,k))toast=`${SL.CARDS[k].n} is foil now: every copy shines.`;render();return}
-  const b=t.closest('[data-buy]');if(b){const k=b.dataset.buy;if(!sure(b,'buy'+k))return;if(COURT?SL.buyCourt(save,COURT,k):SL.buy(save,k))toast=`Bought ${SL.CARDS[k].n}. Add it to a deck at camp.`;render()}
+  if(t.closest('#buyPack')){if(!sure(t.closest('#buyPack'),'pack'))return;const had={...save.owned},r=SL.buyPack(save);if(r){window.SND&&SND.play('coins');toast='Pack opened. The cards are waiting at camp.';render();openPackView(r,had)}else render();return}
+  const lg=t.closest('[data-leg]');if(lg){const k=lg.dataset.leg;if(!sure(lg,'leg'+k))return;if(SL.buyLeg(save,k,COURT))window.SND&&SND.play('coins'),toast=`Bought another ${SL.CARDS[k].n}. Add it to a deck at camp.`;render();return}
+  const f=t.closest('[data-foil]');if(f){const k=f.dataset.foil;if(!sure(f,'foil'+k))return;if(SL.buyFoil(save,k))window.SND&&SND.play('coins'),toast=`${SL.CARDS[k].n} is foil now: every copy shines.`;render();return}
+  const b=t.closest('[data-buy]');if(b){const k=b.dataset.buy;if(!sure(b,'buy'+k))return;if(COURT?SL.buyCourt(save,COURT,k):SL.buy(save,k))window.SND&&SND.play('coins'),toast=`Bought ${SL.CARDS[k].n}. Add it to a deck at camp.`;render()}
 });
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 render();
+if(window.SND){SND.music('camp');SND.taps()}
 }
 </script>
 </body>
