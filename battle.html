@@ -236,7 +236,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 <body>
 <div class="wrap">
   <header>
-    <div class="hl"><a class="mapl" id="mapLink" href="suitless.html#map">← Map</a><div class="ttl"><h1>Suitless</h1><span class="ver">v0.9 beta</span></div></div>
+    <div class="hl"><a class="mapl" id="mapLink" href="home.html#map">← Map</a><div class="ttl"><h1>Suitless</h1><span class="ver">v0.9 beta</span></div></div>
     <div class="corner">
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
@@ -486,13 +486,13 @@ const STAGE=(()=>{if(DAYM){const s=SL.load();return s&&SL.dailyOpen(s)?SL.dailyT
 // Steady hand (#stage-N/steady): offered after losses in a row (data.js STEADY_AFTER). Enemies have less health; the grade is capped at B.
 const SAVE=SL&&STAGE!=null?SL.load():null;
 const RUN=location.hash==='#dungeon'&&SAVE?SAVE.dun.run:null,FIGHTNO=RUN?RUN.at+(RUN.offer?0:1):0;   // FIGHTNO: which of the run's three fights this page is showing
-if(location.hash==='#dungeon'&&!RUN)location.replace('suitless.html#map');
+if(location.hash==='#dungeon'&&!RUN)location.replace('home.html#map');
 if(RUN)SAVE.party=[...RUN.party];   // the party that set out
 const STEADY=RUN?RUN.steady:STAGE!=null&&/\/steady$/.test(location.hash);
 const DAILY=DAYM&&SAVE?SL.dailyToday(SAVE,DAYM[1]):null;
 const rule=k=>!!DAILY&&DAILY.rule.k===k;   // the daily challenge's rule (data.js DAILY_RULES)
 if(rule('overcharged'))METER=3;
-const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'suitless.html#world':'suitless.html#map';
+const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'home.html#world':'home.html#map';
 // The header names the fight, so a player always knows where they are (21 December 2026).
 {const h=document.querySelector('.hl h1');if(h&&STAGE!=null)h.textContent=DAILY?'Daily challenge':RUN?`${SL.DUNGEONS[RUN.id].n} · ${FIGHTNO} of 3`:`${SL.stageNo(STAGE)}. ${SL.STAGES[STAGE].n}`}   // the finale and the daily challenge are on the world map
 if(RUN||DAILY)document.getElementById('mapLink').href=BACK;
@@ -515,7 +515,7 @@ function stageRoster(){
 }
 // Swarm's extra enemy: the weakest ordinary enemy (no boss or elite) in this stage or the ones before it.
 function swarmFoe(){for(let i=STAGE;i>=0;i--){const L=(SL.STAGES[i]?.foes||[]).filter(f=>!SL.ENEMIES[f].boss&&!SL.ENEMIES[f].elite).sort((a,b)=>SL.ENEMIES[a].hp-SL.ENEMIES[b].hp);if(L.length)return L[0]}return ENC.foes[0]}
-if(!ENC&&location.hash!=='#dungeon')location.replace(DAYM?'suitless.html#world':'suitless.html');
+if(!ENC&&location.hash!=='#dungeon')location.replace(DAYM?'home.html#world':'home.html');
 const ROSTER=ENC?stageRoster().map(u=>({...u,portrait:u.side==='P'?SL.portraitOf(SAVE,u.id):null})):[];
 // Battle backdrop: one per leg of the Discard, the Deuce's arena for stage 20.
 const BG=ENC?SL.stageBg(STAGE):null;
@@ -673,7 +673,7 @@ function holdSnd(n,o){sndQ.push([n,o]);clearTimeout(sndT);sndT=setTimeout(letSnd
 function letSnd(){clearTimeout(sndT);const q=sndQ;sndQ=[];q.forEach(([n,o])=>SND.play(n,o))}
 function init(){
   $('speedBtn').textContent=`Enemy cards: ${SPEED}`;
-  if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');snd('shuffle')}
+  if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');SND.fight();snd('shuffle')}
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
      pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
@@ -1484,7 +1484,7 @@ function checkEnd(){
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
     const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
       <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
-      <div class="row2"><a class="btn${win?' main':''}" href="suitless.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again">${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
+      <div class="row2"><a class="btn${win?' main':''}" href="home.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again">${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
     if(post.length)STORY.play(post,SAVE,show);else show();
@@ -1535,7 +1535,7 @@ function dungeonEnd(win,boss){
   const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Victory</h2><div class="sub">${boss.name} ${SL.ENEMIES[boss.sk].end||'falls'}. ${D.n}: cleared.</div>
     <div class="rws"><div class="rwl">${R.first?`<b>${SL.COMPANIONS[D.who].n}’s own Legendary</b>, for the first win`:'<b>Rewards</b>'} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${rewardFace(R.card,R.first?'First win':'')}${rewardFace(R.extra,'Lucky find')}</div></div>
     ${R.first?'<div class="near">You can come back for shards and cards from this court. The fights on the way down change every time.</div>':''}
-    <div class="row2"><a class="btn" href="camp.html">Camp</a><a class="btn main" href="suitless.html#map">Continue</a></div></div></div>`};
+    <div class="row2"><a class="btn" href="camp.html">Camp</a><a class="btn main" href="home.html#map">Continue</a></div></div></div>`};
   then(show);
 }
 // The Grade button's pop-up, in a run: where you are and what you've picked up.

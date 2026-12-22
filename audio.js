@@ -8,6 +8,8 @@
    Settings are kept in localStorage 'suitless.sound'. Phones only allow sound after a tap, so nothing plays until the first one.
    Music goes through the same audio graph as the effects (not audio.volume, which iPhones ignore). */
 window.SND = (() => {
+  // A page inside the frame (suitless.html holds the game in one): use the frame holder's sound, which keeps playing across pages.
+  try { const P = parent !== window && parent.SL_SHELL && parent.SND; if (P) return P.inFrame(window); } catch (e) {}
   const KEY = 'suitless.sound', POS = 'suitless.musicAt';
   const DEF = { music: 0.6, sfx: 0.8, musicOn: true, sfxOn: true };
   let set = { ...DEF };
@@ -26,7 +28,8 @@ window.SND = (() => {
     levels(0);
     return ctx;
   }
-  const mVol = () => set.musicOn ? set.music : 0, sVol = () => set.sfxOn ? set.sfx : 0;
+  // Ears hear loudness on a curve, so the slider's position is squared: halfway sounds about half as loud.
+  const mVol = () => set.musicOn ? set.music ** 2 : 0, sVol = () => set.sfxOn ? set.sfx ** 2 : 0;
   function levels(t = 0.15) {
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -35,7 +38,9 @@ window.SND = (() => {
   }
 
   // The first tap anywhere starts sound (phones refuse it before that).
-  function wake() {
+  let tapDoc = document;   // the page last tapped (the frame's page, usually): the iPhone buzz has to happen there
+  function wake(e) {
+    if (e && e.target && e.target.ownerDocument) tapDoc = e.target.ownerDocument;
     graph(); if (!ctx) return;
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     ready = true;
@@ -48,6 +53,10 @@ window.SND = (() => {
     return bufs[name] ??= fetch(`sound/${name}.mp3`).then(r => { if (!r.ok) throw new Error(name); return r.arrayBuffer(); })
       .then(a => new Promise((ok, no) => graph().decodeAudioData(a, ok, no))).catch(() => { delete bufs[name]; return null; });
   }
+  // Called on the page before (the map, when a fight is tapped): the next page then finds the files already downloaded.
+  function warm(name) { if (!AC) return; if (name && set.musicOn) fetch(`sound/mus-${name}.mp3`).catch(() => {}); if (set.sfxOn) FIGHT.forEach(n => fetch(`sound/sfx-${n}.mp3`).catch(() => {})); }
+  // The sounds every fight uses, fetched as soon as a fight opens so the first hit isn't late.
+  const FIGHT = ['shuffle', 'turn', 'select', 'play', 'set', 'discard', 'end-turn', 'chain', 'chain-break', 'meter', 'ultimate', 'trigger', 'hit-physical', 'hit-fire', 'hit-water', 'hit-earth', 'hit-lightning', 'block', 'heal', 'status-bad', 'status-good', 'enemy-fall', 'ally-fall'].filter(n => n !== 'select');
   function preload(names) { if (AC) names.forEach(n => load(n.includes('-') && /^(sfx|sting|mus)-/.test(n) ? n : 'sfx-' + n)); }
   // One card can set off a hit, a status, a chain link and a full meter at once: the same sound twice within 80 ms plays once,
   // and no more than 4 start within 150 ms, so a big turn doesn't turn into noise.
@@ -92,16 +101,24 @@ window.SND = (() => {
     if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return;
     const l = document.createElement('label'), i = document.createElement('input');
     i.type = 'checkbox'; i.setAttribute('switch', ''); l.setAttribute('aria-hidden', 'true'); l.style.display = 'none';
-    l.addEventListener('click', e => e.stopPropagation()); l.appendChild(i); document.head.appendChild(l); l.click(); l.remove();
+    l.addEventListener('click', e => e.stopPropagation()); l.appendChild(i); (tapDoc.head || document.head).appendChild(l); l.click(); l.remove();
   }
 
   // A soft tap for buttons on pages that ask for it (SND.taps()). Anything inside [data-quiet] stays silent.
   let taps = false;
-  addEventListener('click', e => {
-    if (!taps) return;
-    const b = e.target.closest('button,.btn,a,[role=button],[data-tap]');
+  const tapper = on => e => {
+    if (!on()) return;
+    const b = e.target.closest && e.target.closest('button,.btn,a,[role=button],[data-tap]');
     if (b && !b.closest('[data-quiet]') && !b.disabled) play('tap');
-  }, true);
+  };
+  addEventListener('click', tapper(() => taps), true);
+  // A page in the frame: its taps wake the sound and can make the tap sound; each page turns its own taps on.
+  function inFrame(win) {
+    let mine = false;
+    ['pointerdown', 'keydown', 'touchend'].forEach(ev => win.addEventListener(ev, wake, { capture: true, passive: true }));
+    win.addEventListener('click', tapper(() => mine), true);
+    return { ...api, taps: (on = true) => { mine = on; } };
+  }
 
   /* ---------- music ---------- */
   // Fetched whole and played from memory: works offline and on iPhones (which won't stream audio from the offline copy).
@@ -148,7 +165,12 @@ window.SND = (() => {
   function carried(name) { try { const c = JSON.parse(sessionStorage.getItem(POS) || 'null'); return c && c.n === name && Date.now() - c.at < 60000 ? c.t : 0; } catch (e) { return 0; } }
   addEventListener('pagehide', () => { if (el && track) try { sessionStorage.setItem(POS, JSON.stringify({ n: track, t: el.currentTime, at: Date.now() })); } catch (e) {} });
   // A phone in a pocket: stop the music while the page is hidden.
-  document.addEventListener('visibilitychange', () => { if (!el) return; if (document.hidden) el.pause(); else if (track && ready) el.play().catch(() => {}); });
+  // Back to the tab: wake the sound again (no tap needed once this visit has had one) and carry on with the music.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (el) el.pause(); return; }
+    if (ready && ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (el && track && ready && set.musicOn) el.play().catch(() => {});
+  });
 
   async function sting(name) {
     want = null; await fadeOut(0.3);
@@ -163,15 +185,21 @@ window.SND = (() => {
 .snd-box .sx{background:none;border:0;color:#efe6d2;font-size:1.2rem;width:44px;height:44px;cursor:pointer}
 .snd-box .sr{display:grid;grid-template-columns:5.2rem 1fr 4.2rem;align-items:center;gap:10px;padding:10px 16px}
 .snd-box .sr span{font-weight:600}
-.snd-box input[type=range]{width:100%;accent-color:#e6c27a;height:44px;margin:0}
+.snd-box input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+.snd-box input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#9c7a32,#f3d27e) 0 0/var(--p,50%) 100% no-repeat,#2c3630}
+.snd-box input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#f3d27e;border:2px solid #1a1408;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.snd-box input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#2c3630}
+.snd-box input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:linear-gradient(90deg,#9c7a32,#f3d27e)}
+.snd-box input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#f3d27e;border:2px solid #1a1408}
 .snd-box input[type=range]:disabled{opacity:.35}
+.snd-box input[type=range]:focus{outline:none}.snd-box input[type=range]:focus-visible{outline:2px solid #f3d27e;outline-offset:2px;border-radius:8px}
 .snd-box .tg{height:40px;border-radius:20px;border:1px solid #6b5a33;background:#1d2620;color:#cfc6b2;font-weight:700;cursor:pointer}
 .snd-box .tg[aria-pressed=true]{background:#e6c27a;color:#1a1408;border-color:#e6c27a}
 .snd-box .sa{display:block;width:calc(100% - 32px);margin:8px 16px 16px;height:44px;border-radius:10px;border:1px solid #6b5a33;background:#1d2620;color:#efe6d2;font-weight:600;cursor:pointer}`;
   let box = null;
   function row(k, label) {
     const on = set[k + 'On'];
-    return `<div class="sr"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(set[k] * 100)}" data-v="${k}" aria-label="${label} volume"${on ? '' : ' disabled'}><button class="tg" data-t="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`;
+    return `<div class="sr"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(set[k] * 100)}" style="--p:${Math.round(set[k] * 100)}%" data-v="${k}" aria-label="${label} volume"${on ? '' : ' disabled'}><button class="tg" data-t="${k}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`;
   }
   function fill() {
     const all = set.musicOn || set.sfxOn;
@@ -195,12 +223,13 @@ window.SND = (() => {
       });
       box.addEventListener('input', e => {
         const k = e.target.dataset?.v; if (!k) return;
-        set[k] = e.target.value / 100; keep(); levels(0.05);
+        set[k] = e.target.value / 100; e.target.style.setProperty('--p', e.target.value + '%'); keep(); levels(0.05);
       });
       box.addEventListener('change', e => { if (e.target.dataset?.v === 'sfx') play('tap'); });   // a sample at the new level
     }
     fill(); box.showModal();
   }
 
-  return { music, play, sting, preload, open, taps: (on = true) => { taps = on; }, now: () => ({ track, playing: !!el && !el.paused, ctx: ctx && ctx.state }), settings: () => ({ ...set }) };
+  const api = { music, play, sting, preload, warm, fight: () => preload(FIGHT.concat('sting-win', 'sting-lose')), open, taps: (on = true) => { taps = on; }, now: () => ({ track, playing: !!el && !el.paused, ctx: ctx && ctx.state }), settings: () => ({ ...set }) };
+  return { ...api, inFrame };
 })();

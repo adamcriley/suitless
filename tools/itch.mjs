@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import zlib from 'node:zlib';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TOP = ['index.html', 'suitless.html', 'battle.html', 'camp.html', 'shop.html', 'ending.html',
+const TOP = ['index.html', 'suitless.html', 'home.html', 'battle.html', 'camp.html', 'shop.html', 'ending.html',
   'audio.js', 'courts.js', 'dungeons.js', 'data.js', 'story-courts.js', 'story.js', 'offline.js', 'sw.js', 'logo.webp'];
 const DIRS = ['fonts', 'art', 'sound'];
 

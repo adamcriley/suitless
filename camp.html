@@ -151,7 +151,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 </head>
 <body>
 <div class="wrap" id="app">
-  <header><a class="back" id="backMap" href="suitless.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
+  <header><a class="back" id="backMap" href="home.html#map">← Map</a><h1>Camp</h1><span class="ver" id="shards"></span></header>
   <div id="body"></div>
 </div>
 <script src="courts.js"></script>
@@ -166,7 +166,7 @@ const SL=window.SL,$=id=>document.getElementById(id);
 document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}</style>`);
 const save=SL.load();
 // Opened from the world map (camp.html#world): "← Map" goes back there (B-061).
-if(location.hash==='#world')$('backMap').href='suitless.html#world';
+if(location.hash==='#world')$('backMap').href='home.html#world';
 // Planned skill trees (from the plan doc). Trees unlock after stage 20; this is a preview only.
 const PLAN={
  hero:{br:[['Steel','Marked payoffs, heavier physical cards'],['Affinity','Deepens your starting suit, then opens a second suit'],['Borrowed','Copies one unlocked companion skill at the same tier']],ult:['Joker’s Gambit','Full House','New Deal']},
@@ -509,7 +509,7 @@ function skillPane(){
     <div class="br"><b>Capstone: choose an ultimate</b>${p.ult.join(' · ')}</div></div>`;
 }
 function render(){
-  if(!save){$('body').innerHTML=`<div class="empty">No game in progress.<br><br><a class="btn main" href="suitless.html" style="display:inline-grid;place-items:center;text-decoration:none">Start a new game</a></div>`;return}
+  if(!save){$('body').innerHTML=`<div class="empty">No game in progress.<br><br><a class="btn main" href="home.html" style="display:inline-grid;place-items:center;text-decoration:none">Start a new game</a></div>`;return}
   if(!chars().includes(UI.who))UI.who='hero';
   $('shards').textContent=`${save.shards} shards`;
   const col=SL.SUITS[info(UI.who).suit].col;

@@ -1,4 +1,4 @@
-// Offline play, part 2: runs on the title and map page (suitless.html). Part 1 is sw.js.
+// Offline play, part 2: runs on the title and map page (home.html, inside suitless.html's frame). Part 1 is sw.js.
 // - start(): turns offline play on, then checks for a new version and offers a reload when there is one.
 // - saveAll(): downloads every picture, for "Save for offline play" in the map's menu. Without it, pictures are kept as they're seen.
 // On this computer (localhost, Live Server) it stays off, so you always see your latest edits.

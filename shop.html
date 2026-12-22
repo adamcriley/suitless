@@ -58,7 +58,7 @@ h2{margin:6px 0 0;font-size:16px}
 </head>
 <body>
 <div class="wrap">
-  <header><a class="back" href="suitless.html#map">← Map</a><h1>Market</h1><a class="back" href="camp.html">Camp</a></header>
+  <header><a class="back" href="home.html#map">← Map</a><h1>Market</h1><a class="back" href="camp.html">Camp</a></header>
   <div id="body" style="display:flex;flex-direction:column;gap:12px"></div>
 </div>
 <script src="courts.js"></script>
@@ -76,7 +76,7 @@ let toast='';
 const face=k=>`<button type="button" class="face" data-zoom="${k}" aria-label="View ${SL.CARDS[k].n}">${SL.cardFace(k)}</button>`;
 const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
 function render(){
-  if(!save){$('body').innerHTML='<div class="empty">No game in progress.<br><br><a class="back" href="suitless.html">Start a new game</a></div>';return}
+  if(!save){$('body').innerHTML='<div class="empty">No game in progress.<br><br><a class="back" href="home.html">Start a new game</a></div>';return}
   const st=COURT?SL.courtStock(save,COURT):SL.stock(save),free=COURT&&SL.FREEBIE[COURT],price=k=>COURT?SL.courtPrice(k):SL.PRICE[SL.CARDS[k].r];
   $('body').innerHTML=`<div class="bar"><span><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE} shards</button></div>
     <p class="hint">A pack holds 3 cards, at least one Rare or better. ${COURT?'This market always has the court’s own cards.':'New cards arrive each time you clear a new stage. Every market on the road sells the same stock.'}</p>
