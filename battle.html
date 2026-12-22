@@ -115,6 +115,13 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 @keyframes ufl{0%{opacity:0}12%{opacity:1}70%{opacity:.8}100%{opacity:0}}
 @keyframes usw{0%{opacity:0;transform:translateX(-40%) scale(1.4)}18%{opacity:1;transform:translateX(0) scale(1)}75%{opacity:1;transform:translateX(4%)}100%{opacity:0;transform:translateX(30%)}}
 @media(prefers-reduced-motion:reduce){.ultfx .uf,.ultfx .un{animation:fadeout 1.5s linear forwards}}
+/* The guided first fights: a gold ring on what to tap and a one-line hint (guide()). */
+.gring{position:fixed;z-index:45;pointer-events:none;border:3px solid var(--gold);border-radius:12px;box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 18px 4px rgba(243,210,126,.55);animation:gpulse 1.3s ease-in-out infinite}
+@keyframes gpulse{50%{box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 28px 10px rgba(243,210,126,.85);transform:scale(1.04)}}
+.gtip{position:fixed;z-index:46;width:min(290px,calc(100vw - 20px));background:#0b100d;border:1px solid var(--gold);border-radius:10px;padding:9px 12px 7px;box-shadow:0 10px 26px rgba(0,0,0,.7);font:15px/1.35 system-ui,sans-serif;color:#f1ead8}
+.gtip p{margin:0}.gtip .gr{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:#a99f86}
+.gtip button{background:none;border:0;color:#c9bfa6;font:12px system-ui,sans-serif;text-decoration:underline;padding:8px 0 4px 12px;min-height:32px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gring{animation:none}}
 @keyframes fadeout{80%{opacity:1}100%{opacity:0}}
 .trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{position:relative;width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
 .rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
@@ -1908,6 +1915,7 @@ function render(){
   paintPv();
   $('endBtn').disabled=!mine;
   if(UI.sheet==='log')fillSheet();
+  guide();
 }
 
 // Press and hold a character to see their statuses, even when the picked card could target them.
@@ -1973,6 +1981,90 @@ function zoom(id){
     <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
+// ---------- The guided first fights (1.0, Adam, 22 December 2026) ----------
+// New characters get pointers on stages 1, 2 and 5 until each is won: a gold ring on what to tap and a short hint.
+// Nothing is locked: every other tap still works. "Skip guide" turns it off for this character (save.guide = 0).
+// Characters made before this have guide 0 (fix() in data.js), so existing players never see it.
+// Each step: k (shown once per fight), el (what the ring goes round), near (what the bubble sits by, if not el), t (the hint), tap (any tap moves past it;
+// otherwise the step ends when the thing is done, which guideStep notices).
+const GUIDED=[0,1,4];
+const GD={on:!!(SAVE&&SAVE.guide&&ENC&&!DAILY&&!RUN&&GUIDED.includes(STAGE)&&!SL.isDone(SAVE,STAGE)&&!window.NODRAW&&!window.SLFAST),done:new Set(),cur:null};
+const gq=s=>document.querySelector(s);
+function guideStep(){
+  const a=active(),mine=a&&a.side==='P'&&!S.busy&&!S.over,d=k=>GD.done.has(k),foes=alive('E');
+  if(S.over||!S.round||$('sheet')||$('zoom')||$('stpop')||UI.gradeOpen||UI.chainOpen||UI.menuOpen)return null;
+  const hand=mine?a.hand.map((id,i)=>({id,i,c:C[id],ok:!blocker(a,i)})):[];
+  const pick=mine&&S.sel!=null?C[a.hand[S.sel]]:null;
+  const aimAt=pick&&pick.t!=='reaction'&&pick.tg==='enemy'?[...targets(pick,'P')].sort((x,y)=>x.hp-y.hp)[0]:null;
+  const fig=u=>`.fig[data-unit="${u.id}"]`,lab=u=>[fig(u),`.lab[data-unit="${u.id}"]`],card=i=>`#hand [data-card="${i}"]`;
+  if(mine&&a.played)['aim','pick'].forEach(k=>GD.done.add(k));
+  if(mine&&a.reaction)GD.done.add('set');
+  if(GD.cur&&GD.cur.k==='ult'&&!ultReady())GD.done.add('ult');
+  if(STAGE===0){
+    if(!mine)return a&&a.side==='E'&&!d('foe')?{k:'foe',el:'#pv',t:'The enemy plays its cards here. Tap anywhere to hurry it along.',tap:1}:null;
+    if(S.round===2&&!a.played&&!d('refill'))return{k:'refill',el:'#erow .me',t:'Energy refills every round and grows by 1, up to 10.',tap:1};
+    if(!d('aim')){
+      if(aimAt)return{k:'aim',el:fig(aimAt),near:lab(aimAt),t:`${pick.n} is picked. Tap the ${aimAt.name} to play it.`};
+      const at=hand.find(h=>h.ok&&h.c.t!=='reaction'&&h.c.tg==='enemy');
+      if(at)return{k:'pick',el:card(at.i),t:'Tap an attack card to pick it.'};
+    }
+    if(a.played&&S.pool.P.cur>0&&hand.some(h=>h.ok)&&!d('energy'))return{k:'energy',el:'#erow .me',t:'These dots are your energy. Each card costs some (the number on its corner). Play another if you can.',tap:1};
+    if(a.played&&!hand.some(h=>h.ok)&&!d('end'))return{k:'end',el:'#endBtn',t:'Nothing left you can play. Tap End turn.'};
+    return null;
+  }
+  if(STAGE===1){
+    if(!mine)return null;
+    if(S.round===1&&!a.played&&!d('order'))return{k:'order',el:'#init',t:'This row is the turn order. The number on each character in the battle matches it.',tap:1};
+    const rx=hand.find(h=>h.ok&&h.c.t==='reaction');
+    if(rx&&!a.reaction&&!d('set')){
+      if(S.view===rx.i&&gq('#goBtn'))return{k:'set',el:'#goBtn',near:'#pv',t:'Tap Set. It waits face-down and blocks the next hit on you.'};
+      return{k:'set',el:card(rx.i),t:'This card is a reaction. Tap it to pick it.'};
+    }
+    if(aimAt&&foes.length>1&&!d('focus'))return{k:'focus',el:fig(aimAt),near:lab(aimAt),t:`Two enemies: finish one first, so fewer hits come back. The ${aimAt.name} has the least health.`,tap:1};
+    if(onNow(a).some(x=>!x.good)&&!d('status'))return{k:'status',el:`.lab[data-unit="${a.id}"]`,t:'That icon is a status. Tap anyone to see what theirs do.',tap:1};
+    return null;
+  }
+  if(STAGE===4){
+    if(!mine)return null;
+    const ally=side('P').find(u=>u.id!=='hero');
+    if(S.round===1&&!a.played&&!d('ally')&&ally)return{k:'ally',el:'#init',t:`${ally.name} fights with you now. Each of you plays from your own hand on your own turn.`,tap:1};
+    if(!d('chain'))return{k:'chain',el:'#chainBtn',t:'Play a card with each of you, one after another, to build a chain. At ×3 attacks deal +2; at ×5, +4.',tap:1};
+    if(ultReady()&&!d('ult')){
+      if(S.view==='ult'&&gq('#goBtn'))return{k:'ult',el:'#goBtn',near:'#pv',t:'Tap Use. It costs no energy and empties the meter.'};
+      return{k:'ult',el:'#hand [data-ult]',t:'The meter is full! Tap your ultimate to pick it.'};
+    }
+    if(S.chain.n>=3&&!d('three'))return{k:'three',el:'#chainBtn',t:'Chain ×3: attacks now deal +2.',tap:1};
+    if(S.chain.n>0&&!a.played&&S.chain.last!==a.id&&!d('break'))return{k:'break',el:'#endBtn',t:`If ${shortName(a)} ends the turn without playing a card, the chain breaks.`,tap:1};
+    if(S.meter>0&&!ultReady()&&!d('meter'))return{k:'meter',el:'#hand [data-ult]',t:`Your ultimate. Each new chain link charges it; at ${METER} it's free to use.`,tap:1};
+  }
+  return null;
+}
+let gdT=0;
+function guide(){
+  if(!GD.on)return;
+  const st=guideStep(),el=st&&gq(st.el);
+  GD.cur=el?st:null;
+  clearInterval(gdT);
+  if(!el){['gring','gtip'].forEach(id=>{const x=$(id);if(x)x.remove()});return}
+  if(!$('gring'))document.body.insertAdjacentHTML('beforeend','<div class="gring" id="gring" aria-hidden="true"></div><div class="gtip" id="gtip" role="status"><p></p><div class="gr"><span>Guide</span><button id="gdSkip" type="button">Skip guide</button></div></div>');
+  const tip=$('gtip'),tp=tip.querySelector('p');tip.dataset.k=st.k;if(tp.textContent!==st.t)tp.textContent=st.t;
+  const place=()=>{const e=gq(st.el);if(!e)return;const q=e.getBoundingClientRect(),g=$('gring'),w=innerWidth;if(!g)return;
+    g.style.cssText=`left:${q.left-5}px;top:${q.top-5}px;width:${q.width+10}px;height:${q.height+10}px`;
+    const r=[e,...[].concat(st.near||[]).map(gq).filter(Boolean)].map(x=>x.getBoundingClientRect()).reduce((a,b)=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)}));
+    r.width=r.right-r.left;   // near: the bubble keeps clear of these too (the card's text, a character's label)
+    const h=tip.offsetHeight,tw=tip.offsetWidth,x=Math.max(10,Math.min(w-tw-10,r.left+r.width/2-tw/2));
+    const y=r.top-h-14>8?r.top-h-14:Math.min(innerHeight-h-8,r.bottom+14);
+    tip.style.left=x+'px';tip.style.top=y+'px'};
+  requestAnimationFrame(place);gdT=setInterval(place,400);
+}
+// Any tap moves past a "tap" step; End turn ends the End turn step; Skip guide turns the guide off for this character.
+document.addEventListener('click',e=>{
+  if(!GD.on)return;
+  if(e.target.closest('#gdSkip')){e.stopPropagation();GD.on=false;SAVE.guide=0;SL.store(SAVE);guide();['gring','gtip'].forEach(id=>{const x=$(id);if(x)x.remove()});clearInterval(gdT);return}
+  if(GD.cur&&(GD.cur.tap||GD.cur.k==='end'&&e.target.closest('#endBtn')))GD.done.add(GD.cur.k);
+  if(e.target.closest('#gtip')){e.stopPropagation();guide()}
+},true);
+addEventListener('resize',()=>GD.on&&guide());
 window.SLB={get S(){return S},ULT,knows,ultOf,edges,opens,scorches,kinOf,remotes,REMOTE,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
 if(ENC)init();
 }
