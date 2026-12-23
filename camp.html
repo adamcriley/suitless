@@ -23,7 +23,21 @@ h2{margin:6px 0 0;font-size:15px;font-weight:650;display:flex;justify-content:sp
 h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .box{background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .partyrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.pchip[data-outfit]{padding:0 12px}.pchip.shut{opacity:.5;cursor:default}.zt .fl b{color:var(--gold);font-size:inherit}
+.stage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 8px 8px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.55),rgba(15,21,18,.15) 45%,rgba(15,21,18,.85)),url(art/backgrounds/bg-camp.webp) 40% 80%/cover}
+.spot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:190px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0}div.spot{cursor:default}
+.spot img{height:150px;width:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.7))}
+.sn{display:flex;flex-direction:column;align-items:center;padding:3px 8px;border-radius:8px;background:rgba(10,14,12,.75);border-bottom:2px solid var(--sc);line-height:1.2}.sn b{font-size:14px}.sn span{font-size:11px;color:var(--dim)}.sn .jnew{margin:0}
+.spot.none{justify-content:center;border:1px dashed var(--line);border-radius:10px;background:rgba(10,14,12,.5)}.spot.none span{font-size:12px;color:var(--dim);text-align:center;padding:0 6px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.rtile{display:flex;align-items:stretch;gap:8px;padding:6px 8px 6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--felt);text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.rtile img{width:56px;height:84px;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);flex:none}
+.rt{display:flex;flex-direction:column;gap:1px;min-width:0}.rt b{font-size:15px}.rt b .jnew{margin:0 0 0 6px}.rc{font-size:12px;color:var(--sc)}.rr{font-size:12px;color:var(--dim);line-height:1.3}.rs{margin-top:auto;font-size:11px;color:var(--dim)}
+.rtile[aria-pressed=true]{border-color:var(--gold);background:#2a2512}.rtile[aria-pressed=true] .rs{color:var(--gold)}
+.hint.warn{color:#ffb4a8}
+.ogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:700px){.ogrid{grid-template-columns:repeat(6,1fr)}}
+.otile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,#24302a,var(--felt) 70%);cursor:pointer;color:var(--ink);font:inherit;text-align:center}
+.otile img{height:110px;width:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1)}.otile b{font-size:12px;font-weight:600;line-height:1.25}.otile span{font-size:11px;color:var(--dim);line-height:1.25}
+.otile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.otile.shut{cursor:default}.otile.shut img{filter:brightness(.35) saturate(.3)}.otile .ck{color:var(--gold)}.zt .fl b{color:var(--gold);font-size:inherit}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:14px}
 .pchip[aria-pressed=true]{border-color:var(--gold);background:#2a2512}
 .pchip.fixed{cursor:default}
@@ -34,8 +48,8 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .row .th .cf>:not(img){display:none}
 .hint{font-size:12px;color:var(--dim);margin:4px 0 0}
 .chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.ch{flex:1 0 auto;min-width:150px;max-width:240px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--felt);cursor:pointer;text-align:left;min-height:52px}
-.ch b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.ch{white-space:nowrap}.ch span span{font-size:12px;color:var(--dim)}
+.ch{flex:1 1 0;min-width:0;max-width:240px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--felt);cursor:pointer;text-align:left;min-height:52px}
+.ch>span{min-width:0}.ch b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.ch{white-space:nowrap}.ch span span{display:block;font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .ch[aria-pressed=true]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc);background:var(--felt2)}
 .ch .bad{color:#ff9a8f}
 .partyp{display:flex;flex-direction:column;gap:10px}
@@ -108,6 +122,8 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .dstats:not(.on){display:none}
 .dstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .dacts,.slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.dacts .small,.slots .small{margin-left:0}
+.pname{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pname label{font-size:13px;color:var(--dim)}.pname input{flex:1;min-width:120px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);color:var(--ink);font:inherit;font-size:16px;padding:0 10px}.pname .small{margin:0;min-height:40px}
+.slot{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slots>span{font-size:13px;color:var(--dim);margin-right:2px}
 .slot{min-height:40px;padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.1}.slot span{font-size:11px;font-weight:400;color:var(--dim)}.slot:disabled{opacity:.4;cursor:default}.slot.saving{border-color:var(--gold)}
 .small.on{border-color:var(--gold);color:var(--gold)}
@@ -231,12 +247,31 @@ function av(id){const i=info(id);return `<span class="av" style="--sc:${SL.SUITS
 // The hero's outfits (data.js OUTFITS): one per King beaten and one for the finale. Shown once the courts are open.
 function outfitHTML(){
   if(save.cleared<20||!SL.OUTFITS_READY)return '';
-  const on=SL.outfitOf(save),chip=(id,n,open,hint)=>`<button class="pchip${open?'':' shut'}" data-outfit="${id}" aria-pressed="${(on||'')===id.toLowerCase()}" ${open?'':'disabled'} title="${hint}">${n}${(on||'')===id.toLowerCase()?' <span class="ck">✓</span>':''}</button>`;
-  return `<h2>Outfit<small>${SL.esc(save.hero.name)}</small></h2><div class="box"><div class="partyrow">${chip('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>chip(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div><p class="hint">${SL.OUTFITS.every(o=>SL.outfitOpen(save,o))?'Every outfit is yours.':'Each King you beat gives an outfit from that court, and the finale one more.'}</p></div>`;
+  // One tile per outfit with the hero wearing it (art/sprites), so you can see the look before choosing. Locked ones show dimmed with how to get them.
+  const on=SL.outfitOf(save)||'',girl=save.hero.gender==='girl'?'-girl':'';
+  const tile=(id,n,open,hint)=>{const k=id.toLowerCase(),sel=on===k;
+    return `<button class="otile${open?'':' shut'}" data-outfit="${id}" aria-pressed="${sel}" ${open?'':'disabled'} aria-label="${n}${open?'':`: ${hint}`}"><img src="art/sprites/hero${girl}${k?'-'+k:''}.webp" alt="" loading="lazy"><b>${n}${sel?' <span class="ck">✓</span>':''}</b>${open?'':`<span>${hint}</span>`}</button>`};
+  return `<h2>Outfit<small>${SL.esc(save.hero.name)}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
 }
+// What each companion does, in a few words, for the Party tab (display only).
+const ROLE={maren:'Heals the party and Soaks enemies',ash:'Big fire hits; sets enemies Burning',brannoc:'Tough; blocks, Roots, hits back harder',vesper:'Fast; hits harder as the chain grows',
+  lark:'Inspires allies so their cards cost less',morrow:'Hexes enemies and drains them to heal you',tamsin:'Rigs enemies so their attacks backfire',rowan:'Gives Barkskin, then turns it into damage'};
+const pointsFor=id=>SL.SKILLS[id]&&SL.skillPoints(save)>SL.treeCost(SL.treeOf(save,id));
 function partyHTML(){
-  const chips=save.recruits.map(id=>{const on=save.party.includes(id);return `<button class="pchip" data-party="${id}" aria-pressed="${on}">${av(id)}${SL.COMPANIONS[id].n}${on?' <span class="ck">✓</span>':''}</button>`}).join('');
-  return `<h2>Party<small>${save.party.length}/2 companions</small></h2><div class="box"><div class="partyrow"><span class="pchip fixed">${av('hero')}${SL.esc(save.hero.name)} <span class="ck">always</span></span>${chips||'<span class="hint">Companions join at stages 5, 10, 15 and 20.</span>'}</div>${save.recruits.length>2?'<p class="hint">Tap to choose who travels with you.</p>':''}${SL.DEV?devHTML():''}</div>`;
+  // The three travellers stand by the fire as full figures; below, every companion has a tile. Tap either to bring someone along or leave them at camp.
+  const fig=id=>id==='hero'?SL.heroImg(save):SL.COMPANIONS[id].img||SL.portraitOf(save,id);
+  const role=id=>id==='hero'?(SL.heroSuits(save).length>1?'Plays two suits’ cards':'Plays any card of your suit'):ROLE[id]||'';
+  const dot=id=>pointsFor(id)?'<i class="jnew" aria-label="Skill points to spend"></i>':'';
+  const slot=id=>{const i=info(id),col=SL.SUITS[i.suit].col;
+    return `<${id==='hero'?'div':'button'} class="spot" ${id==='hero'?'':`data-party="${id}" aria-label="${i.n}: leave at camp"`} style="--sc:${col}"><img src="${fig(id)}" alt=""><span class="sn"><b>${id==='hero'?SL.esc(i.n):i.n}</b>${dot(id)}<span>${i.cls}</span></span></${id==='hero'?'div':'button'}>`};
+  const empty=`<div class="spot none"><span>${save.recruits.length>save.party.length?'Choose a companion below':'Empty'}</span></div>`;
+  const tile=id=>{const i=info(id),su=SL.SUITS[i.suit],on=save.party.includes(id);
+    return `<button class="rtile" data-party="${id}" aria-pressed="${on}" style="--sc:${su.col}"><img src="${fig(id)}" alt="" loading="lazy"><span class="rt"><b>${i.n}${dot(id)}</b><span class="rc">${su.g} ${su.n} ${i.cls}</span><span class="rr">${role(id)}</span><span class="rs">${on?'✓ Travelling':'At camp'}</span></span></button>`};
+  const toast=UI.tab==='party'&&UI.toast?`<p class="hint warn" role="status">${UI.toast}</p>`:'';
+  return `<h2>Travelling<small>${save.party.length}/2 companions</small></h2>
+    <div class="stage">${slot('hero')}${save.party.map(slot).join('')}${save.party.length<2?empty:''}${save.party.length<1?empty:''}</div>${toast}
+    ${save.recruits.length?`<h2>Companions<small>tap to bring along or leave at camp</small></h2><div class="roster">${save.recruits.map(tile).join('')}</div>`:'<p class="hint">Companions join at stages 5, 10, 15 and 20.</p>'}
+    ${SL.DEV?`<div class="box">${devHTML()}</div>`:''}`;
 }
 // Test only (localhost): recruit a court companion before their court exists. Friends never see this.
 function devHTML(){
@@ -292,7 +327,8 @@ function drawerHTML(){
   const rows=Object.entries(d).filter(([,v])=>v>0).sort((a,b)=>SL.CARDS[a[0]].c-SL.CARDS[b[0]].c||SL.CARDS[a[0]].n.localeCompare(SL.CARDS[b[0]].n));
   const list=rows.length?rows.map(([k,v])=>{const c=SL.CARDS[k];return `<div class="row"><button class="th" data-card="${k}" aria-label="View ${c.n}">${SL.cardFace(k)}</button><div class="nm">${c.n}<span>${c.c} energy · ${c.t} · ${c.r}</span></div><button class="pm" data-rm="${k}" aria-label="Remove one ${c.n}">−</button><span class="cnt">${v}</span><button class="pm" data-add="${k}" aria-label="Add one ${c.n}" ${canAdd(id,k)?'':'disabled'}>+</button></div>`}).join(''):'<div class="rule">The deck is empty.</div>';
   const pre=(save.presets[id]||[null,null,null]);
-  const slots=[0,1,2].map(i=>{const p=pre[i];return `<button class="slot${UI.saving?' saving':''}" data-slot="${i}" ${!p&&!UI.saving?'disabled':''}>${UI.saving?'Save to ':''}${i+1}<span>${p?`${size(p)} cards`:'empty'}</span></button>`}).join('');
+  const nmz=(save.pnames[id]||[]),naming=UI.naming&&UI.naming.who===id;
+  const slots=[0,1,2].map(i=>{const p=pre[i];return `<button class="slot${UI.saving?' saving':''}" data-slot="${i}" ${!p&&!UI.saving?'disabled':''}>${UI.saving?'Save to ':''}${p&&nmz[i]?SL.esc(nmz[i]):i+1}<span>${p?`${size(p)} cards`:'empty'}</span></button>`}).join('');
   return `<aside class="deckp${UI.drawer?' open':''}" aria-label="${nm(id)}’s deck">${snackHTML()}
     <button class="dhead" id="drawerBtn" aria-expanded="${!!UI.drawer}"><span class="dt"><b>${nm(id)}’s deck</b><span class="${bad?'bad':''}">${S.n}/${MAX} cards · avg cost ${S.avg.toFixed(1)}${bad?` · needs ${MIN}–${MAX}`:''}</span></span><span class="chev" aria-hidden="true">${UI.drawer?'▾':'▴'}</span></button>
     <div class="dbody">
@@ -302,6 +338,7 @@ function drawerHTML(){
       <div class="rule ${lg>LEG?'bad':'ok'}"><b>${lg} / ${LEG}</b>legendaries · max ${COPIES} each</div></div>
       <div class="dacts"><button class="small" id="statsBtn" aria-expanded="${!!UI.stats}">${UI.stats?'Hide stats':'Stats'}</button><button class="small" id="autoBuild">Recommended build</button><button class="small" id="resetDeck">Reset to starter</button>${UI.undo&&UI.undo.who===id?'<button class="small" data-undo>Undo</button>':''}</div>
       <div class="slots"><span>Saved decks</span>${slots}<button class="small${UI.saving?' on':''}" id="saveMode">${UI.saving?'Cancel':'Save current'}</button></div>
+      ${naming?`<div class="pname"><label for="pnIn">Name slot ${UI.naming.i+1}</label><input id="pnIn" maxlength="14" autocomplete="off" placeholder="e.g. Boss fights" value="${SL.esc(nmz[UI.naming.i]||'')}"><button class="small" id="pnOk">Done</button></div>`:''}
       <div class="list">${list}</div>
     </div></aside>`;
 }
@@ -463,13 +500,17 @@ function discardBuild(id){
 // or take it back. Everything is free to change.
 function treePane(id){
   const K=SL.SKILLS[id],t=SL.treeOf(save,id),have=SL.skillPoints(save),left=have-SL.treeCost(t);
-  const at=UI.node&&UI.node.who===id?UI.node:null,col=SL.SUITS[info(id).suit].col;
+  let at=UI.node&&UI.node.who===id?UI.node:null;const col=SL.SUITS[info(id).suit].col;
   // state of a skill: got, next (can be learned now), poor (no points left) or shut (needs the one above)
   const state=(b,r)=>r<t.b[b]?'got':r>t.b[b]?'shut':left>0?'next':'poor',full=t.b.includes(3),U=SL.ultsOf(id);
   // i: which ultimate (the Suitless has two to choose from). swap: the other one is taken, so changing over is free.
   const capSt=i=>t.cap===i+1?'got':!full?'shut':t.cap?'swap':left>0?'next':'poor',say={got:'learned',next:'can be learned',poor:'no points left',shut:'locked',swap:'can be chosen instead'};
   const node=(b,r,k,st)=>`<button class="nd ${st}${at&&at.b===b&&at.r===r?' on':''}" data-node="${b},${r}" aria-label="${k.n}, ${say[st]}"><i aria-hidden="true">${st==='got'?'✓':st==='shut'?'🔒︎':r<0?'★':r+1}</i><span>${chosen(k,t)||k.n}</span></button>`;
-  let info2='<div class="nfo"><p>Tap a skill to see what it does.</p></div>';
+  // Nothing tapped yet: show the next skill that can be learned (else the capstone, else the first skill), so the box always says something useful.
+  if(!at){for(let b=0;b<3&&!at;b++)if(t.b[b]<3&&state(b,t.b[b])==='next')at={who:id,b,r:t.b[b]};
+    if(!at){const i=U.findIndex((_,i)=>capSt(i)==='next');if(i>=0)at={who:id,b:-1,r:-i-1}}
+    if(!at)at={who:id,b:0,r:Math.min(t.b[0],2)};UI.node=at}
+  let info2='';
   if(at){const cap=at.b<0,k=cap?U[-at.r-1]:K.br[at.b].sk[at.r],st=cap?capSt(-at.r-1):state(at.b,at.r);
     const why=st==='shut'?(cap?'Finish any branch first.':`Learn ${K.br[at.b].sk[at.r-1].n} first.`):st==='poor'?(have<SL.SKILLMAX?'No points left. The next one comes from beating a King.':'No points left. Take a skill back to free one.'):'';
     info2=`<div class="nfo"><div><b>${k.n}</b><small>${cap?`Capstone · an ultimate, used instead of ${K.first}`:`${K.br[at.b].n} · skill ${at.r+1} of 3`}</small></div><p>${SL.kwText(k.x)}</p>${UI.note?`<p class="why" role="status">${UI.note}</p>`:''}${k.pick?choices(k,t,st):''}
@@ -531,8 +572,10 @@ function render(){
   if(on){row.scrollLeft=slid;const l=on.offsetLeft-row.offsetLeft,r=l+on.offsetWidth;if(l<row.scrollLeft)row.scrollLeft=l;else if(r>row.scrollLeft+row.clientWidth)row.scrollLeft=r-row.clientWidth}
   // Keep the section you were looking at in the same place, even if one above it grew or shrank.
   if(UI.hold){const s=document.querySelector(`[data-sec="${UI.hold.sec}"]`);if(s)scrollBy(0,s.getBoundingClientRect().top-UI.hold.top);UI.hold=null}
-  if(UI.toast)UI.timer=setTimeout(()=>{UI.toast='';document.querySelector('.snack.msg')?.remove()},7000);
+  if(UI.toast)UI.timer=setTimeout(()=>{UI.toast='';document.querySelector('.snack.msg')?.remove();document.querySelector('.hint.warn')?.remove()},7000);
 }
+// Saved decks can be named (save.pnames[who][slot]); the box shows after saving to a slot.
+function nameSlot(){const n=UI.naming,v=($('pnIn')?.value||'').trim().slice(0,14);if(!n)return;const L=(save.pnames[n.who]??=[]);L[n.i]=v||null;UI.naming=null;SL.store(save);render()}
 function add(k){const id=UI.who,w=why(id,k);if(w){UI.toast=w;return}const d=deckOf(id);d[k]=(d[k]||0)+1;delete save.fresh[k];UI.toast='';SL.store(save)}
 // Adds a card, then offers to take one out. With no room, the card waits until you pick what it replaces.
 function addAndOffer(k){const id=UI.who,wait=needsSwap(id,k);if(!wait)add(k);if(!UI.toast){UI.sel=null;UI.drawer=false;UI.swap={k,wait};if(!outsFor(id,k).length)UI.swap=null}}
@@ -554,9 +597,10 @@ document.addEventListener('click',e=>{
   if(t.closest('#unfBtn')){hold(t);UI.unfound=!UI.unfound;render();return}
   if(t.closest('#clearNew')){save.fresh={};UI.first={};SL.store(save);render();return}
   if(t.closest('#statsBtn')){UI.stats=!UI.stats;render();return}
-  if(t.closest('#saveMode')){UI.saving=!UI.saving;render();return}
+  if(t.closest('#saveMode')){UI.saving=!UI.saving;UI.naming=null;render();return}
+  if(t.closest('#pnOk')){nameSlot();return}
   const sl=t.closest('[data-slot]');if(sl){const i=+sl.dataset.slot,P=(save.presets[UI.who]??=[null,null,null]);
-    if(UI.saving){P[i]={...deckOf(UI.who)};UI.saving=false;UI.toast=`Saved to slot ${i+1}.`}
+    if(UI.saving){P[i]={...deckOf(UI.who)};UI.saving=false;UI.toast=`Saved to slot ${i+1}.`;UI.naming={who:UI.who,i}}
     else if(P[i]){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const nd={};let miss=0;for(const [k,v] of Object.entries(P[i])){const n=SL.canUse(UI.who,k,save)?Math.min(v,avail(UI.who,k)):0;if(n>0)nd[k]=n;miss+=v-Math.max(0,n)}save.decks[UI.who]=nd;UI.toast=`Loaded slot ${i+1}.${miss?` ${miss} card${miss>1?'s are':' is'} in other decks, gone or no longer usable.`:''}`}
     SL.store(save);render();return}
   if(t.closest('#autoBuild')){UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};const b=autoBuild(UI.who);save.decks[UI.who]=b.deck;UI.toast=b.why;SL.store(save);render();return}
@@ -566,7 +610,7 @@ document.addEventListener('click',e=>{
   const dr=t.closest('[data-devrecruit]');if(dr&&SL.DEV){SL.recruitTest(save,dr.dataset.devrecruit);UI.toast=`${SL.COMPANIONS[dr.dataset.devrecruit].n} joined (test).`;render();return}
   const ofit=t.closest('[data-outfit]');if(ofit){save.outfit=ofit.dataset.outfit||null;SL.store(save);render();return}
   const p=t.closest('[data-party]');if(p){const id=p.dataset.party,i=save.party.indexOf(id);
-    if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
+    UI.toast='';if(i>=0)save.party.splice(i,1);else if(save.party.length<2)save.party.push(id);else UI.toast='Two companions max. Tap one to bench them first.';
     SL.store(save);render();return}
   const w=t.closest('[data-who]');if(w){UI.who=w.dataset.who;UI.sel=null;UI.toast='';render();return}
   // Journal (story.js): watch a scene again, then come back to the journal.
@@ -597,7 +641,7 @@ document.addEventListener('click',e=>{
     if(save.fresh[k]){delete save.fresh[k];SL.store(save);UI.toast='';render()}else paintDetail();return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='sortSel'){UI.sort=e.target.value;render()}if(e.target.id==='showSel'){UI.show=e.target.value;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(UI.sel||UI.swap)){const sw=UI.swap;UI.sel=null;UI.swap=null;sw?render():paintDetail()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pnIn'){nameSlot();return}if(e.key==='Escape'&&(UI.sel||UI.swap)){const sw=UI.swap;UI.sel=null;UI.swap=null;sw?render():paintDetail()}});
 render();
 if(window.SND){SND.music('camp');SND.taps()}
 }

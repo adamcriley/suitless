@@ -277,24 +277,38 @@ function homes(s, list){
   return out;
 }
 // The journal as HTML for camp. Entries new since the last visit get a gold dot; opening the journal marks them read.
+// The journal folds into its sections (Adam, 22 December 2026: one long list was too much on a phone). Unread entries also show in a New list at the top,
+// which stays for the rest of this visit even though opening the journal marks them read. Which sections are open is kept for the visit too.
+const newNow = new Set(), openNow = new Set();
 function journalHTML(s){
-  const c = ctx(s), fresh = new Set(unread(s).map(j => j.id)), list = open(s);
+  const c = ctx(s), list = open(s);
+  unread(s).forEach(j => newNow.add(j.id));
   s.jread = [...new Set([...(s.jread || []), ...list.map(j => j.id)])]; SL.store(s);
-  const dot = j => fresh.has(j.id) ? '<i class="jnew" aria-label="New"></i>' : '';
+  const isNew = j => newNow.has(j.id), dot = j => isNew(j) ? '<i class="jnew" aria-label="New"></i>' : '';
   const where = homes(s, list), btns = j => (where.get(j) || []).length ? `<div class="jscn">${where.get(j).map(id => `<button type="button" class="jplay" data-scene="${id}">▶ ${esc(SCENES[id].n)}</button>`).join('')}</div>` : '';
-  const secs = SECS.map(([k, title]) => { const es = list.filter(j => j.sec === k); if(!es.length) return '';
-    return `<section class="jsec"><h3>${title}</h3>${k === 'you'
+  const ent = (j, tag) => `<div class="jent">${tag ? `<small class="jtag">${tag}</small>` : dot(j)}${j.n ? `<b>${esc(j.n)}</b>` : ''}<p>${fill(j.text, c)}</p>${btns(j)}</div>`;
+  const fresh = list.filter(isNew), title = Object.fromEntries(SECS);
+  const top = fresh.length ? `<section class="jsec jfresh"><h3><i class="jnew" aria-hidden="true"></i>New since last time <small>${fresh.length}</small></h3>${fresh.map(j => ent(j, title[j.sec])).join('')}</section>` : '';
+  const secs = SECS.map(([k, t]) => { const es = list.filter(j => j.sec === k); if(!es.length) return ''; const n = es.filter(isNew).length;
+    return `<details class="jsec jfold" data-jsec="${k}" ${openNow.has(k) ? 'open' : ''}><summary><span>${t}</span><small>${n ? `<i class="jnew" aria-hidden="true"></i>${n} new · ` : ''}${es.length} ${es.length === 1 ? 'entry' : 'entries'}</small></summary><div class="jbody">${k === 'you'
       ? `<ul class="jyou">${es.map(j => `<li>${dot(j)}${fill(j.text, c)}${btns(j)}</li>`).join('')}</ul>`
-      : es.map(j => `<div class="jent">${dot(j)}<b>${esc(j.n)}</b><p>${fill(j.text, c)}</p>${btns(j)}</div>`).join('')}</section>`; }).join('');
+      : es.map(j => ent(j)).join('')}</div></details>`; }).join('');
   const rest = where.get(null) || [];   // anything with no entry to sit under
-  const scenes = rest.length ? `<section class="jsec"><h3>Other scenes</h3>${btns(null)}</section>` : '';
-  return (secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
+  const scenes = rest.length ? `<details class="jsec jfold" data-jsec="other" ${openNow.has('other') ? 'open' : ''}><summary><span>Other scenes</span><small>${rest.length}</small></summary><div class="jbody">${btns(null)}</div></details>` : '';
+  return (top + secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
 }
+if(typeof document !== 'undefined') document.addEventListener('toggle', e => { const d = e.target; if(d && d.dataset && d.dataset.jsec) d.open ? openNow.add(d.dataset.jsec) : openNow.delete(d.dataset.jsec); }, true);
 const JCSS = `.jsec{margin:0 0 14px}.jsec h3{margin:0 0 6px;font:700 15px Cinzel,Georgia,serif;color:#d8b25a}
 .jyou{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:16px/1.45 "Crimson Text",Georgia,serif}
 .jent{background:#16211b;border:1px solid #2e4035;border-radius:10px;padding:8px 10px;margin-bottom:6px}.jent b{font-size:15px}.jent p{margin:4px 0 0;font:15px/1.45 "Crimson Text",Georgia,serif;color:#d6cfbe}
 .jnew{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d8b25a;margin-right:6px;vertical-align:middle;box-shadow:0 0 6px rgba(216,178,90,.8)}
 .jscn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jplay{min-height:44px;padding:0 12px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:#ece4d2;font:14px system-ui,sans-serif;cursor:pointer}
+.jfold{background:#16211b;border:1px solid #2e4035;border-radius:12px;margin:0 0 8px}.jfold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:0 12px;cursor:pointer}
+.jfold>summary::-webkit-details-marker{display:none}.jfold>summary span{font:700 15px Cinzel,Georgia,serif;color:#d8b25a}.jfold>summary small{font-size:12px;color:#a29f91;white-space:nowrap}
+.jfold>summary small::after{content:' ▾'}.jfold[open]>summary small::after{content:' ▴'}.jfold .jbody{padding:0 10px 10px}.jfold .jent{background:#1b2821}
+.jfold>summary:focus-visible{outline:2px solid #d8b25a;outline-offset:2px;border-radius:12px}
+.jfresh h3{display:flex;align-items:center;gap:2px}.jfresh h3 small{font:13px system-ui,sans-serif;color:#a29f91;margin-left:4px}.jfresh .jent{border-color:#6b5a2e}
+.jtag{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a29f91;margin-bottom:2px}
 .jempty{color:#a29f91}.tab .jnew{margin:0 0 0 6px}`;
 if(typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>${JCSS}</style>`);
 
