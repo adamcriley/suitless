@@ -211,7 +211,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 /* The ☰ menu and the sheets it opens (How to play, Battle log) */
 .menub{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--felt);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
 .menu{display:flex;flex-direction:column;gap:4px;width:200px;padding:6px;background:var(--felt2);border:1px solid var(--line);border-radius:10px}
-.menu button{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:none;font-size:15px;cursor:pointer}.menu button:hover{background:#0b100d}
+.menu button,.menu a{min-height:44px;text-align:left;padding:0 12px;border:0;border-radius:8px;background:none;font-size:15px;cursor:pointer}.menu button:hover,.menu a:hover{background:#0b100d}.menu a{display:flex;align-items:center;color:var(--ink);text-decoration:none}
 .sheet{position:fixed;inset:0;z-index:70;background:rgba(5,8,6,.84);display:flex;align-items:flex-end;justify-content:center}
 .sheet .sb{width:min(760px,100%);max-height:86svh;overflow-y:auto;background:var(--felt2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:0 14px 18px;font-size:14px;color:var(--dim)}
 .sheet .sh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--felt2);padding:6px 0;z-index:1}
@@ -263,7 +263,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
-      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button data-sheet="log">Battle log</button><button id="speedBtn">Enemy cards: slow</button><button id="sndBtn">Sound</button></div></div>
+      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button id="speedBtn">Battle speed: slow</button><button id="sndBtn">Sound</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div></div>
     </div>
   </header>
   <div class="hud">
@@ -694,7 +694,7 @@ const IMPACT=/^(hit-|block$|heal$|status-|enemy-fall$|ally-fall$)/;let sndQ=[],s
 function holdSnd(n,o){sndQ.push([n,o]);clearTimeout(sndT);sndT=setTimeout(letSnd,1500)}   // in case nothing redraws
 function letSnd(){clearTimeout(sndT);const q=sndQ;sndQ=[];q.forEach(([n,o])=>SND.play(n,o))}
 function init(){
-  $('speedBtn').textContent=`Enemy cards: ${SPEED}`;
+  $('speedBtn').textContent=`Battle speed: ${SPEED}`;
   if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');SND.fight();snd('shuffle')}
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
@@ -1357,7 +1357,7 @@ let hurry=null,hideT=0;   // hurry: call it to skip the current wait (the player
 const SPEEDS={slow:2,normal:1,fast:.6};
 let SPEED=(()=>{try{const v=localStorage.getItem('suitless.speed');return SPEEDS[v]?v:'slow'}catch(e){return 'slow'}})();
 const slowBy=()=>SPEEDS[SPEED];
-function nextSpeed(){const L=Object.keys(SPEEDS);SPEED=L[(L.indexOf(SPEED)+1)%L.length];try{localStorage.setItem('suitless.speed',SPEED)}catch(e){}$('speedBtn').textContent=`Enemy cards: ${SPEED}`}
+function nextSpeed(){const L=Object.keys(SPEEDS);SPEED=L[(L.indexOf(SPEED)+1)%L.length];try{localStorage.setItem('suitless.speed',SPEED)}catch(e){}$('speedBtn').textContent=`Battle speed: ${SPEED}`}
 const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms*slowBy());function done(){clearTimeout(t);hurry=null;r()}hurry=done});
 const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed',barkskin:'Barkskin',rigged:'Rigged',hexed:'Hexed',encore:'Encore',ward:'Second Heart',taunt:'Challenged',peace:'King’s Peace',silenced:'Silenced',hidden:'Hidden',shield:'Shield',stand:'Last Stand',lament:'Lament',song:'The New Song',gadget:'The Contraption',vigil:'Vigil',holds:'The Watch Holds'};
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});

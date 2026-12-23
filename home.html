@@ -76,6 +76,8 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .acct{margin-top:8px;font-size:14px;color:var(--dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.acct b{color:var(--ink)}
 .clist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .crow{min-height:64px}.crow[aria-busy=true]{opacity:.6}.crow .g{width:40px;height:40px;flex:none}.crow .g img{width:100%;height:100%;object-fit:contain}
+.crw{display:flex;gap:6px;align-items:stretch}.crw .crow{flex:1}
+.cdel{flex:none;min-width:72px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#0b100d;color:var(--dim);font-size:13px;cursor:pointer}.cdel.sure{border-color:#c2453b;color:#ffb4ab;background:#2a1412}
 .crow b{font-size:16px}.crow .t span{display:block}.crow .t .w{color:var(--gold);font-size:12px}
 .begin{position:sticky;bottom:8px;display:flex;gap:8px;margin-top:16px}
 .begin .btn{flex:1}
@@ -86,7 +88,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .mapbar .pty{display:flex;gap:4px;align-items:center;min-height:44px;text-decoration:none}
 .mapbar .more{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;border-radius:9px}
 .menu{position:absolute;right:8px;top:54px;background:#101713;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.menu[hidden]{display:none}
-.menu button{min-height:44px;padding:0 14px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;font-size:14px}.menu button:hover{background:var(--felt2)}
+.menu button,.menu a{min-height:44px;padding:0 14px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;font-size:14px}.menu button:hover,.menu a:hover{background:var(--felt2)}.menu a{display:flex;align-items:center;color:inherit;text-decoration:none}
 .stats{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.88);display:grid;place-items:center;padding:16px}.stats>div{width:min(400px,100%);background:#141e18;border:1px solid var(--gold);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}.stats b{font-size:18px}.stats p{margin:0;font-size:14px;line-height:1.45}.stats .dimmed{color:var(--dim)}.stats .btn{min-height:46px;width:100%}
 .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
@@ -238,7 +240,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="sndBtn2">Sound</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="statsBtn">Share play stats</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><button id="wipeBtn">Delete this character</button></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="sndBtn2">Sound</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
@@ -331,7 +333,8 @@ function renderLoad(){
   const a=SL.account(),cloud=SL.cloudOn(),here=SL.chars(),ids=new Set(here.map(c=>c.cid)),far=(UI.cloud||[]).filter(c=>!ids.has(c.cid));
   $('acctLine').innerHTML=!cloud?'':a?`<span>Saved to the cloud as <b>${SL.esc(a.name)}</b></span><button class="small" id="outBtn">Sign out</button>`:'<button class="btn" id="inBtn">Sign in to load from another device</button>';
   const row=(cid,name,suit,far,where)=>`<button class="opt crow" data-char="${cid}"><span class="g">${ICON[suit]||''}</span><span class="t"><b>${SL.esc(name)}</b><span>${SL.esc(far)}</span><span class="w">${where}</span></span></button>`;
-  $('charList').innerHTML=here.map(c=>row(c.cid,c.hero.name,c.hero.suit,SL.howFar(c),save&&c.cid===save.cid?'Playing now':SL.mine(c)?'On this device and in the cloud':'On this device')).join('')
+  const del=(cid,name)=>`<button class="cdel" data-del="${cid}" aria-label="Delete ${SL.esc(name)}">Delete</button>`;
+  $('charList').innerHTML=here.map(c=>`<div class="crw">${row(c.cid,c.hero.name,c.hero.suit,SL.howFar(c),save&&c.cid===save.cid?'Playing now':SL.mine(c)?'On this device and in the cloud':'On this device')}${del(c.cid,c.hero.name)}</div>`).join('')
     +far.map(c=>row(c.cid,c.hero,c.suit,c.prog,'In the cloud')).join('')
     +(UI.listing?'<p class="note">Checking the cloud…</p>':UI.cloudFail&&a?'<p class="note">Couldn’t reach the cloud, so only this device’s characters are here.</p>':'')
     +(!here.length&&!far.length&&!UI.listing?'<p class="note">No characters yet.</p>':'');
@@ -708,6 +711,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#backBtn')||t.closest('#loadBack')){show('title');return}
   // Cloud saves
   if(t.closest('#loadBtn')){openLoad();return}
+  const dl=t.closest('[data-del]');if(dl){if(!confirmDel(dl))return;armed=null;const c=SL.chars().find(x=>x.cid===dl.dataset.del);if(c){const name=c.hero.name,was=save&&save.cid===c.cid;SL.forget(c);if(was)save=null;say(`${SL.esc(name)} is deleted.`)}renderLoad();return}
   const ch=t.closest('[data-char]');if(ch){pickChar(ch.dataset.char,ch);return}
   if(t.closest('#keepBtn')){openAcct('make');return}
   if(t.closest('#laterBtn')){try{localStorage.setItem('suitless.keepLater','1')}catch(e){}render();return}
@@ -759,16 +763,16 @@ document.addEventListener('click',e=>{
   if(openAt!=null&&t.closest('.world')){closePop();return}
   if(t.closest('#sendBtn')){SL.setSend(!SL.sendOn());menu(true);say(SL.sendOn()?'Fight results will be sent to Adam. Thank you!':'Fight results stay on this device. You can still share them by hand.');return}
   if(t.closest('#saveBtn')){saveGame();return}
-  if(t.closest('#statsBtn')){menu(false);statsPanel();return}
   if(t.closest('#bossBtn')){   // this computer only: win everything up to the next Jack, Queen, King, Warden or Deuce at grade B
     if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
     const last=()=>SL.STAGES[base()+done()];do{SL.winRewards(save,base()+done(),'B')}while(done()<20&&!last().kind);
     save.at=base()+Math.min(19,done());SL.store(save);menu(false);enterMap();return}
-  if(t.closest('#wipeBtn')){if(confirmWipe()){SL.forget(save);const n=SL.chars()[0];save=n?SL.play(n):null;show('title')}return}
 });
 // Two-tap confirmations (no browser dialogs).
 let armed=null;
-function confirmWipe(){if(armed==='wipe')return true;armed='wipe';$('wipeBtn').textContent='Tap again to delete this character';setTimeout(()=>{armed=null;$('wipeBtn').textContent='Delete this character'},4000);return false}
+// Deleting a character lives on the Load a character screen only (Adam, 22 December 2026): two taps, as in the markets.
+// It goes from this device and from the cloud (SL.forget). A character only in the cloud is loaded first to delete it.
+function confirmDel(b){if(armed==='del'+b.dataset.del)return true;armed='del'+b.dataset.del;b.textContent='Tap again';b.classList.add('sure');setTimeout(()=>{if(armed==='del'+b.dataset.del){armed=null;b.textContent='Delete';b.classList.remove('sure')}},4000);return false}
 // The phone's Back button can bring this page back from memory; reload so cards, shards and progress are current.
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 history.scrollRestoration='manual';
