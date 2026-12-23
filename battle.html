@@ -10,7 +10,7 @@
    IDEA: a stage: the party stands on the left of the battlefield and the enemies face them on the right
    PICTURE: the battle itself; turn order and chain in one HUD line, energy under the scene
    COLOUR and TYPE: dark felt green, gold for your side and the active actor, suit colours for elements; system sans
-   LAYOUT: header (☰ menu: How to play, Battle log), HUD, scene, energy row, picked card, hand of six, Battle log + End turn */
+   LAYOUT: header (☰ menu: How to play, Battle speed, Sound, Devlog), HUD, scene, energy row, picked card, hand of six, Battle log + End turn */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;
 --H:#3aa0c8;--D:#e0703a;--C:#7fae58;--S:#a68af0;--X:#b8ad98;--cw:104px;--ch:182px}
 *{touch-action:manipulation;box-sizing:border-box;min-width:0}
@@ -293,7 +293,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
     <button id="endBtn">End turn</button>
   </div>
 </div>
-<div id="helpPane" hidden><p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if The Suitless falls.</p></div>
+<div id="helpPane" hidden><p id="goalTxt"><b>Goal:</b> defeat all three guards. You lose if you fall.</p></div>
 <div id="overlay"></div>
 <script src="courts.js"></script>
 <script src="dungeons.js"></script>
@@ -709,7 +709,7 @@ function init(){
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
      pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0,taken:{}},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
   $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
-  if(ENC){log(`${SL.stageName(STAGE)}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health.${RUN?'':` Your grade can't go above B.`}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
+  if(ENC){log(`${SL.stageName(STAGE)}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health.${RUN?'':` Your grade can't go above B.`}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if you fall.`:`<b>Goal:</b> defeat every enemy. You lose if you fall.`}
   if(ENC){if(!DAILY){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}}
   else log('The gate of the Tide Court. Three of the Jack of Hearts’ guards bar the way.','r');
   // Everyone is dealt their opening hand now, so a hand shown before its owner's first turn isn't empty (B-033).
@@ -1527,7 +1527,7 @@ function checkEnd(){
     const wait=()=>R&&R.offer&&!R.got;
     UI.take=k=>{if(!wait())return;R.got=SL.takeOffer(SAVE,k);snd('select');show()};
     const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
-      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>${win?'':defeatHTML()}
+      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Allies fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>${win?'':defeatHTML()}
       ${wait()?'<p class="near">Choose a reward to carry on.</p>':''}<div class="row2"><a class="btn${win?' main':''}${wait()?' off':''}" href="home.html#map" ${wait()?'aria-disabled="true"':''}>${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again" ${wait()?'disabled':''}>${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
@@ -1561,7 +1561,7 @@ function dailyEnd(win,r,boss){
     :`<div class="rws"><div class="rwl"><b>Daily reward</b> · grade ${r.g} · <b>+${R.shards}</b> shards · ${R.streak} day${R.streak>1?'s':''} in a row</div>${R.pack?`<div class="rwl"><b>${SL.DAILY_PAY.packEvery} days in a row: a free pack</b></div><div class="rwr">${R.pack.map(d=>rewardFace(d.id)).join('')}</div>`:''}</div>`;
   const sub=win?(boss?`${boss.name} falls.`:'Every enemy is down.'):`${U('hero').name} has fallen.`;
   $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">Daily challenge: ${DAILY.rule.n}. ${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div></div>`:''}${pay}
-    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${win?'':defeatHTML()}${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
+    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Allies fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${win?'':defeatHTML()}${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
     <div class="row2"><a class="btn${win?' main':''}" href="${BACK}">Back to the map</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
 }
 // ---------- dungeon runs (dungeons.js; the run itself is kept by data.js) ----------
@@ -1688,7 +1688,7 @@ function unitHTML(u,x,front,ts){
   const setc=u.reaction&&!u.fallen?`<i class="setc" title="${ally?C[u.reaction].n+' set':'A face-down card'}"><img src="${ally&&SL&&SL.CARDS[u.reaction]&&SL.CARDS[u.reaction].img||'art/frame/card-back.webp'}" alt="Set card"></i>`:'';
   const tab=tg?'':' tabindex="-1"',at=`style="--x:${x}%" data-unit="${u.id}"${tab}`;
   return `<button class="fig ${cls}" ${at} aria-hidden="true">${img(u)}</button>`
-    +`<button class="lab ${cls}" ${at} aria-label="${u.name}, ${u.fallen?'fallen':`${u.hp} of ${u.max} HP`}">${i>=0?`<i class="ord">${i+1}</i>`:''}${setc}<span class="nm${nmFit(ally?labName(u):u.tag||u.name)}">${ally?labName(u):u.tag||u.name}</span>`
+    +`<button class="lab ${cls}" ${at} aria-label="${u.name}, ${u.fallen?'fallen':`${u.hp} of ${u.max} HP${onNow(u).length?', '+onNow(u).map(x=>x.n).join(', '):''}`}">${i>=0?`<i class="ord">${i+1}</i>`:''}${setc}<span class="nm${nmFit(ally?labName(u):u.tag||u.name)}">${ally?labName(u):u.tag||u.name}</span>`
     +(u.fallen?'<span class="fl">Fallen</span>':`<span class="hb"><i><b style="width:${u.hp/u.max*100}%"></b></i><span>${u.hp}</span></span>`)+(ic?`<span class="ic">${ic}</span>`:'')+'</button>';
 }
 function sceneHTML(ts){

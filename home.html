@@ -89,7 +89,6 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .mapbar .more{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;border-radius:9px}
 .menu{position:absolute;right:8px;top:54px;background:#101713;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.menu[hidden]{display:none}
 .menu button,.menu a{min-height:44px;padding:0 14px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;font-size:14px}.menu button:hover,.menu a:hover{background:var(--felt2)}.menu a{display:flex;align-items:center;color:inherit;text-decoration:none}
-.stats{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.88);display:grid;place-items:center;padding:16px}.stats>div{width:min(400px,100%);background:#141e18;border:1px solid var(--gold);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}.stats b{font-size:18px}.stats p{margin:0;font-size:14px;line-height:1.45}.stats .dimmed{color:var(--dim)}.stats .btn{min-height:46px;width:100%}
 .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .av.hero{border-color:var(--gold)}
@@ -146,6 +145,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .place.shut .keep{filter:grayscale(.85) brightness(.5)}.place.shut b,.place.shut small{color:#a39d8c}
 .place.beaten b{color:#ffd98a}
 .tot{position:absolute;left:50%;top:1.2%;transform:translateX(-50%);z-index:2;display:flex;gap:12px;padding:6px 14px;border-radius:999px;background:rgba(10,14,11,.72);border:1px solid rgba(216,178,90,.35);font-size:13px;color:#e9d9a8;white-space:nowrap}.tot b{color:#ffd98a}
+@media(min-width:700px){.tot{z-index:31}}   /* wide screens: the map starts under the see-through top bar, so the pill sits in the bar's empty middle */
 .place .sg{color:#e9d9a8}.place .sg .dd{color:#ffd98a}.place .sg.all{color:#ffd98a;font-weight:700}
 .place.call::before{content:"";position:absolute;left:8%;right:8%;top:-4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,206,104,.42),rgba(216,178,90,.16) 55%,transparent 70%);animation:glow 2.4s ease-in-out infinite;pointer-events:none}
 .place .asks{position:absolute;right:2%;top:0;width:44px;height:44px}.place .asks .av{width:38px;height:38px}
@@ -678,23 +678,7 @@ function zoom(id){
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
     <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
 }
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('stats'))$('stats').remove();else if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"],[data-side="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
-// Play stats: the player chooses when to share them, and where. Phones get the share sheet; computers save a file.
-function statsPanel(){
-  const n=SL.playStats().fights.length;
-  document.body.insertAdjacentHTML('beforeend',`<div class="stats" id="stats" role="dialog" aria-label="Share play stats"><div><b>Share play stats</b>
-    <p>${n?`This device has notes on ${n} fight${n>1?'s':''}. Send them to Adam to help balance the game.`:'No fights noted yet, but you can still send your current decks to help balance the game.'}</p>
-    <p class="dimmed">Inside: your suit, party, decks, skills and cards, and how each fight went (win or loss, grade, rounds, damage, cards played, when and how long). Not your name.${SL.sendOn()?' These are already sent to Adam after each fight; this file is a backup.':''}</p>
-    <button class="btn main" id="sendStats">Send or save the file</button><button class="btn" id="copyStats">Copy as text</button><button class="btn" id="closeStats">Close</button><p id="statsMsg" role="status"></p></div></div>`);
-}
-async function sendStats(){
-  const d=SL.playStats(),name=`suitless-stats-${d.player}.txt`,file=new File([JSON.stringify(d)],name,{type:'text/plain'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file]});return}catch(err){if(err.name==='AbortError')return}}   // closing the share sheet is fine; anything else falls back to saving
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-  if($('statsMsg'))$('statsMsg').textContent=`Saved as ${name}.`;
-}
-async function copyStats(){let ok=true;try{await navigator.clipboard.writeText(JSON.stringify(SL.playStats()))}catch(e){ok=false}if($('statsMsg'))$('statsMsg').textContent=ok?'Copied. Paste it into a message.':'Copying isn’t allowed here. Use the file instead.'}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"],[data-side="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
 /* offline play (offline.js): the menu button, and the note when a new version is ready */
 async function saveLabel(){const st=await OFFLINE.state(),b=$('saveBtn');if(st==='busy')return;b.hidden=!st;b.disabled=st==='done';b.textContent=st==='done'?'Saved for offline play ✓':`Save for offline play (${st} MB)`}
 async function saveGame(){const b=$('saveBtn');b.disabled=true;
@@ -705,7 +689,6 @@ OFFLINE.start(()=>{const n=document.createElement('button');n.className='newver'
 function menu(open){const a=SL.account();$('acctBtn').hidden=!SL.cloudOn();$('acctBtn').textContent=a?`Cloud save: ${a.name}`:'Cloud save: set up';$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;if(open)saveLabel();$('moreBtn').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
   const t=e.target;
-  if(t.closest('#stats')){if(t.closest('#sendStats'))sendStats();else if(t.closest('#copyStats'))copyStats();else if(t.closest('#closeStats')||!t.closest('#stats>div'))$('stats').remove();return}
   if(t.closest('.zoom')){$('zoom').remove();return}
   const zc=t.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
   if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;err('createErr','');show('create');return}
