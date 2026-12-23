@@ -341,7 +341,7 @@ function deckPane(){
 }
 // The card pop-up. Opening or closing it only swaps this part (paintDetail), not the whole screen, so it's quick on phones.
 // Foil (data.js): how close a card is. FOIL_AT S-grade wins with it in a deck, then the Discard's market sells the shine.
-const foilLine=k=>save.foil[k]?'<b>Foil</b>: every copy shines.':SL.foilOpen(save,k)?`<b>Foil ready</b>: make it shine at a market on the Discard road for ${SL.foilPrice(k)} shards.`:`Foil: ${save.swins[k]||0}/${SL.FOIL_AT} S-grade wins with it in a deck.`;
+const foilLine=k=>save.foil[k]?'<b>Foil</b>: every copy shines.':SL.foilOpen(save,k)?`<b>Foil ready</b>: make it shine at a market on the Discard road${SL.COURTS[SL.CARDS[k].s]&&SL.courtMarketOpen(save,SL.CARDS[k].s)?` or in ${SL.COURTS[SL.CARDS[k].s].name}’s market`:''} for ${SL.foilPrice(k)} shards.`:`Foil: ${save.swins[k]||0}/${SL.FOIL_AT} S-grade wins with it in a deck.`;
 function detailHTML(){
   const id=UI.who,d=deckOf(id);
   const sel=UI.sel&&SL.CARDS[UI.sel]?UI.sel:null,sc=sel?SL.CARDS[sel]:null;

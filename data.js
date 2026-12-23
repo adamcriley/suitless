@@ -908,7 +908,7 @@ const LEGCOST = 1000;
 const legCopies = (s, c) => Object.keys(CARDS).filter(k => { const x = CARDS[k]; return x.r === 'Legendary' && !x.enemy && (x.court || null) === (c || null) && (s.owned[k] || 0) > 0 && s.owned[k] < 3; });
 function buyLeg(s, k, c){ if(!legCopies(s, c).includes(k) || s.shards < LEGCOST) return false; s.shards -= LEGCOST; grant(s, k); store(s); return true; }
 // ---------- foil cards (Adam, 20 December 2026) ----------
-// A card with FOIL_AT S-grade wins (any stage or daily, with it in anyone's deck) can be bought as foil in the Discard's market, for half
+// A card with FOIL_AT S-grade wins (any stage or daily, with it in anyone's deck) can be bought as foil in the Discard's market (or its suit's court market, shop.html foilHTML), for half
 // what the card costs there (FOILCOST for Legendaries). Every copy then shines (cardFace adds 'foil'; enemies' copies don't).
 const FOIL_AT = 10, FOILCOST = 500;
 const foilPrice = k => CARDS[k].r === 'Legendary' ? FOILCOST : PRICE[CARDS[k].r] / 2;
