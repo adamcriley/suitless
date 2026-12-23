@@ -946,10 +946,15 @@ function noteS(s){ for(const k of new Set(['hero', ...s.party].flatMap(id => Obj
 // hero-girl-s.webp and the same names in art/portraits/, edits of the hero's own pictures (suitless-art-gen phase 17).
 const OUTFITS = [
   {id:'S', n:'Night Court leathers', c:'S'}, {id:'H', n:'Tide Court mail', c:'H'}, {id:'D', n:'Gilded Court plate', c:'D'},
-  {id:'C', n:'Briar Court mantle', c:'C'}, {id:'J', n:'The Joker’s motley', finale:true}
+  {id:'C', n:'Briar Court mantle', c:'C'}, {id:'J', n:'The Joker’s motley', finale:true},
+  // Gifts for particular cloud save names (Adam, 23 December 2026): the beta testers' sweater vest and the creator's lion.
+  // `who` holds scrambled save names (nameMark), so the names aren't readable here. Nobody else ever sees these two.
+  {id:'B', n:'Beta tester’s sweater vest', who:['1lxz07d','1ks26j2','ug69w4']}, {id:'L', n:'The Creator’s lion', who:['1lxz07d']}
 ];
+// A save name scrambled (FNV-1a with a salt), for the gift outfits above. Not secret, just not readable.
+const nameMark = n => { let x = 2166136261; for(const c of 'suitless-outfit:' + String(n||'').trim().toLowerCase()){ x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); };
 const OUTFITS_READY = true;   // the outfit pictures are in art/ (false hides camp's picker)
-const outfitOpen = (s, o) => o.finale ? !!s.dun.done[FINALE] : s.kings.includes(o.c);
+const outfitOpen = (s, o) => o.who ? !!s.acct && o.who.includes(nameMark(s.acct)) : o.finale ? !!s.dun.done[FINALE] : s.kings.includes(o.c);
 const outfitOf = s => { const o = OUTFITS.find(x => x.id === s.outfit); return o && outfitOpen(s, o) ? o.id.toLowerCase() : null; };
 const heroPic = (s, dir) => `art/${dir}/hero${s.hero.gender==='girl' ? '-girl' : ''}${outfitOf(s) ? '-' + outfitOf(s) : ''}.webp`;
 function buyPack(s){ if(s.shards<PACK_PRICE) return null; s.shards-=PACK_PRICE; const r = openPack(s); s.shards += r.reduce((a,d)=>a+d.bonus,0); store(s); return r; }

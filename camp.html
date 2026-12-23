@@ -247,12 +247,14 @@ function av(id){const i=info(id);return `<span class="av" style="--sc:${SL.SUITS
 
 // The hero's outfits (data.js OUTFITS): one per King beaten and one for the finale. Shown once the courts are open.
 function outfitHTML(){
-  if(save.cleared<20||!SL.OUTFITS_READY)return '';
+  // Shown from the Pale Deuce on, or sooner for someone with a gift outfit (beta tester, creator).
+  const gift=SL.OUTFITS.some(o=>o.who&&SL.outfitOpen(save,o));
+  if((save.cleared<20&&!gift)||!SL.OUTFITS_READY)return '';
   // One tile per outfit with the hero wearing it (art/sprites), so you can see the look before choosing. Locked ones show dimmed with how to get them.
   const on=SL.outfitOf(save)||'',girl=save.hero.gender==='girl'?'-girl':'';
   const tile=(id,n,open,hint)=>{const k=id.toLowerCase(),sel=on===k;
     return `<button class="otile${open?'':' shut'}" data-outfit="${id}" aria-pressed="${sel}" ${open?'':'disabled'} aria-label="${n}${open?'':`: ${hint}`}"><img src="art/sprites/hero${girl}${k?'-'+k:''}.webp" alt="" loading="lazy"><b>${n}</b>${open?`<span class="eq">${sel?'✓ Equipped':''}</span>`:`<span>${hint}</span>`}</button>`};
-  return `<h2>Outfit<small>${SL.esc(SL.heroName(save))}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
+  return `<h2>Outfit<small>${SL.esc(SL.heroName(save))}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.filter(o=>!o.who||SL.outfitOpen(save,o)).map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.who?'A gift':o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
 }
 // What each companion does, in a few words, for the Party tab (display only).
 const ROLE={maren:'Heals the party and Soaks enemies',ash:'Big fire hits; sets enemies Burning',brannoc:'Tough; blocks, Roots, hits back harder',vesper:'Fast; hits harder as the chain grows',

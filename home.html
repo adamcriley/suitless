@@ -636,8 +636,13 @@ function enterMap(){
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
-  // Older saves lose free cards they could no longer get (data.js trimFree) and hear about it once.
+  // Gift outfits (beta testers, the creator): say once that one is waiting in camp. s.giftsSeen lists the ones already announced.
+  {const fresh=SL.OUTFITS.filter(o=>o.who&&SL.outfitOpen(save,o)&&!(save.giftsSeen||[]).includes(o.id));
+   if(fresh.length){save.giftsSeen=[...(save.giftsSeen||[]),...fresh.map(o=>o.id)];SL.store(save);
+     const msg=fresh.some(o=>o.id==='L')?'For the creator: the Creator’s lion'+(fresh.length>1?' and the beta tester’s sweater vest are':' is')+' waiting in camp, under Outfit on the Party tab.':'Thank you for testing the beta! A sweater vest is waiting for you in camp, under Outfit on the Party tab.';
+     setTimeout(()=>say(msg,9000),justWon?14000:save.unnamed||save.trimmed?10000:1200)}}   // after any other note shown now
   if(save.unnamed){delete save.unnamed;SL.store(save);setTimeout(()=>say('Your hero has no name now: nobody in the story can say it. You’ll be asked for one near the very end.',9000),justWon?4500:0)}
+  // Older saves lose free cards they could no longer get (data.js trimFree) and hear about it once.
   if(save.trimmed){const T=save.trimmed;delete save.trimmed;SL.store(save);setTimeout(()=>say(`Free (0-energy) cards no longer drop, so ${T.n} extra cop${T.n>1?'ies':'y'} left your collection. You got ${T.g} shards back.`,9000),justWon?4500:0)}
   SL.sendFights();
 }
