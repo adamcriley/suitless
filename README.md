@@ -2,7 +2,7 @@
 
 A single-player, story-driven deck-building card RPG for the browser. You lead a party of up to three, each with their own deck, against enemy squads in turn-based card battles. Inspired by the early-2000s Naruto CCG, Yu-Gi-Oh, Magic: The Gathering and Baten Kaitos.
 
-Built for fun and shared with friends. Not a commercial project.
+Built for fun and shared with friends. Not a commercial project. It's free, with no ads or purchases; if you enjoy it, you can [buy me a coffee](https://buymeacoffee.com/adamcriley).
 
 **Current build:** v0.9 beta: character creation, the Discard starter zone, the four Suit Courts (20 stages each), eight dungeons, the Joker's Stage, eight companions, skill trees, markets, a camp deck builder, and the whole story with three endings.
 

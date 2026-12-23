@@ -25,6 +25,7 @@ p{margin:0;text-align:center;text-wrap:pretty}.dim{color:var(--dim);font-size:16
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ofit{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.ofit img{height:150px;width:auto;transform:scaleX(-1);filter:drop-shadow(0 4px 8px #000)}
 .ofit div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:16px}.ofit b{font:700 16px Cinzel,Georgia,serif;color:var(--gold)}.ofit span{color:var(--dim);font-size:14px}
+main a:not(.btn){color:var(--gold)}
 .logo{align-self:center;width:min(60vw,260px);height:auto;margin-bottom:10px}
 </style>
 </head>
@@ -55,7 +56,7 @@ else{
   const J=SL.OUTFITS.find(o=>o.finale),outfitHTML=()=>`<div class="ofit"><img src="art/sprites/hero${save.hero.gender==='girl'?'-girl':''}-${J.id.toLowerCase()}.webp" alt="${SL.esc(save.hero.name)} in the ${J.n}"><div><b>New outfit: ${J.n}</b><span>Change it any time at camp.</span><button class="btn main" id="wearIt"${save.outfit===J.id?' disabled>Wearing it':'>Wear it'}</button></div></div>`;
   const theEnd=k=>{
     const e=ENDS[k],left=3-save.ends.length;document.title='Suitless: '+e.n;
-    $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p>${newOutfit?outfitHTML():''}
+    $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p><p class="dim">Suitless is free. If you enjoyed it, you can <a href="https://buymeacoffee.com/adamcriley" target="_blank" rel="noopener">buy me a coffee</a>.</p>${newOutfit?outfitHTML():''}
       <p class="dim">${left?`${save.ends.length} of 3 endings seen.`:'You’ve seen all three endings.'}${won?` The Joker’s Stage paid ${won} shards.`:''}</p>
       <div class="row">${left?'<button class="btn" id="again">Choose again</button>':''}<a class="btn" href="camp.html">Camp</a><a class="btn main" href="home.html#world">Back to the realm</a></div>`;
     scrollTo(0,0);

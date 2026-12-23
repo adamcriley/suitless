@@ -33,7 +33,7 @@ Draft for Adam to edit, then paste into the itch.io project page. Part 1 is what
 > **How it was made:** I designed Suitless, wrote and directed its story, balanced it, and playtested it with friends. The code was written with an AI coding assistant (Claude Code), and the art, music and sound effects were generated with an AI tool (Ludo) and chosen by me, piece by piece. I wrote about how that worked in my devlog: https://adamcriley.github.io/devlog/suitless/ai.html
 >
 > Free, no ads, no purchases. Made by Adam Riley.
-> [Buy Me a Coffee link goes here once it's set up]
+> If you enjoy it, you can buy me a coffee: https://buymeacoffee.com/adamcriley
 
 **Screenshots** (itch shows 3 to 5 beside the description; phone screenshots work well):
 1. A battle (the hand, the chain, three heroes against a boss)
