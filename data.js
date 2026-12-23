@@ -520,7 +520,7 @@ function canUse(charId, cardId, save){
 const KEY = 'suitless.save', VER = 1;
 let mem = null, FOILS = {};   // FOILS: this save's foil cards, for cardFace (set by fix)
 function fix(s){ if(s){ s.run ??= 'first'; s.cid ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.pnames ??= {}; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= []; s.daily ??= {last:null, streak:0, best:null}; s.foil ??= {}; s.swins ??= {}; s.outfit ??= null; s.guide ??= 0; FOILS = s.foil;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html); daily: the daily challenge (dailyWin); foil: foil cards bought, swins: S-grade wins with each card in a deck (noteS); outfit: the hero's outfit (OUTFITS); guide: 1 shows the guided first fights (battle.html guide()), only for characters made since 22 December 2026
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.pnames ??= {}; s.offer ??= null; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= []; s.daily ??= {last:null, streak:0, best:null}; s.foil ??= {}; s.swins ??= {}; s.outfit ??= null; s.guide ??= 0; FOILS = s.foil;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html); daily: the daily challenge (dailyWin); foil: foil cards bought, swins: S-grade wins with each card in a deck (noteS); outfit: the hero's outfit (OUTFITS); guide: 1 shows the guided first fights (battle.html guide()), only for characters made since 22 December 2026
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; }
@@ -729,6 +729,8 @@ const WIN_SHARDS = {S:10, A:9, B:8, C:7, D:5};
 const DUST = {Common:5, Rare:15, Epic:40, Legendary:100};
 const PRICE = {Common:20, Rare:60, Epic:160};
 const PACK_PRICE = 50, PITY = 8, STOCK = 8;
+// A win's drop is a choice (Adam, 22 December 2026): two cards, or shards instead, priced by the rarer card offered (between DUST and the market price).
+const TAKE = {Common:12, Rare:35, Epic:90, Legendary:250};
 const roster = s => ['hero', ...s.recruits];
 // Everything a player can earn here: any non-enemy card someone on the roster can use.
 // Free (0-cost) cards only come in starter decks in the Discard (Adam, 14 December 2026): they were the strongest cards in the
@@ -760,14 +762,30 @@ function cardOf(s, ri){
   return {id:null, bonus};
 }
 function grant(s, id){ if(id) addCards(s, {[id]:1}, true); }
-function rollDrop(s, grade, c){
-  const own = c && Math.random()*100 < (COURTODDS[grade]||30) && courtCard(s, c); if(own){ s.pity = 0; grant(s, own); return {id:own, bonus:0}; }
+// One possible drop, not yet given: sometimes the court's own set, else a rarity from ODDS (pity turns the 8th dry win into a Rare or better).
+function rollOne(s, grade, c){
+  const own = c && Math.random()*100 < (COURTODDS[grade]||30) && courtCard(s, c); if(own) return {id:own, bonus:0};
   let ri = rollRarity(ODDS[grade]||ODDS.B);
-  if(ri===0 && s.pity>=PITY-1) ri = 1;            // pity: the 8th dry win in a row upgrades to Rare+
-  const d = cardOf(s, ri);
-  s.pity = CARDS[d.id] && CARDS[d.id].r!=='Common' ? 0 : s.pity+1;
-  grant(s, d.id); return d;
+  if(ri===0 && s.pity>=PITY-1) ri = 1;
+  return cardOf(s, ri);
 }
+// The choice after a win: two different cards, kept in the save (s.offer) until the player picks one or the shards.
+function rollOffer(s, grade, c){
+  const a = rollOne(s, grade, c); let b = rollOne(s, grade, c);
+  for(let t = 0; t < 8 && b.id && b.id === a.id; t++) b = rollOne(s, grade, c);
+  const ids = [...new Set([a.id, b.id].filter(Boolean))], top = Math.max(0, ...ids.map(k => RAR.indexOf(CARDS[k].r)));
+  s.pity = ids.length && top > 0 ? 0 : s.pity + 1;
+  s.offer = ids.length ? {ids, take:TAKE[RAR[top]]} : null;
+  return {offer:s.offer, bonus:Math.max(a.bonus, b.bonus)};
+}
+// pick: one of the offered card ids, or 'shards'. Returns what was taken.
+function takeOffer(s, pick){
+  const o = s.offer; if(!o) return null; s.offer = null; let got;
+  if(pick !== 'shards' && o.ids.includes(pick)){ grant(s, pick); got = {id:pick}; } else { s.shards += o.take; got = {shards:o.take}; }
+  store(s); return got;
+}
+// A pack's card: rolled and given at once (pity counts these too).
+function rollDrop(s, grade, c){ const d = rollOne(s, grade, c); s.pity = d.id && CARDS[d.id].r !== 'Common' ? 0 : s.pity + 1; grant(s, d.id); return d; }
 function openPack(s, c){   // c: a court's boss pack, whose sure card is from that court's set
   const out = [rollDrop(s,'B'), rollDrop(s,'B')];
   const own = c && courtCard(s, c), d = own ? {id:own, bonus:0} : cardOf(s, 1 + rollRarity([80,17,3])); grant(s, d.id); out.push(d);   // one guaranteed Rare+
@@ -787,8 +805,9 @@ function winRewards(s, i, grade){
   delete s.lost[i];
   R.was = noteBest(s, i, grade); R.best = s.best[i]; if(grade === 'S') noteS(s);   // was: the best grade before this fight (null on the first win)
   if(first){ R.firstId = rewardId(st.rw, s.hero.suit) || null; R.first = clearStage(s, i) || []; }
-  R.drop = rollDrop(s, grade, c);
-  R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + R.drop.bonus;
+  if(s.offer) R.left = takeOffer(s, 'shards');   // a choice left from an earlier win becomes its shards
+  const ro = rollOffer(s, grade, c); R.offer = ro.offer;
+  R.shards = (WIN_SHARDS[grade]||8) * (st.kind==='boss'?3:st.kind==='elite'?2:1) + ro.bonus;
   if(first && c && !st.rw) R.shards += BONUS;
   if(first && st.kind){ R.pack = openPack(s, c); R.shards += R.pack.reduce((a,d)=>a+d.bonus,0); }
   s.shards += R.shards; store(s); return R;
@@ -1108,5 +1127,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Grade:</b> wins are scored from 100: you lose points for damage taken, for slow wins and 25 for each fallen ally. S 90+, A 80+, B 70+, C 55+, D below. Later stages are stricter, so an S takes a cleaner, faster win. Tap Grade in the top right for details.</p>
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>`;
-return {ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,rollDrop,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
+return {ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,esc};
 })();

@@ -142,6 +142,9 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
+.rwp{display:flex;flex-direction:column;align-items:center;gap:6px}.rwp .take{min-height:40px;width:78px;padding:0;font-size:13px}
+.rwsh{width:78px;aspect-ratio:4/7;border-radius:8px;border:1px dashed var(--gold);background:radial-gradient(circle,#2a2512,#141a16);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit}.rwsh b{font-size:20px}.rwsh span{font-size:12px;color:var(--dim)}
+.pickr{gap:10px}.btn.off{opacity:.45;pointer-events:none}
 .rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}
 .ofit{display:flex;align-items:flex-end;justify-content:center;gap:14px}.ofit img{height:150px;width:auto;transform:scaleX(-1);filter:drop-shadow(0 4px 8px #000)}.ofit img:first-child{height:120px;opacity:.6}.ofit span{color:var(--gold);font-size:22px;align-self:center}
 .ofrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--dim)}.ofrow .btn{flex:none;min-width:110px}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
@@ -1501,12 +1504,17 @@ function checkEnd(){
     const kings0=[...SAVE.kings],R=win?SL.winRewards(SAVE,STAGE,r.g):null,ofit=SL.OUTFITS.find(o=>o.c&&SAVE.kings.includes(o.c)&&!kings0.includes(o.c)),lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
     const sub=win?(boss?`${boss.name} falls.`:`${SL.stageName(STAGE)}: cleared.`):`${U('hero').name} has fallen. The reshuffle continues.`;
     const face=(d,label)=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
-    const rw=R?`</table><div class="rws">${ofit&&SL.OUTFITS_READY?outfitReveal(ofit):''}${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
-      <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
+    // The drop is a choice (data.js rollOffer): two cards or shards. Continue and Replay wait until one is taken.
+    const pick=()=>!R.offer?'':R.got?R.got.id?'':`<div class="rwl"><b>Your pick:</b> +${R.got.shards} shards</div>`
+      :`<div class="rwl"><b>Choose one</b>${R.firstId?'':' · tap a card to look closer'}</div><div class="rwr pickr">${R.offer.ids.map(k=>`<div class="rwp">${face({id:k})}<button class="btn take" data-take="${k}">Take</button></div>`).join('')}<div class="rwp"><button class="rwsh" data-take="shards" aria-label="Take ${R.offer.take} shards instead"><b>+${R.offer.take}</b><span>shards</span></button><button class="btn take" data-take="shards">Shards</button></div></div>`;
+    const rw=()=>R?`</table><div class="rws">${ofit&&SL.OUTFITS_READY?outfitReveal(ofit):''}${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
+      <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards${R.firstId?' <span style="font-size:12px">· tap a card to look closer</span>':''}</div>${R.firstId||R.got&&R.got.id?`<div class="rwr">${face({id:R.firstId},'First clear')}${R.got&&R.got.id?face({id:R.got.id},'Your pick'):''}</div>`:''}${pick()}
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
+    const wait=()=>R&&R.offer&&!R.got;
+    UI.take=k=>{if(!wait())return;R.got=SL.takeOffer(SAVE,k);snd('select');show()};
     const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
-      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw}</table>
-      <div class="row2"><a class="btn${win?' main':''}" href="home.html#map">${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again">${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
+      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>
+      ${wait()?'<p class="near">Choose a reward to carry on.</p>':''}<div class="row2"><a class="btn${win?' main':''}${wait()?' off':''}" href="home.html#map" ${wait()?'aria-disabled="true"':''}>${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again" ${wait()?'disabled':''}>${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
     if(post.length)STORY.play(post,SAVE,show);else show();
@@ -1972,6 +1980,8 @@ document.addEventListener('click',e=>{
   // Try again keeps the same fight; Replay after a steady hand win goes back to full strength. Steady hand reloads the page with the easier hash.
   if(e.target.closest('#steady')||e.target.closest('#again')&&STEADY&&S.over&&!U('hero').fallen){location.hash=`stage-${STAGE+1}${e.target.closest('#steady')?'/steady':''}`;location.reload();return}
   if(e.target.closest('#again')){closeSheet();init();return}
+  const tk=e.target.closest('[data-take]');if(tk&&UI.take){UI.take(tk.dataset.take);return}
+  if(e.target.closest('a.off')){e.preventDefault();return}
   const wr=e.target.closest('#wearIt');if(wr){SAVE.outfit=wr.dataset.o;SL.store(SAVE);const h=U('hero');if(h){h.art=SL.heroImg(SAVE);$('scene').innerHTML=sceneHTML([])}wr.textContent='Wearing it';wr.disabled=true;return}
   // A dungeon run: pick a boon, go on to the next fight, or start again after a loss.
   const bn=e.target.closest('[data-boon]');if(bn){if(SL.takeBoon(SAVE,bn.dataset.boon))boonPanel(bn.dataset.boon);return}

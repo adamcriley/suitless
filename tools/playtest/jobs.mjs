@@ -22,6 +22,9 @@ function note(list, f, where){
 }
 
 // 2. Campaign: one pretend friend plays stages 1 to 20 in order, earns real rewards, buys packs, uses Recommended build.
+// A win's drop is a choice of two cards or shards (data.js rollOffer). Bots take the rarer card, like most players would.
+export function takeBest(SL, s){ if(!s.offer) return; const best = s.offer.ids.reduce((a, k) => SL.RAR.indexOf(SL.CARDS[k].r) > SL.RAR.indexOf(SL.CARDS[a].r) ? k : a); SL.takeOffer(s, best); }
+
 async function campaign({suit, bot, seed}){
   const rand = seeded(seed), SL = gameData(rand), out = [], problems = [], MAX = 12;
   let save = clone(SL.newGame('boy', 'Bot', suit)), n = 0;
@@ -40,7 +43,7 @@ async function campaign({suit, bot, seed}){
     const changed = Object.keys(save.decks.hero).filter(k => !before.hero[k]);
     out.push({stage:st, tries, won, grade:last.grade, rounds:last.rounds, close:last.heroHp <= .25, shards:save.shards, found:Object.keys(save.found).length, deck:size('hero'), changed});
     if(!won) break;
-    save = JSON.parse(last.save);
+    save = JSON.parse(last.save); takeBest(SL, save);
     if(save.cleared !== st){ problems.push({suit, stage:st, bot, what:`After winning stage ${st} the save says ${save.cleared} stages cleared`}); break; }
   }
   const total = {}; for(const d of Object.values(save.decks)) for(const k in d) total[k] = (total[k]||0) + d[k];
@@ -127,14 +130,14 @@ export function arrive(SL, c, step, n, rand, suit){
   suit ??= step ? any(SL.ORDER.filter(x => x !== c)) : c;
   SL.wipe(); const s = SL.newGame('boy', 'Bot', suit), grade = () => any(['S','A','A','B','B','C']);
   const buy = () => { while(s.shards >= SL.PACK_PRICE) SL.buyPack(s); };
-  for(let i = 0; i < SL.DISCARD; i++) SL.winRewards(s, i, grade());
+  for(let i = 0; i < SL.DISCARD; i++) (SL.winRewards(s, i, grade()), takeBest(SL, s));
   buy();
   const before = step ? [suit, ...mix(SL.ORDER.filter(x => x !== c && x !== suit))].slice(0, step) : [];
-  for(const x of before){ for(let i = 0; i < 20; i++) SL.winRewards(s, SL.courtAt(x) + i, grade());
+  for(const x of before){ for(let i = 0; i < 20; i++) (SL.winRewards(s, SL.courtAt(x) + i, grade()), takeBest(SL, s));
     // --extras on: this player also won both dungeons of every court so far and bought its market's free card.
     if(process.env.EXTRAS) { for(const d of SL.DUNLIST.filter(d => d[0] === x)){ const k = SL.DUNGEONS[d].card; s.owned[k] = 1; s.dun.done[d] = 1; } s.shards = Math.max(s.shards, 250); SL.buyCourt(s, x, SL.FREEBIE[x]); }
     buy(); }
-  for(let i = 0; i < n - 1; i++) SL.winRewards(s, SL.courtAt(c) + i, grade());
+  for(let i = 0; i < n - 1; i++) (SL.winRewards(s, SL.courtAt(c) + i, grade()), takeBest(SL, s));
   buy(); s.at = SL.courtAt(c) + n - 1; s.courts[c] ??= 0;
   s.party = mix(s.recruits).slice(0, 2);
   // Skills: each point goes where it can, most often further down a branch already begun.

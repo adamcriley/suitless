@@ -632,6 +632,8 @@ function enterMap(){
     setTimeout(()=>{setLit(n);const el=n<20&&document.querySelector(`[data-stop="${base()+n}"]`);if(el)setTimeout(()=>{el.classList.add('unlocked');window.SND&&SND.play('unlock')},calm()?0:900)},350);
     say(n>=20?REG?`The King of ${SL.SUITS[REG].n} is beaten. ${save.kings.length<4?'The other courts are open: tap World.':'All four Kings have fallen. The lamps are lit in the Joker’s tent: tap World.'}`:'The Pale Deuce is beaten. The toll gate stands open.':`Stage ${n} cleared. ${SL.STAGES[base()+n].n} is open.${REG&&n===7?' So is the court’s market, just up the road.':''}${dunsHere().filter(id=>SL.DUNGEONS[id].opens===n).map(id=>` A dungeon has opened too: ${SL.DUNGEONS[id].n}.`).join('')}`,REG?7000:5000)}
   else if(lit()!==n)keepLit(n);
+  // A win's reward left unpicked (the page closed on the results screen) becomes its shards.
+  if(save.offer){const g=SL.takeOffer(save,'shards');say(`You left a reward unpicked, so it became <b>${g.shards} shards</b>.`)}
   // Players from before sending existed hear about it once (after any "stage cleared" message).
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
