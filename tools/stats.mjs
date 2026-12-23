@@ -1,6 +1,7 @@
 // Reads the play stats and writes a plain report. Two sources, both go in the playerdata/ folder (git-ignored):
 //   - the Google Sheet the game sends fights to: File > Download > Comma-separated values (.csv)
-//   - files friends send by hand from the map menu (Share play stats), suitless-stats-….txt
+//   - files friends send by hand, suitless-stats-….txt (the map's Share button went on 22 December 2026; a friend can copy the same
+//     thing from the browser console with copy(JSON.stringify(SL.playStats())) and paste it into a .txt file)
 //   1. Put the files in playerdata/. Old downloads can stay: the newest sheet download has everything anyway.
 //   2. node tools/stats.mjs                 writes reports/players.md and prints the highlights
 //      node tools/stats.mjs --balance xyz   only fights played on one version of the balance (codes are listed in the report)
