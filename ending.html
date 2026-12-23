@@ -53,7 +53,7 @@ else{
       <p class="dim">You can come back to the tent and choose again.</p><div class="row"><a class="btn" href="home.html#world">Not yet</a></div>`;
   };
   // The first win earns the Joker's motley (data.js OUTFITS): shown once, with Wear it. Camp changes it any time.
-  const J=SL.OUTFITS.find(o=>o.finale),outfitHTML=()=>`<div class="ofit"><img src="art/sprites/hero${save.hero.gender==='girl'?'-girl':''}-${J.id.toLowerCase()}.webp" alt="${SL.esc(save.hero.name)} in the ${J.n}"><div><b>New outfit: ${J.n}</b><span>Change it any time at camp.</span><button class="btn main" id="wearIt"${save.outfit===J.id?' disabled>Wearing it':'>Wear it'}</button></div></div>`;
+  const J=SL.OUTFITS.find(o=>o.finale),outfitHTML=()=>`<div class="ofit"><img src="art/sprites/hero${save.hero.gender==='girl'?'-girl':''}-${J.id.toLowerCase()}.webp" alt="${SL.esc(SL.heroName(save))} in the ${J.n}"><div><b>New outfit: ${J.n}</b><span>Change it any time at camp.</span><button class="btn main" id="wearIt"${save.outfit===J.id?' disabled>Wearing it':'>Wear it'}</button></div></div>`;
   const theEnd=k=>{
     const e=ENDS[k],left=3-save.ends.length;document.title='Suitless: '+e.n;
     $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p><p class="dim">Suitless is free. If you enjoyed it, you can <a href="https://buymeacoffee.com/adamcriley" target="_blank" rel="noopener">buy me a coffee</a>.</p>${newOutfit?outfitHTML():''}

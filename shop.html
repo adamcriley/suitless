@@ -74,7 +74,7 @@ const COURT=save&&/^#[SHDC]$/.test(location.hash)&&SL.courtMarketOpen(save,locat
 if(COURT){document.querySelector('h1').textContent=SL.COURTS[COURT].name.replace(/^The /,'')+' market';document.title='Suitless · '+SL.COURTS[COURT].name+' market'}
 let toast='';
 const face=k=>`<button type="button" class="face" data-zoom="${k}" aria-label="View ${SL.CARDS[k].n}">${SL.cardFace(k)}</button>`;
-const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n).join(', ');
+const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[id].n).join(', ');
 function render(){
   if(!save){$('body').innerHTML='<div class="empty">No game in progress.<br><br><a class="back" href="home.html">Start a new game</a></div>';return}
   const st=COURT?SL.courtStock(save,COURT):SL.stock(save),free=COURT&&SL.FREEBIE[COURT],price=k=>COURT?SL.courtPrice(k):SL.PRICE[SL.CARDS[k].r];

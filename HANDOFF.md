@@ -77,7 +77,7 @@ Where the two players differ most (Hearts, Clubs), enemies guard and heal each o
 - **Art:** new courts need sprites, portraits, backdrops, a map and card art from the art pipeline (`suitless-art-gen/`, local only). Ludo credit spends need Adam's OK each time.
 
 
-- **Character creation:** boy or girl, name, starting suit. The suit sets 5 of 12 starting cards and the order companions join (your amplifier suit first, your own suit last). The hero stays the Suitless; the suit is an affinity.
+- **Character creation:** boy or girl, starting suit. No name (23 December 2026): the hero is The Suitless until the Suitless ending asks for one. The suit sets 5 of 12 starting cards and the order companions join (your amplifier suit first, your own suit last). The hero stays the Suitless; the suit is an affinity.
 - **The Discard (starter zone):** 20 stages in 4 legs: Ditchwater Road, Mirefen, Cinderwood, the Joker's Toll. Companions join at stages 5, 10, 15, 20; on a recruit stage the new companion fights as a guest. Elite at 10 (the Crossroads Warden), boss at 20 (the Pale Deuce). Boss/elite fights end when the boss falls.
 - **Companions:** Maren (Hearts Cleric), Ash (Diamonds Sorcerer), Brannoc (Clubs Fighter), Vesper (Spades Rogue). Each has a 12-card starter deck and an ultimate.
 - **Battles:** all 20 stages playable with the saved party and decks; backdrops per leg; status icons; victory screen with tap-to-zoom rewards.

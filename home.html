@@ -216,7 +216,6 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
       <button class="opt" data-gender="boy" aria-pressed="false"><span class="who"><img src="art/sprites/hero.webp" alt=""></span><span><b>Boy</b></span></button>
       <button class="opt" data-gender="girl" aria-pressed="false"><span class="who"><img src="art/sprites/hero-girl.webp" alt=""></span><span><b>Girl</b></span></button>
     </div>
-    <div class="name"><label for="nameIn">Name</label><input id="nameIn" maxlength="16" placeholder="Wanderer" autocomplete="off"></div>
     <h2>Starting suit<small>sets 5 of your 12 cards and your first ally</small></h2>
     <div class="suits4" id="suits" role="group" aria-label="Starting suit"></div>
     <div class="preview" id="preview" hidden></div>
@@ -272,7 +271,7 @@ const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[
 function renderTitle(){
   const cloud=SL.cloudOn(),a=SL.account();
   $('contBtn').disabled=!save||UI.syncing;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
-  $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${save.hero.name}, ${SL.whereNow(save)}`:'Continue';
+  $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${SL.whereNow(save)}`:'Continue';
   $('loadBtn').hidden=!(cloud||SL.chars().length>1);   // a new phone has nothing here yet, but can sign in
   $('keepCard').hidden=!(cloud&&save&&!a&&!localStorage.getItem('suitless.keepLater'));
   $('savedAt').textContent=a&&cloud?`Saved to the cloud as ${a.name}.`:'Progress is saved on this device.';
@@ -334,8 +333,8 @@ function renderLoad(){
   $('acctLine').innerHTML=!cloud?'':a?`<span>Saved to the cloud as <b>${SL.esc(a.name)}</b></span><button class="small" id="outBtn">Sign out</button>`:'<button class="btn" id="inBtn">Sign in to load from another device</button>';
   const row=(cid,name,suit,far,where)=>`<button class="opt crow" data-char="${cid}"><span class="g">${ICON[suit]||''}</span><span class="t"><b>${SL.esc(name)}</b><span>${SL.esc(far)}</span><span class="w">${where}</span></span></button>`;
   const del=(cid,name)=>`<button class="cdel" data-del="${cid}" aria-label="Delete ${SL.esc(name)}">Delete</button>`;
-  $('charList').innerHTML=here.map(c=>`<div class="crw">${row(c.cid,c.hero.name,c.hero.suit,SL.howFar(c),save&&c.cid===save.cid?'Playing now':SL.mine(c)?'On this device and in the cloud':'On this device')}${del(c.cid,c.hero.name)}</div>`).join('')
-    +far.map(c=>row(c.cid,c.hero,c.suit,c.prog,'In the cloud')).join('')
+  $('charList').innerHTML=here.map(c=>`<div class="crw">${row(c.cid,SL.heroName(c),c.hero.suit,SL.howFar(c),save&&c.cid===save.cid?'Playing now':SL.mine(c)?'On this device and in the cloud':'On this device')}${del(c.cid,SL.heroName(c))}</div>`).join('')
+    +far.map(c=>row(c.cid,c.hero||'The Suitless',c.suit,c.prog,'In the cloud')).join('')
     +(UI.listing?'<p class="note">Checking the cloud…</p>':UI.cloudFail&&a?'<p class="note">Couldn’t reach the cloud, so only this device’s characters are here.</p>':'')
     +(!here.length&&!far.length&&!UI.listing?'<p class="note">No characters yet.</p>':'');
 }
@@ -345,7 +344,7 @@ async function pickChar(cid,el){
     el.setAttribute('aria-busy','true');const n=await SL.cloudLoad(cid);el.removeAttribute('aria-busy');
     if(n)c=n;else if(!c){say('Couldn’t load that character. Try again.');return}}
   save=SL.play(c);
-  enterMap();say(`Welcome back, ${SL.esc(save.hero.name)}.`);
+  enterMap();say(save.nameless&&save.hero.name?`Welcome back, ${SL.esc(save.hero.name)}.`:'Welcome back.');
 }
 
 /* ---------- creation ---------- */
@@ -377,8 +376,8 @@ async function begin(){
   }
   armed=null;b.textContent='Begin';
   try{localStorage.setItem('suitless.sendNote','1');localStorage.setItem(NEWSKEY,NEWS)}catch(e){}   // the creation screen already told them
-  save=SL.newGame(UI.gender,$('nameIn').value.trim(),UI.suit);enterMap();
-  say(`Welcome, ${SL.esc(save.hero.name)}. Tap the glowing seal to begin.`);
+  save=SL.newGame(UI.gender,'',UI.suit);enterMap();
+  say('Tap the glowing seal to begin.');
 }
 
 /* ---------- map ---------- */
@@ -492,7 +491,7 @@ function openBoard(){
 }
 // The Joker's tent: the finale, a run of three fights like a dungeon (dungeons.js J1). Afterwards the choice of ending can be made again.
 function openTent(){
-  closePop();const id=SL.FINALE,D=SL.DUNGEONS[id],run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,nm=x=>x==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[x].n;
+  closePop();const id=SL.FINALE,D=SL.DUNGEONS[id],run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,nm=x=>x==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[x].n;
   const rules=SL.skillsOfFoe('thejoker').map(x=>`<span><b>${x.name}</b>: ${x.x}</span>`).join(''),steady=!won&&(save.dun.lost[id]||0)>=SL.STEADY_AFTER;
   const bad=['hero',...(mine?mine.party:save.party)].some(x=>{const n=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return n<10||n>20});
   const state=mine?`<p class="says"><b>Your run: fight ${mine.at+1} of 3${mine.offer?', and a boon to pick':''}.</b><br>${['hero',...mine.party].map(x=>`${nm(x)} ${mine.hp[x]?`${mine.hp[x].hp}/${mine.hp[x].max}`:'full'}`).join(' · ')}</p>`
@@ -591,7 +590,7 @@ function openPop(i){
   const st=SL.STAGES[i],s=stopState(i),rid=SL.rewardId(st.rw,save.hero.suit),rec=st.recruit!=null?recruitName(st.recruit):null;
   const foes=st.foes.map(f=>{const e=SL.ENEMIES[f];return `<span class="foe"><i style="--sc:${SL.SUITS[e.suit].col}">${SL.SUITS[e.suit].g}</i> ${e.n}</span>`}).join('');
   const kind=st.kind==='boss'?'Boss':st.kind==='elite'?'Elite':rec?'Ally joins':'';
-  const bad=['hero',...save.party].filter(id=>{const n=Object.values(save.decks[id]).reduce((x,y)=>x+y,0);return n<10||n>20}).map(id=>id==='hero'?save.hero.name:SL.COMPANIONS[id].n);
+  const bad=['hero',...save.party].filter(id=>{const n=Object.values(save.decks[id]).reduce((x,y)=>x+y,0);return n<10||n>20}).map(id=>id==='hero'?SL.heroName(save):SL.COMPANIONS[id].n);
   const act=s==='locked'?'':bad.length?`<a class="btn main" href="camp.html">Fix decks at camp</a>`:`<a class="btn${s==='live'?' main':''}" href="battle.html#stage-${i+1}">${s==='live'?'Start battle':'Replay'}</a>`;
   const note=s==='locked'?`<p>Locked. Clear stage ${done()+1}, ${SL.STAGES[base()+done()].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${SL.stageNo(i)}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
@@ -610,7 +609,7 @@ function seatPop(mx,my,el){
 let giving='';
 function openDun(id){
   closePop();openAt='d'+id;
-  const D=SL.DUNGEONS[id],open=SL.dunOpen(save,id),run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,i=SL.dunAt(id)+6,c=SL.CARDS[D.card],m=SL.COMPANIONS[D.who],nm=x=>x==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[x].n;
+  const D=SL.DUNGEONS[id],open=SL.dunOpen(save,id),run=save.dun.run,mine=run&&run.id===id?run:null,other=run&&!mine?run:null,won=save.dun.done[id]||0,i=SL.dunAt(id)+6,c=SL.CARDS[D.card],m=SL.COMPANIONS[D.who],nm=x=>x==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[x].n;
   const boss=SL.STAGES[i].foes[0],rules=[...SL.skillsOfFoe(boss).map(x=>`<span><b>${x.name}</b>: ${x.x}</span>`),...SL.foeSkills(i,save).map(x=>`<span><b>${x.n}</b> +${x.lv}: ${x.x}</span>`)].join('');
   const bad=['hero',...(mine?mine.party:save.party)].filter(x=>{const n=Object.values(save.decks[x]).reduce((a,b)=>a+b,0);return n<10||n>20});
   const steady=!won&&(save.dun.lost[id]||0)>=SL.STEADY_AFTER;
@@ -638,6 +637,7 @@ function enterMap(){
   if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
   // Older saves lose free cards they could no longer get (data.js trimFree) and hear about it once.
+  if(save.unnamed){delete save.unnamed;SL.store(save);setTimeout(()=>say('Your hero has no name now: nobody in the story can say it. You’ll be asked for one near the very end.',9000),justWon?4500:0)}
   if(save.trimmed){const T=save.trimmed;delete save.trimmed;SL.store(save);setTimeout(()=>say(`Free (0-energy) cards no longer drop, so ${T.n} extra cop${T.n>1?'ies':'y'} left your collection. You got ${T.g} shards back.`,9000),justWon?4500:0)}
   SL.sendFights();
 }
@@ -708,12 +708,12 @@ document.addEventListener('click',e=>{
   if(t.closest('#stats')){if(t.closest('#sendStats'))sendStats();else if(t.closest('#copyStats'))copyStats();else if(t.closest('#closeStats')||!t.closest('#stats>div'))$('stats').remove();return}
   if(t.closest('.zoom')){$('zoom').remove();return}
   const zc=t.closest('[data-zoom]');if(zc){zoom(zc.dataset.zoom);return}
-  if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;$('nameIn').value='';err('createErr','');show('create');return}
+  if(t.closest('#newBtn')){UI.gender=null;UI.suit=null;err('createErr','');show('create');return}
   if(t.closest('#contBtn')){enterMap();return}
   if(t.closest('#backBtn')||t.closest('#loadBack')){show('title');return}
   // Cloud saves
   if(t.closest('#loadBtn')){openLoad();return}
-  const dl=t.closest('[data-del]');if(dl){if(!confirmDel(dl))return;armed=null;const c=SL.chars().find(x=>x.cid===dl.dataset.del);if(c){const name=c.hero.name,was=save&&save.cid===c.cid;SL.forget(c);if(was)save=null;say(`${SL.esc(name)} is deleted.`)}renderLoad();return}
+  const dl=t.closest('[data-del]');if(dl){if(!confirmDel(dl))return;armed=null;const c=SL.chars().find(x=>x.cid===dl.dataset.del);if(c){const name=SL.heroName(c),was=save&&save.cid===c.cid;SL.forget(c);if(was)save=null;say(`${SL.esc(name)} is deleted.`)}renderLoad();return}
   const ch=t.closest('[data-char]');if(ch){pickChar(ch.dataset.char,ch);return}
   if(t.closest('#keepBtn')){openAcct('make');return}
   if(t.closest('#laterBtn')){try{localStorage.setItem('suitless.keepLater','1')}catch(e){}render();return}

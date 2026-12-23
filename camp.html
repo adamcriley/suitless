@@ -205,7 +205,7 @@ const UI={who:'hero',tab:'deck',filter:'All',rar:'All',fopen:false,sel:null,toas
 const chars=()=>['hero',...save.recruits];
 // The same people in the order they're shown: the hero, the companions travelling with you, then everyone else.
 const lineup=()=>['hero',...save.party];   // the character row: only who's travelling (Adam, 22 December 2026)
-const info=id=>id==='hero'?{n:save.hero.name,suit:save.hero.suit,cls:'The Suitless',img:SL.heroImg(save)}:{...SL.COMPANIONS[id],cls:SL.COMPANIONS[id].cls};
+const info=id=>id==='hero'?{n:SL.heroName(save),suit:save.hero.suit,cls:'The Suitless',img:SL.heroImg(save)}:{...SL.COMPANIONS[id],cls:SL.COMPANIONS[id].cls};
 const deckOf=id=>save.decks[id];
 const size=d=>Object.values(d).reduce((a,b)=>a+b,0);
 // Copies available to this character = owned minus copies in other characters' decks.
@@ -250,7 +250,7 @@ function outfitHTML(){
   const on=SL.outfitOf(save)||'',girl=save.hero.gender==='girl'?'-girl':'';
   const tile=(id,n,open,hint)=>{const k=id.toLowerCase(),sel=on===k;
     return `<button class="otile${open?'':' shut'}" data-outfit="${id}" aria-pressed="${sel}" ${open?'':'disabled'} aria-label="${n}${open?'':`: ${hint}`}"><img src="art/sprites/hero${girl}${k?'-'+k:''}.webp" alt="" loading="lazy"><b>${n}</b>${open?`<span class="eq">${sel?'✓ Equipped':''}</span>`:`<span>${hint}</span>`}</button>`};
-  return `<h2>Outfit<small>${SL.esc(save.hero.name)}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
+  return `<h2>Outfit<small>${SL.esc(SL.heroName(save))}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
 }
 // What each companion does, in a few words, for the Party tab (display only).
 const ROLE={maren:'Heals the party and Soaks enemies',ash:'Big fire hits; sets enemies Burning',brannoc:'Tough; blocks, Roots, hits back harder',vesper:'Fast; hits harder as the chain grows',
@@ -285,7 +285,7 @@ function charsHTML(){
 // ---------- Cards tab: collection (catalog) + deck drawer ----------
 const RV={Common:1,Rare:2,Epic:3,Legendary:4};
 const STS=['Soaked','Burning','Rooted','Shocked','Marked'];
-const nm=id=>id==='hero'?SL.esc(save.hero.name):SL.COMPANIONS[id].n;
+const nm=id=>id==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[id].n;
 // Statuses the party applies, with who applies them: {Soaked:['Maren'], ...}
 function applied(){
   const out={},team=[...new Set(['hero',...save.party,UI.who])];
@@ -552,7 +552,7 @@ const canLearn=()=>lineup().some(id=>SL.SKILLS[id]&&SL.skillPoints(save)>SL.tree
 function skillPane(){
   if(SL.skillPoints(save)&&SL.SKILLS[UI.who])return treePane(UI.who);
   const p=PLAN[UI.who],open=save.cleared>=20;
-  return `<div class="lock"><div class="box">${open?`<b>${UI.who==='hero'?'Your':info(UI.who).n+'’s'} tree isn’t ready yet.</b> The points are saved for it.`:'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(save.hero.name):info(UI.who).n}:</div>
+  return `<div class="lock"><div class="box">${open?`<b>${UI.who==='hero'?'Your':info(UI.who).n+'’s'} tree isn’t ready yet.</b> The points are saved for it.`:'<b>Skill trees open after the Pale Deuce (stage 20).</b>'} Here’s the plan for ${UI.who==='hero'?SL.esc(SL.heroName(save)):info(UI.who).n}:</div>
     ${p.br.map(([n,x])=>`<div class="br"><b>${n}</b>${x}</div>`).join('')}
     <div class="br"><b>Capstone: choose an ultimate</b>${p.ult.join(' · ')}</div></div>`;
 }

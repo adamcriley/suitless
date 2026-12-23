@@ -21,7 +21,7 @@ The part that isn't flattering: you weren't only a victim. **You opened the door
 
 **The ending (1.0)** turns on a choice: take your name back from the Joker and stand with it, or stay Suitless and stop the reshuffle on your own terms. (A third way could be earned by how much of the truth you found.)
 
-**Your name:** the name the player types is the name you give yourself in the ditch. Your old name is never spoken. The world calls you by your title once it's remembered: "Ace".
+**Your name:** (23 December 2026) you have none. Creation doesn't ask, and every screen calls you The Suitless. Your old name is never spoken; the world calls you by your title once it's remembered: "Ace". The only time the game asks for a name is the Suitless ending, when your sibling asks "What do I call you, then?" and you choose one for the first time.
 
 ## The Discard (v0.8): five scenes
 

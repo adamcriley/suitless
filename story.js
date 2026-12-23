@@ -12,19 +12,19 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 function ctx(s){
   const suit = SL.SUITS[s.hero.suit] ? s.hero.suit : 'H', Suit = SL.SUITS[suit].n;
   const own = SL.recruitAt(s, 3);   // your own suit's companion, who always joins last (at the Pale Deuce)
-  return {s, name:s.hero.name, Suit, court:`the Court of ${Suit}`, own, ownName:SL.COMPANIONS[own].n, served:own === 'vesper' ? 'Vesper’s father' : SL.COMPANIONS[own].n,
+  return {s, name:SL.heroName(s), Suit, court:`the Court of ${Suit}`, own, ownName:SL.COMPANIONS[own].n, served:own === 'vesper' ? 'Vesper’s father' : SL.COMPANIONS[own].n,
     first:SL.recruitAt(s, 0), has:id => s.recruits.includes(id)};
 }
 const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\}/g, c.Suit).replace(/\{court\}/g, c.court).replace(/\{own\}/g, c.ownName).replace(/\{served\}/g, c.served);
 
-// A speaker: a companion id, 'hero', 'first' (the first companion to join), 'own' (your own suit's companion),
+// A speaker: a companion id, 'hero', 'ask' (the hero, with the name box: the Suitless ending), 'first' (the first companion to join), 'own' (your own suit's companion),
 // an enemy id from data.js ENEMIES, 'pilgrim', or '' for narration.
 const NPC = {pilgrim:{n:'Masked pilgrim', img:'art/sprites/shuffler.webp'},
   sibling:{n:'Your sibling', img:'art/portraits/sibling.webp', por:1}, joker:{n:'The Joker', img:'art/portraits/joker.webp', por:1}};   // por: a portrait, not a battle figure
 function speaker(w, c){
   if(w === 'first') w = c.first; else if(w === 'own') w = c.own;
   if(!w) return null;
-  if(w === 'hero') return {id:'hero', n:c.name, img:SL.portraitOf(c.s, 'hero')};
+  if(w === 'hero' || w === 'ask') return {id:'hero', n:'You', img:SL.portraitOf(c.s, 'hero')};   // the hero has no name in scenes
   if(SL.COMPANIONS[w]) return {id:w, n:SL.COMPANIONS[w].n, img:SL.portraitOf(c.s, w)};
   const e = SL.ENEMIES[w] || NPC[w];
   return e ? {id:w, n:e.n, img:e.img || SL.standIn(e, e.boss || e.elite), sprite:!e.por, kind:w === 'sibling' || w === 'joker'} : null;
@@ -170,6 +170,8 @@ const CSS = `
 .scn-box b{display:block;font:700 16px Cinzel,Georgia,serif;color:#d8b25a;margin-bottom:4px}
 .scn-box p{margin:0;font:17px/1.5 "Crimson Text",Georgia,serif;color:#ece4d2}
 .scn-box.nar p{font-style:italic;color:#d6cfbe}
+.scn-ask{display:flex;gap:8px;margin-top:2px}.scn-ask input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #d8b25a;background:#0b100d;color:#ece4d2;font:18px "Crimson Text",Georgia,serif}
+.scn-ask button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #fff3c4;background:linear-gradient(#f6d77e,#c99a38);color:#1b160c;font:700 15px Cinzel,Georgia,serif;cursor:pointer}.scn-ask button:disabled{opacity:.45;cursor:default}
 .scn-tap{margin-top:8px;font:13px system-ui,sans-serif;color:#a29f91}
 @media(prefers-reduced-motion:reduce){.scn,.scn-box{animation:none}}`;
 const BG = at => at > 20 ? SL.stageBg(at - 1) : `art/backgrounds/bg-${at === 20 ? 'deuce' : ['ditchwater','mirefen','cinderwood','jokerstoll'][Math.floor(((at||1)-1)/5)]}.webp`;
@@ -197,14 +199,24 @@ function play(list, s, done, opt = {}){
       if(w && w.pick){ who = w.pick.find(c.has); if(!who){ k++; continue; } }
       const sp = speaker(who, c), text = typeof t === 'string' ? t : t[sp && sp.id];
       if(who && (!sp || !text)){ k++; continue; }
+      // ['ask', 'name']: the only time the game asks for a name (the Suitless ending). It waits for one; a journal replay
+      // of a named hero just says it. The name goes in the save and fills {name} from here on (heroName in data.js).
+      if(w === 'ask' && !(opt.replay && s.nameless && s.hero.name)){
+        el.innerHTML = `<button class="scn-skip" type="button">Skip ›</button><div class="scn-box"><img class="scn-por" src="${sp.img}" alt=""><div style="flex:1"><b>You</b><form class="scn-ask"><input id="scnName" maxlength="16" autocomplete="off" aria-label="Your name" placeholder="Your name" value="${esc(s.nameless && s.hero.name || '')}"><button type="submit" disabled>That’s me</button></form></div></div><div class="scn-tap">Choose a name</div>`;
+        const inp = el.querySelector('#scnName'), ok = el.querySelector('.scn-ask button'), go = () => ok.disabled = !inp.value.trim();
+        go(); inp.addEventListener('input', go); setTimeout(() => inp.focus(), 50);
+        el.querySelector('.scn-ask').addEventListener('submit', e => { e.preventDefault(); const n = inp.value.trim().replace(/\s+/g, ' ');
+          if(!n) return; s.nameless = 1; s.hero.name = n; c.name = n; SL.store(s); lines[k] = ['hero', '{name}.']; show(); });
+        return; }
       const foe = sp && sp.sprite && !sp.kind;
       el.innerHTML = `<button class="scn-skip" type="button">Skip ›</button><div class="scn-box${sp ? (foe ? ' foe' : '') : ' nar'}" aria-live="polite">${sp ? `<img class="scn-por${sp.sprite ? ' spr' : ''}" src="${sp.img}" alt=""><div><b>${esc(sp.n)}</b>` : '<div>'}<p>${fill(text, c)}</p></div></div><div class="scn-tap">Tap to continue</div>`;
       return; }
     finish();
   };
   const next = () => { k++; window.SND && SND.play('page'); show(); };
-  el.addEventListener('click', e => { e.stopPropagation(); if(e.target.closest('.scn-skip')) finish(); else next(); });
-  const key = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
+  el.addEventListener('click', e => { e.stopPropagation(); if(e.target.closest('.scn-skip')) finish(); else if(!e.target.closest('.scn-ask')) { if(!el.querySelector('.scn-ask')) next(); } });
+  const key = e => { if(e.target.closest && e.target.closest('.scn-ask')) return;   // typing a name
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
   document.addEventListener('keydown', key, true);
   show();
 }

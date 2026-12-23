@@ -23,11 +23,12 @@ const who = w => {
   if(w.pick) return w.pick.map(id => SL.COMPANIONS[id]?.n || id).join(' or ') + ' (whoever has joined)';
   return SL.COMPANIONS[w]?.n || NPC[w] || SL.ENEMIES[w]?.n || w;
 };
-const fill = t => t.replace(/\{name\}/g, '[your name]').replace(/\{Suit\}/g, '[your suit]').replace(/\{court\}/g, '[your court]').replace(/\{own\}/g, '[your own suit’s companion]').replace(/\{served\}/g, '[your own suit’s companion (Vesper’s father, for Spades)]');
+const fill = t => t.replace(/\{name\}/g, '[the name you choose]').replace(/\{Suit\}/g, '[your suit]').replace(/\{court\}/g, '[your court]').replace(/\{own\}/g, '[your own suit’s companion]').replace(/\{served\}/g, '[your own suit’s companion (Vesper’s father, for Spades)]');
 const out = [];
 const say = s => out.push(s);
 function lines(L){
   for(const [w, t] of L){
+    if(w === 'ask'){ say('- **You:** *(the name box opens: the only time the game asks for a name)*'); continue; }
     const n = who(w);
     if(typeof t === 'string'){ say(n ? `- **${n}:** ${fill(t)}` : `- *${fill(t)}*`); continue; }
     say(n ? `- **${n}**, depending on who it is:` : '- *Depending on your companion:*');

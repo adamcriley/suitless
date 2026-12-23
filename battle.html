@@ -533,7 +533,7 @@ const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,quittance:1
 const expand=d=>Object.entries(d||{}).flatMap(([k,n])=>C[k]?rep(k,n):[]);
 function stageRoster(){
   const S=SAVE,L=[];
-  L.push({id:'hero',sk:'hero',art:SL.heroImg(S),spr:1,side:'P',name:S.hero.name,cls:'The Suitless',suit:S.hero.suit,max:38,spd:2,leader:true,deck:expand(S.decks.hero)});
+  L.push({id:'hero',sk:'hero',art:SL.heroImg(S),spr:1,side:'P',name:SL.heroName(S),cls:'The Suitless',suit:S.hero.suit,max:38,spd:2,leader:true,deck:expand(S.decks.hero)});
   S.party.forEach(id=>{const m=SL.COMPANIONS[id];L.push({id,sk:id,art:m.img,spr:SPRSCALE[id]||1,side:'P',name:m.n,cls:m.cls,suit:m.suit,max:m.hp,spd:m.spd,deck:expand(S.decks[id])})});
   // A recruit stage brings the new companion as a guest when there's room, with their starter deck.
   if(ENC.recruit!=null&&!DAILY){const id=SL.recruitAt(S,ENC.recruit),m=SL.COMPANIONS[id];
@@ -760,7 +760,7 @@ function log(m,c=''){S.log.unshift({m,c});S.log.length=Math.min(S.log.length,90)
 // The short name on an enemy's label when the full one won't fit: "The King", "Speaker B". Nothing when it fits.
 function foeTag(e,ab){return e.n.match(/^The (?:Jack|Queen|King)/)?.[0]||((e.n+ab).length>11?e.tag?e.tag+ab:(e.n+ab).replace(/^\S+ (?=\S{2})/,''):undefined)}
 // The hero's own name: a long one with a space in it goes down to its first word.
-const labName=u=>{const n=shortName(u);return n.length>11?n.split(' ')[0]:n};
+const labName=u=>{const n=shortName(u);return n.length>11?(n.startsWith('The ')?n.slice(4):n.split(' ')[0]):n};
 // A name that is still long gets smaller letters.
 const nmFit=n=>n.length>13?' xs':n.length>10?' sm':'';
 function newRound(){
@@ -1814,7 +1814,7 @@ function foePvHTML(mine){
 // (Adam, 22 December 2026). Camp changes it any time. The finale's outfit is shown on ending.html.
 function outfitReveal(o){
   const now=SL.heroImg(SAVE),next=`art/sprites/hero${SAVE.hero.gender==='girl'?'-girl':''}-${o.id.toLowerCase()}.webp`;
-  return `<div class="rwl"><b>New outfit:</b> ${o.n}</div><div class="ofit"><img src="${now}" alt="${SL.esc(SAVE.hero.name)} now"><span aria-hidden="true">→</span><img src="${next}" alt="${SL.esc(SAVE.hero.name)} in the ${o.n}"></div>
+  return `<div class="rwl"><b>New outfit:</b> ${o.n}</div><div class="ofit"><img src="${now}" alt="${SL.esc(SL.heroName(SAVE))} now"><span aria-hidden="true">→</span><img src="${next}" alt="${SL.esc(SL.heroName(SAVE))} in the ${o.n}"></div>
     <div class="ofrow"><button class="btn main" id="wearIt" data-o="${o.id}">Wear it</button><span>Change it any time at camp.</span></div>`;
 }
 // Floating numbers in the scene: every HP change since the last redraw (red damage, green healing), and the

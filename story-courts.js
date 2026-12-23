@@ -603,7 +603,7 @@ const ENDS = {
   ['hero', 'I know. Last time I was paying for something.'],
   ['', 'It burns the way paper burns. Nobody forgets anything. Behind the curtain, somebody asks if there’s more soup.'],
   ['sibling', 'What do I call you, then?'],
-  ['hero', '{name}.'],
+  ['ask', 'name'],
   ['sibling', '{name}. All right. It’ll do.'],
   ['', 'That winter the courts send for their Ace. The letter comes back unopened: nobody here by that title.'],
   ['', 'There’s a town in the Discard now, where the road bends past a ditch. It has no wall. It has a gate, which Tamsin took off its hinges and made into a table.'],
