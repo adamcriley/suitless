@@ -50,7 +50,12 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .av.cur .on2{background:var(--gold);color:#1b160c;border-color:#fff3c4}
 .av .lt{position:absolute;left:-5px;top:-6px;font:700 10px/14px system-ui,sans-serif;font-style:normal;background:#5a2a26;color:#fff;border-radius:4px;padding:0 3px}
 .chainpill{flex:none;min-height:34px;border-radius:999px;border:1px solid var(--line);background:#0b100d;color:var(--dim);font-size:13px;padding:0 11px;cursor:pointer}
-.chainpill.live{color:var(--ink);border-color:var(--gold)}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
+.chainpill.live{color:var(--ink);border-color:var(--gold)}.chainpill.must{border-color:var(--blood);box-shadow:0 0 0 1px var(--blood);animation:mpulse 1.2s ease-in-out infinite}
+.chainpill.must{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px 11px}
+.chainpill .mp{display:block;font-style:normal;font-weight:800;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#ff8a80}
+@keyframes mpulse{50%{box-shadow:0 0 0 1px var(--blood),0 0 14px 3px rgba(194,69,59,.65)}}
+@media(prefers-reduced-motion:reduce){.chainpill.must{animation:none}}
+.pv .pk{background:rgba(159,212,160,.1);border:1px solid rgba(159,212,160,.35);border-radius:999px;padding:3px 9px;text-align:left;cursor:pointer;font:13px/1.3 system-ui,sans-serif;color:#9fd4a0;align-self:flex-start;min-height:28px}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
 /* The battle scene: party on the left, enemies mirrored on the right, front row lower and nearer.
    It takes whatever height the screen has left (the page fills the screen), and the figures scale with it (cqh = 1% of the scene's height). */
 .stage{position:relative;flex:1 0 250px;max-height:480px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);overflow:hidden}
@@ -1065,7 +1070,7 @@ const slotFull=(u,card)=>card.t==='reaction'&&!!u.reaction;
 function play(u,i,t){
   const id=u.hand[i],k=cost(u,C[id]),card=C[id];
   if(slotFull(u,card))return;
-  if(u.side==='P')fxFly(id,u,t);
+  if(u.side==='P'){const pk=perks(u,card);if(pk)log(`${u.name}’s skills: ${pk}.`,'good');fxFly(id,u,t)}
   S.hits=[];   // the sums of this card's hits, for the preview panel
   S.pool[u.side].cur-=k;u.hand.splice(i,1);if(thrifty(u))S.thrift=S.round;
   const dealt=u.deal>0;if(dealt)u.deal--;   // New Deal: this one is free, and leaves Shocked and Inspired for the next card
@@ -1691,6 +1696,9 @@ function syncPick(a){
   const can=S.view!=null&&ok(S.view);
   S.ult=S.view==='ult'&&can;S.sel=Number.isInteger(S.view)&&can?S.view:null;
 }
+// The grey "how to play it" hint only shows while a character is still learning (the first five stages); the guided
+// fights teach the same. Red lines saying why a card can't be played always show. The chain warning is on the chain counter.
+const HINTS=!SAVE||SAVE.cleared<5;
 // The panel above the hand: the picked card large, its cost, text and buttons. On the enemies' turn, who is acting.
 function previewHTML(a,mine,lead){
   const ch=chainLine();
@@ -1700,11 +1708,14 @@ function previewHTML(a,mine,lead){
   const c=isU?{n:ultOf(a).n,x:ultOf(a).x,c:0}:C[id],k=isU?ultCost(a):cost(a,c),why=blocker(a,v);
   const solo=isU||c.t==='reaction'||c.tg==='none',go=isU?'Use':c.t==='reaction'?'Set':'Play';
   const waste=!why&&!isU?wasted(a,c):'';
-  const hint=why?`<span class="warn">${why}</span>`
+  const hint=why?`<span class="warn">${why}</span>`:!HINTS?''
     :`<span class="hint">${isU?'Tap Use: it empties the meter.':c.t==='reaction'?'Tap Set: it waits face-down until it triggers.':solo?'No target needed. Tap Play.':`Tap ${c.tg==='enemy'?'an enemy':c.tg==='fallen'?'a fallen ally':'an ally'} to play it.`}</span>`;
   const zoomable=!isU&&SL&&SL.CARDS[id],pk=isU?(ultOf(a).now?ultOf(a).now():''):why?'':perks(a,c);
+  // Skills that change this card: one is shown in full; two or more as a chip that opens the list (UI.pkOpen).
+  const pks=pk?pk.split(' · '):[],pkKey=`${a.id}:${v}:${id}`;if(UI.pkFor!==pkKey){UI.pkFor=pkKey;UI.pkOpen=false}
+  const pkHTML=pks.length<2?(pk?`<span class="perk">${pk}</span>`:''):`<button class="perk pk" id="pkBtn" aria-expanded="${!!UI.pkOpen}">${UI.pkOpen?pks.join(' · ')+' ▴':`${pks.length} skills boost this ▸`}</button>`;
   return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a):cardFace(id)}</button>
-    <div class="tx"><div class="tl"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${pk?`<span class="perk">${pk}</span>`:''}${hint}${waste?`<span class="warn">${waste}</span>`:''}${ch.w&&!a.played?`<span class="warn">${ch.t}</span>`:''}</div>
+    <div class="tx"><div class="tl"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${pkHTML}${hint}${waste?`<span class="warn">${waste}</span>`:''}</div>
     <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
 }
 // The preview panel while an enemy card is shown: the card large, who played it on whom, its text, what it did in red,
@@ -1902,8 +1913,11 @@ function render(){
   $('init').innerHTML=`<span class="rnd">R${S.round}</span>`+S.order.map((u,i)=>{const m=u.side==='E'&&u.name.match(/ ([A-C])$/);
     return `<span class="av${u.side==='E'?' e':''}${i===S.ti&&!S.over?' cur':''}${i<S.ti||u.fallen?' done':''}" title="${i+1}. ${u.name}">${avatar(u)}${u.mark==='ok'?'<i class="mk ok">✓</i>':u.mark==='pass'?'<i class="mk no">✕</i>':''}<i class="on2">${i+1}</i>${m?`<i class="lt">${m[1]}</i>`:''}</span>`}).join('');
   const cb=chainBonus();
-  $('chainBtn').className='chainpill'+(cb?' hot':S.chain.n?' live':'');
-  $('chainBtn').innerHTML=S.chain.n?`Chain ×${S.chain.n}${cb?` <b>+${cb}</b>`:''}`:'No chain';
+  // The chain warning lives on the counter: red and pulsing while the one acting must play a card or the chain breaks.
+  const cl=mine&&!a.played?chainLine():null,must=cl&&cl.w,same=must&&S.chain.last===a.id;
+  $('chainBtn').className='chainpill'+(cb?' hot':S.chain.n?' live':'')+(must?' must':'');
+  $('chainBtn').innerHTML=(S.chain.n?`Chain ×${S.chain.n}${cb?` <b>+${cb}</b>`:''}`:'No chain')+(must?`<i class="mp">${same?'Won’t grow':'Must play'}</i>`:'');
+  $('chainBtn').setAttribute('aria-label',$('chainBtn').textContent+(must?`. ${cl.t}`:''));
   $('chainBtn').setAttribute('aria-expanded',UI.chainOpen);fxChain();
   $('chainPop').hidden=!UI.chainOpen;if(UI.chainOpen)$('chainPop').innerHTML=chainHTML();
   const gNow=letter(scoreNow());$('gradeBtn').innerHTML=RUN?`Fight <b>${FIGHTNO}/3</b>`:`Grade <b>${gNow}</b>`;$('gradeBtn').setAttribute('aria-expanded',UI.gradeOpen);
@@ -1939,6 +1953,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#speedBtn')){nextSpeed();return}
+  if(e.target.closest('#pkBtn')){UI.pkOpen=!UI.pkOpen;render();return}
   if(e.target.closest('#sndBtn')){UI.menuOpen=false;render();window.SND&&SND.open();return}
   if(e.target.closest('#menuBtn')){UI.menuOpen=!UI.menuOpen;UI.gradeOpen=UI.chainOpen=false;render();return}
   const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
@@ -2042,7 +2057,7 @@ function guideStep(){
       return{k:'ult',el:'#hand [data-ult]',t:'The meter is full! Tap your ultimate to pick it.'};
     }
     if(S.chain.n>=3&&!d('three'))return{k:'three',el:'#chainBtn',t:'Chain ×3: attacks now deal +2.',tap:1};
-    if(S.chain.n>0&&!a.played&&S.chain.last!==a.id&&!d('break'))return{k:'break',el:'#endBtn',t:`If ${shortName(a)} ends the turn without playing a card, the chain breaks.`,tap:1};
+    if(S.chain.n>0&&!a.played&&S.chain.last!==a.id&&!d('break'))return{k:'break',el:'#chainBtn',t:`Must play: if ${shortName(a)} ends the turn without playing a card, the chain breaks.`,tap:1};
     if(S.meter>0&&!ultReady()&&!d('meter'))return{k:'meter',el:'#hand [data-ult]',t:`Your ultimate. Each new chain link charges it; at ${METER} it's free to use.`,tap:1};
   }
   return null;
