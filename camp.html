@@ -30,7 +30,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .pchip .ck{font-size:12px;color:var(--gold)}
 .av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim);flex:none;border:2px solid var(--sc)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.banner{height:60px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) center 60%/cover}
+.banner{height:60px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) 40% 80%/cover}@media(min-width:700px){.banner{height:90px}}
 .row .th .cf>:not(img){display:none}
 .hint{font-size:12px;color:var(--dim);margin:4px 0 0}
 .chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -79,7 +79,10 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .sec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:62px}.sec+.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.sec h2{margin:0;font-size:17px}.sec.indeck h2{color:var(--gold)}
 .fold{width:100%;min-height:44px;padding:0;border:0;background:none;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:650;cursor:pointer;text-align:left}.fold small{font-weight:400;font-size:13px;color:var(--dim)}
 .jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;margin:0 -4px;padding:6px 4px;background:var(--bg)}
-.jump button{flex:1;min-height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--felt);font-size:13px;cursor:pointer}.jump b{color:var(--gold)}
+.fbtn.on{border-color:var(--gold)!important;color:var(--gold)}.fbtn .jnew{margin-left:4px}
+.fpanel{display:flex;flex-direction:column;gap:10px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:10px}
+.frow{display:flex;flex-direction:column;gap:6px}.frow>span,.fend{font-size:13px;color:var(--dim)}.fend{display:flex;justify-content:space-between;align-items:center;gap:8px}.fend .small{margin:0}
+.jump button{flex:1 1 auto;min-height:44px;padding:0 5px;white-space:nowrap;letter-spacing:-.01em;border-radius:10px;border:1px solid var(--line);background:var(--felt);font-size:13px;cursor:pointer}.jump b{color:var(--gold)}
 /* message and swap strip: sits on top of the deck panel */
 .cardsLayout.room{padding-bottom:300px}   /* so the strip never hides the end of the list */
 .snack{position:absolute;z-index:2;left:0;right:0;bottom:100%;max-width:760px;margin:0 auto;background:#24261a;border:1px solid var(--gold);border-bottom:0;border-radius:14px 14px 0 0;padding:8px 12px;font-size:14px;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
@@ -181,12 +184,12 @@ const PLAN={
  lark:{br:[['Rhythm','Chain bonus starts at chain 2'],['Ballads','Songs that give allies energy'],['Dirges','Soaked enemies deal 2 less']],ult:['Crescendo','Lament']}
 };
 const MIN=10,MAX=20,COPIES=3,LEG=2;
-const UI={who:'hero',tab:'deck',filter:'All',sel:null,toast:'',sort:'cost',show:'me',unfound:false,drawer:false,stats:false,saving:false,undo:null,
+const UI={who:'hero',tab:'deck',filter:'All',rar:'All',fopen:false,sel:null,toast:'',sort:'cost',show:'me',unfound:false,drawer:false,stats:false,saving:false,undo:null,
   swap:null,                    // the "take one out?" strip: {k: card added, wait: true if the deck had no room so it goes in after you pick}
   first:{...(save&&save.fresh)}}; // cards that were new when camp opened: listed first, and they keep their place after you look at them
 const chars=()=>['hero',...save.recruits];
 // The same people in the order they're shown: the hero, the companions travelling with you, then everyone else.
-const lineup=()=>['hero',...save.party,...save.recruits.filter(id=>!save.party.includes(id))];
+const lineup=()=>['hero',...save.party];   // the character row: only who's travelling (Adam, 22 December 2026)
 const info=id=>id==='hero'?{n:save.hero.name,suit:save.hero.suit,cls:'The Suitless',img:SL.heroImg(save)}:{...SL.COMPANIONS[id],cls:SL.COMPANIONS[id].cls};
 const deckOf=id=>save.decks[id];
 const size=d=>Object.values(d).reduce((a,b)=>a+b,0);
@@ -243,7 +246,7 @@ function devHTML(){
 }
 function charsHTML(){
   return `<div class="chars" role="group" aria-label="Edit deck for">${lineup().map(id=>{const i=info(id),n=size(deckOf(id)),bad=n<MIN||n>MAX;
-    return `<button class="ch" data-who="${id}" aria-pressed="${UI.who===id}" style="--sc:${SL.SUITS[i.suit].col}">${av(id)}<span><b>${id==='hero'?SL.esc(i.n):i.n}</b><span class="${bad?'bad':''}">${i.cls} · ${n} cards</span></span></button>`}).join('')}</div>`;
+    return `<button class="ch" data-who="${id}" aria-pressed="${UI.who===id}" style="--sc:${SL.SUITS[i.suit].col}">${av(id)}<span><b>${id==='hero'?SL.esc(i.n):i.n}</b><span>${i.cls}${bad?` · <i class="bad">${n} cards</i>`:''}</span></span></button>`}).join('')}</div>`;
 }
 // ---------- Cards tab: collection (catalog) + deck drawer ----------
 const RV={Common:1,Rare:2,Epic:3,Legendary:4};
@@ -305,7 +308,7 @@ function drawerHTML(){
 function deckPane(){
   const id=UI.who,d=deckOf(id);
   const U=universe(),found=U.filter(k=>save.found[k]).length;
-  const pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)||othersCard(id,k)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter);
+  const pool=U.filter(k=>UI.show==='all'||SL.canUse(id,k,save)||othersCard(id,k)).filter(k=>UI.filter==='All'||SL.CARDS[k].t===UI.filter).filter(k=>UI.rar==='All'||SL.CARDS[k].r===UI.rar);
   const by={cost:(a,b)=>SL.CARDS[a].c-SL.CARDS[b].c,rarity:(a,b)=>RV[SL.CARDS[b].r]-RV[SL.CARDS[a].r],name:()=>0}[UI.sort];
   const order=(a,b)=>by(a,b)||SL.CARDS[a].c-SL.CARDS[b].c||SL.CARDS[a].n.localeCompare(SL.CARDS[b].n);
   const newFirst=(a,b)=>(UI.first[b]?1:0)-(UI.first[a]?1:0)||order(a,b);
@@ -320,20 +323,24 @@ function deckPane(){
       :!SL.canUse(id,k,save)?`For ${usersOf(k).join(', ')||'others'}`:n>=COPIES?`Max ${COPIES} in deck`:'In other decks';
     return `<button class="cc${kind==='deck'?' ind':kind==='stuck'?' out':''}" data-card="${k}" aria-label="${c.n}, ${n} in deck, ${left(k)} spare">${SL.cardFace(k,'art')}${save.fresh[k]?'<span class="nb">New</span>':''}${cb?'<span class="cbo" title="'+cb+'">Combo</span>':''}${kind==='deck'?`<span class="num" aria-hidden="true">×${n}</span><span class="minus" aria-hidden="true">−</span>`:kind==='free'?'<span class="plus" aria-hidden="true">+</span>':''}<span class="meta"><b>${c.n}</b><br>${note}</span></button>`};
   // The ultimate: first in the deck section, but not part of the deck (it's played from the meter). It follows the Skills tab's capstone.
-  const ultTile=()=>{if(!SL.SKILLS[id]||UI.filter!=='All')return '';const u=SL.ultNow(save,id);
+  const ultTile=()=>{if(!SL.SKILLS[id]||UI.filter!=='All'||UI.rar!=='All')return '';const u=SL.ultNow(save,id);
     return `<button class="cc ultc" data-card="ult" aria-label="${u.n}, ${nm(id)}’s ultimate">${SL.ultCard(save,id,'art')}<span class="ub" aria-hidden="true">Ultimate</span><span class="meta"><b>${u.n}</b><br>${u.cap?'Capstone · not in the deck':'Not in the deck'}</span></button>`};
   const tiles=(list,kind,none)=>list.length?`<div class="grid">${list.map(k=>tile(k,kind)).join('')}</div>`:`<div class="rule">${none}</div>`;
-  const what=UI.filter==='All'?'cards':UI.filter.toLowerCase()+'s',spare=free.reduce((a,k)=>a+left(k),0);
-  const F=['All','Attack','Item','Reaction'],nNew=Object.keys(save.fresh).length;
-  const ext=SL.extras(save);
+  const what=(UI.rar==='All'?'':UI.rar.toLowerCase()+' ')+(UI.filter==='All'?'cards':UI.filter.toLowerCase()+'s'),spare=free.reduce((a,k)=>a+left(k),0);
+  const F=['All','Attack','Item','Reaction'],RS=['All','Common','Rare','Epic','Legendary'],nNew=Object.keys(save.fresh).length;
+  const ext=SL.extras(save),on=(UI.filter!=='All')+(UI.rar!=='All')+(UI.show==='all');   // filters in use, shown on the Filters button
   return `<div class="cardsLayout${UI.swap?' room':''}"><div class="coll">
-    <h2>Collection<small>${found} of ${U.length} found</small></h2>
-    <div class="bar">${F.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${UI.filter===f}">${f}</button>`).join('')}</div>
-    <div class="bar">
-      <label class="sel">Sort <select id="sortSel">${[['cost','Cost'],['rarity','Rarity'],['name','Name']].map(([v,l])=>`<option value="${v}" ${UI.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
-      <label class="sel">Show <select id="showSel"><option value="me" ${UI.show==='me'?'selected':''}>Cards ${nm(id)} can use</option><option value="all" ${UI.show==='all'?'selected':''}>Every card</option></select></label>
-    </div>${nNew||ext.length?`<div class="bar two">${nNew?`<button class="small" id="clearNew">Clear ${nNew} new</button>`:''}${ext.length?`<button class="small" id="dustExtras">Destroy extras · +${ext.reduce((a,[k,n])=>a+SL.DUST[SL.CARDS[k].r]*n,0)}</button>`:''}</div>`:''}
-    <div class="jump" role="group" aria-label="Jump to"><button data-jump="deck">In deck <b>${size(d)}</b></button><button data-jump="free">Available <b>${spare}</b></button><button data-jump="locked">Not found <b>${locked.length}</b></button></div>
+    <div class="jump" role="group" aria-label="Jump to"><button data-jump="deck">In deck <b>${size(d)}</b></button><button data-jump="free">Available <b>${spare}</b></button><button data-jump="locked">Not found <b>${locked.length}</b></button><button id="fBtn" class="fbtn${on?' on':''}" aria-expanded="${UI.fopen}" aria-controls="fPanel">Filters${on?` <b>${on}</b>`:ext.length&&!UI.fopen?'<i class="jnew" aria-label="Extras to destroy"></i>':''} ${UI.fopen?'▴':'▾'}</button></div>
+    ${UI.fopen?`<div class="fpanel" id="fPanel">
+      <div class="frow"><span>Type</span><div class="bar">${F.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${UI.filter===f}">${f}</button>`).join('')}</div></div>
+      <div class="frow"><span>Rarity</span><div class="bar">${RS.map(r=>`<button class="chip" data-r="${r}" aria-pressed="${UI.rar===r}">${r}</button>`).join('')}</div></div>
+      <div class="bar">
+        <label class="sel">Sort <select id="sortSel">${[['cost','Cost'],['rarity','Rarity'],['name','Name']].map(([v,l])=>`<option value="${v}" ${UI.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label class="sel">Show <select id="showSel"><option value="me" ${UI.show==='me'?'selected':''}>Cards ${nm(id)} can use</option><option value="all" ${UI.show==='all'?'selected':''}>Every card</option></select></label>
+      </div>
+      ${nNew||ext.length?`<div class="bar two">${nNew?`<button class="small" id="clearNew">Clear ${nNew} new</button>`:''}${ext.length?`<button class="small" id="dustExtras">Destroy extras · +${ext.reduce((a,[k,n])=>a+SL.DUST[SL.CARDS[k].r]*n,0)}</button>`:''}</div>`:''}
+      <div class="fend"><span>${found} of ${U.length} cards found</span>${on?'<button class="small" id="fClear">Clear filters</button>':''}</div>
+    </div>`:''}
     <section class="sec indeck" data-sec="deck"><h2>In ${nm(id)}’s deck<small>${size(d)} of ${MAX} cards</small></h2>${ultTile()&&inDeck.length?`<div class="grid">${ultTile()}${inDeck.map(k=>tile(k,'deck')).join('')}</div>`:ultTile()?`<div class="grid">${ultTile()}</div><div class="rule">No ${what} in this deck.</div>`:tiles(inDeck,'deck',`No ${what} in this deck.`)}</section>
     <section class="sec" data-sec="free"><h2>Available<small>${spare} spare to add</small></h2>${tiles(free,'free',`No spare ${what} right now. Win fights or visit a market for more.`)}</section>
     ${stuck.length?`<section class="sec" data-sec="stuck"><h2>Can’t add now<small>in use, at the limit, or for someone else</small></h2>${tiles(stuck,'stuck','')}</section>`:''}
@@ -501,7 +508,7 @@ function setNode(learn,pick){
   if(id==='hero'){const g=learn&&pick&&t.suit2===pick?SL.giftSuit(save,pick):0;tidyHero();if(g)UI.note=`${UI.note} ${g} ${SL.SUITS[pick].n} cards joined your collection.`.trim()}
   SL.store(save);
 }
-const canLearn=()=>chars().some(id=>SL.SKILLS[id]&&SL.skillPoints(save)>SL.treeCost(SL.treeOf(save,id)));
+const canLearn=()=>lineup().some(id=>SL.SKILLS[id]&&SL.skillPoints(save)>SL.treeCost(SL.treeOf(save,id)));
 function skillPane(){
   if(SL.skillPoints(save)&&SL.SKILLS[UI.who])return treePane(UI.who);
   const p=PLAN[UI.who],open=save.cleared>=20;
@@ -511,7 +518,7 @@ function skillPane(){
 }
 function render(){
   if(!save){$('body').innerHTML=`<div class="empty">No game in progress.<br><br><a class="btn main" href="home.html" style="display:inline-grid;place-items:center;text-decoration:none">Start a new game</a></div>`;return}
-  if(!chars().includes(UI.who))UI.who='hero';
+  if(!lineup().includes(UI.who))UI.who='hero';
   $('shards').textContent=`${save.shards} shards`;
   const col=SL.SUITS[info(UI.who).suit].col;
   clearTimeout(UI.timer);
@@ -574,6 +581,9 @@ document.addEventListener('click',e=>{
   const du=t.closest('[data-dust]');if(du){const k=du.dataset.dust,g=SL.dust(save,k);if(g)UI.toast=`Destroyed one ${SL.CARDS[k].n}: +${g} shards.`;render();return}
   if(t.closest('#dustExtras')){let g=0;for(const [k,n] of SL.extras(save))g+=SL.dust(save,k,n);UI.toast=`Destroyed extra copies: +${g} shards.`;render();return}
   const f=t.closest('[data-f]');if(f){UI.filter=f.dataset.f;render();return}
+  const rr=t.closest('[data-r]');if(rr){UI.rar=rr.dataset.r;render();return}
+  if(t.closest('#fBtn')){UI.fopen=!UI.fopen;render();if(UI.fopen)document.querySelector('.jump').scrollIntoView({block:'start'});return}
+  if(t.closest('#fClear')){UI.filter='All';UI.rar='All';UI.show='me';render();return}
   if(t.closest('#resetDeck')){
     const start=UI.who==='hero'?SL.heroDeck(save.hero.suit):{...SL.COMPANIONS[UI.who].deck};
     UI.undo={who:UI.who,deck:{...deckOf(UI.who)}};save.decks[UI.who]={};for(const [k,v] of Object.entries(start)){const n=Math.min(v,avail(UI.who,k));if(n>0)save.decks[UI.who][k]=n}
