@@ -145,6 +145,9 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 .rwp{display:flex;flex-direction:column;align-items:center;gap:6px}.rwp .take{min-height:40px;width:78px;padding:0;font-size:13px}
 .rwsh{width:78px;aspect-ratio:4/7;border-radius:8px;border:1px dashed var(--gold);background:radial-gradient(circle,#2a2512,#141a16);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit}.rwsh b{font-size:20px}.rwsh span{font-size:12px;color:var(--dim)}
 .pickr{gap:10px}.btn.off{opacity:.45;pointer-events:none}
+.beat{display:flex;flex-direction:column;gap:5px;margin:2px 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #6b3a33;background:rgba(120,40,30,.12);text-align:left}.beat>b{font-size:14px;color:#ffb4a8}
+.beat .br{position:relative;display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px;overflow:hidden}.beat .br span,.beat .br b{position:relative;z-index:1}.beat .br small{display:block;font-size:11px;color:var(--dim)}.beat .br{align-items:center}.beat .br i{position:absolute;left:0;top:0;bottom:0;background:rgba(194,69,59,.3);border-radius:6px}
+.beat p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--ink)}
 .rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}
 .ofit{display:flex;align-items:flex-end;justify-content:center;gap:14px}.ofit img{height:150px;width:auto;transform:scaleX(-1);filter:drop-shadow(0 4px 8px #000)}.ofit img:first-child{height:120px;opacity:.6}.ofit span{color:var(--gold);font-size:22px;align-self:center}
 .ofrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--dim)}.ofrow .btn{flex:none;min-width:110px}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
@@ -665,7 +668,7 @@ const nBad=u=>BADST.filter(k=>u.st[k]).length;
 const HEXDMG=2;   // Hexed: damage per harmful status at the start of the bearer's turn
 const hexFor=u=>u.side==='E'&&partyKnows('deepening')?3:HEXDMG;   // Morrow's Deepening Hex
 // One bite of a hex; returns the HP it took. Morrow's Festering then Marks an enemy that's still standing, and Thirst heals the Suitless.
-function hexBite(u){const n=nBad(u)*hexFor(u),h0=u.hp;log(`The hex bites ${u.name} for ${n}.`,u.side==='E'?'good':'bad');hurt(u,n);
+function hexBite(u){const n=nBad(u)*hexFor(u),h0=u.hp;BY={k:'Hexed',kind:'hex'};log(`The hex bites ${u.name} for ${n}.`,u.side==='E'?'good':'bad');hurt(u,n);
   if(u.side==='E'&&!u.fallen&&!u.st.marked&&partyKnows('festering')){const was=S.src;S.src=u.by?.hexed;applyStatus(u,'marked');S.src=was;log(`Festering: ${u.name} is Marked.`,'good')}
   const m=u.side==='E'&&h0>u.hp&&alive('P').find(a=>knows(a,'thirst'));if(m)drainTo(m,1,u.by?.hexed);   // Morrow's Thirst
   return h0-u.hp}
@@ -701,7 +704,7 @@ function init(){
   if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');SND.fight();snd('shuffle')}
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
-     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
+     pool:{P:{cur:0,max:0},E:{cur:0,max:0}},chain:{n:0,last:null,links:[],brokeBy:null},meter:0,hasMeter:ROSTER.filter(u=>u.side==='P').length>1,round:0,order:[],ti:0,sel:null,disc:false,busy:false,over:false,log:[],stats:{dmg:0,falls:0,taken:{}},credit:{},src:null,reveals:[],hits:[],recap:[],newRecap:false};
   $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
   if(ENC){log(`${SL.stageName(STAGE)}: ${ENC.n}. ${ENC.d}`,'r');if(STEADY)log(`Steady hand: the enemies have ${Math.round((1-SL.STEADY_HP)*100)}% less health.${RUN?'':` Your grade can't go above B.`}`,'r');const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if ${U('hero').name} falls.`:`<b>Goal:</b> defeat every enemy. You lose if ${U('hero').name} falls.`}
   if(ENC){if(!DAILY){const P=side('P'),g=P.find(u=>u.guest);F=SL.fightStart(SAVE,STAGE,g?g.id:null,Object.fromEntries(P.map(u=>[u.id,u.deck.reduce((d,k)=>(d[k]=(d[k]||0)+1,d),{})])));if(STEADY)F.steady=1}}
@@ -838,7 +841,7 @@ function endTurn(){
 // Burning: how much it deals, and one burn (at the end of the bearer's turn, or at once with Ash's Flare-Up). Ash's skills: White Heat, Firestorm.
 const partyKnows=k=>alive('P').some(a=>knows(a,k));
 const burnFor=u=>(u.st.rooted?4:2)+(u.side==='E'&&partyKnows('whiteheat')?1:0);
-function burnTick(u){const w=burnFor(u),wild=u.st.rooted,h0=u.hp,id=u.by?.burning;log(`${u.name} burns for ${w}${wild?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);if(u.side!=='E')return;
+function burnTick(u){const w=burnFor(u),wild=u.st.rooted,h0=u.hp,id=u.by?.burning;BY={k:'Burning',kind:'burn'};log(`${u.name} burns for ${w}${wild?' (Wildfire)':''}.`,u.side==='P'?'bad':'good');hurt(u,w);if(u.side!=='E')return;
   cred(id,'dmg',h0-u.hp);
   if(wild&&partyKnows('firestorm'))alive('E').filter(x=>x!==u).forEach(x=>{const h=x.hp;log(`The firestorm reaches ${x.name} for 5.`,'good');hurt(x,5);cred(id,'dmg',h-x.hp)})}
 const hushFor=u=>u.side==='E'&&partyKnows('lownotes')?4:2;   // what Hushed takes off the next hit
@@ -861,12 +864,15 @@ function applyStatus(u,s){
   snd(BADST.includes(s)?'status-bad':'status-good');
   nightmare(u);
 }
+// What hurt the party, for the defeat screen (defeatHTML): BY names the source of the damage about to land; attack(), burns, hexes and set cards set it.
+let BY=null;
+const foeName=u=>u.name.replace(/ [ABC]$/,'');
 function hurt(u,n){
   if(u.fallen)return;
   if(u.st.shield&&n>0){const m=Math.min(u.st.shield,n);u.st.shield-=m;n-=m;log(`${u.name}’s shield takes ${m}.`)}   // attack() takes it off first, so this is for Burning and the like
   if(u.st.stand)n=Math.min(n,u.hp-1);
   u.hp=Math.max(0,u.hp-n);
-  if(u.side==='P'){S.stats.dmg+=n;u.vig=(u.vig||0)+n}   // vig: damage since the Vigil (Maren) began
+  if(u.side==='P'){S.stats.dmg+=n;u.vig=(u.vig||0)+n;if(n>0){const b=BY||{k:'Other effects',kind:'other'},x=(S.stats.taken[b.k]??={...b,n:0,us:[]});x.n+=n;if(b.u&&!x.us.includes(b.u))x.us.push(b.u)}}   // vig: damage since the Vigil (Maren) began
   if(u.hp===0){const lit=u.side==='E'&&u.st.burning>0,trap=u.side==='E'&&u.st.rigged;u.fallen=true;u.st=blank();snd(u.side==='E'?'enemy-fall':'ally-fall');log(`${u.name} ${SL.ENEMIES[u.sk]?.end&&u.side==='E'?SL.ENEMIES[u.sk].end:'falls'}!`,u.side==='P'?'bad':'good');if(u.side==='P'&&!u.leader)S.stats.falls++;
     if(u.side==='E'&&u.fsk)foeFalls(u);
     if(trap&&partyKnows('partinggift')){const x=alive('E').filter(a=>!a.st.rigged).sort((a,b)=>b.hp-a.hp)[0];if(x){applyStatus(x,'rigged');log(`Parting Gift: ${x.name} is Rigged.`,'good')}}
@@ -987,10 +993,10 @@ function attack(src,t,card){
     if(rc.rx.haze){applyStatus(src,'burning');const v=alive(src.side).filter(x=>x.st.burning).sort((a,b)=>(a===src)-(b===src)||a.hp-b.hp)[0]||src,h0=v.hp;rv.blocked=hit.blocked=d;log(`${t.name} was never there: the hit strikes ${v.name} for ${d}.`,mine?'good':'bad');hurt(v,d);if(mine){cred(rcId,'saved',d);cred(rcId,'dmg',h0-v.hp)}S.src=was0;S.doer=doer;return}
     // Pressure Plate: the card that's hitting right now is rigged, this hit and any that follow.
     if(rc.rx.plate){applyStatus(src,'burning');(src.by??={}).rigged=rcId;S.rigging=src;S.rigFull=S.sprung=false;log(`${src.name} steps on the plate.`,'r');if(d>0&&spring()){S.src=was0;S.doer=doer;return}}
-    if(rc.rx.first){rv.first=rc.rx.first;log(`${r.name} strikes first for ${rc.rx.first}.`);hurt(src,rc.rx.first);if(src.fallen){if(mine)cred(rcId,'dmg',srcHp-src.hp);S.src=was0;S.doer=doer;return}}
+    if(rc.rx.first){rv.first=rc.rx.first;log(`${r.name} strikes first for ${rc.rx.first}.`);BY=r.side==='E'?{k:`${foeName(r)}’s set cards`,kind:'set',who:foeName(r),u:r.name}:BY;hurt(src,rc.rx.first);if(src.fallen){if(mine)cred(rcId,'dmg',srcHp-src.hp);S.src=was0;S.doer=doer;return}}
     if(rc.rx.burnAll)alive(src.side).forEach(a=>applyStatus(a,'burning'));
     if(rc.rx.mend){mend=rc.rx.mend;mender=r}
-    if(strike){log(`${src.name} takes ${strike} back.`);hurt(src,strike)}
+    if(strike){log(`${src.name} takes ${strike} back.`);BY=r.side==='E'?{k:`${foeName(r)}’s set cards`,kind:'set',who:foeName(r),u:r.name}:BY;hurt(src,strike)}
     if(rc.rx.burn&&!src.fallen){applyStatus(src,'burning');log(`${src.name} catches fire.`)}
     if(rc.rx.shock&&!src.fallen){applyStatus(src,'shocked');log(`${src.name} is Shocked.`)}
     if(rc.rx.root&&!src.fallen){applyStatus(src,'rooted');log(`${src.name} is Rooted.`)}
@@ -1020,7 +1026,7 @@ function attack(src,t,card){
   const wet=card.gainIf&&t.st[card.gainIf[0]],sap=card.healIf&&t.st[card.healIf[0]];
   log(`${src.name}’s ${card.n} hits ${t.name} for ${d} ${EL[card.el]}${hit.sk.length+notes.length+hit.ps.length+hit.gd.length?' ('+[...hit.sk,...notes,...hit.ps,...hit.gd].join(', ')+')':''}.`,t.side==='P'?'bad':'good');
   snd(d>0?'hit-'+(card.el==='phys'?'physical':card.el||'physical'):'block');if(d>0&&hit.blocked)snd('block');
-  hit.dealt=d;hurt(t,d);if(src.side==='E')src.dealt=(src.dealt||0)+d;
+  BY=src.side==='E'?{k:`${foeName(src)}’s ${card.n}`,kind:'hit',who:foeName(src),u:src.name,aoe:!!card.aoe}:{k:'Your own cards',kind:'own'};hit.dealt=d;hurt(t,d);if(src.side==='E')src.dealt=(src.dealt||0)+d;
   // Enemy skills that answer a hit: spikes cost the attacker HP, thieves take energy.
   if(src.side==='P'&&!src.fallen&&fk(t,'spikes')&&t.pricked!==S.ti+S.round*100){t.pricked=S.ti+S.round*100;const n=fk(t,'spikes').n;log(`${fk(t,'spikes').name}: ${src.name} takes ${n}.`,'bad');hurt(src,n)}
   if(src.side==='E'&&fk(src,'thief')&&!src.did?.stole&&S.pool.P.cur>0){if(afraid(src))cower(src,'steal energy');else{(src.did??={}).stole=true;S.pool.P.cur--;S.pool.E.cur++;log(`${fk(src,'thief').name}: ${src.name} steals 1 energy.`,'bad')}}
@@ -1077,6 +1083,7 @@ function play(u,i,t){
   if(slotFull(u,card))return;
   if(u.side==='P'){const pk=perks(u,card);if(pk)log(`${u.name}’s skills: ${pk}.`,'good');fxFly(id,u,t)}
   S.hits=[];   // the sums of this card's hits, for the preview panel
+  BY=u.side==='P'?{k:'Your own cards',kind:'own'}:{k:`${foeName(u)}’s ${card.n}`,kind:'hit',who:foeName(u),u:u.name,aoe:!!card.aoe};
   S.pool[u.side].cur-=k;u.hand.splice(i,1);if(thrifty(u))S.thrift=S.round;
   const dealt=u.deal>0;if(dealt)u.deal--;   // New Deal: this one is free, and leaves Shocked and Inspired for the next card
   if(u.st.shocked&&!dealt){u.st.shocked=false}
@@ -1513,7 +1520,7 @@ function checkEnd(){
     const wait=()=>R&&R.offer&&!R.got;
     UI.take=k=>{if(!wait())return;R.got=SL.takeOffer(SAVE,k);snd('select');show()};
     const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
-      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>
+      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>${win?'':defeatHTML()}
       ${wait()?'<p class="near">Choose a reward to carry on.</p>':''}<div class="row2"><a class="btn${win?' main':''}${wait()?' off':''}" href="home.html#map" ${wait()?'aria-disabled="true"':''}>${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again" ${wait()?'disabled':''}>${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
@@ -1524,6 +1531,21 @@ function checkEnd(){
 
 // ---------- the daily challenge (data.js dailyWin) ----------
 // Only the first win each day pays; a practice fight (#daily/rule/stage) pays nothing. Try again replays the same fight.
+// The defeat screen's "What beat you": the three sources that took the most of the party's HP (S.stats.taken, filled in hurt()), and one tip for the biggest.
+function defeatHTML(){
+  // Group by enemy (their cards and set cards together), keeping Burning, Hexed and your own cards as rows of their own.
+  const G={};for(const x of Object.values(S.stats.taken)){const g=x.who?x.who:x.k,y=(G[g]??={name:g,n:0,parts:[],us:new Set()});y.n+=x.n;y.parts.push(x);x.us.forEach(u=>y.us.add(u))}
+  const L=Object.values(G).sort((a,b)=>b.n-a.n),all=S.stats.dmg;if(!L.length||!all)return '';
+  L.forEach(g=>g.parts.sort((a,b)=>b.n-a.n));
+  const esc=SL.esc,top=L[0],main=top.parts[0],what=x=>x.kind==='set'?'set cards':x.k.slice(x.who.length+2);
+  const tip={hit:main.aoe?`${esc(what(main))} hits the whole party at once. Cards that heal every ally, or defeating ${top.us.size>1?'a ':''}${esc(top.name)} first, help most.`
+      :`Defeat ${top.us.size>1?'a ':''}${esc(top.name)} first, or keep a block card set before its turn.`,
+    burn:'Soaked or Barkskin puts Burning out, and cards that clear harmful statuses end it.',
+    hex:'Hexed hurts more for every harmful status on someone. Clearing statuses takes its teeth out.',
+    set:`${esc(top.name)}’s set cards hit back when you attack. A card that destroys a set card (like Unmask) clears the way.`,
+    own:'Your own cards cost a lot of HP. Try fewer cards that make you lose HP.'}[main.kind]||'';
+  return `<div class="beat"><b>What beat you</b>${L.slice(0,3).map(g=>`<div class="br"><span>${esc(g.name)}${g.us.size>1?` ×${g.us.size}`:''}${g.parts[0].who?`<small>mostly ${esc(what(g.parts[0]))}</small>`:''}</span><b>${g.n}</b><i style="width:${Math.round(g.n/all*100)}%"></i></div>`).join('')}${tip?`<p>${tip}</p>`:''}</div>`;
+}
 function dailyEnd(win,r,boss){
   const R=win&&!DAILY.practice?SL.dailyWin(SAVE,r.g):null,n=SL.dailyStreak(SAVE);
   const pay=!win?`<div class="near">Try again as often as you like today: only a win pays.</div>`
@@ -1532,7 +1554,7 @@ function dailyEnd(win,r,boss){
     :`<div class="rws"><div class="rwl"><b>Daily reward</b> · grade ${r.g} · <b>+${R.shards}</b> shards · ${R.streak} day${R.streak>1?'s':''} in a row</div>${R.pack?`<div class="rwl"><b>${SL.DAILY_PAY.packEvery} days in a row: a free pack</b></div><div class="rwr">${R.pack.map(d=>rewardFace(d.id)).join('')}</div>`:''}</div>`;
   const sub=win?(boss?`${boss.name} falls.`:'Every enemy is down.'):`${U('hero').name} has fallen.`;
   $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">Daily challenge: ${DAILY.rule.n}. ${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div></div>`:''}${pay}
-    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
+    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Party members fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${win?'':defeatHTML()}${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
     <div class="row2"><a class="btn${win?' main':''}" href="${BACK}">Back to the map</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
 }
 // ---------- dungeon runs (dungeons.js; the run itself is kept by data.js) ----------
@@ -1552,7 +1574,7 @@ function dungeonEnd(win,boss){
   if(F){SL.fightEnd(Object.assign(F,{r:win?'win':'loss',g:null,score:null,rounds:S.round,dmg:S.stats.dmg,falls:S.stats.falls,hp:+(h.hp/h.max).toFixed(2),by:win?null:S.stats.by||'burn or reaction'}));F=null}
   if(!win){
     const lost=SL.dunLose(SAVE),offer=!STEADY&&lost>=SL.STEADY_AFTER;
-    $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Defeat</h2><div class="sub">${SL.esc(h.name)} has fallen in fight ${RUN.at+1} of 3. The run ends here.</div>
+    $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Defeat</h2><div class="sub">${SL.esc(h.name)} has fallen in fight ${RUN.at+1} of 3. The run ends here.</div>${defeatHTML()}
       ${offer?`<div class="near">That’s ${lost} runs in a row. <b>Steady hand</b> starts a run with the enemies at ${Math.round(SL.STEADY_HP*100)}% health. The reward is the same.</div>`:`<div class="near">${id===SL.FINALE?'The lamps are still lit. A new run brings a new crowd and new boons.':'A new run draws new fights and new boons. The boss stays the same.'}</div>`}
       <div class="row2"><a class="btn" href="${BACK}">Back to map</a><button class="btn${offer?'':' main'}" data-rerun="0">Start again</button>${offer?'<button class="btn main" data-rerun="1">Steady hand</button>':''}</div></div></div>`;
     return;
