@@ -23,7 +23,7 @@ const who = w => {
   if(w.pick) return w.pick.map(id => SL.COMPANIONS[id]?.n || id).join(' or ') + ' (whoever has joined)';
   return SL.COMPANIONS[w]?.n || NPC[w] || SL.ENEMIES[w]?.n || w;
 };
-const fill = t => t.replace(/\{name\}/g, '[your name]').replace(/\{Suit\}/g, '[your suit]').replace(/\{court\}/g, '[your court]').replace(/\{own\}/g, '[your own suit’s companion]');
+const fill = t => t.replace(/\{name\}/g, '[your name]').replace(/\{Suit\}/g, '[your suit]').replace(/\{court\}/g, '[your court]').replace(/\{own\}/g, '[your own suit’s companion]').replace(/\{served\}/g, '[your own suit’s companion (Vesper’s father, for Spades)]');
 const out = [];
 const say = s => out.push(s);
 function lines(L){

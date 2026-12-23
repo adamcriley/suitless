@@ -7,14 +7,15 @@ const SL = window.SL;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- who's who in this save ----------
-// The words in curly brackets in the scripts: {name}, {Suit}, {court}, {own}.
+// The words in curly brackets in the scripts: {name}, {Suit}, {court}, {own}, and {served}: who served beside you
+// ({own}, or for a Spades hero Vesper’s father: Vesper was a child then; Adam, 23 December 2026).
 function ctx(s){
   const suit = SL.SUITS[s.hero.suit] ? s.hero.suit : 'H', Suit = SL.SUITS[suit].n;
   const own = SL.recruitAt(s, 3);   // your own suit's companion, who always joins last (at the Pale Deuce)
-  return {s, name:s.hero.name, Suit, court:`the Court of ${Suit}`, own, ownName:SL.COMPANIONS[own].n,
+  return {s, name:s.hero.name, Suit, court:`the Court of ${Suit}`, own, ownName:SL.COMPANIONS[own].n, served:own === 'vesper' ? 'Vesper’s father' : SL.COMPANIONS[own].n,
     first:SL.recruitAt(s, 0), has:id => s.recruits.includes(id)};
 }
-const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\}/g, c.Suit).replace(/\{court\}/g, c.court).replace(/\{own\}/g, c.ownName);
+const fill = (t, c) => esc(t).replace(/\{name\}/g, esc(c.name)).replace(/\{Suit\}/g, c.Suit).replace(/\{court\}/g, c.court).replace(/\{own\}/g, c.ownName).replace(/\{served\}/g, c.served);
 
 // A speaker: a companion id, 'hero', 'first' (the first companion to join), 'own' (your own suit's companion),
 // an enemy id from data.js ENEMIES, 'pilgrim', or '' for narration.
@@ -38,7 +39,7 @@ const JOIN = {
     ['maren', 'You’re bleeding. Sit. No, sit. I’ve seen that look before and it ends with you falling over.'],
     ['maren', 'The Tide Court turned me out for healing the wrong people. Everyone bleeds the same.'],
     ['', 'She stops, studying your face.'],
-    ['maren', 'Have we met? There’s a tapestry in one of the Courts… no. Never mind. Hold still.']],
+    ['maren', 'Have we met? There’s a tapestry in the Tide Court… no. Never mind. Hold still.']],
   ash:[
     ['ash', 'Don’t move. Don’t. Just… write your name. Here.'],
     ['', 'You write it. The ink smokes, curls, and is gone.'],
@@ -98,8 +99,10 @@ const SCENES = {
     ['', 'It crumbles.'],
     ['', 'Footsteps. Someone running toward the fight, blade drawn, and stopping dead.'],
     ['own', 'I came to finish whatever killed the Deuce. I didn’t expect…'],
-    ['own', 'I served beside you. In {court}. You were our Ace.'],
-    ['own', 'Ten winters you’ve been gone. Ten winters, and you haven’t aged a day.'],
+    ['own', {maren:'I served beside you. In {court}. You were our Ace.', ash:'I served beside you. In {court}. You were our Ace.', brannoc:'I served beside you. In {court}. You were our Ace.',
+      vesper:'My father served beside you. In {court}. You were his Ace. I was the child who kept getting under your feet.'}],
+    ['own', {maren:'Ten winters you’ve been gone. Ten winters, and you haven’t aged a day.', ash:'Ten winters you’ve been gone. Ten winters, and you haven’t aged a day.', brannoc:'Ten winters you’ve been gone. Ten winters, and you haven’t aged a day.',
+      vesper:'Ten winters, and you haven’t aged a day. When you went, they put out everyone who’d stood with you. Him too. So us too.'}],
     ['own', 'I can’t remember your name. None of us can. That isn’t natural.'],
     ['first', {maren:'An Ace. Of course. You never once let me finish patching you up.',
       ash:'An Ace whose name burns off paper. I have so many questions.',
@@ -218,9 +221,9 @@ const JOURNAL = [
   {id:'you-ink', sec:'you', when:(s,h) => h('join-ash'), text:'Your name won’t stay written. The ink burns off the page, and leaves a hole in a shape Ash has never seen.'},
   {id:'you-tapestry', sec:'you', when:(s,h) => h('join-maren'), text:'Maren thinks she has seen your face in a tapestry in the Courts.'},
   {id:'you-price', sec:'you', when:(s,h) => h('join-vesper'), text:'The cult is paying a fortune to find you. Nobody pays that much for a nobody.'},
-  {id:'you-coin', sc:['warden-after'], sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden knew you would not have any money, that you had nothing.'},
+  {id:'you-coin', sc:['warden-after'], sec:'you', when:(s,h) => h('warden-after'), text:'Your face is on the Joker’s coin, scratched out on purpose. The Warden seemed to know you’d have none of it.'},
   {id:'you-soon', sc:['cultroad'], sec:'you', when:(s,h) => h('cultroad'), text:'The cult’s pilgrims know you. One of them said: “Soon.”'},
-  {id:'you-ace', sc:['deuce-after'], sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {own} served beside you. No one can remember your name, and that isn’t natural.'},
+  {id:'you-ace', sc:['deuce-after'], sec:'you', when:(s,h) => h('deuce-after'), text:'You were an Ace: the champion of {court}. {served} served beside you. No one can remember your name, and that isn’t natural.'},
   // Companions, as they join.
   {id:'c-maren', sc:['join-maren'], sec:'comp', n:'Maren', when:s => s.recruits.includes('maren'), text:'A cleric of Hearts, turned out of the Tide Court for healing the wrong people. Gentle until pushed. Thinks she knows your face.'},
   {id:'c-ash', sc:['join-ash'], sec:'comp', n:'Ash', when:s => s.recruits.includes('ash'), text:'A sorcerer of Diamonds who has chased burned holes for a lifetime, and has never seen one shaped like yours. Travels with you for the mystery, or so Ash says.'},
