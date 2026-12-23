@@ -23,6 +23,8 @@ p{margin:0;text-align:center;text-wrap:pretty}.dim{color:var(--dim);font-size:16
 .btn{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #2e4035;background:#1d2b23;color:var(--ink);font:650 15px system-ui,sans-serif;display:inline-grid;place-items:center;text-decoration:none;cursor:pointer}
 .btn.main{background:var(--gold);border-color:var(--gold);color:#1b160c}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ofit{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.ofit img{height:150px;width:auto;transform:scaleX(-1);filter:drop-shadow(0 4px 8px #000)}
+.ofit div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:16px}.ofit b{font:700 16px Cinzel,Georgia,serif;color:var(--gold)}.ofit span{color:var(--dim);font-size:14px}
 .logo{align-self:center;width:min(60vw,260px);height:auto;margin-bottom:10px}
 </style>
 </head>
@@ -36,7 +38,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script src="story.js"></script>
 <script>
 {
-const SL=window.SL,save=SL.load(),$=id=>document.getElementById(id),ENDS=STORY.ENDS,won=+(location.hash.match(/^#won-(\d+)$/)||[])[1]||0;
+const SL=window.SL,save=SL.load(),$=id=>document.getElementById(id),ENDS=STORY.ENDS,won=+(location.hash.match(/^#won-(\d+)/)||[])[1]||0,newOutfit=/\/outfit$/.test(location.hash)&&SL.OUTFITS_READY;
 // Only for players who have beaten the Joker.
 if(!save||!save.dun.done[SL.FINALE])location.replace('home.html');
 else{
@@ -49,9 +51,11 @@ else{
         return `<button class="pick" data-end="${k}"${shut?' disabled':''}>${save.ends.includes(k)?'<i>Seen</i>':''}<b>${shut?'Something else…':e.pick}</b>${shut?`There’s something you could ask him, if you knew what. Your companions might. (${found} of ${DUNS.length} dungeons won)`:e.sub}</button>`}).join('')}
       <p class="dim">You can come back to the tent and choose again.</p><div class="row"><a class="btn" href="home.html#world">Not yet</a></div>`;
   };
+  // The first win earns the Joker's motley (data.js OUTFITS): shown once, with Wear it. Camp changes it any time.
+  const J=SL.OUTFITS.find(o=>o.finale),outfitHTML=()=>`<div class="ofit"><img src="art/sprites/hero${save.hero.gender==='girl'?'-girl':''}-${J.id.toLowerCase()}.webp" alt="${SL.esc(save.hero.name)} in the ${J.n}"><div><b>New outfit: ${J.n}</b><span>Change it any time at camp.</span><button class="btn main" id="wearIt"${save.outfit===J.id?' disabled>Wearing it':'>Wear it'}</button></div></div>`;
   const theEnd=k=>{
     const e=ENDS[k],left=3-save.ends.length;document.title='Suitless: '+e.n;
-    $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p>
+    $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p>${newOutfit?outfitHTML():''}
       <p class="dim">${left?`${save.ends.length} of 3 endings seen.`:'You’ve seen all three endings.'}${won?` The Joker’s Stage paid ${won} shards.`:''}</p>
       <div class="row">${left?'<button class="btn" id="again">Choose again</button>':''}<a class="btn" href="camp.html">Camp</a><a class="btn main" href="home.html#world">Back to the realm</a></div>`;
     scrollTo(0,0);
@@ -59,7 +63,8 @@ else{
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-end]');if(b){const k=b.dataset.end;$('main').innerHTML='';
       // replay: the scene plays every time it's chosen; the journal entry needs it noted as seen.
       STORY.play([{id:'end-'+k}],save,()=>{if(!save.ends.includes(k))save.ends.push(k);SL.store(save);theEnd(k)});return}
-    if(ev.target.closest('#again')){choose();scrollTo(0,0)}});
+    if(ev.target.closest('#again')){choose();scrollTo(0,0)}
+    const w=ev.target.closest('#wearIt');if(w){save.outfit=J.id;SL.store(save);w.textContent='Wearing it';w.disabled=true}});
   choose();
 }
 if(window.SND){SND.music('ending');SND.taps()}

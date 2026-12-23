@@ -142,7 +142,9 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-align:middle}
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
-.rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
+.rws{display:flex;flex-direction:column;gap:6px;margin:4px 0 14px;text-align:left}
+.ofit{display:flex;align-items:flex-end;justify-content:center;gap:14px}.ofit img{height:150px;width:auto;transform:scaleX(-1);filter:drop-shadow(0 4px 8px #000)}.ofit img:first-child{height:120px;opacity:.6}.ofit span{color:var(--gold);font-size:22px;align-self:center}
+.ofrow{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--dim)}.ofrow .btn{flex:none;min-width:110px}.rwl{font-size:14px;color:var(--dim)}.rwl b{color:var(--ink)}
 .rwr{display:flex;gap:6px;justify-content:center;align-items:flex-end}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}.rwc>b{font-size:12px;font-weight:600;color:var(--dim)}
 .panel{max-height:94vh;overflow-y:auto}
 button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;border-radius:8px}button.rwc:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -1496,10 +1498,10 @@ function checkEnd(){
   if(DAILY){dailyEnd(win,r,boss);return true}
   if(ENC){
     if(F){const h=U('hero');SL.fightEnd(Object.assign(F,{r:win?'win':'loss',g:win?r.g:null,score:scoreNow(),rounds:S.round,dmg:S.stats.dmg,falls:S.stats.falls,hp:+(h.hp/h.max).toFixed(2),by:win?null:S.stats.by||'burn or reaction'}));F=null}
-    const R=win?SL.winRewards(SAVE,STAGE,r.g):null,lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
+    const kings0=[...SAVE.kings],R=win?SL.winRewards(SAVE,STAGE,r.g):null,ofit=SL.OUTFITS.find(o=>o.c&&SAVE.kings.includes(o.c)&&!kings0.includes(o.c)),lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
     const sub=win?(boss?`${boss.name} falls.`:`${SL.stageName(STAGE)}: cleared.`):`${U('hero').name} has fallen. The reshuffle continues.`;
     const face=(d,label)=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
-    const rw=R?`</table><div class="rws">${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
+    const rw=R?`</table><div class="rws">${ofit&&SL.OUTFITS_READY?outfitReveal(ofit):''}${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
       <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${face({id:R.firstId},'First clear')}${face(R.drop,'Drop')}</div>
       ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
     const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
@@ -1547,11 +1549,12 @@ function dungeonEnd(win,boss){
       <div class="row2"><a class="btn" href="${BACK}">Back to map</a><button class="btn${offer?'':' main'}" data-rerun="0">Start again</button>${offer?'<button class="btn main" data-rerun="1">Steady hand</button>':''}</div></div></div>`;
     return;
   }
+  const firstWin=!SAVE.dun.done[RUN.id];
   const R=SL.dunWin(SAVE,Object.fromEntries(side('P').map(u=>[u.id,{hp:u.fallen?0:u.hp,max:u.max}])),S.charmed);
   // The scenes that follow this win, if any: between the finale's fights, or after a boss.
   const told=window.STORY?STORY.after(STAGE,SAVE):[],then=f=>{if(told.length)STORY.play(told,SAVE,f);else f()};
   if(R.offer){then(()=>boonPanel());return}
-  if(id===SL.FINALE){then(()=>{location.href='ending.html#won-'+R.shards});return}
+  if(id===SL.FINALE){then(()=>{location.href='ending.html#won-'+R.shards+(firstWin?'/outfit':'')});return}   // ending.html shows the Joker's outfit the first time
   const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>Victory</h2><div class="sub">${boss.name} ${SL.ENEMIES[boss.sk].end||'falls'}. ${D.n}: cleared.</div>
     <div class="rws"><div class="rwl">${R.first?`<b>${SL.COMPANIONS[D.who].n}’s own Legendary</b>, for the first win`:'<b>Rewards</b>'} · <b>+${R.shards}</b> shards <span style="font-size:12px">· tap a card to look closer</span></div><div class="rwr">${rewardFace(R.card,R.first?'First win':'')}${rewardFace(R.extra,'Lucky find')}</div></div>
     ${R.first?'<div class="near">You can come back for shards and cards from this court. The fights on the way down change every time.</div>':''}
@@ -1754,6 +1757,13 @@ function foePvHTML(mine){
   return{cls:'pv foe',html:`<button class="big"${zoomable?` data-zoom="${x.id}"`:''} aria-label="${c?(zoomable?'Show '+c.n+' full size':c.n):'A face-down card'}">${playFace(x)}</button>
     <div class="tx"><div class="who"><b>${SL.esc(x.who)}</b>${x.to?` → ${SL.esc(x.to)}`:''}</div><div><span class="cn">${c?c.n:'A face-down card'}</span><br>${c?SL.kwText(c.x):'It is revealed when it triggers.'}</div>
     ${foeShow.inc?`<div class="did">Incoming: ${foeShow.inc.map(r=>`${r.inc} ${EL[r.el]||''}${foeShow.inc.length>1?` at ${SL.esc(r.on)}`:''}`).join(', ')}</div><div class="wait1">${foeShow.inc.length>1?'Set cards trigger…':`${SL.esc(foeShow.inc[0].who)}’s set card triggers…`}</div>`:`${(foeShow.hits||[]).map(h=>mathRow(h,foeShow.hits.length>1)).join('')}<div class="did">${foeShow.text||''}</div>`}${trig}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+}
+// A King's win earns the hero an outfit (data.js OUTFITS): the results show it next to the look they have now, with Wear it
+// (Adam, 22 December 2026). Camp changes it any time. The finale's outfit is shown on ending.html.
+function outfitReveal(o){
+  const now=SL.heroImg(SAVE),next=`art/sprites/hero${SAVE.hero.gender==='girl'?'-girl':''}-${o.id.toLowerCase()}.webp`;
+  return `<div class="rwl"><b>New outfit:</b> ${o.n}</div><div class="ofit"><img src="${now}" alt="${SL.esc(SAVE.hero.name)} now"><span aria-hidden="true">→</span><img src="${next}" alt="${SL.esc(SAVE.hero.name)} in the ${o.n}"></div>
+    <div class="ofrow"><button class="btn main" id="wearIt" data-o="${o.id}">Wear it</button><span>Change it any time at camp.</span></div>`;
 }
 // Floating numbers in the scene: every HP change since the last redraw (red damage, green healing), and the
 // "blocked" amount when a set card fires. They're added to .stage, which isn't redrawn, so they finish their float.
@@ -1962,6 +1972,7 @@ document.addEventListener('click',e=>{
   // Try again keeps the same fight; Replay after a steady hand win goes back to full strength. Steady hand reloads the page with the easier hash.
   if(e.target.closest('#steady')||e.target.closest('#again')&&STEADY&&S.over&&!U('hero').fallen){location.hash=`stage-${STAGE+1}${e.target.closest('#steady')?'/steady':''}`;location.reload();return}
   if(e.target.closest('#again')){closeSheet();init();return}
+  const wr=e.target.closest('#wearIt');if(wr){SAVE.outfit=wr.dataset.o;SL.store(SAVE);const h=U('hero');if(h){h.art=SL.heroImg(SAVE);$('scene').innerHTML=sceneHTML([])}wr.textContent='Wearing it';wr.disabled=true;return}
   // A dungeon run: pick a boon, go on to the next fight, or start again after a loss.
   const bn=e.target.closest('[data-boon]');if(bn){if(SL.takeBoon(SAVE,bn.dataset.boon))boonPanel(bn.dataset.boon);return}
   if(e.target.closest('#dunNext')){location.reload();return}
