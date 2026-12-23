@@ -37,14 +37,13 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .ogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:700px){.ogrid{grid-template-columns:repeat(6,1fr)}}
 .otile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,#24302a,var(--felt) 70%);cursor:pointer;color:var(--ink);font:inherit;text-align:center}
 .otile img{height:110px;width:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1)}.otile b{font-size:12px;font-weight:600;line-height:1.25}.otile span{font-size:11px;color:var(--dim);line-height:1.25}
-.otile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.otile.shut{cursor:default}.otile.shut img{filter:brightness(.35) saturate(.3)}.otile .ck{color:var(--gold)}.zt .fl b{color:var(--gold);font-size:inherit}
+.otile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.otile.shut{cursor:default}.otile.shut img{filter:brightness(.35) saturate(.3)}.otile .eq{color:var(--gold);font-weight:600;min-height:1.25em}.zt .fl b{color:var(--gold);font-size:inherit}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:14px}
 .pchip[aria-pressed=true]{border-color:var(--gold);background:#2a2512}
 .pchip.fixed{cursor:default}
 .pchip .ck{font-size:12px;color:var(--gold)}
 .av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim);flex:none;border:2px solid var(--sc)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.banner{height:60px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) 40% 80%/cover}@media(min-width:700px){.banner{height:90px}}
 .row .th .cf>:not(img){display:none}
 .hint{font-size:12px;color:var(--dim);margin:4px 0 0}
 .chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -250,7 +249,7 @@ function outfitHTML(){
   // One tile per outfit with the hero wearing it (art/sprites), so you can see the look before choosing. Locked ones show dimmed with how to get them.
   const on=SL.outfitOf(save)||'',girl=save.hero.gender==='girl'?'-girl':'';
   const tile=(id,n,open,hint)=>{const k=id.toLowerCase(),sel=on===k;
-    return `<button class="otile${open?'':' shut'}" data-outfit="${id}" aria-pressed="${sel}" ${open?'':'disabled'} aria-label="${n}${open?'':`: ${hint}`}"><img src="art/sprites/hero${girl}${k?'-'+k:''}.webp" alt="" loading="lazy"><b>${n}${sel?' <span class="ck">✓</span>':''}</b>${open?'':`<span>${hint}</span>`}</button>`};
+    return `<button class="otile${open?'':' shut'}" data-outfit="${id}" aria-pressed="${sel}" ${open?'':'disabled'} aria-label="${n}${open?'':`: ${hint}`}"><img src="art/sprites/hero${girl}${k?'-'+k:''}.webp" alt="" loading="lazy"><b>${n}</b>${open?`<span class="eq">${sel?'✓ Equipped':''}</span>`:`<span>${hint}</span>`}</button>`};
   return `<h2>Outfit<small>${SL.esc(save.hero.name)}</small></h2><div class="ogrid">${tile('','Wanderer’s cloak',true,'')}${SL.OUTFITS.map(o=>tile(o.id,o.n,SL.outfitOpen(save,o),o.finale?'Win the finale':`Beat the King of ${SL.SUITS[o.c].n}`)).join('')}</div>`;
 }
 // What each companion does, in a few words, for the Party tab (display only).
@@ -564,8 +563,7 @@ function render(){
   const col=SL.SUITS[info(UI.who).suit].col;
   clearTimeout(UI.timer);
   const slid=document.querySelector('.chars')?.scrollLeft||0;   // how far the character row was scrolled
-  $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="party" aria-selected="${UI.tab==='party'}">Party</button><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills${UI.tab!=='skills'&&canLearn()?'<i class="jnew" aria-label="Points to spend"></i>':''}</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>${UI.tab==='deck'||UI.tab==='skills'?charsHTML():''}
+  $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="party" aria-selected="${UI.tab==='party'}">Party</button><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills${UI.tab!=='skills'&&canLearn()?'<i class="jnew" aria-label="Points to spend"></i>':''}</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>${UI.tab==='deck'||UI.tab==='skills'?charsHTML():''}
     <section class="pane">${UI.tab==='party'?`<div class="partyp">${partyHTML()}${outfitHTML()}</div>`:UI.tab==='deck'?deckPane():UI.tab==='journal'&&window.STORY?STORY.journalHTML(save):skillPane()}</section></div>`;
   // Keep the character row where it was, with the chosen character fully in view.
   const row=document.querySelector('.chars'),on=row?.querySelector('[aria-pressed=true]');
