@@ -30,7 +30,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .pchip .ck{font-size:12px;color:var(--gold)}
 .av{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#0b100d;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--dim);flex:none;border:2px solid var(--sc)}
 .av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.banner{height:120px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) center 60%/cover}
+.banner{height:60px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,21,18,.05),rgba(15,21,18,.6)),url(art/backgrounds/bg-camp.webp) center 60%/cover}
 .row .th .cf>:not(img){display:none}
 .hint{font-size:12px;color:var(--dim);margin:4px 0 0}
 .chars{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -38,6 +38,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .ch b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.ch{white-space:nowrap}.ch span span{font-size:12px;color:var(--dim)}
 .ch[aria-pressed=true]{border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc);background:var(--felt2)}
 .ch .bad{color:#ff9a8f}
+.partyp{display:flex;flex-direction:column;gap:10px}
 .tabs{display:flex;gap:4px;background:var(--felt);border:1px solid var(--line);border-radius:12px;padding:4px}
 .tab{flex:1;min-height:42px;border:0;border-radius:8px;background:none;color:var(--dim);cursor:pointer;font-size:15px}
 .tab[aria-selected=true]{background:var(--felt2);color:var(--ink);font-weight:650}
@@ -515,9 +516,9 @@ function render(){
   const col=SL.SUITS[info(UI.who).suit].col;
   clearTimeout(UI.timer);
   const slid=document.querySelector('.chars')?.scrollLeft||0;   // how far the character row was scrolled
-  $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>${partyHTML()}${outfitHTML()}${charsHTML()}
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills${UI.tab!=='skills'&&canLearn()?'<i class="jnew" aria-label="Points to spend"></i>':''}</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>
-    <section class="pane">${UI.tab==='deck'?deckPane():UI.tab==='journal'&&window.STORY?STORY.journalHTML(save):skillPane()}</section></div>`;
+  $('body').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;--sc:${col}"><div class="banner" role="img" aria-label="A campfire on a hillside at night"></div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="party" aria-selected="${UI.tab==='party'}">Party</button><button class="tab" role="tab" data-tab="deck" aria-selected="${UI.tab==='deck'}">Cards</button><button class="tab" role="tab" data-tab="skills" aria-selected="${UI.tab==='skills'}">Skills${UI.tab!=='skills'&&canLearn()?'<i class="jnew" aria-label="Points to spend"></i>':''}</button>${window.STORY?`<button class="tab" role="tab" data-tab="journal" aria-selected="${UI.tab==='journal'}">Journal${UI.tab!=='journal'&&STORY.unread(save)?'<i class="jnew" aria-label="New entries"></i>':''}</button>`:''}</div>${UI.tab==='deck'||UI.tab==='skills'?charsHTML():''}
+    <section class="pane">${UI.tab==='party'?`<div class="partyp">${partyHTML()}${outfitHTML()}</div>`:UI.tab==='deck'?deckPane():UI.tab==='journal'&&window.STORY?STORY.journalHTML(save):skillPane()}</section></div>`;
   // Keep the character row where it was, with the chosen character fully in view.
   const row=document.querySelector('.chars'),on=row?.querySelector('[aria-pressed=true]');
   if(on){row.scrollLeft=slid;const l=on.offsetLeft-row.offsetLeft,r=l+on.offsetWidth;if(l<row.scrollLeft)row.scrollLeft=l;else if(r>row.scrollLeft+row.clientWidth)row.scrollLeft=r-row.clientWidth}
