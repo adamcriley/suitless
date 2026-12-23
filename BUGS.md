@@ -17,13 +17,19 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-072**
+Next number: **B-073**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-072 · Enemy panels cover the energy dots
+- Where: Battle > the panel above the hand, on the enemy's turn (Adam spotted it in the Silent Court daily)
+- Type: UI | Priority: P2 | Device: phone (390px)
+- Cause: enemy and set-card panels grew upward past the energy row when they had a lot to say: an enemy card hitting the whole party (one sum per person), a set card firing with a long sum, the card's text repeated beside its picture. Up to about 300px against the 179px slot, 2–6 times a fight
+- Status: Fixed (23 December 2026), Adam's pick: a whole-party hit is one line ("7 water +1 Fierce to each", then who lost what; a status they all gained said once), enemy and set-card panels leave out the card's text (the picture shows it; a tap zooms), "Strikes back" isn't said twice, smaller sum chips, "Tap anywhere" only in the first five stages. Each person's sum is in the Battle log under Hit sums. Five daily fights at 390px and 1280px: the energy row was never covered
 
 ### B-070 · Map subtitle is cut off on phones
 - Where: Map > top bar, e.g. the Discard once cleared: "Wren · cleared · 64…"

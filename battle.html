@@ -129,6 +129,9 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 @media(prefers-reduced-motion:reduce){.gring{animation:none}}
 @keyframes fadeout{80%{opacity:1}100%{opacity:0}}
 .trig{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.trig span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--gold)}.trig i{position:relative;width:26px;aspect-ratio:4/7;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--gold);display:block}.trig i img{width:100%;height:100%;object-fit:cover;display:block}
+/* the hit sum inside the card panel: smaller chips, so a long sum fits in one or two lines and the panel stays below the energy row */
+.pv.foe .tx,.pv.trg .tx{gap:4px}.pv .mm{font-size:13px;gap:3px 4px}.pv .mm>span{padding-left:5px;padding-right:5px}
+.lh{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}.lh>b{font-size:13px;color:var(--dim);font-weight:600}.lh .mm{font-size:14px}
 .rcs{display:flex;flex-wrap:wrap;gap:10px 8px;margin:4px 0 10px}.rc{width:84px;display:flex;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.3;padding:0;border:0;background:none;color:var(--ink);cursor:zoom-in}.rcf{width:100%;aspect-ratio:4/7;border-radius:7px;overflow:hidden}.rcf img{width:100%;height:100%;object-fit:cover;display:block}.rc>span{color:#ffb4ab}
 @media(prefers-reduced-motion:reduce){.pv.foe{animation:none}}
 .hpn{font-variant-numeric:tabular-nums}
@@ -1373,12 +1376,16 @@ const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',m
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});
 // What changed since a snapshot, in a few words: "Wren −6, Shocked · you lose 2 energy".
 function changes(b){
-  const used=S.reveals.map(r=>r.id),out=b.u.map(({u,hp,st,rx})=>{const p=[];
+  const used=S.reveals.map(r=>r.id),rows=b.u.map(({u,hp,st,rx})=>{const p=[],ns=[];
     if(u.hp!==hp)p.push(u.fallen?'falls':u.hp<hp?`−${hp-u.hp}`:`+${u.hp-hp}`);
-    if(!u.fallen)for(const k in STN)if(u.st[k]&&!st[k])p.push(STN[k]);
+    if(!u.fallen)for(const k in STN)if(u.st[k]&&!st[k])ns.push(STN[k]);
     if(!u.fallen&&st.shield>u.st.shield)p.push(`shield −${st.shield-u.st.shield}`);
     if(rx&&!u.reaction&&!used.includes(rx)&&u.side==='P')p.push(`${C[rx].n} destroyed`);
-    return p.length?`${u.name} ${p.join(', ')}`:''}).filter(Boolean);
+    return {u,p,ns}}).filter(x=>x.p.length||x.ns.length);
+  // A status everyone in the list gained is said once at the end ("all Soaked"), so a whole-party hit stays one line.
+  const shared=rows.length>1?rows[0].ns.filter(n=>rows.every(x=>x.ns.includes(n))):[];
+  const out=rows.map(({u,p,ns})=>`${u.name} ${[...p,...ns.filter(n=>!shared.includes(n))].join(', ')}`);
+  if(shared.length)out.push(`all ${shared.join(', ')}`);
   if(S.stepIn){out.unshift(`${S.stepIn} steps in`);S.stepIn=null}
   if(S.feared){out.push(S.feared);S.feared=null}
   if(S.pool.P.cur<b.e)out.push(`you lose ${b.e-S.pool.P.cur} energy`);
@@ -1425,11 +1432,11 @@ async function runAI(u){
     const hid=pick.c.t==='reaction',to=hid?null:t||null,before=snap(),shown={id:hid?null:u.hand[pick.i],who:u.name,to:hid?'':pick.c.aoe||pick.c.curseAll||pick.c.t==='attack'&&fk(u,'cleave')?'the party':to&&to!==u?to.name:''};
     showPlay([shown],hid?'sets a card face-down':'');await pause(600);
     S.reveals=[];S.stepIn=S.feared=null;play(u,pick.i,t);const loot=S.loot;S.loot=null;const did=hid?'sets a card face-down':(loot?`plays ${SL.esc(loot.from)}’s ${C[loot.id].n} · `:'')+changes(before),mine=S.reveals.filter(r=>r.side==='P');S.reveals=[];
-    noteRecap({...shown,did});
+    noteRecap({...shown,did,hits:hid?[]:S.hits.filter(h=>h.by===u.name)});
     if(mine.length){   // one of your set cards fired: beat 1, the attack comes in; beat 2, your card answers
       showPlay([shown],'',0,{inc:mine});await pause(900);
       mine.forEach(popCard);render();showPlay([shown],did,0,{rx:mine});await pause(2000);
-    }else{render();showPlay([shown],did,0,{hits:S.hits.slice(0,3)});await pause(hid?700:1400)}
+    }else{render();showPlay([shown],did,0,{hits:S.hits});await pause(hid?700:1400)}
   }
 }
 const TH=[['S',90],['A',80],['B',70],['C',55],['D',-1e9]];
@@ -1760,33 +1767,48 @@ function mathRow(h,who){
   if(!h||(!h.notes.length&&!h.sk.length&&!(h.ps||[]).length&&!(h.gd||[]).length&&!h.blocked))return '';
   return `<div class="mm">${who?`<span class="on">${SL.esc(h.on)}</span>`:''}<span class="n">${h.base} ${EL[h.el]||''}</span>${h.sk.map(n=>`<span class="sk">${n}</span>`).join('')}${h.notes.map(n=>`<span class="m">${n}</span>`).join('')}${[...(h.ps||[]),...(h.gd||[])].map(n=>`<span class="gk">${n}</span>`).join('')}${h.blocked?`<span class="b">−${h.blocked} ${C[h.rx].n}</span>`:''}<span>=</span><span class="r">${h.dealt}</span></div>`;
 }
+// A hit on several people in one line (Adam, 23 December 2026): the card's number and what changed it for all of them.
+// Who lost what is the red line under it; each person's own sum is in the Battle log (logHits).
+// The Battle log's list of every enemy hit since your last turn, one sum per person hit (the panel shows a whole-party hit
+// in one line). Only hits with something to show: mathRow is empty when nothing changed the card's number.
+function logHits(){
+  const rows=S.recap.filter(x=>x.hits&&x.hits.length).map(x=>{const m=x.hits.map(h=>mathRow(h,true)).filter(Boolean);
+    return m.length?`<div class="lh"><b>${SL.esc(x.who)}’s ${C[x.id].n}</b>${m.join('')}</div>`:''}).filter(Boolean);
+  return rows.length?`<h3>Hit sums</h3>${rows.join('')}`:'';
+}
+function partyRow(hs){
+  const h=hs[0],all=k=>(h[k]||[]).filter(n=>hs.every(o=>(o[k]||[]).includes(n)));
+  return `<div class="mm"><span class="n">${h.base} ${EL[h.el]||''}</span>${all('sk').map(n=>`<span class="sk">${n}</span>`).join('')}${all('notes').map(n=>`<span class="m">${n}</span>`).join('')}<span class="on">to each</span></div>`;
+}
+const hitsRow=hs=>!hs||!hs.length?'':hs.length>1?partyRow(hs):mathRow(hs[0]);
 const miniFace=x=>x.id&&!(SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img===null)?`<img src="${SL&&SL.CARDS[x.id]&&SL.CARDS[x.id].img||`art/cards/${x.id}.webp`}" alt="">`:playFace(x);
 function trigPvHTML(mine){
   const rs=foeShow.rx,r=rs[0],c=C[r.id],yours=r.side==='P',att=yours?foeShow.list[0]:null,zoomable=SL&&SL.CARDS[r.id];
   const sum=r.hit?mathRow(r.hit):'';
-  const hits=[r.first?`Strikes first: ${SL.esc(r.by)} −${r.first}`:'',r.back&&!(r.sk||[]).length?`Strikes back: ${SL.esc(r.by)} −${r.back}`:''].filter(Boolean).map(t=>`<div class="${yours?'gl':'res'}">${t}</div>`).join('');
+  // On the enemy's turn the red result line (foeShow.text) already names who the set card hit back, so it isn't said twice.
+  const hits=foeShow.text?'':[r.first?`Strikes first: ${SL.esc(r.by)} −${r.first}`:'',r.back&&!(r.sk||[]).length?`Strikes back: ${SL.esc(r.by)} −${r.back}`:''].filter(Boolean).map(t=>`<div class="${yours?'gl':'res'}">${t}</div>`).join('');
   const also=rs.slice(1).map(o=>`<div class="minis gold"><i>${miniFace(o)}</i>Also: ${SL.esc(o.who)}’s ${C[o.id].n}${o.blocked?`, blocked ${o.blocked}`:''}</div>`).join('');
-  const vs=att&&att.id&&!(r.sk||[]).length&&!(r.hit&&r.hit.gd.length)?`<div class="minis"><i>${miniFace(att)}</i>against ${SL.esc(att.who)}’s ${C[att.id].n}</div>`:'';
+  const vs=att&&att.id&&!(r.sk||[]).length&&!(r.hit&&r.hit.gd.length)?` <span class="hint">against ${SL.esc(att.who)}’s ${C[att.id].n}</span>`:'';
   return{cls:`pv ${yours?'trg':'foe'}`,html:`<button class="big"${zoomable?` data-zoom="${r.id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${playFace(r)}</button>
-    <div class="tx"><span class="rib${yours?'':' foe'}">${yours?'Triggered!':'Their set card!'}</span><div><span class="cn${yours?' me':''}">${SL.esc(r.who)}’s ${c.n}</span>${r.on!==r.who?` <span class="hint">guards ${SL.esc(r.on)}</span>`:''}<br>${SL.kwText(c.x)}</div>
-    ${sum}${(r.sk||[]).length?`<span class="perk">${r.sk.join(' · ')}</span>`:''}${hits}${foeShow.text?`<div class="res">${foeShow.text}</div>`:''}${also}${vs}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+    <div class="tx"><span class="rib${yours?'':' foe'}">${yours?'Triggered!':'Their set card!'}</span><div><span class="cn${yours?' me':''}">${SL.esc(r.who)}’s ${c.n}</span>${r.on!==r.who?` <span class="hint">guards ${SL.esc(r.on)}</span>`:''}${vs}</div>
+    ${sum}${(r.sk||[]).length?`<span class="perk">${r.sk.join(' · ')}</span>`:''}${hits}${foeShow.text?`<div class="res">${foeShow.text}</div>`:''}${also}${mine&&HINTS?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
 }
 // The Heist: the enemy's card you stole and played, in gold like your own set cards.
 function lootPvHTML(mine){
   const l=foeShow.loot,c=C[l.id],zoomable=SL&&SL.CARDS[l.id];
   return{cls:'pv trg',html:`<button class="big"${zoomable?` data-zoom="${l.id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${playFace(l)}</button>
-    <div class="tx"><span class="rib">Stolen!</span><div><span class="cn me">${SL.esc(l.from)}’s ${c.n}</span> <span class="hint">played by ${SL.esc(l.who)}</span><br>${SL.kwText(c.x)}</div>
-    ${l.hits.slice(0,3).map(h=>mathRow(h,l.hits.length>1)).join('')}${l.did?`<div class="gl">${l.did}</div>`:''}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+    <div class="tx"><span class="rib">Stolen!</span><div><span class="cn me">${SL.esc(l.from)}’s ${c.n}</span> <span class="hint">played by ${SL.esc(l.who)}</span></div>
+    ${hitsRow(l.hits)}${l.did?`<div class="gl">${l.did}</div>`:''}${mine&&HINTS?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
 }
 function foePvHTML(mine){
   if(foeShow.rx)return trigPvHTML(mine);
   if(foeShow.loot)return lootPvHTML(mine);
-  if(foeShow.say)return{cls:'pv foe solo',html:`<div class="tx"><span class="rib foe">${foeShow.say.n}</span><div class="who"><b>${SL.esc(foeShow.say.who)}</b></div><div>${SL.kwText(foeShow.say.x)}</div>${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+  if(foeShow.say)return{cls:'pv foe solo',html:`<div class="tx"><span class="rib foe">${foeShow.say.n}</span><div class="who"><b>${SL.esc(foeShow.say.who)}</b></div><div>${SL.kwText(foeShow.say.x)}</div>${mine&&HINTS?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
   const [x,...rest]=foeShow.list,c=x.id?C[x.id]:null,zoomable=x.id&&SL&&SL.CARDS[x.id];
   const trig=rest.length?`<div class="trig">${rest.map(r=>`<span><i>${playFace(r)}</i>${r.side==='P'?'Your ':''}${C[r.id].n}${r.side==='P'?' triggers':''}</span>`).join('')}</div>`:'';
   return{cls:'pv foe',html:`<button class="big"${zoomable?` data-zoom="${x.id}"`:''} aria-label="${c?(zoomable?'Show '+c.n+' full size':c.n):'A face-down card'}">${playFace(x)}</button>
-    <div class="tx"><div class="who"><b>${SL.esc(x.who)}</b>${x.to?` → ${SL.esc(x.to)}`:''}</div><div><span class="cn">${c?c.n:'A face-down card'}</span><br>${c?SL.kwText(c.x):'It is revealed when it triggers.'}</div>
-    ${foeShow.inc?`<div class="did">Incoming: ${foeShow.inc.map(r=>`${r.inc} ${EL[r.el]||''}${foeShow.inc.length>1?` at ${SL.esc(r.on)}`:''}`).join(', ')}</div><div class="wait1">${foeShow.inc.length>1?'Set cards trigger…':`${SL.esc(foeShow.inc[0].who)}’s set card triggers…`}</div>`:`${(foeShow.hits||[]).map(h=>mathRow(h,foeShow.hits.length>1)).join('')}<div class="did">${foeShow.text||''}</div>`}${trig}${mine?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
+    <div class="tx"><div class="who"><b>${SL.esc(x.who)}</b>${x.to?` → ${SL.esc(x.to)}`:''}</div><div><span class="cn">${c?c.n:'A face-down card'}</span>${c?'':'<br>It is revealed when it triggers.'}</div>
+    ${foeShow.inc?`<div class="did">Incoming: ${foeShow.inc.length>1&&foeShow.inc.every(r=>r.inc===foeShow.inc[0].inc&&r.el===foeShow.inc[0].el)?`${foeShow.inc[0].inc} ${EL[foeShow.inc[0].el]||''} at each`:foeShow.inc.map(r=>`${r.inc} ${EL[r.el]||''}${foeShow.inc.length>1?` at ${SL.esc(r.on)}`:''}`).join(', ')}</div><div class="wait1">${foeShow.inc.length>1?'Set cards trigger…':`${SL.esc(foeShow.inc[0].who)}’s set card triggers…`}</div>`:`${hitsRow(foeShow.hits)}<div class="did">${foeShow.text||''}</div>`}${trig}${mine&&HINTS?'<div class="more">Tap anywhere to carry on.</div>':''}</div>`};
 }
 // A King's win earns the hero an outfit (data.js OUTFITS): the results show it next to the look they have now, with Wear it
 // (Adam, 22 December 2026). Camp changes it any time. The finale's outfit is shown on ending.html.
@@ -1932,7 +1954,7 @@ function drawHand(cards,mine){
 }
 // The Battle log and How to play open as sheets from the bottom of the screen.
 function logSheetHTML(){
-  const rc=S.recap.length?`<h3>Enemy cards since your last turn</h3><div class="rcs">${S.recap.map(x=>`<button class="rc"${x.id&&SL.CARDS[x.id]?` data-zoom="${x.id}"`:''}><div class="rcf">${playFace(x)}</div><b>${x.who}${x.to?` → ${x.to}`:''}</b><span>${x.did}</span></button>`).join('')}</div><h3>Everything so far</h3>`:'';
+  const rc=S.recap.length?`<h3>Enemy cards since your last turn</h3><div class="rcs">${S.recap.map(x=>`<button class="rc"${x.id&&SL.CARDS[x.id]?` data-zoom="${x.id}"`:''}><div class="rcf">${playFace(x)}</div><b>${x.who}${x.to?` → ${x.to}`:''}</b><span>${x.did}</span></button>`).join('')}</div>${logHits()}<h3>Everything so far</h3>`:'';
   return rc+`<div class="log">${S.log.map(l=>`<div class="${l.c}">${logHTML(l.m)}</div>`).join('')}</div>`;
 }
 function fillSheet(){
