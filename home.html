@@ -84,7 +84,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 /* map: one painting, 768 x 4198. Everything on it is placed in percent, so it scales with the screen. */
 #vMap{position:relative;max-width:760px;margin:0 auto;padding-bottom:0}
 .mapbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:6px 10px;background:linear-gradient(rgba(8,12,10,.96),rgba(8,12,10,.86) 75%,rgba(8,12,10,0));padding-bottom:14px}
-.mapbar .mt{flex:1}.mapbar .mt b{display:block;font:700 17px/1.2 Cinzel,Georgia,serif}.mapbar .mt span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapbar .mt{flex:1;min-width:0}.mapbar .mt b{display:block;font:700 17px/1.2 Cinzel,Georgia,serif}.mapbar .mt span{display:block;font-size:13px;line-height:1.3;color:var(--dim)}.mapbar .mt i{font-style:normal;white-space:nowrap}
 .mapbar .pty{display:flex;gap:4px;align-items:center;min-height:44px;text-decoration:none}
 .mapbar .more{width:44px;height:44px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;border-radius:9px}
 .menu{position:absolute;right:8px;top:54px;background:#101713;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.menu[hidden]{display:none}
@@ -445,7 +445,7 @@ const duns=c=>SL.DUNLIST.filter(id=>id!==SL.FINALE&&(!c||id[0]===c)),dWon=c=>dun
 const sLine=c=>{const n=sIn(c),d=c&&dWon(c);return `<small class="sg${n===20?' all':''}">★ ${n}/20 S${n===20?' ✦':''}${c?` · <span class="${d===2?'dd':''}">⚔ ${d}/2</span>`:''}</small>`};
 function renderRealm(){
   const sAll=[null,...SL.ORDER].reduce((a,c)=>a+sIn(c),0);
-  $('mapTitle').innerHTML=`<b>The Realm</b><span>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'} · ${save.shards} shards</span>`;
+  $('mapTitle').innerHTML=`<b>The Realm</b><span><i>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'}</i> · <i>${save.shards} shards</i></span>`;
   const H=realmH();
   const all=save.kings.length===4,tent='<img class="keep tent" src="art/map/realm-tent.webp" alt="" draggable="false">',ended=save.dun.done[SL.FINALE];
   const courts=SL.ORDER.map(c=>{const C=SL.COURTS[c],[x,y]=REALM[c],n=SL.doneIn(save,c),open=SL.courtOpen(save,c),beat=save.kings.includes(c),own=c===save.hero.suit,ask=own?SL.recruitAt(save,3):C.asks,call=open&&!n&&save.recruits.includes(ask);
@@ -520,7 +520,7 @@ function renderMap(){
   $('world').style.aspectRatio=`${MAPW}/${MAPH}`;
   // `|| {}`: right after an update a phone can still hold the old data.js for a few minutes; the map must still draw.
   const nS=Object.entries(save.best||{}).filter(([i,g])=>g==='S'&&SL.courtOf(+i)===REG).length,n0=done(),C=REG&&SL.COURTS[REG];
-  $('mapTitle').innerHTML=`<b>${C?C.name:'The Discard'}</b><span>${C?'':SL.esc(save.hero.name)+' · '}${n0>=20?'cleared':`${n0} of 20`}${nS?` · ${nS} S`:''} · ${save.shards} shards</span>`;
+  $('mapTitle').innerHTML=`<b>${C?C.name:'The Discard'}</b><span>${[n0>=20?'Cleared':`${n0} of 20`,nS?`${nS} S`:'',`${save.shards} shards`].filter(Boolean).map(t=>`<i>${t}</i>`).join(' · ')}</span>`;
   const seals=SL.STAGES.slice(base(),base()+20).map((st,j)=>{const i=base()+j,s=stopState(i),big=st.kind||st.recruit!=null,art=st.kind==='boss'?'boss':st.kind==='elite'?'elite':st.recruit!=null?'recruit':'battle';
     const g=s==='done'&&(save.best||{})[i];
     return `<button class="seal ${s}${big?' big':''}${g==='S'?' gS':''}" data-stop="${i}" style="${pct(roadX(spot(i)),spot(i))};--art:url(art/map/seal-${art}.webp);--gd:${(i%5)*0.9}s" aria-label="${SL.stageName(i)}, ${st.n}, ${s==='done'?'cleared':s==='live'?'next':'locked'}${g?`, best grade ${g}`:''}"><img src="art/map/seal-${art}.webp" alt="" draggable="false">${s==='done'?(g?`<i class="gb g${g}">${g}</i>`:'<i class="ck">✓</i>'):''}<span class="nm">${j+1}. ${st.n}</span></button>`}).join('');

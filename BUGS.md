@@ -23,17 +23,15 @@ Next number: **B-072**
 
 ## Open
 
+## Fixed
+
 ### B-070 · Map subtitle is cut off on phones
 - Where: Map > top bar, e.g. the Discard once cleared: "Wren · cleared · 64…"
 - Type: UI | Priority: P3 | Device: phone (390px)
 - Steps: open the map with a long road subtitle (name, progress, S count and shards)
 - Expected: the whole line fits, or the least useful part goes first
 - Actual: the shard count is cut off (found in the 21 December 2026 screenshot sweep)
-- Status: Open (after the beta)
-
----
-
-## Fixed
+- Status: Fixed (22 December 2026): the line now breaks between its parts (progress · S count · shards) onto a second line instead of cutting off, and the hero's name left it (their portrait is beside it). Same for the world map's line.
 
 ### B-071 · The card panel grows and pushes End turn off the screen
 - Where: Battle > the panel above the hand (your picked card, an enemy's card, Triggered!, Stolen!)
