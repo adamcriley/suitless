@@ -144,7 +144,7 @@ const CARDS = {
  vigil:{n:'Vigil',s:'H',t:'Item',c:2,r:'Legendary',x:'At your next turn, every standing ally heals back the damage they took since.',grp:'Dungeons',court:'H',own:'maren',dun:'H2',boss:'dungeon'},
  contraption:{n:'The Contraption',s:'D',t:'Item',c:2,r:'Legendary',x:'Until your next turn, every card anyone plays fires 4 at a random enemy.',grp:'Dungeons',court:'D',own:'tamsin',dun:'D1',boss:'dungeon'},
  burnbooks:{n:'Burn the Books',s:'D',t:'Attack',c:3,r:'Legendary',x:'Discard the rest of your hand and deal 7 fire for each card. Apply Burning.',grp:'Dungeons',court:'D',own:'ash',dun:'D2',boss:'dungeon'},
- oldoak:{n:'The Old Oak',s:'C',t:'Item',c:2,r:'Legendary',x:'For the rest of the fight, each round ends with 15 earth to the enemy who dealt the most damage.',grp:'Dungeons',court:'C',own:'rowan',dun:'C1',boss:'dungeon'},
+ oldoak:{n:'The Old Oak',s:'C',t:'Item',c:2,r:'Legendary',x:'Until the fight ends, the enemy who dealt the most damage each round takes 15 earth.',grp:'Dungeons',court:'C',own:'rowan',dun:'C1',boss:'dungeon'},
  watchholds:{n:'The Watch Holds',s:'C',t:'Item',c:2,r:'Legendary',x:'Until your next turn, your party’s set cards stay set when they trigger.',grp:'Dungeons',court:'C',own:'brannoc',dun:'C2',boss:'dungeon'},
  // Court of Spades (no art yet).
  exposednerve:{n:'Exposed Nerve',s:'S',t:'Attack',c:1,r:'Rare',x:'Deal 2 lightning, +1 for each status on the target.',grp:'Court of Spades',court:'S'},
@@ -1008,7 +1008,7 @@ function faceHTML(o, cls=''){
   const full = /\bfull\b/.test(cls), pic = full ? o.img : small(o.img);
   // A zoomed card sits on its small picture (already loaded, since the card was on screen), so it never shows black while the big one loads.
   const under = full && o.img.startsWith('art/cards/') ? ` style="background:url('${small(o.img)}') center/cover"` : '';
-  return `<span class="cf ${cls}"${under} role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>84?' long xl':o.x.length>58?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
+  return `<span class="cf ${cls}"${under} role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>86?' long xl':o.x.length>52?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];

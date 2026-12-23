@@ -445,7 +445,7 @@ const C={
  vigil:{n:'Vigil',s:'H',t:'item',c:2,mark:'vigil',tg:'none',x:'At your next turn, every standing ally heals back the damage they took since.'},
  contraption:{n:'The Contraption',s:'D',t:'item',c:2,mark:'gadget',tg:'none',x:'Until your next turn, every card anyone plays fires 4 at a random enemy.'},
  burnbooks:{n:'Burn the Books',s:'D',t:'attack',c:3,dmg:7,el:'fire',ap:'burning',burnHand:true,tg:'enemy',x:'Discard the rest of your hand and deal 7 fire for each card. Apply Burning.'},
- oldoak:{n:'The Old Oak',s:'C',t:'item',c:2,oak:15,tg:'none',x:'For the rest of the fight, each round ends with 15 earth to the enemy who dealt the most damage.'},
+ oldoak:{n:'The Old Oak',s:'C',t:'item',c:2,oak:15,tg:'none',x:'Until the fight ends, the enemy who dealt the most damage each round takes 15 earth.'},
  watchholds:{n:'The Watch Holds',s:'C',t:'item',c:2,mark:'holds',tg:'none',x:'Until your next turn, your party’s set cards stay set when they trigger.'},
  queensverdict:{n:'Queen’s Verdict',s:'S',t:'attack',c:3,dmg:6,ap:'hexed',el:'lightning',aoe:true,perBad:2,perLink:5,tg:'none',x:'Deal 6 lightning to every enemy, +2 per status on it and +1 per chain link, up to 5. Apply Hexed.'},
  kingssilence:{n:'King’s Silence',s:'X',t:'item',c:4,silence:true,tg:'none',x:'Every enemy loses its next turn.'},
@@ -529,7 +529,7 @@ const BACK=RUN&&RUN.id===SL.FINALE||DAILY?'home.html#world':'home.html#map';
 if(RUN||DAILY)document.getElementById('mapLink').href=BACK;
 const boon=k=>!!RUN&&RUN.boons.includes(k);   // dungeons.js BOONS
 const ENC=SAVE&&SL.STAGES[STAGE]?SL.STAGES[STAGE]:null;
-const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,quittance:1.1};
+const SPRSCALE={crow:.64,raven:.7,maren:1.11,trapwright:.78,hound:.6,quittance:1.1,leech:.8};
 const expand=d=>Object.entries(d||{}).flatMap(([k,n])=>C[k]?rep(k,n):[]);
 function stageRoster(){
   const S=SAVE,L=[];
@@ -1609,7 +1609,7 @@ const SCOL={H:'#3aa0c8',D:'#e0703a',C:'#7fae58',S:'#a68af0',X:'#b8ad98'};
 // Placeholder figure until a sprite exists: a hooded silhouette in the suit colour with the name.
 const img=(u,cls='')=>u.art?`<img class="${cls}" style="height:${Math.round(100*u.spr)}%" src="${u.art}" alt="" draggable="false">`:`<span class="phs ${cls}" style="--sc:${SCOL[u.suit]};height:${u.boss?92:76}%"><svg viewBox="0 0 60 100" aria-hidden="true"><path d="M30 6c-11 0-18 9-18 20 0 6 2 11 6 14-9 5-14 15-14 28v26h52V68c0-13-5-23-14-28 4-3 6-8 6-14C48 15 41 6 30 6z"/>${u.boss?'<path d="M19 9l2-9 5 5 4-6 4 6 5-5 2 9z" style="fill:#d8b25a;stroke:none"/>':''}</svg><i>${GL[u.suit]}</i><b>${u.tag||shortName(u)}</b></span>`;
 // Beasts whose head isn't in the middle: where it is and how far to zoom in, for the turn order.
-const HEADAT={crow:'1% 0/250%',raven:'1% 0/250%',hound:'0 4%/270%'};
+const HEADAT={crow:'1% 0/250%',raven:'1% 0/250%',hound:'0 4%/270%',leech:'38% 2%/230%'};
 const avatar=u=>HEADAT[u.sk]&&u.art?`<span class="hd" role="img" aria-label="${u.name}" style="background:url(${u.art}) ${HEADAT[u.sk]} no-repeat"></span>`:u.portrait?`<img src="${u.portrait}" alt="${u.name}" style="object-position:50% 20%">`:u.art?`<img src="${u.art}" alt="${u.name}" style="object-position:50% ${HEADY[u.sk]??6}%">`:`<span class="pha" style="color:${SCOL[u.suit]}" title="${u.name}">${u.name[0]}</span>`;
 const cardFace=(id,cls='')=>SL&&SL.CARDS[id]?SL.cardFace(id,cls):`<img src="art/cards/${id}.webp" alt="${C[id].n}: ${C[id].x}" draggable="false">`;
 // An ultimate card: the cost spot shows the meter (3/5) or a star when it's full. While it charges, a dark veil
