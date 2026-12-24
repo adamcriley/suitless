@@ -222,6 +222,9 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 .costpill.only{padding:0;border:0;background:none}.costpill.dn{border-color:#6e9c6a}.costpill.dn i{background:#9fd4a0}.costpill.up{border-color:#a68af0}.costpill.up i{background:#a68af0;color:#fff}
 /* The hand: one row of up to six cards (five plus the ultimate). Tapping one only picks it. */
 .hand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+/* Keyboard play: the key for each card, End turn and Discard, shown only with a mouse (a laptop) */
+@media(hover:hover) and (pointer:fine){#hand .card::before{content:attr(data-key);position:absolute;z-index:3;left:3px;bottom:3px;min-width:17px;height:17px;border-radius:5px;background:rgba(10,14,12,.82);border:1px solid rgba(230,194,122,.55);color:#e6c27a;font:700 11px/15px system-ui,sans-serif;text-align:center;pointer-events:none}
+  #endBtn::after{content:"E";margin-left:7px;padding:0 5px;border-radius:4px;border:1px solid currentColor;font-size:11px;opacity:.6}#disBtn::after{content:"D";margin-left:6px;padding:0 4px;border-radius:4px;border:1px solid currentColor;font-size:10px;opacity:.6}}
 .card{position:relative;aspect-ratio:4/7;padding:0;border:0;border-radius:7px;overflow:hidden;background:#000;box-shadow:0 3px 8px rgba(0,0,0,.6);cursor:pointer}
 .card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 .card.sel{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.7)}
@@ -2027,7 +2030,7 @@ function drawHand(cards,mine){
       b.drawn=html;const src=srcOf(html),a=src&&artOf(src),put=()=>{if(b.drawn!==html)return;const old=b.querySelector('img');b.innerHTML=html;
         const im=b.querySelector('img');if(im)if(old&&old.getAttribute('src')===im.getAttribute('src'))im.replaceWith(old);else im.decoding='sync'};   // the same picture is kept, not reloaded
       if(!a)b.innerHTML=html;else if(a.ok||!b.firstChild)put();else Promise.race([a.wait,new Promise(r=>setTimeout(r,500))]).then(put)}
-    b.className='card'+c.cls;b.title=c.title;b.disabled=!mine;
+    b.className='card'+c.cls;b.title=c.title;b.disabled=!mine;b.dataset.key=i+1;
     delete b.dataset.card;delete b.dataset.ult;b.dataset[c.key]=c.val;
   });
 }
@@ -2152,6 +2155,36 @@ function zoom(id){
     <div class="zt"><span class="zm">${S2.n} ${c.t} · ${c.r}${c.enemy?' · enemy card':SAVE?` · you own ${owned}`:''}</span>${SL.kwChips(c.x)?`<span class="zk">${SL.kwChips(c.x)}</span>`:''}</div><em>${SL.kwChips(c.x)?'Tap a gold word for its meaning. Tap anywhere else to close.':'Tap anywhere to close.'}</em></div>`);   // the name and text are on the card; its keywords are chips
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
+// ---------- Keyboard play on a laptop (Adam, 23 December 2026) ----------
+// Each key presses the button a tap would, so the guide, the sounds and the double-tap guard all still apply.
+// 1-6 pick a card in the hand (6 is the ultimate), ← → (or Tab) choose the picked card's target, Enter or Space plays it on that target
+// or presses Set / Play / Use, E ends the turn, D discards the picked card, L opens the battle log, H How to play, Space hurries the enemies.
+// The chosen target is ringed with a style rule (#kbst), not a class, because the scene is redrawn all the time.
+let kbT=null;
+function kbTargets(){const a=active();if(!S||!a||a.side!=='P'||S.busy||S.over||S.sel==null)return[];const c=C[a.hand[S.sel]];return c?targets(c,'P'):[]}
+function kbPaint(){let st=$('kbst');if(!st){st=document.createElement('style');st.id='kbst';document.head.appendChild(st)}
+  const L=kbTargets();if(L.length&&!L.some(u=>u.id===kbT))kbT=L[0].id;if(!L.length)kbT=null;
+  st.textContent=kbT?`.lab[data-unit="${kbT}"]{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 12px rgba(230,194,122,.8)}.fig[data-unit="${kbT}"] img{filter:drop-shadow(0 0 8px rgba(243,210,126,.95)) drop-shadow(0 0 3px #f3d27e)}`:''}
+function kbClear(){kbT=null;const st=$('kbst');if(st)st.textContent=''}
+document.addEventListener('pointerdown',kbClear,true);   // back to the mouse or a finger: no keyboard ring
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!S)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(document.querySelector('dialog[open],.scn')||$('zoom')||$('sheet')||$('stpop')||$('pk'))return;   // a box is open: Escape closes it (above)
+  const k=e.key.length===1?e.key.toLowerCase():e.key,press=el=>{if(!el||el.disabled||el.classList.contains('off'))return false;el.click();return true};
+  if(S.over){if(k==='Enter'&&press(document.querySelector('#overlay .btn.main')))e.preventDefault();return}
+  if(e.repeat)return;
+  if(k===' '&&hurry){e.preventDefault();hurry();return}
+  if(/^[1-6]$/.test(k)){e.preventDefault();if(press(document.querySelectorAll('#hand .card')[+k-1]))kbPaint();return}
+  if(k==='ArrowRight'||k==='ArrowLeft'||k==='Tab'){const L=kbTargets();if(!L.length)return;e.preventDefault();
+    const back=k==='ArrowLeft'||k==='Tab'&&e.shiftKey;let i=L.findIndex(u=>u.id===kbT);i=(i+(back?-1:1)+L.length)%L.length;kbT=L[i].id;kbPaint();return}
+  if(k==='Enter'||k===' '){e.preventDefault();if(press($('goBtn'))){kbClear();return}
+    const L=kbTargets();if(L.length){kbPaint();const f=document.querySelector(`.fig[data-unit="${kbT}"]`);kbClear();press(f)}return}
+  if(k==='e'){if(press($('endBtn')))kbClear();return}
+  if(k==='d'){press($('disBtn'));kbPaint();return}
+  if(k==='l'){press($('logBtn'));return}
+  if(k==='h'||k==='?'){press(document.querySelector('[data-sheet="help"]'));return}
+});
 // ---------- The guided first fights (1.0, Adam, 22 December 2026) ----------
 // New characters get pointers on stages 1, 2 and 5 until each is won: a gold ring on what to tap and a short hint.
 // Nothing is locked: every other tap still works. "Skip guide" turns it off for this character (save.guide = 0).

@@ -63,13 +63,14 @@ else{
     const e=ENDS[k],left=3-save.ends.length;document.title='Suitless: '+e.n;
     $('main').innerHTML=`<img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"><h1>${e.n}</h1><p>${e.say}</p><p class="dim">The end. Thank you for playing.</p><p class="dim">Suitless is free. If you enjoyed it, you can <a href="https://buymeacoffee.com/adamcriley" target="_blank" rel="noopener">buy me a coffee</a>.</p>${newOutfit?outfitHTML():''}
       <p class="dim">${left?`${save.ends.length} of 3 endings seen.`:'You’ve seen all three endings.'}${won?` The Joker’s Stage paid ${won} shards.`:''}</p>
-      <div class="row">${left?'<button class="btn" id="again">Choose again</button>':''}<a class="btn" href="camp.html">Camp</a><a class="btn main" href="home.html#world">Back to the realm</a></div>`;
+      <div class="row">${left?'<button class="btn" id="again">Choose again</button>':''}<a class="btn" href="camp.html">Camp</a><a class="btn main" href="home.html#world">Back to the realm</a></div><div class="row"><button class="btn" id="credits">Credits</button></div>`;
     scrollTo(0,0);
   };
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-end]');if(b){const k=b.dataset.end;$('main').innerHTML='';
       // replay: the scene plays every time it's chosen; the journal entry needs it noted as seen.
       STORY.play([{id:'end-'+k}],save,()=>{if(!save.ends.includes(k))save.ends.push(k);SL.store(save);theEnd(k)});return}
     if(ev.target.closest('#again')){choose();scrollTo(0,0)}
+    if(ev.target.closest('#credits')){SL.openCredits();return}
     const w=ev.target.closest('#wearIt');if(w){save.outfit=J.id;SL.store(save);w.textContent='Wearing it';w.disabled=true}});
   choose();
 }

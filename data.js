@@ -1182,10 +1182,23 @@ const SET_CSS = `.set-box{border:1px solid #6b5a33;border-radius:14px;background
 .set-box .stl{display:flex;gap:8px;margin-top:12px}
 .set-box .stl>*{flex:1;display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid #6b5a33;background:#1d2620;color:#efe6d2;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .set-box .sthelp{font-size:15px;line-height:1.45}.set-box .sthelp p{margin:0 0 10px}
+.set-box .stcred{text-align:center;display:flex;flex-direction:column;gap:2px}.set-box .stcred img{width:72%;height:auto;margin:4px auto 6px}
+.set-box .stcred h3{margin:12px 0 2px;font:700 13px Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#e6c27a}
+.set-box .stcred p{margin:0;font:17px/1.4 "Crimson Text",Georgia,serif;color:#efe6d2}.set-box .stcred small{font-size:14px;color:#bdb6a4}
+.set-box .stcred .stend{margin-top:16px;font:700 16px Cinzel,Georgia,serif;color:#e6c27a}
 .set-box button:focus-visible,.set-box a:focus-visible{outline:2px solid #f3d27e;outline-offset:2px}`;
-let setBox = null, setHooks = {}, setBusy = false;
-function openSettings(hooks) {
-  if (hooks) setHooks = hooks;
+// Credits (Adam, 23 December 2026): shown inside the same box, from Settings, the title screen and the ending page (openCredits).
+const CREDITS = `<div class="stcred"><img src="logo.webp" alt="Suitless" width="1200" height="286">
+<h3>Made by</h3><p><b>Adam Riley</b><br>story, design and every card</p>
+<h3>Beta testers</h3><p>enya · jeb<br>and everyone who played the beta and sent in their fight results</p>
+<h3>Art and sound</h3><p>Made with Ludo (ludo.ai), chosen and directed by Adam</p>
+<h3>Built with</h3><p>Claude Code, by Anthropic</p>
+<h3>Fonts</h3><p>Cinzel by Natanael Gama<br>Crimson Text by Sebastian Kosch<br><small>both under the SIL Open Font License</small></p>
+<h3>In the spirit of</h3><p>the Naruto CCG, Yu-Gi-Oh!, Magic: The Gathering and Baten Kaitos</p>
+<p class="stend">Thank you for playing.</p></div>`;
+let setBox = null, setHooks = {}, setBusy = false, setDirect = false;
+function openSettings(hooks, view) {
+  if (hooks) setHooks = hooks; setDirect = !!view;
   if (!setBox) {
     const st = document.createElement('style'); st.textContent = SET_CSS; document.head.appendChild(st);
     setBox = document.createElement('dialog'); setBox.className = 'set-box'; setBox.setAttribute('aria-labelledby', 'setT');
@@ -1204,13 +1217,15 @@ function openSettings(hooks) {
       if (k === 'sound') { if (window.SND) SND.open(); return; }
       if (k === 'cloud') { setBox.close(); setHooks.cloud && setHooks.cloud(); return; }
       if (k === 'offline') { saveOffline(b); return; }
-      if (k === 'help') { setFill('help'); setBox.scrollTop = 0; return; }
+      if (k === 'help' || k === 'credits') { setFill(k); setBox.scrollTop = 0; return; }
+      if (k === 'close') { setBox.close(); return; }
       if (k === 'back') { setFill(); return; }
       setFill();
     });
   }
-  setFill(); if (!setBox.open) setBox.showModal(); setBox.scrollTop = 0;
+  setFill(view); if (!setBox.open) setBox.showModal(); setBox.scrollTop = 0;
 }
+const openCredits = hooks => openSettings(hooks || {}, 'credits');
 async function saveOffline(b) {
   const O = setHooks.offline; if (!O || setBusy) return; setBusy = true; b.disabled = true;
   try { await O.run(p => { b.textContent = `Saving: ${p}%`; }); b.textContent = 'Saved ✓'; }
@@ -1219,7 +1234,10 @@ async function saveOffline(b) {
 }
 function setFill(view) {
   const body = setBox.querySelector('.stb'), T = setBox.querySelector('#setT');
-  if (view === 'help') { T.textContent = 'How to play'; body.innerHTML = `<div class="sthelp">${HELP}</div><div class="stl"><button data-st="back">← Settings</button></div>`; return; }
+  const back = setDirect ? '<button data-st="close">Close</button>' : '<button data-st="back">← Settings</button>';
+  if (view === 'help') { T.textContent = 'How to play'; body.innerHTML = `<div class="sthelp">${HELP}</div><div class="stl">${back}</div>`; return; }
+  if (view === 'credits') { T.textContent = 'Credits'; body.innerHTML = `${CREDITS}<div class="stl">${back}</div>`; return; }
+  setDirect = false;
   T.textContent = 'Settings';
   const seg = (k, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-st="${k}" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
   const row = (label, note, ctl) => `<div class="str"><span>${label}${note ? `<small>${note}</small>` : ''}</span>${ctl}</div>`;
@@ -1231,7 +1249,7 @@ function setFill(view) {
   rows.push(row('Send fight results to Adam', 'No names, just how fights went, to help balance the game', seg('send', sendOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])));
   if (cloudOn()) rows.push(row('Cloud save', a ? `Saved as <b>${esc(a.name)}</b>. To switch, use Load a character on the home screen.` : 'Carry on from another phone or browser', !a && H.cloud ? '<button class="stg" data-st="cloud">Set up</button>' : ''));
   if (H.offline) rows.push(row('Offline play', 'Download every picture and sound, so the game works with no signal', '<button class="stg" data-st="offline" id="setOff" disabled>…</button>'));
-  body.innerHTML = rows.join('') + `<div class="stl"><button data-st="help">How to play</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div>`;
+  body.innerHTML = rows.join('') + `<div class="stl"><button data-st="help">How to play</button><button data-st="credits">Credits</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div>`;
   if (H.offline && !setBusy) H.offline.state().then(st => { const b = setBox.querySelector('#setOff'); if (!b) return; if (!st) { b.closest('.str').remove(); return; } b.disabled = st === 'done' || st === 'busy'; b.textContent = st === 'done' ? 'Saved ✓' : st === 'busy' ? 'Saving…' : `Save (${st} MB)`; }).catch(() => {});
 }
 // Styles for drawn cards; pages add this once.
@@ -1347,6 +1365,6 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Rewards:</b> after a win you're offered two cards: take one, or take shards instead (more for rarer cards). A first clear also gives that stage's own card, and elite and boss stages a pack. Spend shards at the Markets on the map.</p>
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>
-<p><b>Daily challenge:</b> after the Pale Deuce, the notice board on the world map has one fight a day with a twist rule. The first win each day pays shards, more for a streak.</p>`;
-return {myFights,openSettings,tiltOff,heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc,kwChips,GILD_AT,gildPrice,gildOpen,gildStock,buyGild};
+<p><b>Daily challenge:</b> after the Pale Deuce, the notice board on the world map has one fight a day with a twist rule. The first win each day pays shards, more for a streak.</p><p><b>On a laptop:</b> keys 1–6 pick a card (6 is the ultimate), ← and → choose its target, Enter plays it, E ends your turn, D discards, L opens the battle log.</p>`;
+return {CREDITS,openCredits,myFights,openSettings,tiltOff,heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc,kwChips,GILD_AT,gildPrice,gildOpen,gildStock,buyGild};
 })();
