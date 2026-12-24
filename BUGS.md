@@ -17,13 +17,19 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-073**
+Next number: **B-074**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-073 · Foil cards stopped shining
+- Where: every page that shows cards (Adam noticed his foils were plain again)
+- Type: Logic | Priority: P1 | Device: all
+- Cause: the nameless-hero change (569b45a) put a `//` comment in the middle of the long line in `fix()`, which turned the rest of the line into comment, including `FOILS = s.foil;`, the step that tells `cardFace` which cards are foil. Saves still held their foils; the game stopped reading them
+- Status: Fixed (23 December 2026): the comment is now a closed `/* … */` one. Checked on the title screen, camp and the market: foils shine, enemy copies don't. No other code was hidden behind a comment in this session's commits
 
 ### B-072 · Enemy panels cover the energy dots
 - Where: Battle > the panel above the hand, on the enemy's turn (Adam spotted it in the Silent Court daily)

@@ -146,7 +146,23 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 .card .cf{height:100%;aspect-ratio:auto;border-radius:0}
 .av img[src*="portraits"]{object-fit:cover}
 .rwp{display:flex;flex-direction:column;align-items:center;gap:6px}.rwp .take{min-height:40px;width:78px;padding:0;font-size:13px}
-.rwsh{width:78px;aspect-ratio:4/7;border-radius:8px;border:1px dashed var(--gold);background:radial-gradient(circle,#2a2512,#141a16);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit}.rwsh b{font-size:20px}.rwsh span{font-size:12px;color:var(--dim)}
+.rwsh{width:78px;aspect-ratio:4/7;border-radius:8px;border:1px dashed var(--gold);background:radial-gradient(circle,#2a2512,#141a16);color:var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit}.rwsh b{font-size:20px}
+/* Stage results (Adam, 23 December 2026): one screen on a phone. Title and grade share a row, stats are one line, first clear and your pick are a small card on a line. */
+.panel{max-height:94dvh}
+.res .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.panel.res{padding:16px 18px}.res .grade{font-size:52px;margin:0}
+.res .near{margin:6px 0 0}
+.rstat{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin:10px 0 8px}.rstat b{color:var(--ink);font-size:16px}
+.rwm{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}.rwm b{color:var(--ink)}.rwm i{font-style:normal;font-size:12px;color:var(--gold)}
+.rwm .rwc{width:34px;flex:none}
+.rwth{display:flex;gap:4px;flex:none}
+.rwpk{display:flex;align-items:center;gap:14px;width:100%;padding:6px 12px;border:1px solid var(--gold);border-radius:10px;background:radial-gradient(circle at 20% 50%,#2f2914,#141a16);color:var(--dim);font:inherit;font-size:14px;text-align:left;cursor:pointer;min-height:44px;animation:pkcall 1.6s ease-in-out infinite alternate}
+.rwpk b{color:var(--gold);font-size:15px}
+.pkb{position:relative;width:46px;height:46px;flex:none}.pkb img{position:absolute;top:0;width:26px;aspect-ratio:4/7;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pkb img:nth-child(1){left:0;transform:rotate(-12deg)}.pkb img:nth-child(2){left:9px}.pkb img:nth-child(3){left:18px;transform:rotate(12deg)}
+@keyframes pkcall{to{box-shadow:0 0 14px rgba(216,178,90,.45)}}
+@media(prefers-reduced-motion:reduce){.rwpk{animation:none}}.rwm .rwc img{width:100%}
+.rwsc{display:flex;flex-direction:column;align-items:center;gap:2px}.rwsc>i{font-style:normal;font-size:12px;color:var(--dim)}   /* the line under the shards box matches the rarity under each card, so tops and Take buttons line up */.rwsh span{font-size:12px;color:var(--dim)}
 .pickr{gap:10px}.btn.off{opacity:.45;pointer-events:none}
 .beat{display:flex;flex-direction:column;gap:5px;margin:2px 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #6b3a33;background:rgba(120,40,30,.12);text-align:left}.beat>b{font-size:14px;color:#ffb4a8}
 .beat .br{position:relative;display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px;overflow:hidden}.beat .br span,.beat .br b{position:relative;z-index:1}.beat .br small{display:block;font-size:11px;color:var(--dim)}.beat .br{align-items:center}.beat .br i{position:absolute;left:0;top:0;bottom:0;background:rgba(194,69,59,.3);border-radius:6px}
@@ -304,7 +320,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 <script>
 {
 const SL=window.SL;
-if(SL)document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}.card .drawn{height:100%;border-radius:8px}</style>`);
+if(SL)document.head.insertAdjacentHTML('beforeend',`<style>${SL.CARD_CSS}${SL.PACK_CSS}.card .drawn{height:100%;border-radius:8px}</style>`);
 const G={H:'\u2665\uFE0E',D:'\u2666\uFE0E',C:'\u2663\uFE0E',S:'\u2660\uFE0E',X:'\u25CB'};
 const TYPE={attack:'Attack',item:'Item',reaction:'Reaction'};
 const EL={phys:'physical',fire:'fire',water:'water',lightning:'lightning',earth:'earth'};
@@ -1504,6 +1520,12 @@ function nearMiss(){
   if(st.falls*25>=pts)ways.push(st.falls>1?'keep everyone standing':'keep that ally standing');
   return `<b>${up[0]}</b> was ${pts} point${pts>1?'s':''} away: ${ways.length?ways.join(', or '):'win sooner and take less damage'}.`;
 }
+// A reward pack on the results screen (boss and elite first clears, every 7th daily in a row): a closed pack to tap,
+// which opens with the market's flip (data.js openPackView); afterwards a line of small cards to tap for a closer look.
+function packLine(pack,label){
+  if(!pack.opened)return `<button class="rwpk" data-pack="1" aria-label="${label}: tap to open"><span class="pkb"><img src="art/frame/card-back.webp" alt=""><img src="art/frame/card-back.webp" alt=""><img src="art/frame/card-back.webp" alt=""></span><span><b>${label}</b><br>Tap to open</span></button>`;
+  return `<div class="rwm"><span class="rwth">${pack.map(d=>`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${SL.cardFace(d.id)}</button>`).join('')}</span><span><b>${label}:</b> ${pack.map(d=>SL.CARDS[d.id].n).join(', ')}</span></div>`;
+}
 function checkEnd(){
   if(S.over)return true;
   const boss=S.units.find(u=>u.boss);
@@ -1515,20 +1537,23 @@ function checkEnd(){
   if(DAILY){dailyEnd(win,r,boss);return true}
   if(ENC){
     if(F){const h=U('hero');SL.fightEnd(Object.assign(F,{r:win?'win':'loss',g:win?r.g:null,score:scoreNow(),rounds:S.round,dmg:S.stats.dmg,falls:S.stats.falls,hp:+(h.hp/h.max).toFixed(2),by:win?null:S.stats.by||'burn or reaction'}));F=null}
-    const kings0=[...SAVE.kings],R=win?SL.winRewards(SAVE,STAGE,r.g):null,ofit=SL.OUTFITS.find(o=>o.c&&SAVE.kings.includes(o.c)&&!kings0.includes(o.c)),lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
+    const kings0=[...SAVE.kings],had0={...SAVE.owned},R=win?SL.winRewards(SAVE,STAGE,r.g):null,ofit=SL.OUTFITS.find(o=>o.c&&SAVE.kings.includes(o.c)&&!kings0.includes(o.c)),lost=win?0:SL.noteLoss(SAVE,STAGE),offer=!win&&!STEADY&&lost>=SL.STEADY_AFTER;
     const sub=win?(boss?`${boss.name} falls.`:`${SL.stageName(STAGE)}: cleared.`):`${U('hero').name} has fallen. The reshuffle continues.`;
     const face=(d,label)=>d&&d.id?`<button class="rwc" data-zoom="${d.id}" aria-label="View ${SL.CARDS[d.id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(d.id)}<i>${SL.CARDS[d.id].r}</i></button>`:'';
+    // One line with a small tappable card (first clear, your pick), so the results fit a phone screen without scrolling.
+    const mini=(id,label)=>id?`<div class="rwm"><button class="rwc" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${SL.cardFace(id)}</button><span><b>${label}:</b> ${SL.CARDS[id].n} <i>${SL.CARDS[id].r}</i></span></div>`:'';
     // The drop is a choice (data.js rollOffer): two cards or shards. Continue and Replay wait until one is taken.
-    const pick=()=>!R.offer?'':R.got?R.got.id?'':`<div class="rwl"><b>Your pick:</b> +${R.got.shards} shards</div>`
-      :`<div class="rwl"><b>Choose one</b>${R.firstId?'':' · tap a card to look closer'}</div><div class="rwr pickr">${R.offer.ids.map(k=>`<div class="rwp">${face({id:k})}<button class="btn take" data-take="${k}">Take</button></div>`).join('')}<div class="rwp"><button class="rwsh" data-take="shards" aria-label="Take ${R.offer.take} shards instead"><b>+${R.offer.take}</b><span>shards</span></button><button class="btn take" data-take="shards">Shards</button></div></div>`;
-    const rw=()=>R?`</table><div class="rws">${ofit&&SL.OUTFITS_READY?outfitReveal(ofit):''}${R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}
-      <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards${R.firstId?' <span style="font-size:12px">· tap a card to look closer</span>':''}</div>${R.firstId||R.got&&R.got.id?`<div class="rwr">${face({id:R.firstId},'First clear')}${R.got&&R.got.id?face({id:R.got.id},'Your pick'):''}</div>`:''}${pick()}
-      ${R.pack?`<div class="rwl"><b>Boss pack</b></div><div class="rwr">${R.pack.map(d=>face(d)).join('')}</div>`:''}</div><table>`:'';
+    const pick=()=>!R.offer?'':R.got?R.got.id?mini(R.got.id,'Your pick'):`<div class="rwl"><b>Your pick:</b> +${R.got.shards} shards</div>`
+      :`<div class="rwl"><b>Choose one to carry on</b> · tap to look closer</div><div class="rwr pickr">${R.offer.ids.map(k=>`<div class="rwp">${face({id:k})}<button class="btn take" data-take="${k}">Take</button></div>`).join('')}<div class="rwp"><div class="rwsc"><button class="rwsh" data-take="shards" aria-label="Take ${R.offer.take} shards instead"><b>+${R.offer.take}</b><span>shards</span></button><i>instead</i></div><button class="btn take" data-take="shards">Shards</button></div></div>`;
+    const rw=()=>R?`<div class="rws">${ofit&&SL.OUTFITS_READY?outfitReveal(ofit):''}
+      <div class="rwl"><b>Rewards</b> · grade ${r.g} · <b>+${R.shards}</b> shards</div>${R.firstId?mini(R.firstId,'First clear'):R.first.length?`<div class="rwl"><b>First clear:</b> ${R.first.join(', ')}</div>`:''}${pick()}
+      ${R.pack?packLine(R.pack,'Boss pack'):''}</div>`:'';
     const wait=()=>R&&R.offer&&!R.got;
+    UI.pack=()=>{if(!R||!R.pack||R.pack.opened)return;R.pack.opened=1;SL.openPackView(R.pack,had0);UI.packDone=show};
     UI.take=k=>{if(!wait())return;R.got=SL.takeOffer(SAVE,k);snd('select');show()};
-    const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div>${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}</div>${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
-      <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Allies fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr>${rw()}</table>${win?'':defeatHTML()}
-      ${wait()?'<p class="near">Choose a reward to carry on.</p>':''}<div class="row2"><a class="btn${win?' main':''}${wait()?' off':''}" href="home.html#map" ${wait()?'aria-disabled="true"':''}>${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again" ${wait()?'disabled':''}>${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
+    const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel res"><div class="rhead"><div><h2>${win?'Victory':'Defeat'}</h2><div class="sub">${sub}</div></div>${win?`<div class="gwrap">${R.was&&R.best===r.g&&R.was!==r.g?'<span class="nb">New best!</span>':''}<div class="grade ${r.g}">${r.g}</div></div>`:''}</div>${win?`${R.was&&R.best!==r.g?`<div class="near">Your best here: <b>${R.best}</b></div>`:''}${STEADY?`<div class="near">Steady hand: the grade is capped at B. Replay at full strength to chase an S.</div>`:r.g!=='S'?`<div class="near">${nearMiss()}</div>`:''}`:''}${offer?`<div class="near">That’s ${lost} losses in a row. <b>Steady hand</b> lets you try with the enemies at ${Math.round(SL.STEADY_HP*100)}% health; your grade can’t go above B.</div>`:''}
+      <div class="rstat"><span><b>${S.round}</b> round${S.round>1?'s':''}</span><span><b>${S.stats.falls}</b> fallen</span><span><b>${S.stats.dmg}</b> damage taken</span></div>${rw()}${win?'':defeatHTML()}
+      <div class="row2"><a class="btn${win?' main':''}${wait()?' off':''}" href="home.html#map" ${wait()?'aria-disabled="true"':''}>${win?'Continue':'Back to map'}</a><button class="btn${win||offer?'':' main'}" id="again" ${wait()?'disabled':''}>${win?'Replay':'Try again'}</button>${offer?'<button class="btn main" id="steady">Steady hand</button>':''}</div></div></div>`};
     // Story scenes that follow this win (story.js) play before the results, once per save.
     const post=win&&window.STORY?STORY.after(STAGE,SAVE):[];
     if(post.length)STORY.play(post,SAVE,show);else show();
@@ -1554,15 +1579,17 @@ function defeatHTML(){
   return `<div class="beat"><b>What beat you</b>${L.slice(0,3).map(g=>`<div class="br"><span>${esc(g.name)}${g.us.size>1?` ×${g.us.size}`:''}${g.parts[0].who?`<small>mostly ${esc(what(g.parts[0]))}</small>`:''}</span><b>${g.n}</b><i style="width:${Math.round(g.n/all*100)}%"></i></div>`).join('')}${tip?`<p>${tip}</p>`:''}</div>`;
 }
 function dailyEnd(win,r,boss){
-  const R=win&&!DAILY.practice?SL.dailyWin(SAVE,r.g):null,n=SL.dailyStreak(SAVE);
-  const pay=!win?`<div class="near">Try again as often as you like today: only a win pays.</div>`
+  const had0={...SAVE.owned},R=win&&!DAILY.practice?SL.dailyWin(SAVE,r.g):null,n=SL.dailyStreak(SAVE);
+  const pay=()=>!win?`<div class="near">Try again as often as you like today: only a win pays.</div>`
     :DAILY.practice?`<div class="near">Practice fight: it pays nothing.</div>`
     :R.again?`<div class="near">Today’s reward is already yours. A new challenge comes tomorrow.</div>`
-    :`<div class="rws"><div class="rwl"><b>Daily reward</b> · grade ${r.g} · <b>+${R.shards}</b> shards · ${R.streak} day${R.streak>1?'s':''} in a row</div>${R.pack?`<div class="rwl"><b>${SL.DAILY_PAY.packEvery} days in a row: a free pack</b></div><div class="rwr">${R.pack.map(d=>rewardFace(d.id)).join('')}</div>`:''}</div>`;
+    :`<div class="rws"><div class="rwl"><b>Daily reward</b> · grade ${r.g} · <b>+${R.shards}</b> shards · ${R.streak} day${R.streak>1?'s':''} in a row</div>${R.pack?packLine(R.pack,`${SL.DAILY_PAY.packEvery} days in a row: a free pack`):''}</div>`;
   const sub=win?(boss?`${boss.name} falls.`:'Every enemy is down.'):`${U('hero').name} has fallen.`;
-  $('overlay').innerHTML=`<div class="over"><div class="panel"><h2>${win?'Victory':'Defeat'}</h2><div class="sub">Daily challenge: ${DAILY.rule.n}. ${sub}</div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div></div>`:''}${pay}
-    <table><tr><td>Rounds</td><td>${S.round}</td></tr><tr><td>Allies fallen</td><td>${S.stats.falls}</td></tr><tr><td>Damage taken</td><td>${S.stats.dmg}</td></tr></table>${win?'':defeatHTML()}${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
-    <div class="row2"><a class="btn${win?' main':''}" href="${BACK}">Back to the map</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`;
+  UI.pack=()=>{if(!R||!R.pack||R.pack.opened)return;R.pack.opened=1;SL.openPackView(R.pack,had0);UI.packDone=show};
+  const show=()=>{$('overlay').innerHTML=`<div class="over"><div class="panel res"><div class="rhead"><div><h2>${win?'Victory':'Defeat'}</h2><div class="sub">Daily challenge: ${DAILY.rule.n}. ${sub}</div></div>${win?`<div class="gwrap"><div class="grade ${r.g}">${r.g}</div></div>`:''}</div>${pay()}
+    <div class="rstat"><span><b>${S.round}</b> round${S.round>1?'s':''}</span><span><b>${S.stats.falls}</b> fallen</span><span><b>${S.stats.dmg}</b> damage taken</span></div>${win?'':defeatHTML()}${!win&&n?`<div class="near">Your streak: ${n} day${n>1?'s':''}. Win today to keep it.</div>`:''}
+    <div class="row2"><a class="btn${win?' main':''}" href="${BACK}">Back to the map</a><button class="btn${win?'':' main'}" id="again">${win?'Replay':'Try again'}</button></div></div></div>`};
+  show();
 }
 // ---------- dungeon runs (dungeons.js; the run itself is kept by data.js) ----------
 const rewardFace=(id,label)=>id?`<button class="rwc" data-zoom="${id}" aria-label="View ${SL.CARDS[id].n}">${label?`<b>${label}</b>`:''}${SL.cardFace(id)}<i>${SL.CARDS[id].r}</i></button>`:'';
@@ -2024,6 +2051,8 @@ document.addEventListener('click',e=>{
   // Try again keeps the same fight; Replay after a steady hand win goes back to full strength. Steady hand reloads the page with the easier hash.
   if(e.target.closest('#steady')||e.target.closest('#again')&&STEADY&&S.over&&!U('hero').fallen){location.hash=`stage-${STAGE+1}${e.target.closest('#steady')?'/steady':''}`;location.reload();return}
   if(e.target.closest('#again')){closeSheet();init();return}
+  if(document.getElementById('pk')){const was=document.getElementById('pk');SL.packTap();if(!document.getElementById('pk')&&was&&UI.packDone){UI.packDone();UI.packDone=null}return}   // the pack opening: a tap shows all, the next closes it
+  if(e.target.closest('[data-pack]')&&UI.pack){UI.pack();return}
   const tk=e.target.closest('[data-take]');if(tk&&UI.take){UI.take(tk.dataset.take);return}
   if(e.target.closest('a.off')){e.preventDefault();return}
   const wr=e.target.closest('#wearIt');if(wr){SAVE.outfit=wr.dataset.o;SL.store(SAVE);const h=U('hero');if(h){h.art=SL.heroImg(SAVE);$('scene').innerHTML=sceneHTML([])}wr.textContent='Wearing it';wr.disabled=true;return}
@@ -2116,14 +2145,14 @@ function guideStep(){
     if(!mine)return null;
     const ally=side('P').find(u=>u.id!=='hero');
     if(S.round===1&&!a.played&&!d('ally')&&ally)return{k:'ally',el:'#init',t:`${ally.name} fights with you now. Each of you plays from your own hand on your own turn.`,tap:1};
-    if(!d('chain'))return{k:'chain',el:'#chainBtn',t:'Play a card with each of you, one after another, to build a chain. At ×3 attacks deal +2; at ×5, +4.',tap:1};
+    if(!d('chain'))return{k:'chain',el:'#chainBtn',t:'Each party member plays a card, one after another, to build a chain. At ×3 attacks deal +2; at ×5, +4.',tap:1};
     if(ultReady()&&!d('ult')){
-      if(S.view==='ult'&&gq('#goBtn'))return{k:'ult',el:'#goBtn',near:'#pv',t:'Tap Use. It costs no energy and empties the meter.'};
+      if(S.view==='ult'&&gq('#goBtn'))return{k:'ult',el:'#goBtn',near:'#pv',t:'Tap Use. Using it empties the meter.'};
       return{k:'ult',el:'#hand [data-ult]',t:'The meter is full! Tap your ultimate to pick it.'};
     }
     if(S.chain.n>=3&&!d('three'))return{k:'three',el:'#chainBtn',t:'Chain ×3: attacks now deal +2.',tap:1};
     if(S.chain.n>0&&!a.played&&S.chain.last!==a.id&&!d('break'))return{k:'break',el:'#chainBtn',t:`Must play: if ${shortName(a)} ends the turn without playing a card, the chain breaks.`,tap:1};
-    if(S.meter>0&&!ultReady()&&!d('meter'))return{k:'meter',el:'#hand [data-ult]',t:`Your ultimate. Each new chain link charges it; at ${METER} it's free to use.`,tap:1};
+    if(S.meter>0&&!ultReady()&&!d('meter'))return{k:'meter',el:'#hand [data-ult]',t:`Your ultimate. Each new chain link charges it; at ${METER} you can use it.`,tap:1};
   }
   return null;
 }
