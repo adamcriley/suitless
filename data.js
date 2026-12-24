@@ -518,9 +518,9 @@ function canUse(charId, cardId, save){
 }
 // Save format, versioned. localStorage can be missing in some viewers, so every access is wrapped.
 const KEY = 'suitless.save', VER = 1;
-let mem = null, FOILS = {};   // FOILS: this save's foil cards, for cardFace (set by fix)
+let mem = null, FOILS = {}, GILDS = {};   // FOILS, GILDS: this save's foil and gilded cards, for cardFace (set by fix)
 function fix(s){ if(s){ s.run ??= 'first'; s.cid ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // run: marks one playthrough in the play stats (saves from before the stats are all 'first')
-  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.pnames ??= {}; s.offer ??= null; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= []; s.daily ??= {last:null, streak:0, best:null}; s.foil ??= {}; s.swins ??= {}; s.outfit ??= null; s.guide ??= 0; if(!s.nameless){ s.nameless = 1; if(s.hero){ if(s.hero.name && s.hero.name !== 'Wanderer') s.unnamed = s.hero.name; s.hero.name = ''; } }   /* unnamed: the map says why, once */ FOILS = s.foil;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html); daily: the daily challenge (dailyWin); foil: foil cards bought, swins: S-grade wins with each card in a deck (noteS); outfit: the hero's outfit (OUTFITS); guide: 1 shows the guided first fights (battle.html guide()), only for characters made since 22 December 2026
+  s.shards ??= 0; s.pity ??= 0; s.shop ??= null; s.fresh ??= {}; s.presets ??= {}; s.pnames ??= {}; s.offer ??= null; s.at ??= null; s.lit ??= s.cleared; s.lost ??= {}; s.skills ??= {}; s.kings ??= []; s.gifts ??= {}; s.courts ??= {}; s.clit ??= {}; s.once ??= {}; s.dun ??= {}; s.dun.done ??= {}; s.dun.lost ??= {}; s.dun.run ??= null; s.ends ??= []; s.daily ??= {last:null, streak:0, best:null}; s.foil ??= {}; s.gild ??= {}; s.swins ??= {}; s.outfit ??= null; s.guide ??= 0; if(!s.nameless){ s.nameless = 1; if(s.hero){ if(s.hero.name && s.hero.name !== 'Wanderer') s.unnamed = s.hero.name; s.hero.name = ''; } }   /* unnamed: the map says why, once */ FOILS = s.foil; GILDS = s.gild;   // courts: stages cleared in each court; clit: how far each court's road is lit; at: where the party stands on the map; lit: how far the road is lit; skills: each character's tree (treeOf); kings: courts whose King is beaten; gifts: second suits whose starter cards were given; once: the free cards bought from court markets; dun: dungeons (done: wins each, lost: runs lost in a row before the first win, run: the one in progress, see dunStart); ends: the endings seen (ending.html); daily: the daily challenge (dailyWin); foil: foil cards bought, swins: S-grade wins with each card in a deck (noteS); outfit: the hero's outfit (OUTFITS); guide: 1 shows the guided first fights (battle.html guide()), only for characters made since 22 December 2026
   if(!s.best){ s.best = {}; const L = peek(LOG, null);   // best: the best grade per stage (by index). Older saves fill it in from this playthrough's fights in the play log.
     for(const f of (L && L.fights) || []) if(f.run===s.run && f.r==='win' && f.g) noteBest(s, f.stage-1, f.g); }
   if(!s.found){ s.found = {}; for(const d of [s.owned, ...Object.values(s.decks)]) for(const k in d) s.found[k] = 1; }
@@ -939,6 +939,13 @@ const foilPrice = k => CARDS[k].r === 'Legendary' ? FOILCOST : PRICE[CARDS[k].r]
 const foilOpen = (s, k) => (s.swins[k] || 0) >= FOIL_AT && !s.foil[k] && (s.owned[k] || 0) > 0;
 const foilStock = s => Object.keys(CARDS).filter(k => foilOpen(s, k)).sort((a, b) => RAR.indexOf(CARDS[a].r) - RAR.indexOf(CARDS[b].r) || CARDS[a].n.localeCompare(CARDS[b].n));
 function buyFoil(s, k){ const p = foilPrice(k); if(!foilOpen(s, k) || s.shards < p) return false; s.shards -= p; s.foil[k] = 1; store(s); return true; }
+// Gilded (Adam, 23 December 2026): the next step after foil. GILD_AT S-grade wins with the card in a deck, and its foil already bought:
+// the same markets sell it gilded for half as much again as the foil. Every copy then shows gold leaf, a gold edge and sparkles instead of the foil.
+const GILD_AT = 100;
+const gildPrice = k => foilPrice(k) * 1.5;
+const gildOpen = (s, k) => (s.swins[k] || 0) >= GILD_AT && !!s.foil[k] && !s.gild[k] && (s.owned[k] || 0) > 0;
+const gildStock = s => Object.keys(CARDS).filter(k => gildOpen(s, k)).sort((a, b) => RAR.indexOf(CARDS[a].r) - RAR.indexOf(CARDS[b].r) || CARDS[a].n.localeCompare(CARDS[b].n));
+function buyGild(s, k){ const p = gildPrice(k); if(!gildOpen(s, k) || s.shards < p) return false; s.shards -= p; s.gild[k] = 1; store(s); return true; }
 // An S-grade win: every card in the party's decks counts once.
 function noteS(s){ for(const k of new Set(['hero', ...s.party].flatMap(id => Object.keys(s.decks[id] || {})))) s.swins[k] = (s.swins[k] || 0) + 1; }
 // ---------- hero outfits (Adam, 20 December 2026) ----------
@@ -1009,15 +1016,18 @@ const TICON = {
 // Cards on screen use the small copy of their picture (art/cards/small/, made by tools/thumbs.mjs); pass 'full' in cls
 // for the big zoomed card. If a small copy is missing, the picture falls back to the full one.
 const small = img => img.replace(/^art\/cards\//, 'art/cards/small/');
+// A gilded card's sparkles: nine small four-point stars that twinkle in turn (CARD_CSS .spk).
+const SPARKS = '<i class="spk">' + [[12,10,10],[70,16,8],[35,32,13],[82,40,7],[20,55,9],[58,62,12],[44,22,6],[8,78,11],[75,84,8]]
+  .map(([x, y, s], i) => `<i style="left:${x}%;top:${y}%;--s:${s/150*100}cqi;--d:${(i*0.37).toFixed(2)}s;--t:${(2.6+(i%4)*0.5).toFixed(1)}s"></i>`).join('') + '</i>';
 function faceHTML(o, cls=''){
   const full = /\bfull\b/.test(cls), pic = full ? o.img : small(o.img);
   // A zoomed card sits on its small picture (already loaded, since the card was on screen), so it never shows black while the big one loads.
   const under = full && o.img.startsWith('art/cards/') ? ` style="background:url('${small(o.img)}') center/cover"` : '';
-  return `<span class="cf ${cls}"${under} role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>86?' long xl':o.x.length>52?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span></span>`;
+  return `<span class="cf ${cls}"${under} role="img" aria-label="${esc(o.n)}, ${o.ca || o.c + ' energy'} ${o.t}: ${esc(o.x)}"><img src="${pic}" alt=""${full ? '' : ' loading="lazy"'} draggable="false"${pic !== o.img ? ` onerror="this.onerror=null;this.src='${o.img}'"` : ''}><i class="cf-c">${o.ch ?? o.c}</i><i class="cf-t">${TICON[o.t]||''}</i><b class="cf-n${o.n.length>15?' long':''}">${esc(o.n)}</b><span class="cf-x${o.x.length>86?' long xl':o.x.length>52?' long':''}">${esc(o.x).replace(/block (\d)/g,'block\u00a0$1')}</span>${/\bgild\b/.test(cls) ? SPARKS : ''}<i class="cgl"></i></span>`;
 }
 function cardFace(id, cls=''){
   const c = CARDS[id], S = SUITS[c.s];
-  if(FOILS[id] && !/\bfoe\b/.test(cls)) cls += ' foil';   // a foil card of the player's ('foe': an enemy's copy)
+  if(!/\bfoe\b/.test(cls)) cls += GILDS[id] ? ' gild' : FOILS[id] ? ' foil' : '';   // the player's gilded or foil card ('foe': an enemy's copy never shines)
   if(c.img) return faceHTML(c, c.s==='S' && c.r==='Epic' ? cls+' up' : cls);
   return `<span class="drawn r-${c.r.toLowerCase()} ${cls}" style="--sc:${S.card}" role="img" aria-label="${esc(c.n)}, ${c.c} energy: ${esc(c.x)}"><i class="da" style="color:${S.col}">${S.g}</i><i class="dc">${c.c}</i><b class="dn">${esc(c.n)}</b><span class="dx">${esc(c.x)}</span><i class="dt">${c.t} · ${c.r}</i></span>`;
 }
@@ -1060,6 +1070,11 @@ const KW_ANY = new RegExp(KEYWORDS.map(k => k[1].source).join('|'), 'g');
 function kwText(x){
   return esc(x).replace(KW_ANY, m => { const k = KEYWORDS.find(e => e[1].test(m)); return `<button type="button" class="kw" data-kw="${k[0]}" aria-expanded="false">${m}</button>`; });
 }
+// The keywords in a card's text as tappable gold chips, once each (zoomed cards: the text itself is already on the card face).
+function kwChips(x){
+  const seen = new Set(); for(const m of String(x).match(KW_ANY) || []){ const k = KEYWORDS.find(e => e[1].test(m)); if(k) seen.add(k[0]); }
+  return [...seen].map(n => `<button type="button" class="kw kwc" data-kw="${n}" aria-expanded="false">${n}</button>`).join('');
+}
 // The definition pop-up: opens under the tapped word (or above it if there's no room), closes on the next tap or Escape.
 function kwClose(){
   const p = document.getElementById('kwpop'); if(!p) return false;
@@ -1084,6 +1099,45 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (btn && !(wasOpen && same)) kwOpen(btn);
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && kwClose()) e.stopImmediatePropagation(); }, true);
+  initTilt();
+}
+// Tilt (Adam, 23 December 2026): cards you look at lean toward the mouse on a laptop, or with the phone's angle on a phone, and a soft
+// light follows (CARD_CSS .tl, html.tilt, .cgl). Never the battle hand or small thumbnails. iPhones ask once, at the first tap on a
+// card; the answer is kept in localStorage suitless.tilt ('yes' asks again quietly on each page's first tap, as iPhones need).
+function initTilt(){
+  if (typeof matchMedia !== 'function' || typeof addEventListener !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const MAX = 11, skip = c => !c || !!c.closest('#hand') || c.getBoundingClientRect().width < 60;
+  const set = (el, x, y) => { el.style.setProperty('--ry', ((x - .5) * MAX * 2).toFixed(1) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * MAX * 2).toFixed(1) + 'deg');
+    el.style.setProperty('--mx', Math.round(x * 100) + '%'); el.style.setProperty('--my', Math.round(y * 100) + '%'); };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {   // a mouse: the card under it leans toward it
+    let cur = null;
+    const off = () => { if (!cur) return; cur.classList.remove('tl'); for (const k of ['--rx', '--ry', '--mx', '--my']) cur.style.removeProperty(k); cur = null; };
+    document.addEventListener('pointermove', e => {
+      const c = e.target.closest ? e.target.closest('.cf') : null;
+      if (c !== cur) { off(); if (skip(c)) return; cur = c; c.classList.add('tl'); }
+      if (!cur) return;
+      const r = cur.getBoundingClientRect(); set(cur, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', off);
+    return;
+  }
+  // A phone: how it's held now against how it was held, which slowly catches up, so cards settle back flat when it's held still.
+  const DOE = window.DeviceOrientationEvent; if (!DOE) return;
+  const root = document.documentElement; let base = null, now = null, raf = 0;
+  const turn = e => { if (e.beta == null) return; now = e; base ??= { b: e.beta, g: e.gamma };
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const lim = v => Math.max(-1, Math.min(1, v));
+      const x = lim((now.gamma - base.g) / 25), y = lim((now.beta - base.b) / 25);
+      base.b += (now.beta - base.b) * 0.02; base.g += (now.gamma - base.g) * 0.02;
+      root.classList.add('tilt'); set(root, .5 + x / 2, .5 + y / 2); }); };
+  const start = () => addEventListener('deviceorientation', turn);
+  if (typeof DOE.requestPermission !== 'function') { start(); return; }   // Android: no asking
+  const said = () => { try { return localStorage.getItem('suitless.tilt'); } catch (e) { return null; } };
+  if (said() === 'no') return;
+  const ask = e => { const card = e.target.closest && e.target.closest('.cf');
+    if (said() !== 'yes' && (!card || skip(card))) return;   // the first time, only a tap on a card asks
+    removeEventListener('click', ask, true);
+    DOE.requestPermission().then(r => { try { localStorage.setItem('suitless.tilt', r === 'granted' ? 'yes' : 'no'); } catch (e) {} if (r === 'granted') start(); }).catch(() => {}); };
+  addEventListener('click', ask, true);
 }
 // Styles for drawn cards; pages add this once.
 const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/7;container-type:inline-size;border-radius:8px;overflow:hidden;text-align:center;font-style:normal;color:#2a2116}
@@ -1108,13 +1162,39 @@ const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/
 .drawn.r-rare{box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.6)}
 .drawn.r-epic{box-shadow:inset 0 0 0 3px #a68af0,0 3px 8px rgba(0,0,0,.6)}
 .cf.foil,.drawn.foil{box-shadow:0 0 0 2px #f3dc9a,0 0 14px rgba(190,220,255,.55),0 0 22px rgba(233,200,122,.45)}
-.cf.foil::before,.drawn.foil::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,110,190,.35),rgba(110,210,255,.35) 30%,rgba(255,240,130,.38) 55%,rgba(120,255,170,.32) 80%,rgba(200,140,255,.35));background-size:200% 200%;mix-blend-mode:color-dodge;opacity:.55;animation:holo 6s ease-in-out infinite alternate}
-.cf.foil::after,.drawn.foil::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.7) 43%,rgba(255,255,255,.95) 50%,rgba(190,230,255,.7) 57%,transparent 70%);background-size:260% 100%;mix-blend-mode:overlay;animation:foil 3.4s ease-in-out infinite}
-@keyframes foil{0%{background-position:160% 0}60%,100%{background-position:-60% 0}}
-@keyframes holo{to{background-position:100% 100%}}
+.cf.foil::before,.drawn.foil::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,110,190,.35),rgba(110,210,255,.35) 30%,rgba(255,240,130,.38) 55%,rgba(120,255,170,.32) 80%,rgba(200,140,255,.35));mix-blend-mode:color-dodge;opacity:.55;animation:holo 14s linear infinite}
+.cf.foil::after,.drawn.foil::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,170,.7) 43%,rgba(255,255,255,.95) 50%,rgba(190,230,255,.7) 57%,transparent 70%);background-size:180% 100%;background-repeat:repeat-x;mix-blend-mode:overlay;animation:foil 7s linear infinite}
+/* Seamless loops (Adam, 23 December 2026): the rainbow turns its colours round (hue-rotate), and the light bands repeat every 180% of the
+   card's width, so moving one band-width (225% of position) lands exactly where it started. Both run at a steady speed with no pause. */
+@keyframes foil{from{background-position:225% 0}to{background-position:0 0}}
+@keyframes holo{to{filter:hue-rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.cf.foil::before,.cf.foil::after,.drawn.foil::before,.drawn.foil::after{animation:none;background-position:50% 50%}}
+/* Tilt (Adam, 23 December 2026): cards you look at lean toward the mouse, or with the phone (initTilt). --rx/--ry and the light's
+   --mx/--my are set on the card the mouse is over (.tl), or on the page for a phone (html.tilt). Never the battle hand. */
+@property --mx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --my{syntax:'<percentage>';inherits:true;initial-value:30%}
+.cf.tl,.tilt .cf{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+#hand .cf{transform:none!important}
+.cgl{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.75),rgba(255,255,255,.15) 30%,transparent 55%)}
+.cf.tl .cgl,.tilt .cf .cgl{opacity:.7}#hand .cgl{display:none}
+/* Gilded: a gold edge with a warm glow, a little gold over the picture, gold leaf that glints where the light falls, and sparkles. */
+.cf.gild{box-shadow:0 0 0 2px #fff0b8,0 0 0 4px #9a7216,0 0 16px 2px rgba(255,200,90,.55),0 0 34px rgba(255,190,80,.3)}
+.cf.gild::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(160deg,#ffe9a8,#c8952e 50%,#ffe39a);opacity:.22}
+.cf.gild::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.7;background-size:220px 220px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='5' lighting-color='%23ffe7a8' result='l'%3E%3CfeDistantLight azimuth='225' elevation='42'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type='gamma' exponent='3' amplitude='1.3'/%3E%3CfeFuncG type='gamma' exponent='3' amplitude='1.15'/%3E%3CfeFuncB type='gamma' exponent='3' amplitude='.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  -webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000,rgba(0,0,0,.25) 45%,rgba(0,0,0,.12) 75%);mask:radial-gradient(circle at var(--mx) var(--my),#000,rgba(0,0,0,.25) 45%,rgba(0,0,0,.12) 75%);animation:gleaf 18s ease-in-out infinite}
+.cf.gild.tl::before,.tilt .cf.gild::before{animation:none}
+@keyframes gleaf{0%,100%{--mx:25%;--my:20%}50%{--mx:75%;--my:70%}}
+.spk{position:absolute;inset:0;z-index:4;pointer-events:none}
+.spk i{position:absolute;width:var(--s,6cqi);aspect-ratio:1;background:radial-gradient(circle,#fff 0 18%,#fff6c8 30%,transparent 70%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  opacity:0;animation:twk var(--t,3.2s) ease-in-out infinite;animation-delay:var(--d,0s);filter:drop-shadow(0 0 3px #ffd77a)}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1;transform:scale(1) rotate(45deg)}26%{opacity:0;transform:scale(.4) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.cf.gild::before,.spk i{animation:none}.cf.tl,.tilt .cf{transform:none}}
 .drawn.r-legendary{box-shadow:inset 0 0 0 4px #d8b25a,inset 0 0 0 6px #6b4f12,0 3px 8px rgba(0,0,0,.6)}
 .kw{font:inherit;color:#e9c87a;background:none;border:0;padding:0;margin:0;cursor:help;position:relative;text-decoration:underline dotted #d8b25a 1.5px;text-underline-offset:3px}
+.kw.kwc{text-decoration:none;border:1px solid rgba(216,178,90,.55);border-radius:999px;padding:3px 10px;font-size:13px;line-height:1.3;background:rgba(216,178,90,.08);min-height:28px}
+.kw.kwc::before{inset:-8px -2px}
 .kw::before{content:"";position:absolute;inset:-10px -3px}
 .kw[aria-expanded="true"]{color:#fff;text-decoration-style:solid}
 .kw:focus-visible{outline:2px solid #d8b25a;outline-offset:2px;border-radius:2px}
@@ -1173,5 +1253,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>
 <p><b>Daily challenge:</b> after the Pale Deuce, the notice board on the world map has one fight a day with a twist rule. The first win each day pays shards, more for a streak.</p>`;
-return {heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc};
+return {heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc,kwChips,GILD_AT,gildPrice,gildOpen,gildStock,buyGild};
 })();

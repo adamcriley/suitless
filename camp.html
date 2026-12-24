@@ -37,7 +37,7 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
 .ogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:700px){.ogrid{grid-template-columns:repeat(6,1fr)}}
 .otile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border-radius:12px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,#24302a,var(--felt) 70%);cursor:pointer;color:var(--ink);font:inherit;text-align:center}
 .otile img{height:110px;width:100%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1)}.otile b{font-size:12px;font-weight:600;line-height:1.25}.otile span{font-size:11px;color:var(--dim);line-height:1.25}
-.otile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.otile.shut{cursor:default}.otile.shut img{filter:brightness(.35) saturate(.3)}.otile .eq{color:var(--gold);font-weight:600;min-height:1.25em}.zt .fl b{color:var(--gold);font-size:inherit}
+.otile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.otile.shut{cursor:default}.otile.shut img{filter:brightness(.35) saturate(.3)}.otile .eq{color:var(--gold);font-weight:600;min-height:1.25em}.zoom .zt .fl{font-size:12px;color:var(--dim)}.zt .fl b{color:var(--gold);font-size:inherit}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line);background:var(--felt2);cursor:pointer;font-size:14px}
 .pchip[aria-pressed=true]{border-color:var(--gold);background:#2a2512}
 .pchip.fixed{cursor:default}
@@ -132,10 +132,10 @@ h2 small{font-weight:400;font-size:12px;color:var(--dim)}
  .deckp{position:sticky;top:8px;left:auto;right:auto;bottom:auto;border:1px solid var(--gold);border-radius:12px;max-height:calc(100vh - 16px)}
  .snack{position:fixed;bottom:16px;left:16px;right:16px;max-width:620px;border-bottom:1px solid var(--gold);border-radius:14px}
  .deckp .dhead{cursor:default}.deckp .chev{display:none}.deckp .dbody{display:flex}.dstats{grid-template-columns:1fr 1fr}}
-.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow-y:auto}
-.zoom .zc{width:min(280px,68vw,calc((100svh - 300px)*4/7));flex:none}.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
-.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:2px 0;font-size:15px}.zoom .zt .why{color:#ffb4ab}
-.zoom .zb{display:flex;gap:8px;width:min(320px,100%)}.zoom .zb .btn{flex:1;min-height:44px}.zoom .zd{width:min(320px,100%);min-height:40px;font-size:13px}.zoom>em{font-style:normal;font-size:12px;color:var(--dim)}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px;overflow-y:auto}
+.zoom .zc{width:min(380px,92vw,calc((100svh - 230px)*4/7));flex:none}   /* as wide as the phone allows, leaving room for the panel */.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
+.zoom .zt{width:min(380px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt b{font-size:inherit}.zoom .zt .zm{font-size:12px;color:var(--dim);letter-spacing:.02em}.zoom .zt .zk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:2px 0;font-size:15px}.zoom .zt .why{color:#ffb4ab}
+.zoom .zb{display:flex;align-items:center;gap:8px;width:100%}.zoom .zt .zn{flex:1;display:flex;flex-direction:column;font-size:14px;color:var(--ink);line-height:1.25}.zoom .zt .zn b{font-size:17px;color:var(--gold)}.zoom .zt .zn small{font-size:12px;color:var(--dim)}.zoom .zb .btn{flex:none;min-width:92px;min-height:44px}.zoom .zd{background:none;border:0;padding:8px 6px;min-height:36px;font:inherit;font-size:12px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.zoom>em{font-style:normal;font-size:12px;color:var(--dim)}
 .row .th{cursor:zoom-in;padding:0;border:0;background:none}
 .detail{background:var(--felt2);border:1px solid var(--gold);border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .detail[hidden]{display:none}.dust{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dim);background:var(--felt2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;box-shadow:0 8px 24px rgba(0,0,0,.6)}.dust .btn{min-height:34px;font-size:13px}
@@ -389,24 +389,26 @@ function deckPane(){
 }
 // The card pop-up. Opening or closing it only swaps this part (paintDetail), not the whole screen, so it's quick on phones.
 // Foil (data.js): how close a card is. FOIL_AT S-grade wins with it in a deck, then the Discard's market sells the shine.
-const foilLine=k=>save.foil[k]?'<b>Foil</b>: every copy shines.':SL.foilOpen(save,k)?`<b>Foil ready</b>: make it shine at a market on the Discard road${SL.COURTS[SL.CARDS[k].s]&&SL.courtMarketOpen(save,SL.CARDS[k].s)?` or in ${SL.COURTS[SL.CARDS[k].s].name}’s market`:''} for ${SL.foilPrice(k)} shards.`:`Foil: ${save.swins[k]||0}/${SL.FOIL_AT} S-grade wins with it in a deck.`;
+const foilLine=k=>save.gild[k]?'<b>Gilded</b>: every copy shows gold leaf.':SL.gildOpen(save,k)?`<b>Gilded ready</b>: gild it where its foil is sold, for ${SL.gildPrice(k)} shards.`:save.foil[k]?`<b>Foil</b>: every copy shines. Gilded: ${save.swins[k]||0}/${SL.GILD_AT} S-grade wins.`:SL.foilOpen(save,k)?`<b>Foil ready</b>: make it shine at a market on the Discard road${SL.COURTS[SL.CARDS[k].s]&&SL.courtMarketOpen(save,SL.CARDS[k].s)?` or in ${SL.COURTS[SL.CARDS[k].s].name}’s market`:''} for ${SL.foilPrice(k)} shards.`:`Foil: ${save.swins[k]||0}/${SL.FOIL_AT} S-grade wins with it in a deck.`;
 function detailHTML(){
   const id=UI.who,d=deckOf(id);
   const sel=UI.sel&&SL.CARDS[UI.sel]?UI.sel:null,sc=sel?SL.CARDS[sel]:null;
   let detail='';
-  if(UI.sel==='ult'&&SL.SKILLS[id]){const u=SL.ultNow(save,id),open=SL.skillPoints(save)>0;
+  // Zoomed card (Adam, 23 December 2026): the card as wide as the phone allows (it tilts), then one row to add or remove it, then small
+  // lines. The name and text are on the card itself; its keywords are gold chips to tap for their meaning.
+  const hint=x=>`<em>${SL.kwChips(x)?'Tap a gold word for its meaning. ':''}Tap outside the card to close.</em>`;
+  if(UI.sel==='ult'&&SL.SKILLS[id]){const u=SL.ultNow(save,id),open=SL.skillPoints(save)>0,ch=SL.kwChips(u.x);
     return `<div class="zoom" id="zoom" role="dialog" aria-label="${u.n}"><div class="zc">${SL.ultCard(save,id,'full')}</div>
-    <div class="zt"><b>${u.n}</b><span>${pos(id)} ultimate · ${u.cap?'from the capstone':'their first one'}</span><p>${SL.kwText(u.x)}</p>
-    <span>Not part of the deck. In a fight with companions, it costs nothing once the ultimate meter is full.</span>
-    <span class="why">${u.cap?'Change it in the Skills tab.':open?'Finish a branch in the Skills tab to swap it for a capstone ultimate.':'Beat the Pale Deuce to open the skill trees: a capstone there can replace it.'}</span></div>
-    ${open?'<div class="zb"><button class="btn main" data-tab="skills">Open Skills</button></div>':''}<em>Tap a gold word to see what it means. Tap outside the card to close.</em></div>`}
-  if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel):'';
+    <div class="zt"><span class="zm">${pos(id)} ultimate · ${u.cap?'from the capstone':id==='hero'?'your first one':'their first one'}</span>${ch?`<span class="zk">${ch}</span>`:''}
+    <span>Not part of the deck. In a fight with companions, it can be used once the ultimate meter is full.</span>
+    <span class="why">${u.cap?'Change it in the Skills tab.':open?'Finish a branch in the Skills tab to swap it for a capstone ultimate.':'Beat the Pale Deuce to open the skill trees: a capstone there can replace it.'}</span>
+    ${open?'<div class="zb"><button class="btn main" data-tab="skills">Open Skills</button></div>':''}</div>${hint(u.x)}</div>`}
+  if(sc){const own=save.owned[sel]||0,fr=SL.free(save,sel),cb=SL.canUse(id,sel,save)?combo(sel):'',ch=SL.kwChips(sc.x),n=d[sel]||0;
     detail=`<div class="zoom" id="zoom" role="dialog" aria-label="${sc.n}"><div class="zc${own?'':' unfz'}">${SL.cardFace(sel,'full')}</div>
-    <div class="zt"><b>${sc.n}</b><span>${SL.SUITS[sc.s].n} ${sc.t} · ${sc.c} energy · ${sc.r}</span><p>${SL.kwText(sc.x)}</p>
-    ${own?`<span>${d[sel]||0} in ${pos(id,1)} deck · you own ${own}${fr>0?` · ${fr} not in any deck`:''}</span>`:`<span class="nf">Not found yet. ${SL.source(save,sel)}</span>`}
-    ${cb?`<span class="cbt">Combo: ${SL.kwText(cb)}</span>`:''}${own?`<span class="fl">${foilLine(sel)}</span>`:''}${own&&why(id,sel)?`<span class="why">${why(id,sel)}</span>`:''}</div>
-    ${own?`<div class="zb"><button class="btn" data-rm="${sel}" ${(d[sel]||0)?'':'disabled'}>Remove</button><button class="btn main" data-add="${sel}" ${canAdd(id,sel)||needsSwap(id,sel)?'':'disabled'}>${needsSwap(id,sel)?'Swap in':'Add'}</button></div>
-    ${fr>0?`<button class="btn zd" data-dust="${sel}">Destroy one · +${SL.DUST[sc.r]} shards</button>`:''}`:''}<em>Tap a gold word to see what it means. Tap outside the card to close.</em></div>`}
+    <div class="zt">${own?`<div class="zb"><button class="btn" data-rm="${sel}" ${n?'':'disabled'}>Remove</button><span class="zn"><b>${n}</b> in ${pos(id,1)} deck<small>own ${own}${fr>0?` · ${fr} spare`:''}</small></span><button class="btn main" data-add="${sel}" ${canAdd(id,sel)||needsSwap(id,sel)?'':'disabled'}>${needsSwap(id,sel)?'Swap in':'Add'}</button></div>`:`<span class="nf">Not found yet. ${SL.source(save,sel)}</span>`}
+    <span class="zm">${SL.SUITS[sc.s].n} ${sc.t} · ${sc.r}</span>${ch?`<span class="zk">${ch}</span>`:''}
+    ${cb?`<span class="cbt">Combo: ${SL.kwText(cb)}</span>`:''}${own&&why(id,sel)?`<span class="why">${why(id,sel)}</span>`:''}${own?`<span class="fl">${foilLine(sel)}</span>`:''}
+    ${own&&fr>0?`<button class="zd" data-dust="${sel}">Destroy a spare copy · +${SL.DUST[sc.r]} shards</button>`:''}</div>${hint(sc.x)}</div>`}
   return detail;
 }
 function paintDetail(){const z=$('zoom');if(z)z.remove();const p=document.querySelector('.pane');if(p&&UI.tab==='deck')p.insertAdjacentHTML('beforeend',detailHTML())}

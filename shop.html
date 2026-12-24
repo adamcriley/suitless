@@ -30,9 +30,9 @@ h2{margin:6px 0 0;font-size:16px}
 .cc.chase .face{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.5)}.hint.one{color:#ffd98a}.hint.one b{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.pk,.pkf,.pkf .in,.pkf .pm,.pkf.hi .fr{animation-duration:.01s!important;animation-delay:0s!important}}
 .empty{padding:24px;text-align:center;color:var(--dim)}
-.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
-.zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}
-.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px;cursor:zoom-out}
+.zoom .zc{width:min(380px,92vw,calc((100svh - 150px)*4/7))}
+.zoom .zt{width:min(380px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:9px 12px}.zoom .zt .zm{font-size:13px;color:#bdb9ab}.zoom .zt .zk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.zoom>em{font-style:normal;font-size:12px;color:var(--dim)}
 .zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim)}
 </style>
 </head>
@@ -61,7 +61,7 @@ function render(){
   $('body').innerHTML=`<div class="bar"><span><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE} shards</button></div>
     <p class="hint">A pack holds 3 cards, at least one Rare or better. ${COURT?'This market always has the court’s own cards.':'New cards arrive each time you clear a new stage. Every market on the road sells the same stock.'}</p>
     <div class="toast" aria-live="polite">${toast}</div>
-    ${free&&st.includes(free)?`<p class="hint one"><b>${SL.CARDS[free].n}</b> costs no energy to play. There is only one, and it’s the only one this market will ever sell.</p>`:''}<h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=price(k),gone=k===free&&save.once[k],ok=!gone&&save.shards>=p;return `<div class="cc${k===free?' chase':''}">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${gone?'Sold':p+' shards'}</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}${legHTML()}${foilHTML()}`;
+    ${free&&st.includes(free)?`<p class="hint one"><b>${SL.CARDS[free].n}</b> costs no energy to play. There is only one, and it’s the only one this market will ever sell.</p>`:''}<h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=price(k),gone=k===free&&save.once[k],ok=!gone&&save.shards>=p;return `<div class="cc${k===free?' chase':''}">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${gone?'Sold':p+' shards'}</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}${legHTML()}${foilHTML()}${gildHTML()}`;
 }
 // Legendary copies (data.js legCopies): more of a Legendary you already own, up to 3. Each court's market sells its own; this one the Discard's.
 function legHTML(){
@@ -74,9 +74,15 @@ function foilHTML(){
   const L=SL.foilStock(save).filter(k=>!COURT||SL.CARDS[k].s===COURT),suit=COURT?SL.SUITS[COURT].n:'';
   return `<h2>Foil</h2><p class="hint">Win ${SL.FOIL_AT} fights at S grade with a ${COURT?`${suit} card`:'card'} in anyone’s deck and it can be made foil here: every copy shines, for half what the card costs.${COURT?` Other suits are made foil in their own court’s market or the Discard’s.`:''}${L.length?'':' None are ready yet; each card’s pop-up at camp shows how close it is.'}</p>${L.length?`<div class="grid">${L.map(k=>{const c=SL.CARDS[k],p=SL.foilPrice(k),ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]}</span><button class="btn${ok?' main':''}" data-foil="${k}" ${ok?'':'disabled'}>Foil · ${p} shards</button></div>`}).join('')}</div>`:''}`;
 }
+// Gilded (data.js gildStock): the step after foil, at GILD_AT S-grade wins, sold where the foil is (Adam, 23 December 2026). Hidden until one is ready.
+function gildHTML(){
+  const L=SL.gildStock(save).filter(k=>!COURT||SL.CARDS[k].s===COURT);
+  if(!L.length)return'';
+  return `<h2>Gilded</h2><p class="hint">A foil card with ${SL.GILD_AT} S-grade wins can be gilded: gold leaf, a gold edge and sparkles on every copy.</p><div class="grid">${L.map(k=>{const c=SL.CARDS[k],p=SL.gildPrice(k),ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · ${save.swins[k]} S wins</span><button class="btn${ok?' main':''}" data-gild="${k}" ${ok?'':'disabled'}>Gild · ${p} shards</button></div>`}).join('')}</div>`;
+}
 function zoom(id){const c=SL.CARDS[id];
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
-    <div class="zt"><b>${c.n}</b><span>${SL.SUITS[c.s].n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p><em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`)}
+    <div class="zt"><span class="zm">${SL.SUITS[c.s].n} ${c.t} · ${c.r} · you own ${save.owned[id]||0}</span>${SL.kwChips(c.x)?`<span class="zk">${SL.kwChips(c.x)}</span>`:''}</div><em>${SL.kwChips(c.x)?'Tap a gold word for its meaning. Tap anywhere else to close.':'Tap anywhere to close.'}</em></div>`)}   // the name and text are on the card; its keywords are chips
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pk')){$('pk').remove();return}if(e.key==='Escape'&&$('zoom'))$('zoom').remove()});
 // Buying takes two taps (Adam, 21 December 2026): the first turns the button into "Tap again" for 4 seconds.
 let armed=null;
@@ -91,6 +97,7 @@ document.addEventListener('click',e=>{
   const z=t.closest('[data-zoom]');if(z){zoom(z.dataset.zoom);return}
   if(t.closest('#buyPack')){if(!sure(t.closest('#buyPack'),'pack'))return;const had={...save.owned},r=SL.buyPack(save);if(r){window.SND&&SND.play('coins');toast='Pack opened. The cards are waiting at camp.';render();SL.openPackView(r,had)}else render();return}
   const lg=t.closest('[data-leg]');if(lg){const k=lg.dataset.leg;if(!sure(lg,'leg'+k))return;if(SL.buyLeg(save,k,COURT))window.SND&&SND.play('coins'),toast=`Bought another ${SL.CARDS[k].n}. Add it to a deck at camp.`;render();return}
+  const gd=t.closest('[data-gild]');if(gd){const k=gd.dataset.gild;if(!sure(gd,'gild'+k))return;if(SL.buyGild(save,k))window.SND&&SND.play('coins'),toast=`${SL.CARDS[k].n} is gilded now: every copy shows gold leaf.`;render();return}
   const f=t.closest('[data-foil]');if(f){const k=f.dataset.foil;if(!sure(f,'foil'+k))return;if(SL.buyFoil(save,k))window.SND&&SND.play('coins'),toast=`${SL.CARDS[k].n} is foil now: every copy shines.`;render();return}
   const b=t.closest('[data-buy]');if(b){const k=b.dataset.buy;if(!sure(b,'buy'+k))return;if(COURT?SL.buyCourt(save,COURT,k):SL.buy(save,k))window.SND&&SND.play('coins'),toast=`Bought ${SL.CARDS[k].n}. Add it to a deck at camp.`;render()}
 });

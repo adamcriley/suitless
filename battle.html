@@ -56,7 +56,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .chainpill.must>span{white-space:nowrap}.chainpill .mp{display:block;font-style:normal;font-weight:800;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#ff8a80}
 @keyframes mpulse{50%{box-shadow:0 0 0 1px var(--blood),0 0 14px 3px rgba(194,69,59,.65)}}
 @media(prefers-reduced-motion:reduce){.chainpill.must{animation:none}}
-.pv .pk{background:rgba(159,212,160,.1);border:1px solid rgba(159,212,160,.35);border-radius:999px;padding:3px 9px;text-align:left;cursor:pointer;font:13px/1.3 system-ui,sans-serif;color:#9fd4a0;align-self:flex-start;min-height:28px}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
+.pv .pkc{background:rgba(159,212,160,.1);border:1px solid rgba(159,212,160,.35);border-radius:999px;padding:3px 9px;text-align:left;cursor:pointer;font:13px/1.3 system-ui,sans-serif;color:#9fd4a0;align-self:flex-start;min-height:28px}.chainpill.hot{background:#2a2512;color:var(--gold);border-color:var(--gold);font-weight:700}
 /* The battle scene: party on the left, enemies mirrored on the right, front row lower and nearer.
    It takes whatever height the screen has left (the page fills the screen), and the figures scale with it (cqh = 1% of the scene's height). */
 .stage{position:relative;flex:1 0 250px;max-height:480px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);overflow:hidden}
@@ -174,9 +174,9 @@ img.back{width:12px;height:21px;object-fit:cover;border-radius:2px;vertical-alig
 .rwr{display:flex;gap:6px;justify-content:center;align-items:flex-end}.rwc{width:78px;display:flex;flex-direction:column;align-items:center;gap:2px}.rwc img{width:78px;aspect-ratio:4/7;border-radius:6px;object-fit:cover;display:block}.rwc .drawn{width:78px}.rwc>i{font-style:normal;font-size:12px;color:var(--gold)}.rwc>b{font-size:12px;font-weight:600;color:var(--dim)}
 .panel{max-height:94vh;overflow-y:auto}
 button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:zoom-in;border-radius:8px}button.rwc:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
-.zoom .zc{width:min(300px,72vw,calc((100svh - 200px)*4/7))}.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
-.zoom .zt{width:min(360px,100%);text-align:center;display:flex;flex-direction:column;gap:4px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim);margin-top:4px}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px;cursor:zoom-out}
+.zoom .zc{width:min(380px,92vw,calc((100svh - 150px)*4/7))}.zoom .zc img{width:100%;aspect-ratio:4/7;border-radius:12px;display:block;box-shadow:0 12px 40px rgba(0,0,0,.8)}.zoom .zc .drawn{border-radius:12px}
+.zoom .zt{width:min(380px,100%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;background:#0b100d;border:1px solid var(--line);border-radius:12px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.7)}.zoom .zt .zm{font-size:13px;color:#bdb9ab}.zoom .zt .zk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.zoom>em{font-style:normal;font-size:12px;color:var(--dim)}.zoom .zt b{font-size:20px}.zoom .zt span{font-size:13px;color:#bdb9ab}.zoom .zt p{margin:4px 0;font-size:15px}.zoom .zt em{font-style:normal;font-size:12px;color:var(--dim);margin-top:4px}
 .phs{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:3/5;max-width:none;pointer-events:none}
 .phs svg{position:absolute;inset:0;width:100%;height:100%;fill:#0b100d;stroke:var(--sc);stroke-width:1.5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
 .phs i{position:relative;font-style:normal;color:var(--sc);font-size:22px;margin-bottom:auto;margin-top:38%}
@@ -1786,7 +1786,7 @@ function previewHTML(a,mine,lead){
   const zoomable=!isU&&SL&&SL.CARDS[id],pk=isU?(ultOf(a).now?ultOf(a).now():''):why?'':perks(a,c);
   // Skills that change this card: one is shown in full; two or more as a chip that opens the list (UI.pkOpen).
   const pks=pk?pk.split(' · '):[],pkKey=`${a.id}:${v}:${id}`;if(UI.pkFor!==pkKey){UI.pkFor=pkKey;UI.pkOpen=false}
-  const pkHTML=pks.length<2?(pk?`<span class="perk">${pk}</span>`:''):`<button class="perk pk" id="pkBtn" aria-expanded="${!!UI.pkOpen}">${UI.pkOpen?pks.join(' · ')+' ▴':`${pks.length} skills boost this ▸`}</button>`;
+  const pkHTML=pks.length<2?(pk?`<span class="perk">${pk}</span>`:''):`<button class="perk pkc" id="pkBtn" aria-expanded="${!!UI.pkOpen}">${UI.pkOpen?pks.join(' · ')+' ▴':`${pks.length} skills boost this ▸`}</button>`;
   return{cls:'pv live',html:`<button class="big"${zoomable?` data-zoom="${id}"`:''} aria-label="${zoomable?'Show '+c.n+' full size':c.n}">${isU?ultFace(a):cardFace(id)}</button>
     <div class="tx"><div class="tl"><div class="hd">${pc(k,c.c,isU?null:a)}<b>${c.n}</b></div><div>${SL?SL.kwText(c.x):c.x}</div>${pkHTML}${hint}${waste?`<span class="warn">${waste}</span>`:''}</div>
     <div class="row">${solo?`<button class="go" id="goBtn"${why?' disabled':''}>${go}</button>`:''}<button class="dis" id="disBtn"${isU||S.pool.P.cur<1?' disabled':''} aria-label="Discard ${c.n} for 1 energy">Discard (1)</button></div></div>`};
@@ -2101,7 +2101,7 @@ function zoom(id){
   const c=SL.CARDS[id],S2=SL.SUITS[c.s];
   const owned=SAVE?(SAVE.owned[id]||0):0;
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>
-    <div class="zt"><b>${c.n}</b><span>${S2.n} ${c.t} · ${c.c} energy · ${c.r}</span><p>${SL.kwText(c.x)}</p>${c.enemy?'<span>Enemy card</span>':SAVE?`<span>You own ${owned}. Add it to a deck at camp.</span>`:''}<em>Tap a gold word to see what it means. Tap anywhere else to close.</em></div></div>`);
+    <div class="zt"><span class="zm">${S2.n} ${c.t} · ${c.r}${c.enemy?' · enemy card':SAVE?` · you own ${owned}`:''}</span>${SL.kwChips(c.x)?`<span class="zk">${SL.kwChips(c.x)}</span>`:''}</div><em>${SL.kwChips(c.x)?'Tap a gold word for its meaning. Tap anywhere else to close.':'Tap anywhere to close.'}</em></div>`);   // the name and text are on the card; its keywords are chips
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('zoom'))$('zoom').remove();else if($('sheet'))closeSheet();else if(UI.menuOpen){UI.menuOpen=false;render()}stClose()}});
 // ---------- The guided first fights (1.0, Adam, 22 December 2026) ----------

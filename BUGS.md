@@ -17,13 +17,19 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-076**
+Next number: **B-077**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-076 · Skills chip jumps to the top of the battle screen
+- Where: battle, the card panel's green "2 skills boost this" chip (Adam, during a fight)
+- Type: UI | Priority: P2 | Device: all
+- Cause: moving the pack opening into data.js (611346a) brought its `.pk` style (the full-screen pack view, pinned to the top) into battle.html, where the skills chip already used the class `pk`, so the chip was pinned to the top of the screen too
+- Status: Fixed (23 December 2026): the chip's class is now `pkc`. Checked on a 375×667 phone: closed and open, it stays in the card panel
 
 ### B-075 · End turn below the screen on short phones
 - Where: battle screen on phones under about 740px tall: iPhone SE/8 (375×667), small Androids (360×640), iPhone Plus (414×736), and most iPhones in Safari with the browser bars showing (found in the small-screen check)
