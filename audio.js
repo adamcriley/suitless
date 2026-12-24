@@ -126,13 +126,21 @@ window.SND = (() => {
   const urlOf = name => urls[name] ??= fetch(`sound/mus-${name}.mp3`).then(r => { if (!r.ok) throw new Error(name); return r.blob(); })
     .then(b => URL.createObjectURL(b)).catch(() => { delete urls[name]; return null; });
 
+  // On a slow connection a piece of music (about 1.4 MB) shouldn't hold up the page's pictures (23 December 2026). Waits for the
+  // page, or the page in the frame holder's frame, to finish loading; 8 seconds at most.
+  function afterPics(go) {
+    const t0 = Date.now(), done = () => { const f = document.getElementById('game'); let d = null; try { d = f && f.contentDocument; } catch (e) {}
+      return document.readyState === 'complete' && (!d || d.readyState === 'complete'); };
+    const wait = () => done() || Date.now() - t0 > 8000 ? go() : setTimeout(wait, 250);
+    wait();
+  }
   function music(name) {
     if (!AC) return;
     if (name === want && el && !el.paused) return;
     want = name;
     if (!name) { fadeOut(); return; }
     if (!set.musicOn) return;   // turned off: nothing to download
-    urlOf(name);   // start downloading now
+    afterPics(() => urlOf(name));   // download once the page's pictures are in (a tap before then starts it straight away: startMusic)
     if (ready) startMusic(name);
     else { graph(); if (ctx.state === 'running') { ready = true; startMusic(name); } }   // a browser that already allows sound
   }

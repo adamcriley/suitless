@@ -17,13 +17,25 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-074**
+Next number: **B-076**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-075 · End turn below the screen on short phones
+- Where: battle screen on phones under about 740px tall: iPhone SE/8 (375×667), small Androids (360×640), iPhone Plus (414×736), and most iPhones in Safari with the browser bars showing (found in the small-screen check)
+- Type: UI | Priority: P1 | Device: phones
+- Cause: the battlefield never went below 250px and the card panel was a fixed 179px, so the page ran up to 97px past the bottom and End turn needed a scroll. Also: the ☰ button was pushed past the right edge under 390px wide (the Grade/menu corner could squeeze), back-row name labels overlapped under 390px (fixed 88px wide), and the turn order wrapped onto two rows at 320px
+- Status: Fixed (23 December 2026): on screens under 760px tall the battlefield can shrink to 180px and the card panel to 140px, and figures keep at least a third (back) or half (front) of the battlefield's height; the corner never squeezes; labels are at most a quarter of the battlefield wide; the turn pictures are 25px under 350px wide. Checked in Safari's engine at 320, 360, 375, 390 and 414 wide: everything fits with no scrolling
+
+### B-074 · A deleted character stays in the list until you leave
+- Where: home screen, Load a character (Adam, deleting his tutorial test character)
+- Type: Logic | Priority: P2 | Device: all
+- Cause: the list of the save name's cloud characters is fetched when the screen opens. Delete removed the character from the phone and the cloud, but the fetched list still held it, so it moved to the "In the cloud" rows, which have no Delete button. Leaving and coming back fetched a fresh list
+- Status: Fixed (23 December 2026): Delete also takes it out of the fetched list
 
 ### B-073 · Foil cards stopped shining
 - Where: every page that shows cards (Adam noticed his foils were plain again)

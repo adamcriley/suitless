@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:40px
 h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .hl{display:flex;align-items:center;gap:8px;min-width:0}.hl h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mapl{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--felt);color:var(--ink);text-decoration:none;font-size:14px}
 .panel .row2{display:flex;gap:8px}.panel .row2 .btn{flex:1;display:grid;place-items:center;text-decoration:none}.panel .row2 .btn:not(.main){color:var(--ink)}
-.corner{display:flex;align-items:center;gap:8px;position:relative}
+.corner{display:flex;align-items:center;gap:8px;position:relative;flex:none}   /* Grade and the menu never squeeze: the fight name shortens instead */
 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.15}.ver{font-size:11px;color:var(--dim);white-space:nowrap}.mapl,.gbtn{white-space:nowrap;flex:none}
 .gbtn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--gold);background:var(--felt2);font-size:14px;cursor:pointer}
 .gbtn b{color:var(--gold);font-size:17px;margin-left:2px}
@@ -41,6 +41,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .order{display:flex;align-items:center;gap:6px;flex:1;flex-wrap:wrap;padding:4px 0}
 .rnd{font-size:13px;color:var(--dim);margin-right:2px;flex:none}
 .av{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:#0b100d}
+@media(max-width:350px){.order{gap:4px}.av{width:25px;height:25px}}   /* the narrowest phones: six turn pictures and the chain still fit on one row */
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.av .hd{display:block;width:100%;height:100%;border-radius:50%}
 .av.e{border-style:dashed}.av.done img{opacity:.45}.av.cur{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(216,178,90,.25)}
 .av .mk{position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;font-size:10px;line-height:15px;text-align:center;font-style:normal;font-weight:700;background:#0b100d}
@@ -61,8 +62,8 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 .stage{position:relative;flex:1 0 250px;max-height:480px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#121c16 0%,#1a281f 64%,#223326 65%,#16211b 100%);overflow:hidden}
 .scene{position:absolute;inset:0;container-type:size}
 .fig{position:absolute;left:clamp(40px,var(--x),calc(100% - 40px));width:23%;transform:translateX(-50%);padding:0;border:0;background:none;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
-.fig.front{height:min(calc(100cqh - 160px),300px);bottom:52px;z-index:3}
-.fig.back{height:min(calc(100cqh - 182px),250px);top:58px;z-index:2}
+.fig.front{height:min(max(calc(100cqh - 160px),50cqh),300px);bottom:52px;z-index:3}
+.fig.back{height:min(max(calc(100cqh - 182px),32cqh),250px);top:58px;z-index:2}   /* max(): on a short battlefield the figures keep a share of its height instead of shrinking to nothing */
 .fig img{flex:none;width:auto;max-width:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7));user-select:none;pointer-events:none}
 .fig.back img{filter:brightness(.88) drop-shadow(0 4px 4px rgba(0,0,0,.7))}
 .fig::after{content:"";position:absolute;bottom:-4px;left:12%;right:12%;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);z-index:-1}
@@ -72,7 +73,7 @@ h1{margin:0;font-size:20px;font-weight:750;letter-spacing:.02em}
 @keyframes glowp{50%{opacity:.5}}
 /* Labels: back row along the top, front row along the bottom. The status line is only there when there are statuses,
    so a back-row label grows downwards and a front-row label grows upwards. */
-.lab{position:absolute;left:clamp(46px,var(--x),calc(100% - 46px));width:88px;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 5px 4px;background:rgba(8,12,10,.86);border:1px solid #2c3a30;border-radius:8px;color:var(--ink);cursor:pointer;font:inherit}
+.lab{--lw:min(88px,calc(25% - 3px));position:absolute;left:clamp(calc(var(--lw)/2 + 1px),var(--x),calc(100% - var(--lw)/2 - 1px));width:var(--lw);transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 5px 4px;background:rgba(8,12,10,.86);border:1px solid #2c3a30;border-radius:8px;color:var(--ink);cursor:pointer;font:inherit}
 .lab.back{top:11px}.lab.front{bottom:4px}
 .lab.on{border-color:var(--gold);box-shadow:0 0 10px rgba(216,178,90,.5)}.lab.on.foe{border-color:#d0453b;box-shadow:0 0 10px rgba(208,69,59,.5)}
 .lab .nm{font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -272,10 +273,15 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
 @media(min-width:700px){
   .wrap{max-width:980px}
   .stage{flex-basis:340px;max-height:520px}
-  .lab{width:110px}.lab .nm{font-size:13px}.lab .nm.sm{font-size:12px}.lab .nm.xs{font-size:11px}
+  .lab{--lw:110px}.lab .nm{font-size:13px}.lab .nm.sm{font-size:12px}.lab .nm.xs{font-size:11px}
   .play{display:grid;grid-template-columns:380px minmax(0,1fr);gap:10px;align-items:stretch}
   .pv{grid-template-columns:110px minmax(0,1fr)}.pv.solo{grid-template-columns:1fr}.pvslot{height:211px}
   .hand{align-self:end}
+}
+/* Short phone screens (and phones with the browser bars showing): the battlefield and the card panel give a little, so End turn is always on screen (23 December 2026) */
+@media(max-width:699px) and (max-height:760px){
+  .wrap{gap:6px}.stage{flex-basis:180px}
+  .pvslot{height:140px}.pv{min-height:138px;grid-template-columns:70px minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.lab.tgt,.fig.tgt::after{animation:none}}
 </style>

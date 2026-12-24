@@ -701,7 +701,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#backBtn')||t.closest('#loadBack')){show('title');return}
   // Cloud saves
   if(t.closest('#loadBtn')){openLoad();return}
-  const dl=t.closest('[data-del]');if(dl){if(!confirmDel(dl))return;armed=null;const c=SL.chars().find(x=>x.cid===dl.dataset.del);if(c){const name=SL.heroName(c),was=save&&save.cid===c.cid;SL.forget(c);if(was)save=null;say(`${SL.esc(name)} is deleted.`)}renderLoad();return}
+  const dl=t.closest('[data-del]');if(dl){if(!confirmDel(dl))return;armed=null;const c=SL.chars().find(x=>x.cid===dl.dataset.del);if(c){const name=SL.heroName(c),was=save&&save.cid===c.cid;SL.forget(c);if(UI.cloud)UI.cloud=UI.cloud.filter(x=>x.cid!==c.cid);if(was)save=null;say(`${SL.esc(name)} is deleted.`)}renderLoad();return}
   const ch=t.closest('[data-char]');if(ch){pickChar(ch.dataset.char,ch);return}
   if(t.closest('#keepBtn')){openAcct('make');return}
   if(t.closest('#laterBtn')){try{localStorage.setItem('suitless.keepLater','1')}catch(e){}render();return}
