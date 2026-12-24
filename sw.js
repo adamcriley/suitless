@@ -4,7 +4,7 @@
 // If a page or script is added to the game, add it to CODE below.
 const BOX = 'suitless-1';
 // index.html is left out on purpose: it only sends players on to suitless.html, and it may become a "coming soon" page again for a big update.
-const CODE = ['suitless.html','home.html','battle.html','camp.html','shop.html','ending.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js','audio.js',
+const CODE = ['suitless.html','home.html','battle.html','camp.html','shop.html','ending.html','courts.js','dungeons.js','data.js','story-courts.js','story.js','offline.js','audio.js','suitless.webmanifest',
   'logo.webp','fonts/fonts.css','fonts/cinzel-700.woff2','fonts/crimson-text-600.woff2','art/files.json'];
 const ROOT = new URL('./', self.location).pathname;
 

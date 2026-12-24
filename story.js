@@ -295,6 +295,24 @@ function homes(s, list){
 // The journal folds into its sections (Adam, 22 December 2026: one long list was too much on a phone). Unread entries also show in a New list at the top,
 // which stays for the rest of this visit even though opening the journal marks them read. Which sections are open is kept for the visit too.
 const newNow = new Set(), openNow = new Set();
+// Your record (Adam, 23 December 2026): lifetime numbers for this character, folded at the top of the Journal.
+// Fights come from this device's play log (SL.myFights), the rest from the save.
+function recordHTML(s){
+  const F = SL.myFights ? SL.myFights(s) : [], won = F.filter(f => f.r === 'win'), lost = F.length - won.length;
+  const count = (list, key) => { const m = {}; list.forEach(x => { const k = key(x); if(k) [].concat(k).forEach(q => m[q] = (m[q] || 0) + 1); }); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]; };
+  const cards = {}; F.forEach(f => Object.values(f.used || {}).forEach(u => Object.entries(u).forEach(([k, n]) => { if(SL.CARDS[k]) cards[k] = (cards[k] || 0) + n; })));
+  const fav = Object.entries(cards).sort((a, b) => b[1] - a[1])[0], pal = count(F, f => f.party), foe = count(F.filter(f => f.r === 'loss'), f => f.by);
+  const sec = F.reduce((a, f) => a + (f.sec || 0), 0), time = sec >= 3600 ? `${Math.floor(sec / 3600)} hr ${Math.round(sec % 3600 / 60)} min` : `${Math.round(sec / 60)} min`, times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+  const stages = Math.min(20, s.cleared || 0) + Object.values(s.courts || {}).reduce((a, n) => a + n, 0);
+  const sGrades = Object.values(s.best || {}).filter(g => g === 'S').length, duns = Object.keys((s.dun || {}).done || {}).filter(id => id !== SL.FINALE).length;
+  const tile = (n, label) => `<div class="rtile"><b>${n}</b><span>${label}</span></div>`;
+  const tiles = [tile(won.length, won.length === 1 ? 'fight won' : 'fights won'), tile(lost, lost === 1 ? 'fight lost' : 'fights lost'), tile(stages, 'stages cleared'), tile(sGrades, 'stages at S'),
+    tile(`${(s.kings || []).length}/4`, 'Kings beaten'), tile(`${duns}/8`, 'dungeons won'), tile(Math.max(0, ...F.map(f => f.chain || 0)), 'longest chain'), tile(F.reduce((a, f) => a + (f.dmg || 0), 0).toLocaleString(), 'damage dealt'),
+    tile(time, 'time in fights'), tile(((s.daily || {}).best) || 0, 'best daily streak'), tile(Object.keys(s.owned || {}).filter(k => s.owned[k] > 0).length, 'different cards'), tile(`${(s.ends || []).length}/3`, 'endings seen')];
+  const name = id => id === 'hero' ? 'You' : (SL.COMPANIONS[id] || {}).n || id;
+  const lines = [fav && `<li>Most played card: <b>${esc(SL.CARDS[fav[0]].n)}</b> (${times(fav[1])})</li>`, pal && `<li>Most often at your side: <b>${esc(name(pal[0]))}</b> (${pal[1]} ${pal[1] === 1 ? 'fight' : 'fights'})</li>`, foe && `<li>Beat you most: <b>${esc(foe[0])}</b> (${times(foe[1])})</li>`].filter(Boolean).join('');
+  return `<details class="jsec jfold jrec" data-jsec="record" ${openNow.has('record') ? 'open' : ''}><summary><span>Your record</span><small>${won.length} won</small></summary><div class="jbody"><div class="rgrid">${tiles.join('')}</div>${lines ? `<ul class="rlist">${lines}</ul>` : ''}<p class="rnote">Fights count from this device only.</p></div></details>`;
+}
 function journalHTML(s){
   const c = ctx(s), list = open(s);
   unread(s).forEach(j => newNow.add(j.id));
@@ -310,7 +328,7 @@ function journalHTML(s){
       : es.map(j => ent(j)).join('')}</div></details>`; }).join('');
   const rest = where.get(null) || [];   // anything with no entry to sit under
   const scenes = rest.length ? `<details class="jsec jfold" data-jsec="other" ${openNow.has('other') ? 'open' : ''}><summary><span>Other scenes</span><small>${rest.length}</small></summary><div class="jbody">${btns(null)}</div></details>` : '';
-  return (top + secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
+  return recordHTML(s) + (top + secs || '<p class="jempty">Nothing yet. Start on the road.</p>') + scenes;
 }
 if(typeof document !== 'undefined') document.addEventListener('toggle', e => { const d = e.target; if(d && d.dataset && d.dataset.jsec) d.open ? openNow.add(d.dataset.jsec) : openNow.delete(d.dataset.jsec); }, true);
 const JCSS = `.jsec{margin:0 0 14px}.jsec h3{margin:0 0 6px;font:700 15px Cinzel,Georgia,serif;color:#d8b25a}
@@ -324,7 +342,10 @@ const JCSS = `.jsec{margin:0 0 14px}.jsec h3{margin:0 0 6px;font:700 15px Cinzel
 .jfold>summary:focus-visible{outline:2px solid #d8b25a;outline-offset:2px;border-radius:12px}
 .jfresh h3{display:flex;align-items:center;gap:2px}.jfresh h3 small{font:13px system-ui,sans-serif;color:#a29f91;margin-left:4px}.jfresh .jent{border-color:#6b5a2e}
 .jtag{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#a29f91;margin-bottom:2px}
-.jempty{color:#a29f91}.tab .jnew{margin:0 0 0 6px}`;
+.jempty{color:#a29f91}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rtile{background:#1b2821;border:1px solid #2e4035;border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.rtile b{font:700 19px Cinzel,Georgia,serif;color:#ece4d2}.rtile span{font-size:12px;color:#bdb6a4;line-height:1.2}
+.rlist{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font:15px/1.4 "Crimson Text",Georgia,serif}.rnote{margin:8px 0 0;font-size:12px;color:#a29f91}.tab .jnew{margin:0 0 0 6px}`;
 if(typeof document !== 'undefined' && document.head) document.head.insertAdjacentHTML('beforeend', `<style>${JCSS}</style>`);
 
 return {ENDS:CS.ENDS || {}, SCENES, JOURNAL, ctx, before, after, play, replay, journalHTML, unread:s => unread(s).length};

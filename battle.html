@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless</title>
+<link rel="icon" type="image/png" sizes="32x32" href="art/icons/favicon-32.png"><link rel="apple-touch-icon" href="art/icons/apple-touch-icon.png">
 <style>
 /* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
 @view-transition{navigation:auto}
@@ -14,7 +15,7 @@
    IDEA: a stage: the party stands on the left of the battlefield and the enemies face them on the right
    PICTURE: the battle itself; turn order and chain in one HUD line, energy under the scene
    COLOUR and TYPE: dark felt green, gold for your side and the active actor, suit colours for elements; system sans
-   LAYOUT: header (☰ menu: How to play, Battle speed, Sound, Devlog), HUD, scene, energy row, picked card, hand of six, Battle log + End turn */
+   LAYOUT: header (☰ menu: How to play, Settings: data.js openSettings), HUD, scene, energy row, picked card, hand of six, Battle log + End turn */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--blood:#c2453b;--gold:#d8b25a;
 --H:#3aa0c8;--D:#e0703a;--C:#7fae58;--S:#a68af0;--X:#b8ad98;--cw:104px;--ch:182px}
 *{touch-action:manipulation;box-sizing:border-box;min-width:0}
@@ -298,7 +299,7 @@ button.rwc{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:
       <button class="gbtn" id="gradeBtn" aria-expanded="false" aria-controls="gradePop">Grade</button>
       <button class="menub" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuPop">☰</button>
       <div class="pop" id="gradePop" hidden></div>
-      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button id="speedBtn">Battle speed: slow</button><button id="sndBtn">Sound</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div></div>
+      <div class="pop" id="menuPop" hidden><div class="menu"><button data-sheet="help">How to play</button><button id="setBtn">Settings</button><button id="quitBtn">Give up this fight</button></div></div>
     </div>
   </header>
   <div class="hud">
@@ -729,7 +730,6 @@ const IMPACT=/^(hit-|block$|heal$|status-|enemy-fall$|ally-fall$)/;let sndQ=[],s
 function holdSnd(n,o){sndQ.push([n,o]);clearTimeout(sndT);sndT=setTimeout(letSnd,1500)}   // in case nothing redraws
 function letSnd(){clearTimeout(sndT);const q=sndQ;sndQ=[];q.forEach(([n,o])=>SND.play(n,o))}
 function init(){
-  $('speedBtn').textContent=`Battle speed: ${SPEED}`;
   if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');SND.fight();snd('shuffle')}
   if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
   S={units:ROSTER.map(u=>knows(u,'thickskin')?{...u,max:u.max+8}:u).map(u=>rule('glass')?{...u,max:Math.ceil(u.max/2)}:u).map(u=>({...u,hp:u.max,deck:shuffle([...u.deck]),hand:[],discard:[],reaction:null,st:blank(),fallen:false,init:0,played:0})),
@@ -753,6 +753,47 @@ function init(){
   // Story scenes (story.js) that belong before this stage play over the battlefield first, once per save.
   const pre=ENC&&window.STORY&&!DAILY?STORY.before(STAGE,SAVE):[];
   if(pre.length){render();STORY.play(pre,SAVE,newRound)}else newRound();
+}
+/* ---------- carry on a fight (Adam, 23 December 2026) ----------
+   The fight is saved on this device at the start of every turn (localStorage suitless.resume), so a reload, a phone call or a trip to the map
+   doesn't lose it: opening the same fight again carries straight on. There is no "start again" (Adam: leaving to the map must not deal a fresh
+   opening hand), and changing decks meanwhile doesn't reset it either; the way out is Give up in the ☰ menu, which counts as a loss. Units point at each other (turn order, the chain,
+   who played what), so in the saved copy a unit anywhere but in S.units is written as {$u: its place in S.units} and joined up again on the
+   way back. A saved fight only matches the same save, page, day (dailies) and dungeon fight; winning, losing or giving up throws it away. */
+const KEYF='suitless.resume';
+const fightKey=()=>JSON.stringify([SAVE.cid||'',location.hash,DAILY?SL.dayKey():'',RUN?RUN.id+':'+RUN.at:'']);
+const keepsFights=()=>!!ENC&&!window.SLFAST&&!window.NODRAW;   // never for the bots
+function packFight(){
+  const at=new Map(S.units.map((u,i)=>[u,i]));
+  return JSON.stringify(S,function(k,v){if(v&&typeof v==='object'&&at.has(v)&&this!==S.units)return {$u:at.get(v)};return typeof v==='function'?undefined:v});
+}
+function unpackFight(txt){
+  const raw=JSON.parse(txt),U2=raw.units;
+  const join=o=>{if(!o||typeof o!=='object')return o;if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=join(o[i]);return o}
+    if(typeof o.$u==='number'&&Object.keys(o).length===1)return U2[o.$u];for(const k in o)o[k]=join(o[k]);return o};
+  for(const k in raw)if(k!=='units')raw[k]=join(raw[k]);U2.forEach(u=>{for(const k in u)u[k]=join(u[k])});
+  return raw;
+}
+function saveFight(){
+  if(!keepsFights()||S.over)return;
+  try{localStorage.setItem(KEYF,JSON.stringify({key:fightKey(),at:Date.now(),round:S.round,S:packFight(),F}))}catch(e){}
+}
+const dropFight=()=>{try{localStorage.removeItem(KEYF)}catch(e){}};
+function savedFight(){
+  if(!keepsFights())return null;
+  try{const x=JSON.parse(localStorage.getItem(KEYF)||'null');if(x&&x.key===fightKey()&&Date.now()-x.at<7*864e5)return x}catch(e){}
+  return null;
+}
+function resumeFight(x){
+  if(window.SND){const big=ROSTER.some(u=>u.side==='E'&&(SL.ENEMIES[u.sk]?.boss||SL.ENEMIES[u.sk]?.elite));SND.music(RUN&&RUN.id==='J1'?'finale':big?'boss':RUN?'dungeon':'battle');SND.fight()}
+  if(BG){const st=document.querySelector('.stage');st.style.backgroundImage=`linear-gradient(180deg,rgba(10,15,12,.25),rgba(10,15,12,.55) 60%,rgba(10,15,12,.85)),url(${BG})`;st.style.backgroundSize='cover';st.style.backgroundPosition='center 40%'}
+  $('overlay').innerHTML='';for(const k in lastHp)delete lastHp[k];
+  S=unpackFight(x.S);S.busy=false;S.sel=null;S.ult=false;
+  const b=S.units.find(u=>u.boss);$('goalTxt').innerHTML=b?`<b>Goal:</b> defeat ${b.name}; the fight ends when they fall. You lose if you fall.`:`<b>Goal:</b> defeat every enemy. You lose if you fall.`;
+  if(DAILY)$('goalTxt').insertAdjacentHTML('beforeend',`<br><b>Today’s rule, ${DAILY.rule.n}:</b> ${DAILY.rule.x}`);
+  if(x.F){F=x.F;F.t0+=Date.now()-x.at;SL.fightSave(F)}   // the play stats carry on the same fight; the time away doesn't count
+  log(`Carried on from round ${S.round}.`,'r');S.say={who:'Welcome back',n:'Carried on',x:`Round ${S.round}, right where you left off.`};
+  warmHand();startTurn();
 }
 // The daily challenge's rule at the start of the fight. The rest works where it happens (rule('…') in this file).
 function dailyStart(){
@@ -818,6 +859,7 @@ function draw(u){
 }
 async function startTurn(){
   if(S.over)return;
+  saveFight();   // a reload or a trip to the map carries on from here (resumeFight)
   while(S.ti<S.order.length&&S.order[S.ti].fallen)S.ti++;
   if(S.ti>=S.order.length){newRound();return}
   const u=active();
@@ -1396,7 +1438,7 @@ let hurry=null,hideT=0;   // hurry: call it to skip the current wait (the player
 const SPEEDS={slow:2,normal:1,fast:.6};
 let SPEED=(()=>{try{const v=localStorage.getItem('suitless.speed');return SPEEDS[v]?v:'slow'}catch(e){return 'slow'}})();
 const slowBy=()=>SPEEDS[SPEED];
-function nextSpeed(){const L=Object.keys(SPEEDS);SPEED=L[(L.indexOf(SPEED)+1)%L.length];try{localStorage.setItem('suitless.speed',SPEED)}catch(e){}$('speedBtn').textContent=`Battle speed: ${SPEED}`}
+addEventListener('sl-settings',e=>{if(e.detail.k==='speed'&&SPEEDS[e.detail.v])SPEED=e.detail.v});   // Settings changed the speed mid-fight
 const pause=ms=>window.SLFAST?sleep(0):new Promise(r=>{const t=setTimeout(done,ms*slowBy());function done(){clearTimeout(t);hurry=null;r()}hurry=done});
 const STN={burning:'Burning',soaked:'Soaked',rooted:'Rooted',shocked:'Shocked',marked:'Marked',inspired:'Inspired',hushed:'Hushed',barkskin:'Barkskin',rigged:'Rigged',hexed:'Hexed',encore:'Encore',ward:'Second Heart',taunt:'Challenged',peace:'King’s Peace',silenced:'Silenced',hidden:'Hidden',shield:'Shield',stand:'Last Stand',lament:'Lament',song:'The New Song',gadget:'The Contraption',vigil:'Vigil',holds:'The Watch Holds'};
 const snap=()=>({u:S.units.map(u=>({u,hp:u.hp,st:{...u.st},rx:u.reaction})),e:S.pool.P.cur,ch:S.chain.n,mt:S.meter});
@@ -1541,7 +1583,7 @@ function checkEnd(){
   const boss=S.units.find(u=>u.boss);
   const win=boss?boss.fallen:!alive('E').length,lose=U('hero').fallen;
   if(!win&&!lose)return false;
-  S.over=true;render();if(window.SND&&!window.SLFAST)SND.sting(win?'win':'lose');
+  S.over=true;dropFight();render();if(window.SND&&!window.SLFAST)SND.sting(win?'win':'lose');
   const r=grade(win);
   if(RUN){dungeonEnd(win,boss);return true}
   if(DAILY){dailyEnd(win,r,boss);return true}
@@ -2051,16 +2093,18 @@ document.addEventListener('click',e=>{
   if(held){held=false;return}   // the tap that ends a press-and-hold only opened the statuses
   if(e.target.closest('#gradeBtn')){UI.gradeOpen=!UI.gradeOpen;UI.chainOpen=UI.menuOpen=false;render();return}
   if(e.target.closest('#chainBtn')){UI.chainOpen=!UI.chainOpen;UI.gradeOpen=UI.menuOpen=false;render();return}
-  if(e.target.closest('#speedBtn')){nextSpeed();return}
   if(e.target.closest('#pkBtn')){UI.pkOpen=!UI.pkOpen;render();return}
-  if(e.target.closest('#sndBtn')){UI.menuOpen=false;render();window.SND&&SND.open();return}
+  if(e.target.closest('#setBtn')){UI.menuOpen=false;render();SL.openSettings({});return}
+  // Give up (two taps): the fight ends as a loss, like falling, so it can't be used to deal a fresh hand.
+  const qb=e.target.closest('#quitBtn');if(qb){if(S.over)return;if(!qb.dataset.sure){qb.dataset.sure=1;qb.textContent='Tap again to give up';setTimeout(()=>{delete qb.dataset.sure;qb.textContent='Give up this fight'},4000);return}
+    delete qb.dataset.sure;qb.textContent='Give up this fight';UI.menuOpen=false;const h=U('hero');h.hp=0;h.fallen=true;S.stats.by='gave up';log('You give up the fight.','bad');S.busy=false;checkEnd();return}
   if(e.target.closest('#menuBtn')){UI.menuOpen=!UI.menuOpen;UI.gradeOpen=UI.chainOpen=false;render();return}
   const sh=e.target.closest('[data-sheet]');if(sh){UI.menuOpen=false;openSheet(sh.dataset.sheet);render();return}
   // A tap outside an open pop-up only closes it, so it can't play a card by accident.
   if((UI.gradeOpen||UI.chainOpen||UI.menuOpen)&&!e.target.closest('.pop')){UI.gradeOpen=UI.chainOpen=UI.menuOpen=false;render();return}
   // Try again keeps the same fight; Replay after a steady hand win goes back to full strength. Steady hand reloads the page with the easier hash.
   if(e.target.closest('#steady')||e.target.closest('#again')&&STEADY&&S.over&&!U('hero').fallen){location.hash=`stage-${STAGE+1}${e.target.closest('#steady')?'/steady':''}`;location.reload();return}
-  if(e.target.closest('#again')){closeSheet();init();return}
+  if(e.target.closest('#again')){closeSheet();dropFight();init();return}
   if(document.getElementById('pk')){const was=document.getElementById('pk');SL.packTap();if(!document.getElementById('pk')&&was&&UI.packDone){UI.packDone();UI.packDone=null}return}   // the pack opening: a tap shows all, the next closes it
   if(e.target.closest('[data-pack]')&&UI.pack){UI.pack();return}
   const tk=e.target.closest('[data-take]');if(tk&&UI.take){UI.take(tk.dataset.take);return}
@@ -2193,7 +2237,7 @@ document.addEventListener('click',e=>{
 },true);
 addEventListener('resize',()=>GD.on&&guide());
 window.SLB={get S(){return S},ULT,knows,ultOf,edges,opens,scorches,kinOf,remotes,REMOTE,kindred,fullSuits,HSUITS,hexFor,owed,nova,burnFor,scars,shakes,surges,bonusAt,beat,beasts,play,endTurn,active,targets,cost,C,ultimate,chainBonus,alive,METER,fk,foesWith,foeLess};
-if(ENC)init();
+if(ENC){const x=savedFight();if(x)resumeFight(x);else init()}
 }
 </script>
 </body>

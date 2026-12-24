@@ -596,6 +596,8 @@ function fightStart(s, stage, guest, decks){
   return f;
 }
 const fightSave = f => keep(NOW, f);
+// This character's finished fights on this device (camp Journal: Your record). Dailies aren't in the log.
+const myFights = s => ((peek(LOG, null) || {}).fights || []).filter(f => f.run === s.run && (f.r === 'win' || f.r === 'loss'));
 function fightEnd(f){ f.sec = Math.round((Date.now()-f.t0)/1000); delete f.t0; try{ localStorage.removeItem(NOW); }catch(e){} addLog(f); }
 const logSkip = (s, stage) => addLog({run:s.run, v:balance(), at:new Date().toISOString().slice(0,16), suit:s.hero.suit, stage:stage+1, party:[...s.party], used:{}, r:'skip'});
 // ---------- sending fights ----------
@@ -1125,7 +1127,7 @@ function initTilt(){
     let cur = null;
     const off = () => { if (!cur) return; cur.classList.remove('tl'); for (const k of ['--rx', '--ry', '--mx', '--my']) cur.style.removeProperty(k); cur = null; };
     document.addEventListener('pointermove', e => {
-      const c = e.target.closest ? e.target.closest('.cf') : null;
+      const c = e.target.closest && !tiltOff() ? e.target.closest('.cf') : null;
       if (c !== cur) { off(); if (skip(c)) return; cur = c; c.classList.add('tl'); }
       if (!cur) return;
       const r = cur.getBoundingClientRect(); set(cur, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
@@ -1136,7 +1138,8 @@ function initTilt(){
   // A phone: how it's held now against how it was held, which slowly catches up, so cards settle back flat when it's held still.
   const DOE = window.DeviceOrientationEvent; if (!DOE) return;
   const root = document.documentElement; let base = null, now = null, raf = 0;
-  const turn = e => { if (e.beta == null) return; now = e; base ??= { b: e.beta, g: e.gamma };
+  const turn = e => { if (e.beta == null) return; now = e;
+    if (tiltOff()) { if (root.classList.contains('tilt')) { root.classList.remove('tilt'); for (const k of ['--rx', '--ry', '--mx', '--my']) root.style.removeProperty(k); } base = null; return; } base ??= { b: e.beta, g: e.gamma };
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; const lim = v => Math.max(-1, Math.min(1, v));
       const x = lim((now.gamma - base.g) / 25), y = lim((now.beta - base.b) / 25);
       base.b += (now.beta - base.b) * 0.02; base.g += (now.gamma - base.g) * 0.02;
@@ -1149,11 +1152,87 @@ function initTilt(){
   // once one page has been allowed, the next ones just listen instead of asking again (Adam, 23 December 2026).
   let shell = null; try { if (parent !== window && parent.SL_SHELL) shell = parent; } catch (e) {}
   const ask = e => { const card = e.target.closest && e.target.closest('.cf');
-    if (!card || skip(card)) return;   // only a tap on a card asks, so loading a page never brings up the question
+    if (!card || skip(card) || tiltOff()) return;   // only a tap on a card asks, so loading a page never brings up the question
     removeEventListener('click', ask, true);
     DOE.requestPermission().then(r => { try { localStorage.setItem('suitless.tilt', r === 'granted' ? 'yes' : 'no'); } catch (e) {} if (r === 'granted') { if (shell) shell.SL_TILT_OK = true; start(); } }).catch(() => {}); };
   if (shell && shell.SL_TILT_OK || said() === 'yes') { start(); setTimeout(() => { if (!now) addEventListener('click', ask, true); }, 1000); return; }   // no motion after all: ask again on a card tap
   addEventListener('click', ask, true);
+}
+// Settings (Adam, 23 December 2026): every option in one box, opened from the title screen, the map's ⋯ menu and the battle's ☰ menu.
+// A page can pass hooks: cloud() opens its save-name setup, offline {state(), run(progress)} saves the game for offline play.
+// A change is kept in localStorage and announced as an 'sl-settings' event ({k, v}), so a page can react at once (battle speed).
+function tiltOff() { try { return localStorage.getItem('suitless.tiltOff') === '1'; } catch (e) { return false; } }   // a function, so initTilt (which runs first) can use it
+const SPEED_NAMES = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+const speedNow = () => { try { const v = localStorage.getItem('suitless.speed'); return SPEED_NAMES[v] ? v : 'slow'; } catch (e) { return 'slow'; } };
+const SET_CSS = `.set-box{border:1px solid #6b5a33;border-radius:14px;background:#141b17;color:#efe6d2;padding:0;width:min(380px,94vw);max-height:calc(100svh - 24px);box-shadow:0 20px 50px rgba(0,0,0,.6);overflow:auto}
+.set-box::backdrop{background:rgba(0,0,0,.6)}
+.set-box .sth{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:12px 8px 6px 16px;background:#141b17}
+.set-box .sth b{font:700 1.15rem Cinzel,Georgia,serif;color:#e6c27a;letter-spacing:.02em}
+.set-box .stx{background:none;border:0;color:#efe6d2;font-size:1.2rem;width:44px;height:44px;cursor:pointer}
+.set-box .stb{padding:0 16px 16px;display:flex;flex-direction:column;gap:2px}
+.set-box .str{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid #26302a;padding:4px 0}
+.set-box .str>span{display:flex;flex-direction:column;gap:2px;font-weight:600;min-width:0}
+.set-box .str small{font-weight:400;font-size:13px;color:#bdb6a4;line-height:1.3}
+.set-box .seg{display:flex;flex:none;border:1px solid #6b5a33;border-radius:22px;overflow:hidden}
+.set-box .seg button{min-width:58px;height:40px;padding:0 10px;border:0;background:#1d2620;color:#cfc6b2;font-weight:700;cursor:pointer}
+.set-box .seg button+button{border-left:1px solid #3d3522}
+.set-box .seg button[aria-pressed=true]{background:#e6c27a;color:#1a1408}
+.set-box .stg{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #6b5a33;background:#1d2620;color:#efe6d2;font-weight:700;cursor:pointer}
+.set-box .stg:disabled{opacity:.6;cursor:default}
+.set-box .stl{display:flex;gap:8px;margin-top:12px}
+.set-box .stl>*{flex:1;display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid #6b5a33;background:#1d2620;color:#efe6d2;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.set-box .sthelp{font-size:15px;line-height:1.45}.set-box .sthelp p{margin:0 0 10px}
+.set-box button:focus-visible,.set-box a:focus-visible{outline:2px solid #f3d27e;outline-offset:2px}`;
+let setBox = null, setHooks = {}, setBusy = false;
+function openSettings(hooks) {
+  if (hooks) setHooks = hooks;
+  if (!setBox) {
+    const st = document.createElement('style'); st.textContent = SET_CSS; document.head.appendChild(st);
+    setBox = document.createElement('dialog'); setBox.className = 'set-box'; setBox.setAttribute('aria-labelledby', 'setT');
+    setBox.innerHTML = '<div class="sth"><b id="setT">Settings</b><button class="stx" aria-label="Close">✕</button></div><div class="stb"></div>';
+    document.body.appendChild(setBox);
+    setBox.addEventListener('click', e => {
+      if (e.target === setBox || e.target.closest('.stx')) { setBox.close(); return; }
+      const b = e.target.closest('[data-st]'); if (!b) return;
+      const k = b.dataset.st, v = b.dataset.v;
+      const tell = () => dispatchEvent(new CustomEvent('sl-settings', { detail: { k, v } }));
+      try {
+        if (k === 'speed') { localStorage.setItem('suitless.speed', v); tell(); }
+        else if (k === 'tilt') { v === 'on' ? localStorage.removeItem('suitless.tiltOff') : localStorage.setItem('suitless.tiltOff', '1'); if (v === 'on' && localStorage.getItem('suitless.tilt') === 'no') localStorage.removeItem('suitless.tilt'); tell(); }
+        else if (k === 'send') { setSend(v === 'on'); tell(); }
+      } catch (err) {}
+      if (k === 'sound') { if (window.SND) SND.open(); return; }
+      if (k === 'cloud') { setBox.close(); setHooks.cloud && setHooks.cloud(); return; }
+      if (k === 'offline') { saveOffline(b); return; }
+      if (k === 'help') { setFill('help'); setBox.scrollTop = 0; return; }
+      if (k === 'back') { setFill(); return; }
+      setFill();
+    });
+  }
+  setFill(); if (!setBox.open) setBox.showModal(); setBox.scrollTop = 0;
+}
+async function saveOffline(b) {
+  const O = setHooks.offline; if (!O || setBusy) return; setBusy = true; b.disabled = true;
+  try { await O.run(p => { b.textContent = `Saving: ${p}%`; }); b.textContent = 'Saved ✓'; }
+  catch (e) { b.textContent = 'Stopped: try again'; b.disabled = false; }
+  setBusy = false;
+}
+function setFill(view) {
+  const body = setBox.querySelector('.stb'), T = setBox.querySelector('#setT');
+  if (view === 'help') { T.textContent = 'How to play'; body.innerHTML = `<div class="sthelp">${HELP}</div><div class="stl"><button data-st="back">← Settings</button></div>`; return; }
+  T.textContent = 'Settings';
+  const seg = (k, cur, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-st="${k}" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
+  const row = (label, note, ctl) => `<div class="str"><span>${label}${note ? `<small>${note}</small>` : ''}</span>${ctl}</div>`;
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const a = account(), H = setHooks, rows = [];
+  if (window.SND) rows.push(row('Sound', 'Music and effects volume', '<button class="stg" data-st="sound">Adjust ›</button>'));
+  rows.push(row('Battle speed', 'How long each move stays on screen', seg('speed', speedNow(), Object.entries(SPEED_NAMES))));
+  rows.push(row('Card tilt', calm ? 'Off while your device asks for less motion' : 'Cards lean as you move your phone or mouse', calm ? '<button class="stg" disabled>Off</button>' : seg('tilt', tiltOff() ? 'off' : 'on', [['on', 'On'], ['off', 'Off']])));
+  rows.push(row('Send fight results to Adam', 'No names, just how fights went, to help balance the game', seg('send', sendOn() ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])));
+  if (cloudOn()) rows.push(row('Cloud save', a ? `Saved as <b>${esc(a.name)}</b>. To switch, use Load a character on the home screen.` : 'Carry on from another phone or browser', !a && H.cloud ? '<button class="stg" data-st="cloud">Set up</button>' : ''));
+  if (H.offline) rows.push(row('Offline play', 'Download every picture and sound, so the game works with no signal', '<button class="stg" data-st="offline" id="setOff" disabled>…</button>'));
+  body.innerHTML = rows.join('') + `<div class="stl"><button data-st="help">How to play</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div>`;
+  if (H.offline && !setBusy) H.offline.state().then(st => { const b = setBox.querySelector('#setOff'); if (!b) return; if (!st) { b.closest('.str').remove(); return; } b.disabled = st === 'done' || st === 'busy'; b.textContent = st === 'done' ? 'Saved ✓' : st === 'busy' ? 'Saving…' : `Save (${st} MB)`; }).catch(() => {});
 }
 // Styles for drawn cards; pages add this once.
 const CARD_CSS = `.cf{position:relative;display:block;width:100%;aspect-ratio:4/7;container-type:inline-size;border-radius:8px;overflow:hidden;text-align:center;font-style:normal;color:#2a2116}
@@ -1269,5 +1348,5 @@ const HELP = `<p><b>Turns:</b> everyone acts in the order shown at the top (spee
 <p><b>Dungeons:</b> three fights in a row, the last one a boss. Health carries over, and after each of the first two fights you pick a boon. If you fall, the run ends. You can leave between fights and carry on later.</p>
 <p><b>Steady hand:</b> lose a new stage twice in a row and you can retry it with the enemies at 75% health. The grade can't go above B; replay at full strength to chase an S.</p>
 <p><b>Daily challenge:</b> after the Pale Deuce, the notice board on the world map has one fight a day with a twist rule. The first win each day pays shards, more for a streak.</p>`;
-return {heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc,kwChips,GILD_AT,gildPrice,gildOpen,gildStock,buyGild};
+return {myFights,openSettings,tiltOff,heroName,ITCH,whereNow,account,cloudOn,nameOk,pinOk,signIn,signOut,mine,chars,play,howFar,forget,cloudPush,cloudList,cloudLoad,cloudCatchUp,ultNow,ultCard,HELP,FINALE,finaleOpen,DUNGEONS:DN.D,DUNLIST:DN.LIST,BOONS:DN.BOONS,DUNPAY:DN.PAY,dunAt,dunOf,dunOpen,dunStage,dunStart,dunQuit,dunWin,dunLose,takeBoon,roadOf,FREEBIE,courtMarketOpen,courtStock,courtPrice,buyCourt,waits,DISCARD,COURTS:CT.COURTS,ORDER:CT.ORDER,courtOf,courtAt,posOf,doneIn,stopState,isDone,progress,stageNo,stageName,nextStage,courtOpen,stepOf,toughAt,fierceAt,gradingAt,skillsOfFoe,unseen,BONUS,standIn,enc,DEV,SKILLS,SKILLMAX,skillPoints,treeOf,treeCost,ultsOf,heroSuits,giftSuit,skillName,skillsOf,recruitTest,courtSet,courtTest,placeholderArt,STEADY_HP,STEADY_AFTER,noteLoss,stageBg,stageArt,foeSkills,faceHTML,kwText,KEYWORDS,portraitOf,source,roster,RAR,ODDS,DUST,PRICE,PACK_PRICE,winRewards,DAILY_RULES,DAILY_PAY,dailyOpen,dailyToday,dailyStreak,dailyWon,dailyPay,dailyWin,dayKey,LEGCOST,legCopies,buyLeg,FOIL_AT,foilPrice,foilOpen,foilStock,buyFoil,OUTFITS,OUTFITS_READY,outfitOpen,outfitOf,GRADES,sNeeds,TAKE,takeOffer,openPack,dust,extras,free,stock,buy,buyPack,pool,unmet,CARDS,SUITS,PARTNER,COMPANIONS,BYSUIT,recruitOrder,recruitAt,heroDeck,ENEMIES,LEGS,STAGES,TOUGH,FIERCE,WILY,GRADING,fightStart,fightSave,fightEnd,logSkip,playStats,sendFights,sendOn,setSend,rewardId,canUse,load,store,wipe,newGame,clearStage,heroImg,cardFace,CARD_CSS,PACK_CSS,openPackView,packTap,esc,kwChips,GILD_AT,gildPrice,gildOpen,gildStock,buyGild};
 })();

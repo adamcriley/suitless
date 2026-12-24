@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless</title>
+<!-- Link previews (texts, Discord, Facebook) and the installed game's icon: tools/share.mjs makes the pictures -->
+<meta name="description" content="A deck-building card RPG. Cast out by the four courts, you fight the Joker's cult. Free to play in your browser.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Suitless"><meta property="og:title" content="Suitless">
+<meta property="og:description" content="A deck-building card RPG. Cast out by the four courts, you fight the Joker's cult. Free to play in your browser.">
+<meta property="og:url" content="https://adamcriley.github.io/suitless/"><meta property="og:image" content="https://adamcriley.github.io/suitless/art/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Suitless logo beside a fanned hand of five cards">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://adamcriley.github.io/suitless/art/share.jpg">
+<link rel="manifest" href="suitless.webmanifest"><meta name="theme-color" content="#0f1512">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Suitless"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" type="image/png" sizes="32x32" href="art/icons/favicon-32.png"><link rel="apple-touch-icon" href="art/icons/apple-touch-icon.png">
 <meta name="claude:search" content="A browser deck-building card RPG prototype in a dark fantasy world tied to playing-card suits. Players create a character, pick a starting suit, travel a 20-stage starter zone that recruits companions, and build decks at camp. Dark felt card-table look with painted card art.">
 <style>
 /* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
@@ -202,13 +212,14 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
     <h1 style="margin:0;width:100%;display:flex;justify-content:center"><img class="logo" src="logo.webp" alt="Suitless" width="1200" height="286"></h1>
     <div class="suits" aria-hidden="true"><img src="art/icons/emblem-hearts.webp" alt=""><img src="art/icons/emblem-diamonds.webp" alt=""><img src="art/icons/emblem-clubs.webp" alt=""><img src="art/icons/emblem-spades.webp" alt=""></div>
     <p>The courts have cast you out. The Joker is reshuffling the realm.</p>
+    <div class="keep" id="homeCard" hidden><b>Played in your browser before?</b><span>The game on your home screen keeps its own saves. Tap <b>Load a character</b> and enter your save name and PIN to bring your characters here.</span></div>
     <div class="keep" id="keepCard" hidden><b>Keep your save safe</b><span>Pick a save name and PIN, and you can carry on from another phone or browser.</span><div><button class="btn main" id="keepBtn">Set up</button><button class="btn" id="laterBtn">Later</button></div></div>
     <div class="stack">
       <button class="btn main" id="contBtn" disabled>Continue</button>
       <button class="btn" id="loadBtn" hidden>Load a character</button>
       <button class="btn" id="newBtn">New character</button>
       <button class="btn" id="helpBtn" hidden>How to play</button>
-      <button class="btn" id="sndBtn">Sound</button>
+      <button class="btn" id="setBtn">Settings</button>
     </div>
     </div>
     <footer class="foot"><span id="savedAt">Progress is saved on this device.</span><span>v0.9 beta</span></footer>
@@ -228,7 +239,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
       <div class="name"><label for="pinIn">PIN</label><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits"></div>
       <p class="note">Leave these empty to keep this character on this device only. Your save name and characters are kept in Adam’s Google Sheet, so pick a PIN you don’t use for anything else.</p></div>
     <p class="note" id="cloudAs" hidden></p>
-    <p class="note">Fight results (no names) are sent to Adam to help balance the game. You can turn this off in the ⋯ menu on the map.</p>
+    <p class="note">Fight results (no names) are sent to Adam to help balance the game. You can turn this off in Settings.</p>
     <p class="err" id="createErr" role="alert" hidden></p>
     <div class="begin"><button class="btn" id="backBtn">Back</button><button class="btn main" id="beginBtn" disabled>Begin</button></div>
   </section>
@@ -243,7 +254,7 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
 </div>
 <section class="view" id="vMap" hidden>
   <div class="mapbar"><div class="mt" id="mapTitle"></div><button class="realmbtn" id="realmBtn" hidden>World</button><div id="party"></div><button class="more" id="moreBtn" aria-label="More options" aria-expanded="false">⋯</button>
-    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="sndBtn2">Sound</button><button id="acctBtn" hidden></button><button id="sendBtn"></button><button id="saveBtn" hidden></button><button id="bossBtn" hidden>Skip to the next big fight (test)</button><a href="https://adamcriley.github.io/devlog/suitless/" target="_blank" rel="noopener">Devlog ↗</a></div></div>
+    <div class="menu" id="menu" hidden><button id="titleBtn">Home screen</button><button id="setBtn2">Settings</button><button id="bossBtn" hidden>Skip to the next big fight (test)</button></div></div>
   <div class="world" id="world"></div>
   <div class="fabs"><button class="findme" id="findBtn" hidden>Find my party</button><a class="campfab" id="campFab" href="camp.html"></a></div>
 </section>
@@ -272,12 +283,15 @@ function show(v){UI.view=v;say('');for(const [k,id] of Object.entries(views))$(i
 // Suit icons as SVG so all four match in size (the heart glyph renders as an emoji on some phones).
 const ICON={};['hearts','diamonds','clubs','spades'].forEach((n,i)=>ICON['HDCS'[i]]=`<img src="art/icons/emblem-${n}.webp" alt="">`);
 /* ---------- title ---------- */
+// Opened from the home screen as an installed app (suitless.webmanifest), here or in the frame holder around this page.
+const installed=()=>{const w=[window];try{if(parent!==window)w.push(parent)}catch(e){}return w.some(x=>{try{return x.navigator.standalone===true||x.matchMedia('(display-mode: standalone)').matches}catch(e){return false}})};
 function renderTitle(){
   const cloud=SL.cloudOn(),a=SL.account();
   $('contBtn').disabled=!save||UI.syncing;$('helpBtn').hidden=!!save;   // with a save, the rules are in the battle's ☰ menu
   $('contBtn').textContent=UI.syncing?'Checking the cloud…':save?`Continue · ${SL.whereNow(save)}`:'Continue';
   $('loadBtn').hidden=!(cloud||SL.chars().length>1);   // a new phone has nothing here yet, but can sign in
   $('keepCard').hidden=!(cloud&&save&&!a&&!localStorage.getItem('suitless.keepLater'));
+  $('homeCard').hidden=!(cloud&&!save&&!a&&installed());   // an iPhone's home-screen copy starts with empty saves of its own
   $('savedAt').textContent=a&&cloud?`Saved to the cloud as ${a.name}.`:'Progress is saved on this device.';
 }
 
@@ -642,7 +656,7 @@ function enterMap(){
   // A win's reward left unpicked (the page closed on the results screen) becomes its shards.
   if(save.offer){const g=SL.takeOffer(save,'shards');say(`You left a reward unpicked, so it became <b>${g.shards} shards</b>.`)}
   // Players from before sending existed hear about it once (after any "stage cleared" message).
-  if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in the ⋯ menu.',9000),justWon?4500:0);
+  if(!localStorage.getItem('suitless.sendNote')&&SL.sendOn())setTimeout(()=>say('Fight results (no names) are now sent to Adam to help balance the game. Turn this off in Settings.',9000),justWon?4500:0);
   try{localStorage.setItem('suitless.sendNote','1')}catch(e){}
   // Gift outfits (beta testers, the creator): say once that one is waiting in camp. s.giftsSeen lists the ones already announced.
   {const fresh=SL.OUTFITS.filter(o=>o.who&&SL.outfitOpen(save,o)&&!(save.giftsSeen||[]).includes(o.id));
@@ -695,13 +709,10 @@ function zoom(id){
 }
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('zoom'))$('zoom').remove();else if(openAt!=null){const b=document.querySelector(`[data-stop="${openAt}"],[data-side="${openAt}"]`);closePop();b.focus({preventScroll:true})}else menu(false)});
 /* offline play (offline.js): the menu button, and the note when a new version is ready */
-async function saveLabel(){const st=await OFFLINE.state(),b=$('saveBtn');if(st==='busy')return;b.hidden=!st;b.disabled=st==='done';b.textContent=st==='done'?'Saved for offline play ✓':`Save for offline play (${st} MB)`}
-async function saveGame(){const b=$('saveBtn');b.disabled=true;
-  try{await OFFLINE.saveAll(p=>{b.textContent=`Saving for offline play: ${p}%`});say('The whole game is on this device now. It works with no signal.',6000)}
-  catch(e){say('The download stopped. Try again when you have a signal; it picks up where it left off.',7000)}
-  b.disabled=false;saveLabel()}
+// Settings (data.js openSettings): this page adds the cloud save setup and saving for offline play.
+const SETHOOKS={cloud:()=>openAcct('make'),offline:window.OFFLINE?{state:()=>OFFLINE.state(),run:async p=>{await OFFLINE.saveAll(p);say('The whole game is on this device now. It works with no signal.',6000)}}:null};
 OFFLINE.start(()=>{const n=document.createElement('button');n.className='newver';n.textContent='New version: tap to reload';n.onclick=()=>{try{if(parent.SL_SHELL)return parent.location.reload()}catch(e){}location.reload()};document.body.append(n)});   // reloads the frame holder too, so a new audio.js is picked up
-function menu(open){const a=SL.account();$('acctBtn').hidden=!SL.cloudOn();$('acctBtn').textContent=a?`Cloud save: ${a.name}`:'Cloud save: set up';$('sendBtn').textContent=`Send fight results to Adam: ${SL.sendOn()?'On':'Off'}`;$('menu').hidden=!open;if(open)saveLabel();$('moreBtn').setAttribute('aria-expanded',open)}
+function menu(open){$('menu').hidden=!open;$('moreBtn').setAttribute('aria-expanded',open)}
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.closest('.zoom')){$('zoom').remove();return}
@@ -719,7 +730,6 @@ document.addEventListener('click',e=>{
   if(t.closest('#outBtn')){SL.signOut();UI.cloud=null;UI.cloudFail=false;render();return}
   if(t.closest('#acctOk')){acctGo();return}
   if(t.closest('#acctX')||t.closest('#acctCancel')||t.id==='acctBox'){$('acctBox').close();return}
-  if(t.closest('#acctBtn')){menu(false);const a=SL.account();if(a)say(`Saved to the cloud as ${SL.esc(a.name)}. To switch, tap Load a character on the home screen.`,7000);else openAcct('make');return}
   const g=t.closest('[data-gender]');if(g){UI.gender=g.dataset.gender;render();return}
   const su=t.closest('[data-suit]');if(su){UI.suit=su.dataset.suit;render();return}
   if(t.closest('#beginBtn')){begin();return}
@@ -728,7 +738,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#helpX')||t.id==='helpBox'){$('helpBox').close();return}
   if(t.closest('#moreBtn')){menu($('menu').hidden);return}
   if(!t.closest('#menu'))menu(false);
-  if(t.closest('#sndBtn')||t.closest('#sndBtn2')){menu(false);window.SND&&SND.open();return}
+  if(t.closest('#setBtn')||t.closest('#setBtn2')){menu(false);SL.openSettings(SETHOOKS);return}
   if(t.closest('#titleBtn')){menu(false);closePop();history.replaceState(null,'','home.html');show('title');scrollTo(0,0);return}
   if(t.closest('#findBtn')){look(heroY(),true);return}
   if(t.closest('#popX')){closePop();return}
@@ -761,8 +771,6 @@ document.addEventListener('click',e=>{
     travel('m'+k,()=>{location.href='shop.html'});return}
   if(walking){if(t.closest('.world'))walking.finish();return}
   if(openAt!=null&&t.closest('.world')){closePop();return}
-  if(t.closest('#sendBtn')){SL.setSend(!SL.sendOn());menu(true);say(SL.sendOn()?'Fight results will be sent to Adam. Thank you!':'Fight results stay on this device. You can still share them by hand.');return}
-  if(t.closest('#saveBtn')){saveGame();return}
   if(t.closest('#bossBtn')){   // this computer only: win everything up to the next Jack, Queen, King, Warden or Deuce at grade B
     if(UI.realm||done()>=20){menu(false);say('Nothing to skip here. Pick a court from the world map.');return}
     const last=()=>SL.STAGES[base()+done()];do{SL.winRewards(save,base()+done(),'B')}while(done()<20&&!last().kind);
