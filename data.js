@@ -1145,10 +1145,14 @@ function initTilt(){
   if (typeof DOE.requestPermission !== 'function') { start(); return; }   // Android: no asking
   const said = () => { try { return localStorage.getItem('suitless.tilt'); } catch (e) { return null; } };
   if (said() === 'no') return;
+  // iPhones keep the "yes" on the outer page, and the frame holder (suitless.html) stays open the whole visit:
+  // once one page has been allowed, the next ones just listen instead of asking again (Adam, 23 December 2026).
+  let shell = null; try { if (parent !== window && parent.SL_SHELL) shell = parent; } catch (e) {}
   const ask = e => { const card = e.target.closest && e.target.closest('.cf');
-    if (said() !== 'yes' && (!card || skip(card))) return;   // the first time, only a tap on a card asks
+    if (!card || skip(card)) return;   // only a tap on a card asks, so loading a page never brings up the question
     removeEventListener('click', ask, true);
-    DOE.requestPermission().then(r => { try { localStorage.setItem('suitless.tilt', r === 'granted' ? 'yes' : 'no'); } catch (e) {} if (r === 'granted') start(); }).catch(() => {}); };
+    DOE.requestPermission().then(r => { try { localStorage.setItem('suitless.tilt', r === 'granted' ? 'yes' : 'no'); } catch (e) {} if (r === 'granted') { if (shell) shell.SL_TILT_OK = true; start(); } }).catch(() => {}); };
+  if (shell && shell.SL_TILT_OK || said() === 'yes') { start(); setTimeout(() => { if (!now) addEventListener('click', ask, true); }, 1000); return; }   // no motion after all: ask again on a card tap
   addEventListener('click', ask, true);
 }
 // Styles for drawn cards; pages add this once.

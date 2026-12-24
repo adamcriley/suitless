@@ -29,7 +29,7 @@ Next number: **B-079**
 - Where: world map on a phone: tap the tent, the screen shifts up and the map's top bar is out of sight with no way back (Adam)
 - Type: UI | Priority: P2 | Device: phones (iPhone likely)
 - Cause (best guess, can't be reproduced off a real iPhone): the tent's info box is tall and takes focus when it opens; iPhones can scroll the frame holder (suitless.html) for that even though it's set not to scroll, which moves the whole game frame up, and a page that can't scroll can't be dragged back. The map's own top bar is pinned, so only the holder moving explains it
-- Status: Fixed (23 December 2026): suitless.html snaps itself back to the top whenever anything scrolls it. Checked by forcing the holder to scroll (it returns to 0 at once). Confirm on Adam's phone
+- Status: Fixed (23 December 2026): suitless.html snaps itself back to the top whenever anything scrolls it (a16e9ab). That alone didn't stop it on Adam's phone, so the box is now shorter (Adam's idea): the Joker's rules fold under "What the Joker's rules do", like the stage info, and the three-fights line is shorter, taking it from 334 to 235px tall so it fits under the tent on short phones without scrolling. Confirm on Adam's phone
 
 ### B-077 · A court's info box on the world map closes by itself
 - Where: world map, coming from camp: tap a court, its info box opens (the camp button hides), then closes a moment later. Depends on how quickly you tap (Adam, signed-in save)

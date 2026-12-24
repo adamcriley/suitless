@@ -446,7 +446,7 @@ const says=c=>{const C=SL.COURTS[c],own=c===save.hero.suit;return own?C.home:C.s
 const sIn=c=>{const a=SL.courtAt(c);let n=0;for(let i=a;i<a+20;i++)if(save.best[i]==='S')n++;return n};
 // Dungeons won (the court ones: all eight open the third ending, which the tent hints at once the finale is won).
 const duns=c=>SL.DUNLIST.filter(id=>id!==SL.FINALE&&(!c||id[0]===c)),dWon=c=>duns(c).filter(id=>save.dun.done[id]).length;
-const sLine=c=>{const n=sIn(c),d=c&&dWon(c);return `<small class="sg${n===20?' all':''}">★ ${n}/20 S${n===20?' ✦':''}${c?` · <span class="${d===2?'dd':''}">⚔ ${d}/2</span>`:''}</small>`};
+const sLine=c=>{const n=sIn(c),d=c&&dWon(c);return `<small class="sg${n===20?' all':''}">★ ${n}/20 S${n===20?' ✦':''}${c?`&nbsp; <span class="${d===2?'dd':''}">⚔ ${d}/2</span>`:''}</small>`};
 function renderRealm(){
   const sAll=[null,...SL.ORDER].reduce((a,c)=>a+sIn(c),0);
   $('mapTitle').innerHTML=`<b>The Realm</b><span><i>${save.kings.length?`${save.kings.length} of 4 Kings beaten`:'Your own court comes first'}</i> · <i>${save.shards} shards</i></span>`;
@@ -504,7 +504,7 @@ function openTent(){
   const acts=bad?`<a class="btn main" href="${campAt()}">Fix decks at camp</a>`:mine?`<button class="btn" data-giveup="${id}">Give up</button><a class="btn main" href="battle.html#dungeon">${mine.offer?'Pick a boon':'Carry on'}</a>`
     :`${won?'<a class="btn" href="ending.html">Choose another ending</a>':''}${steady?`<button class="btn" data-run="${id}" data-steady="1">Steady hand</button>`:''}<button class="btn main" data-run="${id}">${won?'Face him again':'Go in'}</button>`;
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${D.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${D.n}</b><span class="kind">The finale</span></div><p>${D.d}</p>
-    <p class="gr">Three fights in a row. Health carries over, and you pick a boon after each of the first two.</p>${won&&dWon()<8?`<p class="says">Something still waits for whoever clears every dungeon. (${dWon()} of 8 won.)</p>`:''}<div class="esk foes sk"><span><b>The Joker</b></span>${rules}</div>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
+    <p class="gr">Three fights in a row, health carried over, a boon after each of the first two.</p>${won&&dWon()<8?`<p class="says">Something still waits for whoever clears every dungeon. (${dWon()} of 8 won.)</p>`:''}<details class="esk"><summary>What the Joker’s rules do</summary>${rules}</details>${state}${steady&&!mine?`<p class="gr"><b>Steady hand:</b> enemies at ${Math.round(SL.STEADY_HP*100)}% health for the whole run.</p>`:''}<div class="acts">${acts}</div></div>`);
   seatRealm(50,45,document.querySelector('[data-tent]'));
 }
 function enterRealm(note){closePop();if(walking)walking.stop();UI.realm=true;history.replaceState(null,'','#world');show('map');scrollTo(0,0);
