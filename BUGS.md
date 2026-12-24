@@ -17,7 +17,7 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-079**
+Next number: **B-080**
 
 ---
 
@@ -25,11 +25,17 @@ Next number: **B-079**
 
 ## Fixed
 
+### B-079 · Your record: "best daily streak" shows [object Object]
+- Where: camp, Journal, Your record (Adam)
+- Type: UI | Priority: P2 | Device: all
+- Cause: the record read `s.daily.best`, which is today's best daily grade (an object), not a streak; the longest streak was never kept
+- Status: Fixed (23 December 2026): the save now keeps the longest streak (`s.daily.top`, updated on every daily win; older saves start from their current streak) and the record shows it
+
 ### B-078 · Tapping the Joker's tent slides the whole game up
 - Where: world map on a phone: tap the tent, the screen shifts up and the map's top bar is out of sight with no way back (Adam)
 - Type: UI | Priority: P2 | Device: phones (iPhone likely)
 - Cause (best guess, can't be reproduced off a real iPhone): the tent's info box is tall and takes focus when it opens; iPhones can scroll the frame holder (suitless.html) for that even though it's set not to scroll, which moves the whole game frame up, and a page that can't scroll can't be dragged back. The map's own top bar is pinned, so only the holder moving explains it
-- Status: Fixed (23 December 2026): suitless.html snaps itself back to the top whenever anything scrolls it (a16e9ab). That alone didn't stop it on Adam's phone, so the box is now shorter (Adam's idea): the Joker's rules fold under "What the Joker's rules do", like the stage info, and the three-fights line is shorter, taking it from 334 to 235px tall so it fits under the tent on short phones without scrolling. Confirm on Adam's phone
+- Status: Fixed (23 December 2026): suitless.html snaps itself back to the top whenever anything scrolls it (a16e9ab). That alone didn't stop it on Adam's phone, so the box was made shorter (1854302), which didn't stop it either. The real cause: `seatRealm` scrolled the world map to show any box that hung past the bottom of the screen, which the tent's (in the middle of the map) always did on a phone. Now the world map never scrolls for a box: the box slides to fit between the top bar and the bottom of the screen (losing its pointer if it moved), and a finger tap no longer focuses it. Checked inside the frame holder at five phone sizes: no scrolling, every box on screen. Confirm on Adam's phone
 
 ### B-077 · A court's info box on the world map closes by itself
 - Where: world map, coming from camp: tap a court, its info box opens (the camp button hides), then closes a moment later. Depends on how quickly you tap (Adam, signed-in save)

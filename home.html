@@ -172,7 +172,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 /* battle info, beside the seal */
 .pop{position:absolute;z-index:8;width:min(350px,calc(100cqw - 20px));background:#0d1310;border:1px solid #6b5c35;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 14px 40px rgba(0,0,0,.8);cursor:default;user-select:text;-webkit-user-select:text;animation:rise .18s ease-out}
 .pop::before{content:"";position:absolute;left:var(--ax);width:14px;height:14px;margin-left:-7px;background:rgb(13,19,16);border:1px solid #6b5c35;transform:rotate(45deg)}
-.pop.below::before{top:-8px;border-right:0;border-bottom:0}.pop.above::before{bottom:-8px;border-left:0;border-top:0}
+.pop.free::before{display:none}.pop.below::before{top:-8px;border-right:0;border-bottom:0}.pop.above::before{bottom:-8px;border-left:0;border-top:0}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .pop .x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--dim);font-size:20px;cursor:pointer}
 .pop .sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-right:36px}.pop .sh b{font:700 17px/1.25 Cinzel,Georgia,serif}
@@ -487,8 +487,12 @@ function openRealmPop(c){
 // Puts the info box above or below a place on the world map. Below when there's no room above, so it never hides behind the header. x0, y0: where the place is, in %.
 function seatRealm(x0,y0,el){
   const p=$('pop'),W=$('world').clientWidth,kx=W/MAPW,x=x0/100*W,y=y0/100*$('world').clientHeight,half=el.offsetHeight/2,below=y0<45||y-half-12-p.offsetHeight<60,left=Math.max(10,Math.min(W-p.offsetWidth-10,x-p.offsetWidth/2));
-  p.className='pop '+(below?'below':'above');p.style.left=left+'px';p.style.top=(below?Math.min(y+half+12,$('world').clientHeight-p.offsetHeight-16):y-half-12-p.offsetHeight)+'px';p.style.setProperty('--ax',(x-left)+'px');p.focus({preventScroll:true});
-  const r=p.getBoundingClientRect();if(r.top<64||r.bottom>innerHeight-20)scrollBy({top:r.top<64?r.top-70:r.bottom-innerHeight+90,behavior:calm()?'auto':'smooth'});
+  let top=below?Math.min(y+half+12,$('world').clientHeight-p.offsetHeight-16):y-half-12-p.offsetHeight;
+  // The world map never scrolls to show a box (B-078: on phones that pushed the top of the map out of sight, the Joker's tent most):
+  // the box slides to fit between the top bar and the bottom of the screen instead, and loses its pointer if it had to move.
+  const wt=$('world').getBoundingClientRect().top,lo=64-wt,hi=innerHeight-12-p.offsetHeight-wt,fit=Math.max(lo,Math.min(hi,top));
+  p.className='pop'+(Math.abs(fit-top)>8?' free':below?' below':' above');p.style.left=left+'px';p.style.top=fit+'px';p.style.setProperty('--ax',(x-left)+'px');
+  if(!matchMedia('(pointer: coarse)').matches)p.focus({preventScroll:true});   // a keyboard or mouse: focus the box; a finger: leave it, phones may scroll for it
 }
 // The notice board: the daily challenge (data.js dailyToday). It glows until today's is won. Without its picture yet, it borrows the battle seal.
 const BOARD=[18,88];   // bottom left, opposite the camp button (Adam, 21 December 2026)
