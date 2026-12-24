@@ -1100,6 +1100,18 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && kwClose()) e.stopImmediatePropagation(); }, true);
   initTilt();
+  initFade();
+}
+// Pictures fade in (Adam, 23 December 2026): a picture that hasn't downloaded yet when it's put on screen starts invisible and fades in
+// once it arrives, instead of popping in. One already on the device shows at once, so screens that redraw often never blink.
+function initFade(){
+  if (typeof MutationObserver !== 'function' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hold = img => { if (img.complete || img.dataset.fade) return; img.dataset.fade = 1; img.style.opacity = 0; img.style.transition = 'opacity .3s ease-out';
+    const show = () => { img.style.opacity = ''; setTimeout(() => { img.style.transition = ''; }, 350); };
+    img.addEventListener('load', show, { once: true }); img.addEventListener('error', show, { once: true }); };
+  const look = n => { if (n.nodeType !== 1) return; if (n.tagName === 'IMG') hold(n); else n.querySelectorAll('img').forEach(hold); };
+  const start = () => { new MutationObserver(list => { for (const m of list) m.addedNodes.forEach(look); }).observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 }
 // Tilt (Adam, 23 December 2026): cards you look at lean toward the mouse on a laptop, or with the phone's angle on a phone, and a soft
 // light follows (CARD_CSS .tl, html.tilt, .cgl). Never the battle hand or small thumbnails. iPhones ask once, at the first tap on a

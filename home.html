@@ -7,6 +7,10 @@
 <title>Suitless</title>
 <meta name="claude:search" content="A browser deck-building card RPG prototype in a dark fantasy world tied to playing-card suits. Players create a character, pick a starting suit, travel a 20-stage starter zone that recruits companions, and build decks at camp. Dark felt card-table look with painted card art.">
 <style>
+/* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 /* VOICE: the same felt table; the opening of the game
    IDEA: three screens in one page: title, character creation, the Discard as one long painted road you walk
    COLOUR and TYPE: dark felt, gold for choices and what's live, suit colours for the four suits; system sans
@@ -173,9 +177,9 @@ body:has(.realm .pop) .campfab{visibility:hidden}   /* the world map can't scrol
 .findme{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(13,19,16,.94);cursor:pointer;font-size:14px}.findme[hidden]{display:none}
 .kind{font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
 .foes{display:flex;flex-wrap:wrap;gap:4px}
-.foe{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0b100d}
+.foe{font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--line);background:#0b100d;display:inline-flex;flex-direction:column;line-height:1.3}.foe small{font-size:11px;color:#ff9a8f}
 .foe i{font-style:normal;color:var(--sc)}
-.pop .esk{font-size:13px;color:#d8b0a8}.pop .esk b{color:#ff9a8f}.pop .gr{font-size:13px}.pop .gr b{color:var(--gold);font-family:Cinzel,Georgia,serif}.pop .gr b.gS{color:#ffe39a;text-shadow:0 0 8px rgba(255,205,100,.8)}
+.pop .esk{font-size:13px;color:#d8b0a8;display:flex;flex-direction:column;gap:4px}.pop .esk summary{min-height:32px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#ff9a8f;font-size:13px;list-style:none}.pop .esk summary::-webkit-details-marker{display:none}.pop .esk summary::after{content:"▸"}.pop .esk[open] summary::after{content:"▾"}.pop .gr{color:var(--dim)}.pop .esk b{color:#ff9a8f}.pop .gr{font-size:13px}.pop .gr b{color:var(--gold);font-family:Cinzel,Georgia,serif}.pop .gr b.gS{color:#ffe39a;text-shadow:0 0 8px rgba(255,205,100,.8)}
 .rw{font-size:13px}.rw b{color:var(--gold)}
 /* the reward card opens full size; Start battle sits apart on the right so the two don't get mixed up */
 .rwrow{display:flex;gap:12px;align-items:center}
@@ -303,11 +307,12 @@ function err(id,m){$(id).hidden=!m;$(id).textContent=m||'';return false}
 function catchUp(){
   if(!SL.cloudOn()||!SL.account())return;
   if(!SL.mine(save)){SL.cloudPush();return}
-  let late=false;UI.syncing=true;render();
+  // The map is only redrawn when the cloud really had newer progress: a redraw closes any info box the player opened meanwhile (B-077).
+  let late=false;UI.syncing=true;if(UI.view!=='map')render();
   UI.sync=Promise.race([SL.cloudCatchUp(()=>!late),new Promise(r=>setTimeout(()=>r(false),5000))]).then(got=>{
     late=true;UI.syncing=false;
-    if(got){save=SL.load();if(UI.view==='map')enterMap();say('Carried on from your latest progress in the cloud.')}
-    render();return got});
+    if(got){save=SL.load();if(UI.view==='map'){if(UI.realm){closePop();renderMap()}else enterMap()}say('Carried on from your latest progress in the cloud.')}
+    if(UI.view!=='map')render();return got});
 }
 function openAcct(mode){
   UI.acct=mode;$('acctT').textContent=mode==='in'?'Load your characters':'Keep your save safe';
@@ -575,7 +580,8 @@ const trim=R=>{const end=R.at(-1)[2];return R.filter(q=>q[2]>end-300).map(q=>[q[
 function settleOn(R){putParty(R,R.at(-1)[2],0);findCheck()}
 function findCheck(){if(UI.view!=='map'||UI.realm||!crumbs.length)return;const y=heroY()-scrollY;$('findBtn').hidden=!!walking||(y>60&&y<innerHeight+10)}
 addEventListener('scroll',findCheck,{passive:true});
-addEventListener('resize',()=>{if(UI.view==='map'&&save){if(UI.realm){closePop();renderRealm();return}if(walking)walking.stop();settle();if(openAt!=null)typeof openAt==='string'?openDun(openAt.slice(1)):openPop(openAt)}});
+let lastW=innerWidth;   // phones send resize when the address bar slides; only a new width redraws the world map (B-077)
+addEventListener('resize',()=>{const wide=innerWidth!==lastW;lastW=innerWidth;if(UI.view==='map'&&save){if(UI.realm){if(wide){closePop();renderRealm()}return}if(walking)walking.stop();settle();if(openAt!=null)typeof openAt==='string'?openDun(openAt.slice(1)):openPop(openAt)}});
 
 /* ---------- battle info beside a seal ---------- */
 let openAt=null;
@@ -588,13 +594,15 @@ function warmFight(i){for(const u of SL.stageArt(save,i))if(!warm.has(u)){warm.a
 function openPop(i){
   closePop();openAt=i;
   const st=SL.STAGES[i],s=stopState(i),rid=SL.rewardId(st.rw,save.hero.suit),rec=st.recruit!=null?recruitName(st.recruit):null;
-  const foes=st.foes.map(f=>{const e=SL.ENEMIES[f];return `<span class="foe"><i style="--sc:${SL.SUITS[e.suit].col}">${SL.SUITS[e.suit].g}</i> ${e.n}</span>`}).join('');
+  // Each enemy once (×2 for copies), with its skill names in red underneath; what they do is folded below (skillHTML). Adam, 23 December 2026.
+  const foes=[...new Set(st.foes)].map(f=>{const e=SL.ENEMIES[f],n=st.foes.filter(x=>x===f).length,sk=SL.skillsOfFoe(f).map(x=>x.name);
+    return `<span class="foe"><span><i style="--sc:${SL.SUITS[e.suit].col}">${SL.SUITS[e.suit].g}</i> ${e.n}${n>1?` ×${n}`:''}</span>${sk.length?`<small>${sk.join(' · ')}</small>`:''}</span>`}).join('');
   const kind=st.kind==='boss'?'Boss':st.kind==='elite'?'Elite':rec?'Ally joins':'';
   const bad=['hero',...save.party].filter(id=>{const n=Object.values(save.decks[id]).reduce((x,y)=>x+y,0);return n<10||n>20}).map(id=>id==='hero'?SL.heroName(save):SL.COMPANIONS[id].n);
   const act=s==='locked'?'':bad.length?`<a class="btn main" href="camp.html">Fix decks at camp</a>`:`<a class="btn${s==='live'?' main':''}" href="battle.html#stage-${i+1}">${s==='live'?'Start battle':'Replay'}</a>`;
   const note=s==='locked'?`<p>Locked. Clear stage ${done()+1}, ${SL.STAGES[base()+done()].n}, to keep moving.</p>`:bad.length?`<p style="color:#ffb4ab">${bad.map(SL.esc).join(' and ')} need${bad.length>1?'':'s'} a deck of 10 to 20 cards.</p>`:'';
   $('world').insertAdjacentHTML('beforeend',`<div class="pop" id="pop" role="dialog" aria-label="${st.n}" tabindex="-1"><button class="x" id="popX" aria-label="Close">✕</button><div class="sh"><b>${SL.stageNo(i)}. ${st.n}</b>${kind?`<span class="kind">${kind}</span>`:''}</div><p>${st.d}</p><div class="foes">${foes}</div>
-    ${s==='locked'?'':skillHTML(i)+gradeHTML(i)}${rewardHTML(st,i,s,rid,rec)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
+    ${s==='locked'?'':skillHTML(i)}${rewardHTML(st,i,s,rid,rec)}${s==='locked'?'':gradeHTML(i)}${note}${act?`<div class="acts">${act}</div>`:''}</div>`);
   seatPop(roadX(spot(i)),spot(i),document.querySelector(`[data-stop="${i}"]`));
 }
 // Puts the info box below a seal at x, y (map pixels), or above it near the bottom of the map. Then brings seal and info into view together.
@@ -651,9 +659,11 @@ function enterMap(){
 // Best grade so far, and what an S asks for on this stage.
 // The enemies' skills on this stage (data.js foeSkills), so players know before the fight.
 function skillHTML(i){
-  const k=SL.foeSkills(i,save),own=[...new Set(SL.STAGES[i].foes)].flatMap(f=>SL.skillsOfFoe(f).map(x=>`<b>${x.name}</b> (${SL.ENEMIES[f].n}): ${x.x}`));
-  const all=[...k.map(x=>`<b>${x.n}</b> +${x.lv}: ${x.x}`),...own];
-  return all.length?own.length?`<div class="esk foes sk">${all.map(x=>`<span>${x}</span>`).join('')}</div>`:`<p class="esk">Enemy skill: ${k.map(x=>`<b>${x.n}</b> +${x.lv}, ${x.x.charAt(0).toLowerCase()+x.x.slice(1)}`).join(' ')}</p>`:'';
+  // Folded (Adam, 23 December 2026): the names show on the enemies above; skills with the same effect are written out once.
+  const k=SL.foeSkills(i,save),same=new Map();
+  for(const f of new Set(SL.STAGES[i].foes))for(const x of SL.skillsOfFoe(f)){const g=same.get(x.x)||[];if(!g.includes(x.name))g.push(x.name);same.set(x.x,g)}
+  const rows=[...k.map(x=>`<b>${x.n} +${x.lv}</b> (every enemy): ${x.x}`),...[...same].map(([x,names])=>`<b>${names.join('</b>, <b>')}</b>: ${x}`)];
+  return rows.length?`<details class="esk"><summary>What their skills do</summary>${rows.map(r=>`<span>${r}</span>`).join('')}</details>`:'';
 }
 function gradeHTML(i){
   if(!SL.sNeeds)return '';   // an old data.js still in the browser's cache

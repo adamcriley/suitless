@@ -8,6 +8,10 @@
 <!-- The choice after the Joker falls, and the three endings. battle.html comes here after the finale (#won-200: the shards just won), and the
      tent on the world map opens it again later. The words are ENDS in story-courts.js; the third ending needs all eight dungeons. -->
 <style>
+/* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 :root{color-scheme:dark;--ink:#ece4d2;--dim:#c3bba4;--gold:#d8b25a}
 *{touch-action:manipulation;box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(rgba(11,16,13,.45),rgba(11,16,13,.92) 62%),#0b100d center 30%/cover no-repeat fixed;font:18px/1.45 "Crimson Text",Georgia,serif}

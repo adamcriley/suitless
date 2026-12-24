@@ -6,6 +6,10 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless · Market</title>
 <style>
+/* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 /* VOICE: a trader's stall by the road: the same felt table, with prices
    LAYOUT: header, shards and the pack button, then the eight cards for sale. Reached from the Market seals on the map. */
 :root{color-scheme:dark;--bg:#0f1512;--felt:#16211b;--felt2:#1d2b23;--line:#2e4035;--ink:#ece4d2;--dim:#a29f91;--gold:#d8b25a}
@@ -27,7 +31,8 @@ h2{margin:6px 0 0;font-size:16px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,150px));justify-content:space-between}}
 .cc{display:flex;flex-direction:column;gap:5px}.cc .meta{font-size:12px;color:var(--dim);line-height:1.35;flex:1}.cc .meta b{color:var(--ink);font-size:13px}.cc .btn{padding:0 6px;font-size:13px}
 .face{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}.face .cf,.face .drawn{box-shadow:0 3px 8px rgba(0,0,0,.6)}
-.cc.chase .face{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.5)}.hint.one{color:#ffd98a}.hint.one b{color:var(--gold)}
+.cc.chase .face{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(216,178,90,.5)}.cc .meta em{font-style:normal;color:#ffd98a}
+.how{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--felt)}.how summary{min-height:44px;display:flex;align-items:center;padding:0 14px;cursor:pointer;font-size:14px;color:var(--ink)}.how ul{margin:0;padding:0 14px 12px 30px;font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:6px}.how b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.pk,.pkf,.pkf .in,.pkf .pm,.pkf.hi .fr{animation-duration:.01s!important;animation-delay:0s!important}}
 .empty{padding:24px;text-align:center;color:var(--dim)}
 .zoom{position:fixed;inset:0;z-index:80;background:rgba(5,8,6,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px;cursor:zoom-out}
@@ -54,31 +59,43 @@ const COURT=save&&/^#[SHDC]$/.test(location.hash)&&SL.courtMarketOpen(save,locat
 if(COURT){document.querySelector('h1').textContent=SL.COURTS[COURT].name.replace(/^The /,'')+' market';document.title='Suitless · '+SL.COURTS[COURT].name+' market'}
 let toast='';
 const face=k=>`<button type="button" class="face" data-zoom="${k}" aria-label="View ${SL.CARDS[k].n}">${SL.cardFace(k)}</button>`;
-const who=k=>['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[id].n).join(', ');
+const who=k=>{const L=['hero',...save.recruits].filter(id=>SL.canUse(id,k,save)).map(id=>id==='hero'?SL.esc(SL.heroName(save)):SL.COMPANIONS[id].n);return L.length>2&&L.length===save.recruits.length+1?'anyone':L.length>2?`${L[0]} and ${L.length-1} more`:L.join(', ')};   // long lists stay short
+// Layout (Adam, 23 December 2026): what can be bought comes first; sections with nothing in them stay hidden; the rules are folded
+// into "How this market works" at the bottom.
 function render(){
   if(!save){$('body').innerHTML='<div class="empty">No game in progress.<br><br><a class="back" href="home.html">Start a new game</a></div>';return}
   const st=COURT?SL.courtStock(save,COURT):SL.stock(save),free=COURT&&SL.FREEBIE[COURT],price=k=>COURT?SL.courtPrice(k):SL.PRICE[SL.CARDS[k].r];
   $('body').innerHTML=`<div class="bar"><span><b>${save.shards}</b> Card Shards</span><button class="btn main" id="buyPack" ${save.shards>=SL.PACK_PRICE?'':'disabled'}>Buy a pack · ${SL.PACK_PRICE} shards</button></div>
-    <p class="hint">A pack holds 3 cards, at least one Rare or better. ${COURT?'This market always has the court’s own cards.':'New cards arrive each time you clear a new stage. Every market on the road sells the same stock.'}</p>
+    <p class="hint">A pack holds 3 cards, at least one Rare or better.</p>
     <div class="toast" aria-live="polite">${toast}</div>
-    ${free&&st.includes(free)?`<p class="hint one"><b>${SL.CARDS[free].n}</b> costs no energy to play. There is only one, and it’s the only one this market will ever sell.</p>`:''}<h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=price(k),gone=k===free&&save.once[k],ok=!gone&&save.shards>=p;return `<div class="cc${k===free?' chase':''}">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]||0}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${gone?'Sold':p+' shards'}</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}${legHTML()}${foilHTML()}${gildHTML()}`;
+    <h2>For sale</h2>${st.length?`<div class="grid">${st.map(k=>{const c=SL.CARDS[k],p=price(k),gone=k===free&&save.once[k],ok=!gone&&save.shards>=p;
+      return `<div class="cc${k===free?' chase':''}">${face(k)}<span class="meta"><b>${c.n}</b><br>${k===free?'<em>Costs no energy · only one ever</em>':`${c.r} · own ${save.owned[k]||0}`}<br>For ${who(k)}</span><button class="btn${ok?' main':''}" data-buy="${k}" ${ok?'':'disabled'}>${gone?'Sold':p+' shards'}</button></div>`}).join('')}</div>`:'<p class="hint">Sold out until you clear a new stage.</p>'}
+    ${shineHTML()}${legHTML()}${howHTML(free)}`;
 }
 // Legendary copies (data.js legCopies): more of a Legendary you already own, up to 3. Each court's market sells its own; this one the Discard's.
 function legHTML(){
-  const L=SL.legCopies(save,COURT),where=COURT?'this court’s':'the Discard’s';
-  return `<h2>Legendary copies</h2><p class="hint">Once you own one of ${where} Legendaries, more copies are sold here, up to 3 (the most a deck can hold).${L.length?'':COURT?' Beat this court’s Jack, Queen and King, or win its dungeons, to earn the first.':' None yet: the Discard’s Legendaries drop in fights and packs.'}</p>${L.length?`<div class="grid">${L.map(k=>{const c=SL.CARDS[k],ok=save.shards>=SL.LEGCOST;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>Own ${save.owned[k]} of 3<br>For ${who(k)||'nobody yet'}</span><button class="btn${ok?' main':''}" data-leg="${k}" ${ok?'':'disabled'}>${SL.LEGCOST} shards</button></div>`}).join('')}</div>`:''}`;
+  const L=SL.legCopies(save,COURT);if(!L.length)return'';
+  return `<h2>Legendary copies</h2><div class="grid">${L.map(k=>{const c=SL.CARDS[k],ok=save.shards>=SL.LEGCOST;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>Own ${save.owned[k]} of 3<br>For ${who(k)||'nobody yet'}</span><button class="btn${ok?' main':''}" data-leg="${k}" ${ok?'':'disabled'}>${SL.LEGCOST} shards</button></div>`}).join('')}</div>`;
 }
-// Foil (data.js foilStock): a card with enough S-grade wins can be made to shine, every copy, for half its price.
-// The Discard's market has every suit; each court's market its own suit's cards (Adam, 22 December 2026).
-function foilHTML(){
-  const L=SL.foilStock(save).filter(k=>!COURT||SL.CARDS[k].s===COURT),suit=COURT?SL.SUITS[COURT].n:'';
-  return `<h2>Foil</h2><p class="hint">Win ${SL.FOIL_AT} fights at S grade with a ${COURT?`${suit} card`:'card'} in anyone’s deck and it can be made foil here: every copy shines, for half what the card costs.${COURT?` Other suits are made foil in their own court’s market or the Discard’s.`:''}${L.length?'':' None are ready yet; each card’s pop-up at camp shows how close it is.'}</p>${L.length?`<div class="grid">${L.map(k=>{const c=SL.CARDS[k],p=SL.foilPrice(k),ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · own ${save.owned[k]}</span><button class="btn${ok?' main':''}" data-foil="${k}" ${ok?'':'disabled'}>Foil · ${p} shards</button></div>`}).join('')}</div>`:''}`;
+// Foil and gilded (data.js foilStock, gildStock): a card with enough S-grade wins can shine, every copy. The Discard's market has every
+// suit; each court's market its own suit's cards (Adam, 22 December 2026). One section, shown only when a card is ready.
+function shineHTML(){
+  const mine=k=>!COURT||SL.CARDS[k].s===COURT,F=SL.foilStock(save).filter(mine),G=SL.gildStock(save).filter(mine);
+  if(!F.length&&!G.length)return'';
+  const item=(k,g)=>{const c=SL.CARDS[k],p=g?SL.gildPrice(k):SL.foilPrice(k),ok=save.shards>=p;
+    return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · ${save.swins[k]} S wins</span><button class="btn${ok?' main':''}" ${g?'data-gild':'data-foil'}="${k}" ${ok?'':'disabled'}>${g?'Gild':'Foil'} · ${p} shards</button></div>`};
+  return `<h2>Make it shine</h2><p class="hint">Foil makes every copy shine; gilded adds gold leaf and sparkles.</p><div class="grid">${G.map(k=>item(k,1)).join('')}${F.map(k=>item(k,0)).join('')}</div>`;
 }
-// Gilded (data.js gildStock): the step after foil, at GILD_AT S-grade wins, sold where the foil is (Adam, 23 December 2026). Hidden until one is ready.
-function gildHTML(){
-  const L=SL.gildStock(save).filter(k=>!COURT||SL.CARDS[k].s===COURT);
-  if(!L.length)return'';
-  return `<h2>Gilded</h2><p class="hint">A foil card with ${SL.GILD_AT} S-grade wins can be gilded: gold leaf, a gold edge and sparkles on every copy.</p><div class="grid">${L.map(k=>{const c=SL.CARDS[k],p=SL.gildPrice(k),ok=save.shards>=p;return `<div class="cc">${face(k)}<span class="meta"><b>${c.n}</b><br>${c.r} · ${save.swins[k]} S wins</span><button class="btn${ok?' main':''}" data-gild="${k}" ${ok?'':'disabled'}>Gild · ${p} shards</button></div>`}).join('')}</div>`;
+// The rules, folded away (they used to sit under every heading).
+function howHTML(free){
+  const suit=COURT?SL.SUITS[COURT].n:'',where=COURT?'this court’s':'the Discard’s';
+  return `<details class="how"><summary>How this market works</summary><ul>
+    <li>${COURT?'This market always has the court’s own Rares and Epics.':'New cards arrive each time you clear a new stage. Every market on the road sells the same stock.'}</li>
+    ${free?`<li><b>${SL.CARDS[free].n}</b> costs no energy to play. There is only one, and it’s the only one this market will ever sell.</li>`:''}
+    <li><b>Legendary copies:</b> once you own one of ${where} Legendaries, more copies are sold here, up to 3. ${COURT?'Beat this court’s Jack, Queen and King, or win its dungeons, to earn the first.':'The Discard’s Legendaries drop in fights and packs.'}</li>
+    <li><b>Foil:</b> win ${SL.FOIL_AT} fights at S grade with a ${COURT?suit+' ':''}card in anyone’s deck, and it can be made foil${COURT?' here or in the Discard’s market':''}, for half what the card costs.</li>
+    <li><b>Gilded:</b> a foil card with ${SL.GILD_AT} S-grade wins can be gilded where its foil is sold.</li>
+    <li>Each card’s pop-up at camp shows how close it is to foil or gilded.</li></ul></details>`;
 }
 function zoom(id){const c=SL.CARDS[id];
   document.body.insertAdjacentHTML('beforeend',`<div class="zoom" id="zoom" role="dialog" aria-label="${c.n}"><div class="zc">${SL.cardFace(id,'full')}</div>

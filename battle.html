@@ -6,6 +6,10 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless</title>
 <style>
+/* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 /* VOICE: grim card table, game first: everything a turn needs on one phone screen
    IDEA: a stage: the party stands on the left of the battlefield and the enemies face them on the right
    PICTURE: the battle itself; turn order and chain in one HUD line, energy under the scene

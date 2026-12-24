@@ -24,6 +24,12 @@ try { if (parent !== window && parent.SL_SHELL) { window.SL_NESTED = true; locat
 <script>
 if (!window.SL_NESTED) {
   window.SL_SHELL = true;   // the pages in the frame look for this, and use this page's sound (audio.js)
+  // This page never scrolls. iPhones can still nudge it when something in the frame takes focus (an info box opening),
+  // which slides the whole game up with no way to drag it back, so snap it back at once (B-078).
+  const still = () => { if (scrollX || scrollY) scrollTo(0, 0); if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0; if (document.body.scrollTop) document.body.scrollTop = 0; };
+  addEventListener('scroll', still, { passive: true });
+  document.addEventListener('focusin', () => setTimeout(still, 0));
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(still, 50));
   const F = document.getElementById('game'), KEY = 'suitless.frame';
   // Where to start: a link's #map or #world goes to the title page with it; a reload carries on where the frame was.
   let start = 'home.html' + location.hash;

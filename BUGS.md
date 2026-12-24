@@ -17,13 +17,25 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-077**
+Next number: **B-079**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-078 · Tapping the Joker's tent slides the whole game up
+- Where: world map on a phone: tap the tent, the screen shifts up and the map's top bar is out of sight with no way back (Adam)
+- Type: UI | Priority: P2 | Device: phones (iPhone likely)
+- Cause (best guess, can't be reproduced off a real iPhone): the tent's info box is tall and takes focus when it opens; iPhones can scroll the frame holder (suitless.html) for that even though it's set not to scroll, which moves the whole game frame up, and a page that can't scroll can't be dragged back. The map's own top bar is pinned, so only the holder moving explains it
+- Status: Fixed (23 December 2026): suitless.html snaps itself back to the top whenever anything scrolls it. Checked by forcing the holder to scroll (it returns to 0 at once). Confirm on Adam's phone
+
+### B-077 · A court's info box on the world map closes by itself
+- Where: world map, coming from camp: tap a court, its info box opens (the camp button hides), then closes a moment later. Depends on how quickly you tap (Adam, signed-in save)
+- Type: UI | Priority: P2 | Device: all, signed-in players
+- Cause: opening the map checks the cloud for newer progress (up to 5 seconds), and when it answered the whole map was redrawn even when nothing had changed, wiping any open box (road maps too). If the cloud did have newer progress, the world map also jumped to a road. A height-only resize (a phone's address bar sliding) also redrew the world map
+- Status: Fixed (23 December 2026): the map is only redrawn when the cloud had newer progress, and the world map stays the world map; only a change of width redraws the world map. Checked with a slow fake cloud reply on the world map and a road, and with height and width resizes
 
 ### B-076 · Skills chip jumps to the top of the battle screen
 - Where: battle, the card panel's green "2 skills boost this" chip (Adam, during a fight)

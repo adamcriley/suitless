@@ -6,6 +6,10 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <title>Suitless · Camp</title>
 <style>
+/* Pages crossfade into each other (browsers that support it; Adam, 23 December 2026) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 /* VOICE: the quiet between fights: the same felt table, laid out for planning
    IDEA: a camp ledger: pick the party, then build each member's deck from the shared collection
    COLOUR and TYPE: dark felt, gold for choices, suit colours per character; system sans
