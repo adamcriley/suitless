@@ -152,6 +152,7 @@ h2 small{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
 .help{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 48px);margin:auto;padding:0 16px 16px;border:1px solid var(--gold);border-radius:14px;background:var(--felt);color:inherit;overflow-y:auto;font-size:15px;line-height:1.5}.help::backdrop{background:rgba(0,0,0,.7)}
 .help .hh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--felt);padding:8px 0;border-bottom:1px solid var(--line);font:700 18px Cinzel,Georgia,serif;color:var(--gold)}.help .x{width:44px;height:44px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
 .help p{margin:12px 0 0;text-align:left}.help p b{color:var(--gold)}
+.help .nwh{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line);font:700 15px Cinzel,Georgia,serif;color:var(--dim)}
 .place{position:absolute;width:30cqw;max-width:230px;transform:translate(-50%,-50%);padding:0;border:0;background:none;cursor:pointer;z-index:3;color:#f1e9d6;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 .place .keep{position:relative;width:100%;height:auto;display:block;transition:transform .15s}
 .place:hover .keep{transform:scale(1.04)}.place:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
@@ -299,8 +300,19 @@ function renderTitle(){
 /* ---------- what's new ---------- */
 // Shown once on the home screen to players who already had a save when this version arrived (Adam, 21 December 2026).
 // New players never see it (begin() marks it seen). For a later update: change NEWS and the list, and it shows once again.
-const NEWS='v0.9',NEWSKEY='suitless.news';
-const NEWSHTML=`<p>The game has grown a lot since you last played. The big changes:</p>
+// NEWS is only a marker of the last list shown, not the version label (that stays v0.9 beta until Adam says): change it to show a new list once.
+// Players who missed the earlier list ('v0.9') get both, newest first.
+const NEWS='v0.9-dec23',NEWSKEY='suitless.news';
+const NEWSNOW=`<p>Lots of updates since the beta started. The highlights:</p>
+<p><b>Settings.</b> Sound, battle speed, card tilt and more, all in one place: on the title screen and in the menus.</p>
+<p><b>Fights wait for you.</b> A fight carries on where you left it after a reload, a phone call or a trip to the map. To walk away from one, use <b>Give up</b> in the battle’s ☰ menu; it counts as a loss.</p>
+<p><b>Pick your reward.</b> After a win, choose one of two cards, or shards instead. Lose, and the defeat screen shows what hurt you most, with a tip.</p>
+<p><b>Your record.</b> Lifetime numbers for your character at the top of the camp Journal.</p>
+<p><b>Gilded cards.</b> After 100 S-grade wins with a card (and its foil bought), the market sells a gold version. Every card now tilts as you move your phone.</p>
+<p><b>A tidier camp.</b> Party, Cards, Skills and Journal tabs, with every outfit to try on in Party.</p>
+<p><b>Add it to your home screen</b> for a full-screen game with its own icon. On an iPhone it starts with its own saves: use Load a character with your save name and PIN to bring yours across.</p>
+<p><b>On a laptop</b>, fights can be played with the keyboard: the keys are in How to play.</p>`;
+const NEWSHTML=`<p>The game grew a lot in v0.9. The big changes:</p>
 <p><b>The Suit Courts.</b> Beat the Pale Deuce and the toll gate opens onto four courts, 20 stages each, with new enemies, cards and a companion in each.</p>
 <p><b>Dungeons and the Joker.</b> Eight dungeon runs with boons, then the Joker himself, and three endings.</p>
 <p><b>Skill trees.</b> Every character learns skills (camp, Skills tab) and a second ultimate.</p>
@@ -310,9 +322,10 @@ const NEWSHTML=`<p>The game has grown a lot since you last played. The big chang
 <p><b>Cloud save.</b> Pick a save name and PIN to carry on from another phone or browser, and keep several characters.</p>
 <p><b>Rebalanced.</b> Free (0-energy) cards no longer drop, so extra copies you had were swapped for shards. Card text is clearer: harmful statuses are “applied”, helpful ones are “gained”.</p>`;
 function news(){
-  if(UI.view!=='title'||localStorage.getItem(NEWSKEY)===NEWS||!SL.chars().length||$('helpBox').open)return;
+  const seen=localStorage.getItem(NEWSKEY);
+  if(UI.view!=='title'||seen===NEWS||!SL.chars().length||$('helpBox').open)return;
   try{localStorage.setItem(NEWSKEY,NEWS)}catch(e){}
-  $('helpT').textContent='What’s new in v0.9';$('helpB').innerHTML=NEWSHTML;$('helpBox').showModal();$('helpBox').scrollTop=0;
+  $('helpT').textContent='What’s new';$('helpB').innerHTML=NEWSNOW+(seen==='v0.9'?'':`<h3 class="nwh">Earlier in v0.9</h3>${NEWSHTML}`);$('helpBox').showModal();$('helpBox').scrollTop=0;
 }
 
 /* ---------- cloud saves (data.js: account, signIn, chars, play, cloudCatchUp) ---------- */
