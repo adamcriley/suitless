@@ -294,6 +294,7 @@ function report({SL, C, cards, stages, campaigns, power, fights, runs, powerFigh
   for(const p of [...stages, ...campaigns, ...power].flatMap(x => x.problems)){ const g = groups[p.what.replace(/\b[ABC]\b has|\d+/g, m => /\d/.test(m) ? '#' : m)] ??= {n:0, ex:p}; g.n++; if(!p.campaign && p.seed && (g.ex.campaign || !g.ex.seed)) g.ex = p; }
   for(const g of Object.values(groups)){ const e = g.ex; broken.push(`${e.what}. Seen ${g.n}×, e.g. ${suitName(e.suit)} hero, stage ${e.stage}.${e.seed && !e.campaign ? ` Replay: \`node tools/playtest.mjs --replay ${e.suit},${e.stage},${e.bot},${e.seed}\`` : ''}`); }
   broken.push(...cards.text);
+  broken.push(...saveCheck(SL));
 
   if(stages.length) for(let st = from; st <= to; st++){
     const name = `Stage ${st}, ${SL.STAGES[st-1].n}`, ca = suits.map(s => [s, at(s, st, 'steady')]);
@@ -342,4 +343,18 @@ function report({SL, C, cards, stages, campaigns, power, fights, runs, powerFigh
     '**Same idea, different size** (same suit, same effects, only cost and numbers change):', '', ...cards.near.map(([a, b]) => `- ${a.n} (${a.c} energy: ${a.x}) and ${b.n} (${b.c} energy: ${b.x})`), '',
     '**Same card in different colours** (one shape shared by three or more suits):', '', ...cards.recolours.map(g => `- ${g.map(x => x.n).join(', ')}`), '');
   return {md:md.join('\n'), brief, broken:broken.length};
+}
+
+// Old saves (B-073, B-080): load() must fill in every field an old save lacks, through fix(). Twice a `//` note in the middle of fix()'s long
+// line turned the rest of it into a comment, so foil cards stopped shining. An old-style save is loaded here and checked.
+function saveCheck(SL){
+  const out = [];
+  SL.store({ver:1, run:'old', hero:{gender:'boy', name:'Old', suit:'H'}, cleared:3, recruits:[], party:[], owned:{strike:2}, decks:{hero:{strike:2}}, best:{}, shards:0, foil:{strike:1}});
+  const s = SL.load(), need = ['swins', 'foil', 'gild', 'outfit', 'guide', 'nameless', 'daily', 'courts', 'clit', 'kings', 'dun', 'ends', 'skills', 'lost', 'gifts', 'once', 'trim0', 'swinsLog'];
+  const gone = need.filter(k => s[k] === undefined);
+  if(gone.length) out.push(`Saves: loading an old save left ${gone.join(', ')} unset (is part of fix() in data.js commented out?)`);
+  if(!/\bfoil\b/.test(SL.cardFace('strike'))) out.push('Saves: a foil card in an old save draws without its shine (cardFace doesn\'t see it: is part of fix() in data.js commented out?)');
+  if(s.daily && s.daily.top === undefined) out.push('Saves: loading an old save left daily.top unset');
+  SL.wipe();
+  return out;
 }

@@ -17,13 +17,19 @@ When a bug is fixed, move it to **Fixed** and add the commit that fixed it.
 - Status: Open
 ```
 
-Next number: **B-080**
+Next number: **B-081**
 
 ---
 
 ## Open
 
 ## Fixed
+
+### B-080 · Foil and gilded cards stopped shining again
+- Where: every page that shows cards (Adam, after d423516)
+- Type: Logic | Priority: P1 | Device: all
+- Cause: the same trap as B-073. The B-079 fix added the longest daily streak in the middle of `fix()`'s long line with a `//` note, which turned the rest of the line into a comment: `FOILS`/`GILDS` (what tells `cardFace` a card is foil or gilded), and filling in `foil`, `gild`, `swins`, `outfit`, `guide` and the nameless step for saves that lacked them. Saves still held their foils. New characters made since then had no `swins`, so an S-grade win would have crashed its rewards
+- Status: Fixed (24 December 2026): the note is a closed `/* … */` one, new saves start with `swins`, `foil` and `gild`, and `noteS` fills in `swins` if it's missing. The playtester's card check (`--only cards`) now loads an old-style save and reports any field `fix()` failed to fill in and a foil card that draws plain (`saveCheck` in playtest.mjs); with the bug put back it reports both
 
 ### B-079 · Your record: "best daily streak" shows [object Object]
 - Where: camp, Journal, Your record (Adam)
