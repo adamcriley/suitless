@@ -1194,7 +1194,6 @@ const CREDITS = `<div class="stcred"><img src="logo.webp" alt="Suitless" width="
 <h3>Art and sound</h3><p>Made with Ludo (ludo.ai), chosen and directed by Adam</p>
 <h3>Built with</h3><p>Claude Code, by Anthropic</p>
 <h3>Fonts</h3><p>Cinzel by Natanael Gama<br>Crimson Text by Sebastian Kosch<br><small>both under the SIL Open Font License</small></p>
-<h3>In the spirit of</h3><p>the Naruto CCG, Yu-Gi-Oh!, Magic: The Gathering and Baten Kaitos</p>
 <p class="stend">Thank you for playing.</p></div>`;
 let setBox = null, setHooks = {}, setBusy = false, setDirect = false;
 function openSettings(hooks, view) {

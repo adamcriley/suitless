@@ -1,6 +1,6 @@
 # Suitless
 
-A single-player, story-driven deck-building card RPG for the browser. You lead a party of up to three, each with their own deck, against enemy squads in turn-based card battles. Inspired by the early-2000s Naruto CCG, Yu-Gi-Oh, Magic: The Gathering and Baten Kaitos.
+A single-player, story-driven deck-building card RPG for the browser. You lead a party of up to three, each with their own deck, against enemy squads in turn-based card battles.
 
 Built for fun and shared with friends. Not a commercial project. It's free, with no ads or purchases; if you enjoy it, you can [buy me a coffee](https://buymeacoffee.com/adamcriley).
 
